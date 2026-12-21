@@ -1,13 +1,19 @@
 // Fish sprites as canvases. A worker draws them so the game never stutters;
 // ask for one with fish(), and until it is ready you get null (or frame 0).
 import type { Sprite, View } from '../art/render.ts';
+import { DEX } from '../battle/mon.ts';
 
 export const FRAMES = 8;
-interface Slot { c: HTMLCanvasElement | null }
+interface Slot { c: HTMLCanvasElement | null; /** last asked for */ at: number }
 const bank = new Map<string, Slot>();
 let worker: Worker | null = null;
 let waiting = 0;
 export const pendingSprites = (): number => waiting;
+/** Jobs not handed over yet. What the screen asked for last goes first, so a long queue never holds up a battle. */
+let queue: Job[] = [];
+/** Handed over, not back yet; kept in case the worker dies with them. */
+let sent: Job[] = [];
+const urgent = (j: Job) => (bank.get(j.key)?.at ?? 0) - (j.view === 'icon' ? 5 : j.frame ? 20 : 0);
 
 export interface Job { key: string; id: string; view: View; frame: number; gape: number }
 function toCanvas(s: Sprite): HTMLCanvasElement {
@@ -16,12 +22,21 @@ function toCanvas(s: Sprite): HTMLCanvasElement {
   c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(s.data), s.w, s.h), 0, 0);
   return c;
 }
-function done(key: string, s: Sprite): void { const x = bank.get(key); if (x) { x.c = toCanvas(s); waiting--; } }
+function done(key: string, s: Sprite): void { const x = bank.get(key); if (x) x.c = toCanvas(s); if (sent.some((j) => j.key === key)) { sent = sent.filter((j) => j.key !== key); waiting--; } pump(); }
+function pump(): void {
+  while (sent.length < 2 && queue.length) {
+    const j = queue.reduce((a, b) => (urgent(b) > urgent(a) ? b : a));
+    queue = queue.filter((x) => x !== j);
+    if (!bank.has(j.key)) { waiting--; continue; } // no longer needed
+    sent.push(j);
+    hand(j);
+  }
+}
 const failed: Job[] = [];
 async function slow(j: Job): Promise<void> { // no worker: draw here, a few per frame
   failed.push(j);
   if (failed.length > 1) return;
-  const [{ renderFish }, { DEX }] = await Promise.all([import('../art/render.ts'), import('../battle/mon.ts')]);
+  const { renderFish } = await import('../art/render.ts');
   const step = () => {
     const x = failed.shift();
     if (x) done(x.key, renderFish(DEX[x.id].art, { view: x.view, phase: x.frame / FRAMES, gape: x.gape }));
@@ -29,25 +44,25 @@ async function slow(j: Job): Promise<void> { // no worker: draw here, a few per 
   };
   step();
 }
-function send(j: Job): void {
-  waiting++;
+function hand(j: Job): void {
   if (!worker) {
     try {
       worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (e: MessageEvent<{ key: string; s: Sprite }>) => done(e.data.key, e.data.s);
-      worker.onerror = () => { const jobs = [...bank].filter(([, v]) => !v.c).map(([k]) => parseKey(k)); worker = { postMessage: slow } as unknown as Worker; jobs.forEach(slow); };
+      worker.onerror = () => { worker = { postMessage: slow } as unknown as Worker; sent.forEach((x) => void slow(x)); };
     } catch { worker = { postMessage: slow } as unknown as Worker; }
   }
   worker.postMessage(j);
 }
 const keyOf = (id: string, view: View, frame: number, gape: number) => `${id}|${view}|${frame}|${gape}`;
-const parseKey = (key: string): Job => { const [id, view, f, g] = key.split('|'); return { key, id, view: view as View, frame: +f, gape: +g }; };
 
 function get(id: string, view: View, frame: number, gape = 0): HTMLCanvasElement | null {
   const key = keyOf(id, view, frame, gape), s = bank.get(key);
-  if (s) return s.c;
-  bank.set(key, { c: null });
-  send({ key, id, view, frame, gape });
+  if (s) { if (!s.c) s.at = performance.now(); return s.c; }
+  bank.set(key, { c: null, at: performance.now() });
+  waiting++;
+  queue.push({ key, id, view, frame, gape });
+  pump();
   return null;
 }
 /** The fish at a moment of its swim cycle (t in cycles). */

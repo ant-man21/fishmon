@@ -16,7 +16,8 @@ export type Answer = [Choice | null, Choice | null];
 
 export type Ev =
   | { t: 'turn'; n: number }
-  | { t: 'msg'; text: string }
+  /** quick: the animation follows straight away, so do not linger */
+  | { t: 'msg'; text: string; quick?: boolean }
   | { t: 'send'; side: Side; i: number }
   | { t: 'recall'; side: Side }
   | { t: 'move'; side: Side; move: string; charging?: boolean }
@@ -404,7 +405,7 @@ export class Battle {
       return;
     }
     v.charge = null;
-    yield { t: 'msg', text: `${this.name(s)} used ${move.name}!` };
+    yield { t: 'msg', text: `${this.name(s)} used ${move.name}!`, quick: true };
     yield* this.perform(s, move);
   }
 

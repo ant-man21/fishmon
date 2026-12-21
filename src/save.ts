@@ -29,6 +29,8 @@ export interface BattleSave { mode: 'quick' | 'streak'; teams: [Mon[], Mon[]]; s
 export const loadBattle = (): BattleSave | null => load<BattleSave | null>('battle', null);
 export const saveBattle = (b: BattleSave | null): void => store('battle', b);
 
-export interface Streak { team: Mon[]; wins: number; seed: number; /** fish owed: picks to make before the next battle */ picks: number; done?: boolean }
+export interface Streak { team: Mon[]; wins: number; seed: number; /** fish owed: picks to make before the next battle */ picks: number; done?: boolean;
+  /** fish that gained levels last battle and still have an evolution or a new move coming */
+  grew?: { i: number; from: number; kept?: boolean; skip?: string[] }[] }
 export const loadStreak = (): Streak | null => load<Streak | null>('streak', null);
 export const saveStreak = (s: Streak | null): void => store('streak', s);

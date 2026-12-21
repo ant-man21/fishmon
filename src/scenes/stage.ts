@@ -57,7 +57,7 @@ const STYLE: Record<string, string> = {
 
 export class Stage {
   a: [Actor, Actor] = [actor(), actor()];
-  w = 240; h = 220; top = 0;
+  w = 240; h = 220; top = 0; left = 0;
   arena: Water;
   weather: Weather | null = null;
   bits: Bit[] = [];
@@ -70,10 +70,10 @@ export class Stage {
 
   /** Where each fish floats, and where its platform is. */
   spot(s: Side): { x: number; y: number; pad: number } {
-    const { w, h, top } = this;
-    if (s === 0) return { x: Math.round(Math.min(w * 0.29, 74)), y: h - 52, pad: h - 12 };
-    const base = Math.round(top + (h - top) * 0.55);
-    return { x: Math.round(Math.max(w * 0.72, w - 72)), y: base - 34, pad: base + 6 };
+    const { h, top, left } = this, w = this.w - left;
+    if (s === 0) return { x: Math.round(left + Math.max(66, Math.min(w * 0.29, 84))), y: h - 50, pad: h - 13 };
+    const base = Math.round(Math.max(top + Math.max(76, (h - top) * 0.5), h - 152)); // never too far apart on a tall screen
+    return { x: Math.round(left + Math.max(w * 0.7, w - 78)), y: base - 34, pad: base + 6 };
   }
   bit(b: Partial<Bit> & { x: number; y: number; col: string }): void {
     this.bits.push({ vx: 0, vy: 0, ay: 0, t: 0, life: 0.6, r: 1, k: 'dot', ...b });
@@ -128,8 +128,8 @@ export class Stage {
     const x = Math.round(p.x + a.dx), y = Math.round(p.y + a.dy + bob);
     if (!a.hidden) { // shadow on the platform
       const sw = Math.round((c.width * 0.32) * a.size * Math.max(0.3, 1 - Math.max(0, -a.dy) / 90));
-      g.fillStyle = 'rgba(16,28,56,0.28)';
-      for (let j = -3; j <= 3; j++) { const q = Math.round(Math.sqrt(1 - (j / 4) ** 2) * sw); g.fillRect(x - q, p.pad - 2 + j, q * 2, 1); }
+      g.fillStyle = 'rgba(16,28,56,0.3)';
+      for (let j = -3; j <= 3; j++) { const q = Math.round(Math.sqrt(1 - (j / 4) ** 2) * sw * 0.9); g.fillRect(x - q, p.pad - 2 + j, q * 2, 1); }
     }
     if (a.hidden || a.alpha <= 0) return;
     const cw = Math.round(c.width * a.size), ch = Math.round(c.height * a.size);
@@ -232,6 +232,13 @@ export class Stage {
     const p = this.spot(s);
     for (let i = 0; i < 10; i++) { this.bit({ x: p.x + Math.cos(i * 0.8) * 26, y: p.y - 26 + Math.sin(i * 0.8) * 7, col: i % 2 ? '#f8e060' : '#f890c0', life: 0.35, k: 'star', r: 3 }); if (i % 3 === 0) sfx('tick'); yield* wait(0.05); }
   }
+  /** Urchins or poison settle on one side of the floor. */
+  *scatter(s: Side, what: string): Anim {
+    const p = this.spot(s), bad = what === 'toxin';
+    sfx(bad ? 'poison' : 'rock');
+    for (let i = 0; i < 12; i++) this.bit({ x: p.x + R() * 90 - 45, y: p.pad - 50 + R() * 12, vy: 90, col: bad ? ['#a04cb8', '#d888e8'][i % 2] : ['#383050', '#604c80'][i % 2], life: 0.5, k: bad ? 'bubble' : 'star', r: 4 });
+    yield* wait(0.5);
+  }
   *miss(s: Side): Anim {
     const a = this.a[s], d = s ? 1 : -1;
     if (a.hidden) { yield* wait(0.2); return; }
@@ -290,13 +297,19 @@ export class Stage {
       }
       case 'vacuum': { // the bass special: open wide, everything rushes in
         a.gape = true; sfx('suck');
-        const b = this.a[1 - s], mx = u.x + 38 * dir, my = u.y - (s ? -4 : 12);
-        yield* tween(0.55, (k) => {
-          for (let i = 0; i < 3; i++) { const q = R(), an = R() * 6.28; const px = v.x + Math.cos(an) * 34, py = v.y + Math.sin(an) * 24, life = 0.24 + q * 0.1; this.bit({ x: px, y: py, vx: (mx - px) / life, vy: (my - py) / life, col: ['#ffffff', '#c8ecff', pal[1]][i], life, k: i ? 'dot' : 'bubble', r: 2 }); }
-          b.dx = (mx - v.x) * 0.34 * ease(k); b.dy = (my - v.y) * 0.34 * ease(k); b.size = 1 - 0.18 * ease(k);
+        const b = this.a[1 - s], mx = u.x + 42 * dir, my = u.y - (s ? -4 : 14);
+        let q0 = 0;
+        const rings: Layer = () => { for (let i = 0; i < 5; i++) { const q = 1 - ((q0 * 2.4 + i / 5) % 1), x = mx + (v.x - mx) * q, y = my + (v.y - my) * q; g.globalAlpha = 0.75 * (1 - q * 0.7); circle(x, y, 4 + q * 26, i % 2 ? '#ffffff' : '#a8dcf8'); } g.globalAlpha = 1; };
+        this.under.push(rings);
+        yield* tween(0.75, (k) => {
+          q0 = k;
+          for (let i = 0; i < 6; i++) { const an = R() * 6.28, r = 0.5 + R() * 0.6, px = v.x + Math.cos(an) * 46 * r, py = v.y + Math.sin(an) * 34 * r, life = 0.2 + R() * 0.12; this.bit({ x: px, y: py, vx: (mx - px) / life, vy: (my - py) / life, col: ['#ffffff', '#c8ecff', '#80c0e8'][i % 3], life, k: i % 3 ? 'dot' : 'bubble', r: 1 + R() * 2 }); }
+          const e = ease(k); this.shake = 3 * k;
+          b.dx = (mx - v.x) * 0.55 * e + Math.sin(k * 40) * 2; b.dy = (my - v.y) * 0.55 * e; b.size = 1 - 0.3 * e;
         });
-        yield* this.jaws(v.x + b.dx, v.y + b.dy, pal[0], 0.14);
-        this.after(tween(0.2, (k) => { b.dx *= 1 - k; b.dy *= 1 - k; b.size = Math.min(1, b.size + k * 0.2); if (k === 1) { b.dx = 0; b.dy = 0; b.size = 1; } }));
+        this.under.splice(this.under.indexOf(rings), 1);
+        yield* this.jaws(v.x + b.dx, v.y + b.dy, pal[0], 0.16);
+        this.after(tween(0.25, (k) => { b.dx *= 1 - k; b.dy *= 1 - k; b.size = Math.min(1, b.size + k * 0.2); if (k === 1) { b.dx = 0; b.dy = 0; b.size = 1; } }));
         break;
       }
       case 'whirl': {
@@ -306,11 +319,23 @@ export class Stage {
         b.dx = 0;
         break;
       }
-      case 'wave': {
+      case 'wave': { // steep front, long back, foam curling over the top
         let k = 0; sfx('wave');
-        const l: Layer = () => { const x0 = s ? this.w + 40 - k * (this.w + 120) : -60 + k * (this.w + 120), H = 74 * Math.sin(Math.min(1, k * 1.25) * 3.14 * 0.9 + 0.2); for (let i = 0; i < 56; i += 2) { const q = i / 56, hh = H * Math.sin(q * 2.6 + 0.3), x = Math.round(x0 - (s ? -1 : 1) * i), y = Math.round(v.y + 34 + (u.y - v.y) * (s ? k : 1 - k) * 0.6); g.fillStyle = pal[0]; g.fillRect(x, y - hh, 2, hh); g.fillStyle = pal[1]; g.fillRect(x, y - hh, 2, 5); g.fillStyle = '#ffffff'; g.fillRect(x, y - hh - 1, 2, 2); } };
+        const W = 130, dark = mix(pal[0], '#101c40', 0.25), l: Layer = () => {
+          const front = s ? this.w + 20 - k * (this.w + W + 30) : -20 + k * (this.w + W + 30), H = 84 * Math.min(1, k * 4) * (k > 0.8 ? (1 - k) * 5 : 1), base = Math.round(v.y + (u.y - v.y) * (s ? k : 1 - k) * 0.7 + 42);
+          for (let i = 0; i < W; i += 2) {
+            const q = i / W, hh = Math.round(H * Math.min(1, q * 7) ** 0.6 * (1 - q) ** 0.9 + Math.sin(i * 0.3 + k * 30) * 2), x = Math.round(front - dir * i);
+            if (hh < 2) continue;
+            g.fillStyle = pal[0]; g.fillRect(x, base - hh, 2, hh);
+            g.fillStyle = dark; g.fillRect(x, base - Math.round(hh * 0.45), 2, Math.round(hh * 0.45));
+            g.fillStyle = pal[1]; g.fillRect(x, base - Math.round(hh * 0.78), 2, 3);
+            g.fillStyle = '#ffffff'; g.fillRect(x, base - hh - 2, 2, i < 30 ? 7 : 3);
+          }
+          g.fillStyle = '#ffffff';
+          for (let i = 0; i < 5; i++) disc(front + dir * (2 + i * 2) - dir * 8, base - H * 0.86 + i * 5, 7 - i);
+        };
         this.layers.push(l);
-        yield* tween(0.75, (x) => { k = x; if (R() < 0.7) this.bit({ x: s ? this.w - x * this.w : x * this.w, y: v.y - 20 + R() * 50, vy: -30, col: '#ffffff', k: 'bubble', r: 2 }); });
+        yield* tween(0.95, (x) => { k = x; const fx = s ? this.w + 20 - k * (this.w + W) : -20 + k * (this.w + W); for (let i = 0; i < 2; i++) this.bit({ x: fx, y: v.y - 30 + R() * 60, vx: dir * 60, vy: -50 - R() * 50, ay: 160, col: i ? '#ffffff' : pal[1], k: i ? 'bubble' : 'dot', r: 2 }); });
         this.layers.splice(this.layers.indexOf(l), 1);
         break;
       }
@@ -318,7 +343,7 @@ export class Stage {
         const from = style === 'drain' ? v : u, to = style === 'drain' ? u : v, d2 = style === 'drain' ? -dir : dir;
         a.gape = style === 'stream';
         const stone = m.type === 'REEF';
-        for (let i = 0; i < (stone ? 5 : 16); i++) { if (i % 4 === 0) sfx(m.type === 'VENT' ? 'fire' : m.type === 'VENOM' ? 'poison' : 'bubble'); const life = 0.34, x = from.x + 34 * d2, y = from.y - 6 + R() * 8; this.bit({ x, y, vx: (to.x - x) / life, vy: (to.y - y) / life - 40, ay: 230, col: pal[i % 3], life, k: m.type === 'KELP' ? 'leaf' : i % 3 ? 'dot' : 'bubble', r: stone ? 5 : 2 + R() * 2 }); yield* wait(stone ? 0.08 : 0.03); }
+        for (let i = 0; i < (stone ? 7 : 18); i++) for (let n = 0; n < (stone ? 1 : 3); n++) { if (i % 4 === 0 && !n) sfx(m.type === 'VENT' ? 'fire' : m.type === 'VENOM' ? 'poison' : 'bubble'); const life = 0.34, x = from.x + 34 * d2, y = from.y - 8 + R() * 12; this.bit({ x, y, vx: (to.x + R() * 16 - 8 - x) / life, vy: (to.y + R() * 16 - 8 - y) / life - 40, ay: 230, col: pal[(i + n) % 3], life, k: m.type === 'KELP' ? 'leaf' : (i + n) % 3 ? 'dot' : 'bubble', r: stone ? 5 : 2 + R() * 3 }); if (stone || n === 2) yield* wait(stone ? 0.07 : 0.03); }
         yield* wait(0.28);
         this.puff(to.x, to.y, pal, 10, 70);
         break;

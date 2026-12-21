@@ -1,0 +1,31 @@
+import { unlock } from './audio.ts';
+import { beginFrame, canvas, endFrame, fit, view, where } from './gfx/ui.ts';
+import { busy, frame, go, scene } from './scenes/app.ts';
+import { TitleScene } from './scenes/title.ts';
+import { watchForUpdates } from './update.ts';
+
+fit();
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+for (const e of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(e, unlock, true);
+go(new TitleScene());
+
+/** For the smoke test: which screen is up, where a button is, and a way to hurry things along. */
+const at = (id: string): [number, number] | null => { const r = where(id), c = canvas.getBoundingClientRect(); return r ? [c.left + ((r.x + r.w / 2) * c.width) / view.w, c.top + ((r.y + r.h / 2) * c.height) / view.h] : null; };
+const test = { scene, busy, go, at, rate: 1, errors: 0 };
+(window as unknown as { fishmon: typeof test }).fishmon = test;
+window.addEventListener('error', () => { test.errors++; });
+
+let last = performance.now();
+function loop(now: number): void {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  beginFrame();
+  frame(dt * test.rate);
+  endFrame();
+}
+requestAnimationFrame(loop);
+
+watchForUpdates(() => !!scene()?.menu && !busy());
+if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('./sw.js').catch(() => { /* works without it */ });

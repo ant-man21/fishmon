@@ -83,7 +83,14 @@ export function endFrame(): void {
   if (!ptr.down) fling *= 0.93;
   if (Math.abs(fling) < 0.1) fling = 0;
 }
+/** Where a button was last drawn. For the smoke test. */
+export const where = (id: string): Rect | undefined => seen.find((b) => b.id === id)?.r ?? last.find((b) => b.id === id)?.r;
 const hit = (p: { x: number; y: number }, r: Rect) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
+/** While muted, buttons draw but do nothing: for the page underneath a pop-up. */
+let muted = false;
+export const mute = (b: boolean): void => { muted = b; };
+/** A finger is resting on the screen. */
+export const held = (): boolean => ptr.down && !ptr.moved;
 /** Any tap this frame that no button took. */
 export function tapped(): boolean { const t = anyTap; anyTap = false; return t; }
 export const goBack = (): boolean => { const b = backKey; backKey = false; return b; };
@@ -92,6 +99,7 @@ export const scrolled = (): number => { const d = scrollBy + (ptr.down ? 0 : fli
 
 /** An invisible button. */
 export function hot(id: string, r: Rect, clip?: Rect): { hit: boolean; held: boolean; focus: boolean } {
+  if (muted) return { hit: false, held: false, focus: false };
   if (!clip || (r.y + r.h > clip.y && r.y < clip.y + clip.h)) seen.push({ id, r });
   const inside = (p: { x: number; y: number }) => hit(p, r) && (!clip || hit(p, clip));
   const f = useKeys && focus === id;
@@ -117,14 +125,19 @@ export function panel(r: Rect, frame = '#4a90b8', fill = PAPER): void {
   box(r, frame, INK, { round: 3 });
   box({ x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }, fill, '#c8dce4', { round: 2 });
 }
-export function button(id: string, r: Rect, label: string, o: { col?: string; ink?: string; off?: boolean; sub?: string; tiny?: boolean; clip?: Rect } = {}): boolean {
-  const b = o.off ? { hit: false, held: false, focus: false } : hot(id, r, o.clip), col = o.off ? '#a8b0b8' : o.col ?? '#3c88b4', d = b.held ? 1 : 0;
-  const q = { ...r, y: r.y + d, h: r.h - d };
+export interface Look { col?: string; ink?: string; off?: boolean; sub?: string; tiny?: boolean }
+/** What a button looks like, without the tapping. */
+export function face(r: Rect, label: string, o: Look = {}, b = { held: false, focus: false }): void {
+  const col = o.off && !o.col ? '#a8b0b8' : o.col ?? '#3c88b4', d = b.held ? 1 : 0, q = { ...r, y: r.y + d, h: r.h - d };
   box(q, col, b.focus ? '#ffffff' : INK, { hi: 'rgba(255,255,255,0.35)', lo: d ? undefined : 'rgba(0,0,0,0.22)' });
   const mid = q.x + q.w / 2, y = q.y + q.h / 2 - (o.tiny ? 3 : 4) - (o.sub ? 4 : 0);
-  text(g, label, mid, y, o.ink ?? '#ffffff', { align: 'center', shadow: o.ink ? null : 'rgba(20,24,48,0.45)', font: o.tiny ? TINY : undefined });
+  text(g, label, mid, y, o.off ? 'rgba(255,255,255,0.55)' : o.ink ?? '#ffffff', { align: 'center', shadow: o.ink || o.off ? null : 'rgba(20,24,48,0.45)', font: o.tiny ? TINY : undefined });
   if (o.sub) text(g, o.sub, mid, y + 11, 'rgba(255,255,255,0.85)', { align: 'center', font: TINY });
   if (b.focus) outline(q);
+}
+export function button(id: string, r: Rect, label: string, o: Look & { clip?: Rect } = {}): boolean {
+  const b = o.off ? { hit: false, held: false, focus: false } : hot(id, r, o.clip);
+  face(r, label, o, b);
   return b.hit;
 }
 export function outline(r: Rect, col = '#f8e060'): void {

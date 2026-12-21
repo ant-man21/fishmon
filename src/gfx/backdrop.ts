@@ -83,16 +83,20 @@ export function backdrop(g: Ctx, kind: Water, w: number, h: number, t: number, p
       }
     });
     if (pads) for (const [[x, y], rx, ry] of [[pads.foe, 50, 10], [pads.me, 68, 13]] as [[number, number], number, number][]) {
-      for (let j = -ry; j <= ry + 3; j++) {
-        const ww = Math.round(Math.sqrt(Math.max(0, 1 - (Math.min(j, ry - 1) / ry) ** 2)) * rx);
-        q.fillStyle = j > ry - 1 || j > ry * 0.55 ? L.pad[1] : L.pad[0]; q.fillRect(x - ww, y + j, ww * 2, 1);
-        if (j < ry * 0.3) { q.fillStyle = mix(L.pad[0], '#ffffff', 0.3); const iw = Math.round(ww * 0.7); q.fillRect(x - iw, y + j, iw * 2, 1); }
-      }
+      const oval = (dy: number, kx: number, ky: number, col: string) => { q.fillStyle = col; for (let j = -ry; j <= ry; j++) { const ww = Math.round(Math.sqrt(Math.max(0, 1 - (j / (ry + 0.5)) ** 2)) * rx * kx); q.fillRect(x - ww, y + dy + Math.round(j * ky), ww * 2, 1); } };
+      oval(3, 1, 1, L.pad[1]); oval(2, 1, 1, L.pad[1]); oval(0, 1, 1, L.pad[0]); oval(-1, 0.86, 0.8, mix(L.pad[0], '#ffffff', 0.22));
     }
     cache.set(key, c);
   }
   g.drawImage(c, 0, 0);
-  // live: light, smoke, weeds, drifting specks
+  // live: a distant shoal, light, smoke, weeds, drifting specks
+  const far = mix(L.far, L.sky[1], 0.2), sx = w + 60 - ((t * 7) % (w + 160)), sy = Math.round(hz * 0.42);
+  g.fillStyle = far; g.globalAlpha = 0.6;
+  for (let i = 0; i < 13; i++) {
+    const x = Math.round(sx + rnd(i + 3) * 70), y = Math.round(sy + rnd(i + 17) * 34 + Math.sin(t * 1.3 + i) * 2), z = 2 + (i % 3), f = Math.floor(t * 4 + i) % 2;
+    g.fillRect(x, y, z * 2, z >> 1 || 1); g.fillRect(x + 1, y - 1, z * 2 - 2, (z >> 1) + 2); g.fillRect(x + z * 2, y - 1 + f, 2, (z >> 1) + 1);
+  }
+  g.globalAlpha = 1;
   if (L.rays) for (let i = 0; i < 4; i++) {
     const x = ((i + 0.5) / 4) * w + Math.sin(t * 0.25 + i * 2) * 14, a = L.rays * (0.55 + 0.45 * Math.sin(t * 0.7 + i * 1.7));
     g.fillStyle = `rgba(255,255,240,${(a * 0.55).toFixed(3)})`;
