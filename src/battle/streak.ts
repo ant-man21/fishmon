@@ -10,9 +10,9 @@ import { randomMon } from './teams.ts';
 export const START_LV = 13;
 /** A new fish joins after these wins, until there are six. */
 export const JOIN_AFTER = [1, 3, 6];
-export const foeLevel = (wins: number): number => Math.min(90, Math.round(10 + wins * 2.1));
-export const foeCount = (wins: number): number => Math.min(6, 2 + Math.floor(wins / 3));
-export const foeSmarts = (wins: number): number => (wins < 3 ? 0 : wins < 8 ? 1 : 2);
+export const foeLevel = (wins: number): number => Math.min(90, Math.round(10 + wins * 2));
+export const foeCount = (wins: number): number => Math.min(6, 2 + Math.floor((wins + 1) / 4));
+export const foeSmarts = (wins: number): number => (wins < 6 ? 0 : wins < 15 ? 1 : 2);
 
 const BEFORE = new Map(FISH.flatMap((f) => (f.evo ? [[f.evo.to, f] as const] : [])));
 export const before = (s: Species): Species | undefined => BEFORE.get(s.id);

@@ -16,11 +16,12 @@ const test = { scene, busy, go, at, rate: 1, errors: 0 };
 (window as unknown as { fishmon: typeof test }).fishmon = test;
 window.addEventListener('error', () => { test.errors++; });
 
-let last = performance.now();
+let last = performance.now(), n = 0;
 function loop(now: number): void {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (++n % 40 === 0) fit(); // iPhone settles the notch and home bar sizes a moment after opening, without telling anyone
   beginFrame();
   frame(dt * test.rate);
   endFrame();

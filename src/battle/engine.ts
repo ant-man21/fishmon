@@ -290,8 +290,8 @@ export class Battle {
     const x = this.sides[0];
     for (const [i, m] of x.team.entries()) {
       if (m.hp <= 0 || m.lv >= 100) continue;
-      const need = xpFor(m.lv + 1) - xpFor(m.lv), share = i === x.active ? 1 : 0.7;
-      m.xp += Math.max(1, Math.floor(need * 0.85 * share * Math.min(2.2, (foe.lv / m.lv) ** 2) * (bst(spec(foe)) / 400)));
+      const need = xpFor(m.lv + 1) - xpFor(m.lv), share = i === x.active ? 1 : 0.85;
+      m.xp += Math.max(1, Math.floor(need * 1.15 * share * Math.min(2.5, (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400)));
       while (m.lv < 100 && m.xp >= xpFor(m.lv + 1)) {
         const was = maxHp(m);
         m.lv++;

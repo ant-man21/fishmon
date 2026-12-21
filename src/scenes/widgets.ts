@@ -156,7 +156,7 @@ export function faceOff(r: Rect, mine: string, foe: string, water: Water, t: num
       if (!c) return;
       g.save(); g.translate(Math.round(w * (i ? 0.75 : 0.25)), Math.round(h * 0.46 + Math.sin(t * 2 + i * 2) * 2)); if (!i) g.scale(-1, 1); g.drawImage(c, -(c.width >> 1), -(c.height >> 1)); g.restore();
     });
-    text(g, 'VS', w / 2, h / 2 - 9, '#f8d850', { align: 'center', scale: 2, shadow: '#28304c' });
+    text(g, 'VS', w / 2, 6, '#f8d850', { align: 'center', scale: 2, shadow: '#28304c' });
     g.restore();
   });
 }

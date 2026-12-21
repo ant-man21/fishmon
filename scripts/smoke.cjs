@@ -12,6 +12,7 @@ const server = http.createServer((q, r) => {
   if (!u.startsWith('/fishmon/') || !f.startsWith(DIST) || !fs.existsSync(f)) { r.writeHead(404).end(); return; }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' }).end(fs.readFileSync(f));
 });
+const YOUNG = [['bluegill', 15], ['firemouth', 15], ['brook-trout', 15]];
 let failed = 0;
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-')); // names of the parts to run, or all
 const ok = (name, good, more = '') => { console.log(`${good ? 'ok  ' : 'FAIL'} ${name}${more ? `  (${more})` : ''}`); if (!good) failed++; };
@@ -46,6 +47,7 @@ async function pages(br, name, size) {
 async function fight(t, stopAfter = 1e9) {
   const { p, at, tap } = t;
   let n = 0;
+  const turns = () => p.evaluate(() => window.fishmon.scene().save.log.length);
   await p.waitForFunction(() => window.fishmon.scene().constructor.prototype.drawMoves, null, { timeout: 8000 });
   const end = Date.now() + 45000;
   while (Date.now() < end) {
@@ -56,7 +58,7 @@ async function fight(t, stopAfter = 1e9) {
       if (n === 1) { await tap('tab-check'); await tap('close'); await tap('tab-moves'); await tap('close'); }
       const ids = ['move-0', 'move-1', 'move-2', 'move-3', 'flop'], open = [];
       for (const id of ids) if (await at(id)) open.push(id);
-      if (open.length) { await tap(open[(n * 7 + 1) % open.length]); n++; }
+      if (open.length) { const was = await turns(); await tap(open[(n * 7 + 1) % open.length]); await p.waitForFunction((x) => (window.fishmon.scene().save?.log.length ?? 1e9) > x, was, { timeout: 8000 }); n++; }
     } else if (s === 'switch') { for (let i = 0; i < 6; i++) if (await at(`mon-${i}-a`)) { await tap(`mon-${i}-a`); break; } }
     else await p.waitForTimeout(20);
   }
@@ -86,8 +88,9 @@ async function streak(br) {
   await tap('menu-Streak');
   for (const i of [0, 1, 2]) await tap(`d-${i}-a`);
   await tap('go'); await wait('fight');
-  // a strong team close to evolving, so evolution and move learning must happen
-  await p.evaluate(() => { const k = 'fishmon.streak.v1', s = JSON.parse(localStorage.getItem(k)); s.team.forEach((m, i) => { const [sp, lv] = [['bluegill', 33], ['firemouth', 33], ['brook-trout', 33]][i]; Object.assign(m, { sp, lv, xp: lv ** 3 + (((lv + 1) ** 3 - lv ** 3) * 0.95 | 0), iv: [31, 31, 31, 31, 31, 31 - i], hp: 100 }); }); localStorage.setItem(k, JSON.stringify(s)); });
+  // three fish a whisker away from evolving, so evolution and move learning must happen
+  await p.evaluate((y) => { window.young = y; }, YOUNG);
+  await p.evaluate(() => { const k = 'fishmon.streak.v1', s = JSON.parse(localStorage.getItem(k)); s.team.forEach((m, i) => { const [sp, lv] = window.young[i]; Object.assign(m, { sp, lv, xp: lv ** 3 + (((lv + 1) ** 3 - lv ** 3) * 0.99 | 0), iv: [31, 31, 31, 31, 31, 31 - i], hp: 100 }); }); localStorage.setItem(k, JSON.stringify(s)); });
   await p.reload(); await p.waitForFunction(() => window.fishmon?.scene());
   await tap('menu-Streak');
   let evolved = 0, learned = 0, joined = 0, battles = 0;

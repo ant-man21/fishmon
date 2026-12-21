@@ -7,8 +7,9 @@ export function unlock(): void {
   if (ac) { if (ac.state !== 'running') void ac.resume(); return; }
   try {
     ac = new AudioContext();
-    master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
-    musicBus = ac.createGain(); musicBus.gain.value = 0.32; musicBus.connect(master);
+    master = ac.createGain(); master.gain.value = 1.3;
+    master.connect(ac.createDynamicsCompressor()).connect(ac.destination); // keeps a pile-up of effects from distorting
+    musicBus = ac.createGain(); musicBus.gain.value = 0.36; musicBus.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

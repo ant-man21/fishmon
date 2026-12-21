@@ -49,7 +49,7 @@ export class SetupScene implements Scene {
     if (back) { go(new TitleScene()); return; }
     const land = v.land, full = area(land ? 420 : 320), n = mine.length, colW = land ? Math.round(full.w * 0.56) : full.w;
     // your team
-    const optH = 25, foeH = 44, goH = 32, listTop = land ? full.y : full.y + optH + 4, listH = land ? full.h : full.h - optH - foeH - goH - 14 - 12;
+    const optH = 25, foeH = 44, goH = 32, listTop = land ? full.y : full.y + optH + 4, listH = land ? full.h - 9 : full.h - optH - foeH - goH - 14 - 12;
     const rh = Math.floor(Math.min(42, listH / n - 3));
     tiny('YOUR TEAM - TAP A FISH FOR DETAILS', full.x + 2, listTop, '#ffffff');
     mine.forEach((m, i) => {

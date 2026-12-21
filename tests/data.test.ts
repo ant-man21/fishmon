@@ -7,6 +7,7 @@ import { MOVES, describe } from '../src/data/moves.ts';
 import { TRIANGLES, TYPES, eff1 } from '../src/data/types.ts';
 import { DEX, bst, extraMoves, learnset } from '../src/battle/mon.ts';
 import { renderFish } from '../src/art/render.ts';
+import { STYLE } from '../src/scenes/styles.ts';
 
 test('fish data is complete', () => {
   assert.equal(new Set(FISH.map((f) => f.id)).size, FISH.length, 'ids are unique');
@@ -20,6 +21,7 @@ test('fish data is complete', () => {
     for (const t of f.types) assert.ok([...learnset(f).map((x) => x[1]), ...extraMoves(f)].some((id) => MOVES[id].type === t && MOVES[id].pow), `${f.id}: has a ${t} attack`);
     if (f.evo) { assert.ok(DEX[f.evo.to], `${f.id}: evolves into ${f.evo.to}`); assert.ok(bst(DEX[f.evo.to]) > bst(f), `${f.id}: gets stronger`); }
     assert.ok(f.dex.length > 40 && f.dex.length < 190, `${f.id}: Fishdex text is ${f.dex.length} long`);
+    assert.ok(!/TODO/.test(f.dex), `${f.id}: Fishdex text is written`);
     assert.ok(f.name.length <= 20, `${f.id}: name fits`);
   });
 });
@@ -43,3 +45,4 @@ test('every fish draws, fits its canvas and is not blank', () => {
     assert.ok(edge < 8, `${f.id} ${view}: runs off the canvas`);
   }
 });
+test('every special move animation belongs to a real move', () => { assert.deepEqual(Object.keys(STYLE).filter((id) => !MOVES[id]), []); });

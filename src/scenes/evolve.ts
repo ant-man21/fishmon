@@ -38,7 +38,7 @@ export class EvolveScene implements Scene {
     // rays and rings behind the fish
     const glow = this.stage === 'change' ? this.t / T : this.stage === 'after' ? 1 : 0;
     if (glow) for (let i = 0; i < 16; i++) {
-      const an = (i / 16) * 6.283 + this.t * 0.5, r = 60 + glow * 160;
+      const an = (i / 16) * 6.283 + this.t * 0.5, r = 60 + glow * glow * 420;
       g.fillStyle = i % 2 ? `rgba(180,230,255,${0.1 * glow + 0.05})` : `rgba(255,250,210,${0.12 * glow + 0.05})`;
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); g.lineTo(cx + Math.cos(an + 0.2) * r, cy + Math.sin(an + 0.2) * r); g.fill();
     }

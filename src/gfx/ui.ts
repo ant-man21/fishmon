@@ -77,7 +77,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'x') backKey = true;
 });
 
-export function beginFrame(): void { last = seen; seen = []; }
+export function beginFrame(): void { last = seen; seen = []; muted = false; }
 export function endFrame(): void {
   click = null; keyClick = false; scrollBy = 0; anyTap = false; backKey = false;
   if (!ptr.down) fling *= 0.93;
