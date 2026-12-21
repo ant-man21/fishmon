@@ -1,0 +1,21 @@
+{
+  "name": "fishmon",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "node --test tests/*.test.ts",
+    "test:smoke": "node scripts/smoke.cjs",
+    "sheet": "node scripts/sheet.ts",
+    "balance": "node scripts/balance.ts",
+    "new-fish": "node scripts/new-fish.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5"
+  }
+}

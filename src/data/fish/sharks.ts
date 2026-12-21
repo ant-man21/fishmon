@@ -1,0 +1,82 @@
+// Blacktip Reef Shark > Great White, plus the Great Hammerhead, Greenland and Whale Sharks
+import { S, bot, tail, top } from '../../art/parts.ts';
+import type { Fin } from '../../art/spec.ts';
+import type { Species } from '../species.ts';
+
+/** Shark side fins: stiff, pointed and swept back. */
+const wing = (u: number, len: number, col: string, o: Partial<Fin> = {}): Fin => ({ at: 'side', u: [u, u + 0.11], v: -0.55, h: [[0, len], [0.35, len * 0.62], [1, len * 0.12]], out: 0.72, lift: -0.34, sweep: 0.55, fan: 0, col, ...o });
+
+export const sharks: Species[] = [
+  {
+    id: 'blacktip-reef-shark', no: 41, name: 'Blacktip Shark', sci: 'Carcharhinus melanopterus', types: ['HUNTER'], kind: 'Reef Patrol',
+    water: 'REEF', salt: 'SALT', m: 1.6, kg: 14,
+    dex: 'It patrols water so shallow that its fin cuts the surface, and often keeps to the same few reefs for years.',
+    base: [58, 76, 56, 46, 52, 86], abil: ['sandpaper-skin', 'ampullae'], evo: { to: 'great-white', lv: 36 },
+    learn: 'quick-nip@1 fin-nip@1 tide-slap@7 startle@13 slingjaw@19 undertow@25 blood-scent@31 wave-ram@37 lightless-lunge@43',
+    art: {
+      px: 88, back: '#8a8468', side: '#a8a284', belly: '#f4f2e8', split: [0.4, -0.25], shine: 0.35,
+      top: S(0.018, 0.055, 0.08, 0.095, 0.075, 0.045, 0.024), bot: S(0.014, 0.05, 0.075, 0.085, 0.065, 0.038, 0.022), wid: S(0.03, 0.065, 0.08, 0.08, 0.055, 0.03, 0.014),
+      fins: [top(0.36, 0.49, [0.05, 0.14, 0.05], '#9a9478', { sweep: 0.75, edge: '#1c1c24', edgeW: 0.32 }), top(0.76, 0.82, [0.03, 0.045, 0.02], '#9a9478', { sweep: 0.8, edge: '#1c1c24', edgeW: 0.4 }), bot(0.76, 0.82, [0.03, 0.045, 0.02], '#a8a284', { sweep: 0.8, edge: '#1c1c24', edgeW: 0.4 }), tail(0.34, [0.13, 0.1, 0.04, 0.05, 0.19, 0.27], '#9a9478', { lift: 0.06, edge: '#1c1c24', edgeW: 0.25 }), wing(0.25, 0.2, '#9a9478', { edge: '#1c1c24', edgeW: 0.25 }), { at: 'side', u: [0.58, 0.63], v: -0.8, h: [[0, 0.07], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#a8a284' }],
+      eye: { u: 0.1, v: 0.2, r: 0.019, iris: '#d8d0a0', slit: true, mood: 'fierce' }, mouth: { u: 0.11, v: -0.5, open: 9, teeth: 5, tooth: 0.014, in: '#a85860' }, gill: { u: 0.19, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.9 },
+    },
+  },
+  {
+    id: 'great-white', no: 42, name: 'Great White', sci: 'Carcharodon carcharias', types: ['HUNTER', 'TIDE'], kind: 'Apex',
+    water: 'COAST', salt: 'SALT', m: 4.5, kg: 1100,
+    dex: 'It comes up from below so fast that it can leave the water with a seal in its jaws. It grows new teeth all its life.',
+    base: [100, 130, 84, 58, 74, 95], abil: ['apex-stare', 'sandpaper-skin', 'blood-frenzy'],
+    learn: 'quick-nip@1 fin-nip@1 tide-slap@7 startle@13 slingjaw@19 undertow@25 blood-scent@31 wave-ram@36 breach@42 death-roll@47 feeding-frenzy@54',
+    extra: 'lightless-lunge ramming-speed upstream-surge seabed-slam',
+    art: {
+      px: 100, back: '#58646e', side: '#748290', belly: '#f6f8f8', split: [0.35, -0.02], shine: 0.35,
+      top: S(0.014, 0.07, 0.115, 0.135, 0.1, 0.052, 0.028), bot: S(0.014, 0.075, 0.125, 0.14, 0.095, 0.045, 0.024), wid: S(0.02, 0.08, 0.11, 0.11, 0.075, 0.035, 0.018),
+      fins: [top(0.36, 0.5, [0.05, 0.155, 0.05], '#606c78', { sweep: 0.7 }), top(0.78, 0.83, [0.02, 0.03], '#606c78', { sweep: 0.8 }), bot(0.78, 0.83, [0.02, 0.03], '#8492a0', { sweep: 0.8 }), tail(0.44, [0.17, 0.13, 0.05, 0.05, 0.15, 0.2], '#606c78', { lift: 0.02 }), wing(0.26, 0.25, '#606c78'), { at: 'side', u: [0.6, 0.66], v: -0.8, h: [[0, 0.07], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#8492a0' }],
+      eye: { u: 0.1, v: 0.22, r: 0.016, iris: '#202428' }, mouth: { u: 0.13, v: -0.35, open: 25, teeth: 8, tooth: 0.028, in: '#b8505c', lip: '#e0a0a0' }, gill: { u: 0.2, n: 5, h: 0.5 }, swim: { amp: 0.035, waves: 0.7 },
+    },
+  },
+  {
+    id: 'great-hammerhead', no: 43, name: 'Great Hammerhead', sci: 'Sphyrna mokarran', types: ['HUNTER', 'VOLT'], kind: 'Metal Detector',
+    water: 'COAST', salt: 'SALT', m: 4.0, kg: 230,
+    dex: 'The wide head is packed with electric sensors. It sweeps the sand like a metal detector for hidden stingrays, then pins them down with it.',
+    base: [90, 117, 84, 76, 80, 80], abil: ['ampullae', 'sandpaper-skin'],
+    learn: 'quick-nip@1 static-nip@1 tide-slap@7 whisker-sweep@13 electrosense@19 slingjaw@25 taser-tail@31 hammer-pin@37 blood-scent@43 feeding-frenzy@50',
+    extra: 'shock-pulse seabed-slam wave-ram ramming-speed',
+    art: {
+      px: 100, yaw: 8, pitch: 6, back: '#6c6c5c', side: '#8c8c78', belly: '#f0eee4', split: [0.35, -0.2], shine: 0.35,
+      top: S(0.028, 0.045, 0.075, 0.095, 0.075, 0.042, 0.024), bot: S(0.022, 0.045, 0.075, 0.085, 0.062, 0.035, 0.02), wid: S(0.05, 0.06, 0.075, 0.08, 0.055, 0.03, 0.014),
+      fins: [top(0.32, 0.45, [0.06, 0.25, 0.06], '#74745f', { sweep: 0.6 }), top(0.74, 0.81, [0.04, 0.06, 0.02], '#74745f', { sweep: 0.8 }), bot(0.72, 0.8, [0.04, 0.06, 0.02], '#9c9c88', { sweep: 0.8 }), tail(0.42, [0.14, 0.11, 0.04, 0.05, 0.21, 0.29], '#74745f', { lift: 0.08 }), wing(0.23, 0.19, '#74745f'), { at: 'side', u: [0.56, 0.62], v: -0.8, h: [[0, 0.08], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#9c9c88' }],
+      extras: [{ k: 'hammer', u: 0.045, w: 0.19, len: 0.045, h: 0.022, col: '#7c7c68' }],
+      eye: { u: 0.05, v: 0.2, r: 0.016, iris: '#d8d098' }, mouth: { u: 0.12, v: -0.6, open: 10, teeth: 4, tooth: 0.014, in: '#a85860' }, gill: { u: 0.17, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.9 },
+    },
+  },
+  {
+    id: 'greenland-shark', no: 47, name: 'Greenland Shark', sci: 'Somniosus microcephalus', types: ['FROST', 'ABYSS'], kind: 'Centuries-Old',
+    water: 'POLAR', salt: 'SALT', m: 5.0, kg: 1000,
+    dex: 'The longest-lived animal with a backbone. Some alive today were probably born before the United States existed.',
+    base: [132, 101, 96, 66, 92, 22], abil: ['deep-calm', 'sandpaper-skin'],
+    learn: 'cold-snap@1 gloom-nip@1 numbing-cold@8 blank-stare@14 ice-fin@20 lightless-lunge@26 mucus-cocoon@32 antifreeze@38 floe-crash@44 phantom-drift@51',
+    extra: 'slingjaw seabed-slam marine-snow brinicle',
+    art: {
+      px: 98, back: '#54504c', side: '#6c6864', belly: '#8c8880', split: [0.4, -0.5], shine: 0.15,
+      top: S(0.045, 0.08, 0.1, 0.11, 0.09, 0.055, 0.034), bot: S(0.04, 0.08, 0.105, 0.11, 0.085, 0.05, 0.03), wid: S(0.05, 0.085, 0.1, 0.105, 0.075, 0.04, 0.018),
+      pats: [{ k: 'blotch', col: '#5c5854', scale: 12, cover: 0.45, seed: 2 }, { k: 'spots', col: '#98948c', n: 13, r: 0.14, seed: 6 }],
+      fins: [top(0.45, 0.54, [0.03, 0.06, 0.03], '#54504c', { sweep: 0.8 }), top(0.74, 0.81, [0.03, 0.05, 0.02], '#54504c', { sweep: 0.8 }), tail(0.34, [0.15, 0.08, 0.08, 0.15, 0.22], '#54504c', { lift: 0.04 }), wing(0.26, 0.13, '#54504c'), { at: 'side', u: [0.66, 0.72], v: -0.8, h: [[0, 0.07], [1, 0.03]], out: 0.5, lift: -0.5, fan: 0, col: '#5c5854' }],
+      eye: { u: 0.085, v: 0.25, r: 0.017, iris: '#b8e0dc', mood: 'sleepy' }, mouth: { u: 0.1, v: -0.55, open: 7, teeth: 4, tooth: 0.01, in: '#5c3c40' }, gill: { u: 0.2, n: 5, h: 0.25 }, swim: { amp: 0.03, waves: 0.8 },
+    },
+  },
+  {
+    id: 'whale-shark', no: 50, name: 'Whale Shark', sci: 'Rhincodon typus', types: ['TIDE', 'LUMEN'], kind: 'Star Giant', legend: true,
+    water: 'OCEAN', salt: 'SALT', m: 12, kg: 15000,
+    dex: 'The biggest fish alive, and it eats plankton. Its spots are as unique as a fingerprint; researchers match them with software made for mapping stars.',
+    base: [162, 86, 96, 98, 106, 36], abil: ['filter-feeder', 'deep-calm'],
+    learn: 'tide-slap@1 glimmer@1 riptide@8 bait-ball@15 photophore-flash@22 undertow@28 starfield@34 bubble-nest@40 rogue-wave@46 prism-beam@52 tidal-cannon@58',
+    extra: 'wave-ram seabed-slam dazzle-display downpour',
+    art: {
+      px: 100, pitch: 5, back: '#34587c', side: '#446c90', belly: '#f0f4f4', split: [0.3, -0.4], shine: 0.25, sq: 2.3,
+      top: S(0.045, 0.075, 0.095, 0.11, 0.09, 0.05, 0.026), bot: S(0.045, 0.075, 0.1, 0.11, 0.08, 0.04, 0.022), wid: S(0.11, 0.13, 0.125, 0.115, 0.08, 0.04, 0.018),
+      pats: [{ k: 'spots', col: '#dcecf4', n: 15, r: 0.25, v0: -0.4, seed: 3 }, { k: 'bars', col: '#7ca4c0', n: 13, from: 0.24, to: 0.95, w: 0.16, v0: -0.1 }],
+      fins: [top(0.45, 0.58, [0.05, 0.12, 0.04], '#34587c', { sweep: 0.75, spots: { col: '#dcecf4', n: 4, r: 0.2 } }), top(0.74, 0.79, [0.02, 0.04, 0.02], '#34587c', { sweep: 0.8 }), tail(0.48, [0.15, 0.12, 0.05, 0.05, 0.18, 0.25], '#34587c', { lift: 0.06, spots: { col: '#dcecf4', n: 6, r: 0.2 } }), wing(0.24, 0.24, '#34587c', { spots: { col: '#dcecf4', n: 4, r: 0.2 } }), { at: 'side', u: [0.62, 0.67], v: -0.8, h: [[0, 0.07], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#5880a0' }],
+      eye: { u: 0.055, v: -0.1, r: 0.012, iris: '#a0c8e0' }, mouth: { u: 0.045, v: -0.1, open: 26, in: '#5c3440', lip: '#a8c0cc' }, gill: { u: 0.16, n: 5, h: 0.55 }, swim: { amp: 0.035, waves: 0.7 },
+    },
+  },
+];

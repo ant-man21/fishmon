@@ -1,0 +1,62 @@
+// One fish on a team: its level, nature, moves and current state.
+import { FISH } from '../data/dex.ts';
+import { MOVES, type Status } from '../data/moves.ts';
+import type { Species } from '../data/species.ts';
+
+export interface Mon {
+  sp: string;
+  lv: number;
+  /** index into NATURES */
+  nat: number;
+  iv: number[];
+  moves: { id: string; pp: number }[];
+  abil: string;
+  item: string | null;
+  hp: number;
+  st: Status | null;
+  /** sleep turns left, or how many turns of bad poison so far */
+  stT: number;
+  xp: number;
+}
+
+export const DEX: Record<string, Species> = Object.fromEntries(FISH.map((f) => [f.id, f]));
+export const spec = (m: Mon): Species => DEX[m.sp];
+export const bst = (s: Species): number => s.base.reduce((a, b) => a + b, 0);
+
+/** name, raised stat, lowered stat (1 Attack .. 5 Speed) */
+export const NATURES: [string, number, number][] = [
+  ['Steady', 0, 0], ['Fierce', 1, 3], ['Reckless', 1, 2], ['Brutish', 1, 5], ['Snappy', 1, 4],
+  ['Stubborn', 2, 3], ['Heavy', 2, 5], ['Thick-skinned', 2, 1], ['Watchful', 3, 1], ['Dreamy', 3, 5],
+  ['Wild', 3, 2], ['Calm', 4, 1], ['Patient', 4, 3], ['Sleepy', 4, 5], ['Jumpy', 5, 1],
+  ['Darting', 5, 3], ['Skittish', 5, 2], ['Restless', 5, 4],
+];
+
+export type Stats = [number, number, number, number, number, number];
+export function stats(m: Mon): Stats {
+  const s = spec(m), [, up, down] = NATURES[m.nat];
+  return s.base.map((b, i) => {
+    const v = Math.floor(((2 * b + m.iv[i] + 21) * m.lv) / 100);
+    if (i === 0) return v + m.lv + 10;
+    return Math.floor((v + 5) * (up === down ? 1 : i === up ? 1.1 : i === down ? 0.9 : 1));
+  }) as Stats;
+}
+export const maxHp = (m: Mon): number => stats(m)[0];
+export const xpFor = (lv: number): number => lv ** 3;
+
+/** [level, move id] pairs, in order */
+export function learnset(s: Species): [number, string][] {
+  return s.learn.trim().split(/\s+/).map((x) => { const [id, lv] = x.split('@'); return [+lv, id]; });
+}
+export const extraMoves = (s: Species): string[] => (s.extra ? s.extra.trim().split(/\s+/) : []);
+
+export function makeMon(sp: string, lv: number, o: Partial<Mon> = {}): Mon {
+  const s = DEX[sp];
+  const known = learnset(s).filter(([l]) => l <= lv).map(([, id]) => id).slice(-4);
+  const m: Mon = { sp, lv, nat: 0, iv: [15, 15, 15, 15, 15, 15], moves: known.map((id) => ({ id, pp: MOVES[id].pp })), abil: s.abil[0], item: null, hp: 1, st: null, stT: 0, xp: xpFor(lv), ...o };
+  m.hp = o.hp ?? maxHp(m);
+  return m;
+}
+export function restore(m: Mon): void {
+  m.hp = maxHp(m); m.st = null; m.stT = 0;
+  for (const v of m.moves) v.pp = MOVES[v.id].pp;
+}
