@@ -125,7 +125,8 @@ export class WorldScene implements Scene {
     const you = () => {
       g.globalAlpha = 0.28; for (let j = -2; j <= 2; j++) px('#101c38', X - [4, 6, 7, 6, 4][j + 2], Y - 1 + j, [4, 6, 7, 6, 4][j + 2] * 2); g.globalAlpha = 1;
       g.drawImage(c, X - FEET[0], Y - FEET[1]);
-      for (const [a, b] of this.left > 0 ? [this.from, [me.x, me.y]] : [[me.x, me.y]]) if (tile(a, b) === '"' && b * TILE + 9 > Y - 9) { const q = thing('"', 0, time); g.drawImage(q, 0, 10, 16, 8, a * TILE, b * TILE + 9, 16, 8); } // tall grass hides your feet
+      const [gx, gy] = this.left > 0.5 ? this.from : [me.x, me.y];
+      if (tile(gx, gy) === '"') { const q = thing('"', 0, time), k = this.walking ? Math.floor(t * 9) % 2 : 0; g.drawImage(q, 0, 10, 16, 8, X - 8, Y - 6 + k, 16, 8); } // tall grass hides your feet
     };
     let drawn = false;
     for (const q of ITEMS) {
