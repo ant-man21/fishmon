@@ -59,7 +59,7 @@ export const lake: Area = {
     { id: 'timber', at: { x: 28, y: 14, dir: 'down' }, zone: [25, 0, 43, 23] },
   ],
   people: [{ x: 6, y: 28, dir: 'right' }, { x: 24, y: 30, dir: 'right' }, { x: 32, y: 14, dir: 'down' }],
-  rival: { x: 27, y: 38, dir: 'down', look: 12 },
+  rival: { x: 28, y: 39, dir: 'left', look: 12, aside: { x: 27, y: 38, dir: 'down' } },
   exits: [{ to: 'creek', dir: 'left', box: [0, 12, 0, 13] }, { to: 'pier', dir: 'down', box: [36, 45, 37, 45] }],
   gate: { box: [29, 39, 32, 40], shut: ['WoWW', 'WWWo'], open: ['ss~s', '~sss'], say: 'The water runs high and fast. No way across.', done: 'The water drops, and stepping stones come up!' },
   finds: { minnow: [[25, 14], [6, 25]], worm: [[9, 36], [16, 14], [26, 36]], cricket: [[14, 37], [31, 8], [8, 42]] },

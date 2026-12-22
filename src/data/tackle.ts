@@ -29,13 +29,11 @@ export interface Spot {
   day: number;
   /** new tackle for beating them: the shop sells it from then on (a dive mask is given) */
   gift: string[];
-  /** open from the start, because anyone can walk there */
-  walk?: true;
 }
 /** In the order they open. */
 export const SPOTS: Spot[] = [
   { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', style: 'ambusher', team: 'largemouth-bass black-crappie northern-pike', rod: 2, up: 1, day: -1, gift: ['jerk', 'fluke'] },
-  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', style: 'trapper', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 4, day: 3, gift: ['minnow', 'swim'], walk: true },
+  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', style: 'trapper', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 4, day: 3, gift: ['minnow', 'swim'] },
   { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', style: 'showoff', team: 'smallmouth-bass white-bass walleye largemouth-bass muskellunge', rod: 2, up: 3, day: 1, gift: ['crank', 'topwater'] },
   { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', style: 'trickster', team: 'bluefish oyster-toadfish summer-flounder red-drum striped-bass', rod: 3, up: 7, day: 3, gift: ['shrimp', 'squid'] },
   { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', style: 'rain', team: 'rainbow-trout arctic-grayling cutthroat-trout brown-trout chinook-salmon', rod: 3, up: 10, day: 4, gift: ['fly', 'jig'] },

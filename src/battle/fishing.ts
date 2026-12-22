@@ -241,7 +241,8 @@ export class Fight {
 
 // ---- rivals ----
 export const order = (spot: string): number => SPOTS.findIndex((s) => s.id === spot);
-export const isOpen = (a: Angler, spot: string): boolean => { const i = order(spot); return i === 0 || !!SPOTS[i].walk || !!a.beat[SPOTS[i - 1].id]; };
+/** The first water is open; every rival keeps the next one shut. Whoever has beaten a later rival has been here before. */
+export const isOpen = (a: Angler, spot: string): boolean => { const i = order(spot); return i === 0 || SPOTS.slice(i - 1).some((s) => !!a.beat[s.id]); };
 /** The rival's own team, lead first and ace last. Beaten rivals come back with higher levels. */
 export function rivalTeam(a: Angler, spot: string): { team: Mon[]; level: number; style: string } {
   const s = SPOT_BY[spot], i = order(spot), won = a.beat[spot] ?? 0, rng = new Rng(977 + i * 7919 + won * 104729), ids = list(s.team);

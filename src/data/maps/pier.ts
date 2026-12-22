@@ -56,7 +56,7 @@ export const pier: Area = {
     { id: 'jetty', at: { x: 33, y: 32, dir: 'down' }, zone: [30, 14, 39, 43] },
   ],
   people: [{ x: 14, y: 37, dir: 'left' }, { x: 10, y: 23, dir: 'down' }, { x: 33, y: 26, dir: 'right' }],
-  rival: { x: 35, y: 13, dir: 'down', look: 13 },
+  rival: { x: 37, y: 14, dir: 'left', look: 13 },
   exits: [{ to: 'lake', dir: 'up', box: [6, 0, 7, 0] }],
   end: { box: [37, 13, 37, 15], say: 'The road to Mountain Stream is still being built.' },
   finds: { minnow: [[13, 22], [24, 22]], crab: [[26, 20], [32, 24]], shrimp: [[7, 21], [22, 22]], squid: [[22, 38], [14, 38]] },

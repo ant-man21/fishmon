@@ -206,6 +206,13 @@ function barrier(): Pix { // boards across the road
   for (const y of [5, 11]) { p.rect(1, y, 16, 4, at(P.wall, 0)); for (let x = 0; x < 16; x++) for (let j = 0; j < 4; j++) if ((x + j + (y === 11 ? 4 : 0)) % 8 < 4) p.dot(1 + x, y + j, at(P.red, j === 3 ? 2 : 1)); }
   return outline(p);
 }
+function gate(): Pix { // a piece of the farm gate: bars and a brace between two white posts
+  const p = new Pix(18, 20);
+  for (const y of [6, 10, 14]) { p.rect(2, y, 14, 2, at(P.wood, 0)); p.rect(2, y + 1, 14, 1, at(P.wood, 1)); }
+  for (let i = 0; i < 12; i++) { p.dot(3 + i, 15 - Math.round(i * 0.75), at(P.wood, 1)); p.dot(3 + i, 16 - Math.round(i * 0.75), at(P.wood, 2)); }
+  for (const x of [1, 14]) { p.rect(x, 3, 3, 15, at(P.wall, 1)); p.rect(x, 3, 1, 15, at(P.wall, 0)); p.rect(x + 2, 3, 1, 15, at(P.wall, 2)); p.dot(x + 1, 2, at(P.wall, 0)); }
+  return outline(p);
+}
 /** A rowing boat pulled up on the sand. */
 function boat(): Pix {
   const p = new Pix(50, 36), oval = (cx: number, cy: number, rx: number, ry: number, c: (u: number, v: number) => number) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const u = x / (rx + 0.4), v = y / (ry + 0.4); if (Math.abs(u) ** 2.6 + v * v <= 1) p.dot(cx + x, cy + y, c(u, v)); } };
@@ -216,7 +223,7 @@ function boat(): Pix {
   for (let i = 0; i < 34; i++) { const y = 13 + Math.round(i * 0.2); p.dot(9 + i, y, INKY); p.dot(9 + i, y + 1, at(P.wall, 1)); p.dot(9 + i, y + 2, at(P.wall, 2)); p.dot(9 + i, y + 3, INKY); } p.rect(39, 18, 7, 5, INKY); p.rect(40, 19, 6, 3, at(P.wall, 1)); // an oar
   return outline(p);
 }
-const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, O: rock, l: lily, r: reeds, n: () => snag(0), m: () => snag(1), L: log, p: () => post(0), i: (v) => post(1 + v), g: weed, X: barrier, U: boat };
+const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, O: rock, l: lily, r: reeds, n: () => snag(0), m: () => snag(1), L: log, p: () => post(0), i: (v) => post(1 + v), g: weed, X: barrier, G: gate, U: boat };
 for (const k of Object.keys(HOUSES)) MAKE[k] = (v) => house(k, v === 1);
 /** How many tiles a thing covers, where it is not one. */
 export const SPAN: Record<string, [number, number]> = { T: [2, 2], L: [3, 1], U: [3, 2], ...Object.fromEntries(Object.keys(HOUSES).map((k) => [k, [6, 5]])) };
@@ -295,7 +302,7 @@ function* paint(b: Board): Generator<void, Raw> {
   const banks = b.rows.map((_, y) => Array.from({ length: cols }, (_c, x) => (wet(x, y) && !all(x, y) ? bank(x, y) : 0)));
   const water = mask(wet, 8, 5); yield;
   const low = mask(all, 7, 5); yield;
-  const way = mask((x, y) => '#B'.includes(tl(x, y)) || (tl(x, y) === 'S' && tl(x - 1, y) === '#'), 6, 5); yield;
+  const way = mask((x, y) => '#BG'.includes(tl(x, y)) || (tl(x, y) === 'S' && tl(x - 1, y) === '#'), 6, 5); yield;
   const soil = mask((x, y) => tl(x, y) === 'c', 5, 4); yield;
   const light = mask((x, y) => '*+'.includes(tl(x, y)), 6, 5); yield; // brighter where flowers grow
   const sand = mask((x, y) => ',U'.includes(tl(x, y)) || ('dk'.includes(tl(x, y)) && [-1, 1, -3, 3].some((i) => tl(x + i, y) === ',')) || ('=X'.includes(tl(x, y)) && ',dk'.includes(tl(x, y + 1))) || banks[y]?.[x] === 1, 7, 5); yield;
@@ -305,7 +312,7 @@ function* paint(b: Board): Generator<void, Raw> {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const k = tl(x, y), X = x * 16, Y = y * 16;
     if (k === 'T' && x % 2 === 0 && y % 2 === 0) dark(X + 18, Y + 28, 15, 5);
-    if (k === 'b' || k === 'O') dark(X + 9, Y + 13, 8, 3); if (k === 'S' || k === 'X') dark(X + 9, Y + 15, 6, 2); if (k === 'U' && tl(x - 1, y) !== 'U' && tl(x, y - 1) !== 'U') dark(X + 26, Y + 27, 23, 5);
+    if (k === 'b' || k === 'O') dark(X + 9, Y + 13, 8, 3); if ('SXG'.includes(k)) dark(X + 9, Y + 15, 6, 2); if (k === 'U' && tl(x - 1, y) !== 'U' && tl(x, y - 1) !== 'U') dark(X + 26, Y + 27, 23, 5);
     if (k === 'F') for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) shade[edge(X + i, Y + 14 + j)] = 1;
     if (HOUSES[k]) for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { shade[edge(X + i + 3, Y + j + 3)] = 1; }
     if ('wk'.includes(k) && !wet(x + 1, y)) for (let j = 0; j < 16; j++) for (let i = 0; i < 3; i++) shade[edge(X + 16 + i, Y + j + 2)] = 1;

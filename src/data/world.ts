@@ -6,7 +6,7 @@
 //              ,  sand         :  shingle        =  paved square   w  stone dam
 //              k  breakwater   d  planks         S  sign           F  fence
 //              T  a tree, two by two             b  bush           O  boulder
-//              c  corn         X  road block     U  rowing boat, three by two
+//              c  corn         G  farm gate      X  road block     U  rowing boat, three by two
 //   houses     H  the farm     C  a cabin        h j  in town      M  tackle shop, all six by five
 //   water      ~  water        W  white water    o  boulder        g  weeds under the surface
 //              l  lily pads    r  reeds          n m  drowned trees L  log, three long
@@ -35,8 +35,8 @@ export interface Area {
   places: { id: string; at: Walk; zone: Box }[];
   /** Where today's three anglers stand (battle/anglers.ts), looking at the water, each at another place. */
   people: [Walk, Walk, Walk];
-  /** The rival waits by the way out. `look` is an outfit in gfx/walker.ts. */
-  rival: Walk & { look: number };
+  /** The rival stands in the way out, and goes `aside` once beaten. `look` is an outfit in gfx/walker.ts. */
+  rival: Walk & { look: number; aside?: Walk };
   /** Ways out at the edge. You leave when you step on one of the tiles looking `dir`. */
   exits: { to: string; dir: Dir; box: Box }[];
   /** What blocks the way until the rival is beaten: the `x` tiles, row by row, before and after. */
@@ -74,9 +74,11 @@ const on = (b: Board, x: number, y: number): boolean => x >= 0 && y >= 0 && x < 
 export const wet = (b: Board, x: number, y: number): boolean => on(b, x, y) && '~olrWgnmLpi'.includes(tile(b, x, y));
 /** Water, also where something lies over it. */
 export const under = (b: Board, x: number, y: number): boolean => '~olrWgnmLpiDBs'.includes(tile(b, x, y));
+/** Where the rival stands now. */
+export const rivalAt = (b: Board): Walk => (b.open && b.area.rival.aside) || b.area.rival;
 /** Somebody stands here: an angler by number, or -1 for the rival. */
 export function who(b: Board, x: number, y: number): number | null {
-  const { people, rival } = b.area, n = people.findIndex((p) => p.x === x && p.y === y);
+  const { people } = b.area, rival = rivalAt(b), n = people.findIndex((p) => p.x === x && p.y === y);
   return n >= 0 ? n : rival.x === x && rival.y === y ? -1 : null;
 }
 /** Can you stand on this tile? */

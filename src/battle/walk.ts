@@ -6,7 +6,7 @@ import { isOpen, type Angler } from './fishing.ts';
 const DIRS: Dir[] = ['down', 'up', 'left', 'right'], BACK: Record<Dir, Dir> = { down: 'up', up: 'down', left: 'right', right: 'left' };
 type P = { x: number; y: number };
 /** An area the way this player finds it: beating the rival opens the way on. */
-export const boardOf = (a: Angler, id: string): Board => board(id, !!a.beat[id]);
+export function boardOf(a: Angler, id: string): Board { const next = AREAS[AREAS.indexOf(AREA[id]) + 1]; return board(id, !next || isOpen(a, next.id)); }
 /** Somebody right in front of you: an angler by number, or -1 for the rival. */
 export const meets = (b: Board, p: Walk): number | null => who(b, p.x + STEP[p.dir][0], p.y + STEP[p.dir][1]);
 

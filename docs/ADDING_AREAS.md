@@ -5,7 +5,7 @@ Every water can have an area you walk around in. The first four are in `src/data
 1. **Draw it** in a new file, `src/data/maps/<spot>.ts`, as rows of letters. One letter is a tile of 16 pixels; the list of letters is at the top of `src/data/world.ts`. 36 to 44 tiles each way works well: a phone shows about 16 by 35 upright, 26 by 12 sideways. Trees are two by two and start on even numbers. Compose it: one shape for the water, a clear corner for every place, rows of trees as the frame. No scatter.
 2. **Fill in the rest** of the `Area`:
    - `places`: one for each place in `src/data/places.ts`, in the same order, with the tile you stand on to fish it (`at`) and its ground (`zone`).
-   - `people`: three tiles by the water, each at another place. `rival`: beside the way out, with an outfit from `src/gfx/walker.ts`.
+   - `people`: three tiles by the water, each at another place. `rival`: in the way out, right in front of the gate, with an outfit from `src/gfx/walker.ts`; `aside` is where they step once beaten, off the path.
    - `exits`: the tiles at the edge that lead to the areas before and after it. Give the area before it an exit back, and take away its `end`.
    - `gate`: what bars the way on until the rival is beaten. Put `x` tiles where it is, and say what is there `shut` and `open`.
    - `finds`: tiles for every bait that can be gathered there (`GATHER` in `src/data/tackle.ts`).

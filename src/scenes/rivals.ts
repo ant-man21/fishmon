@@ -77,7 +77,7 @@ function after(b: BattleSave, o: Outcome): void {
   rest(o.team);
   a.team = o.team as Caught[];
   let won: ReturnType<typeof winRival> | null = null;
-  if (o.won && b.stake) collect(a, spot, b.stake); else if (o.won) { won = winRival(a, spot); if (a.beat[spot] === 1) came.opened = spot; }
+  if (o.won && b.stake) collect(a, spot, b.stake); else if (o.won) { won = winRival(a, spot); if (won.next) came.opened = spot; }
   saveAngler(a);
   settle(a, () => go(b.stake ? new DuelDoneScene(SPOT_BY[spot], b.stake, o.won) : new RivalDoneScene(SPOT_BY[spot], won)));
 }
@@ -144,7 +144,7 @@ class RivalDoneScene implements Scene {
     if (won?.next) { panel({ x: r.x, y, w: r.w, h: 48 }, '#48a068'); const pic = spotThumb(won.next.id, 58, 40); if (pic) g.drawImage(pic, r.x + 4, y + 4); label('New spot open!', r.x + 68, y + 8, '#2c7c58'); label(won.next.name, r.x + 68, y + 20, INK); tiny(won.next.about, r.x + 68, y + 32, DIM); y += 53; }
     y = row(a, r, y, this.t);
     const bh = Math.min(28, (r.y + r.h - y) / 2 - 3);
-    if (won?.next && came.direct) { if (button('next', { x: r.x, y, w: r.w, h: bh }, 'See the way open!', { col: '#d8703c' })) go(waterside()); } // back on the map
+    if (won?.next && came.direct && AREA[s.id]?.gate) { if (button('next', { x: r.x, y, w: r.w, h: bh }, 'See the way open!', { col: '#d8703c' })) go(waterside()); } // back on the map
     else if (won?.next) { if (button('next', { x: r.x, y, w: r.w, h: bh }, `Go to ${won.next.name}`, { col: '#d8703c' })) { a.spot = won.next.id; saveAngler(a); came.walking = false; go(new WaterScene()); } }
     else if (button('again', { x: r.x, y, w: r.w, h: bh }, won ? 'Battle again' : 'Who else is here?', { col: '#d8703c' })) go(won ? new FoeScene(s, -1) : new FoesScene(s));
     if (button('fish', { x: r.x, y: y + bh + 4, w: r.w, h: bh }, came.direct ? 'Back to the map' : 'Back to the water', { col: '#3c88c8' }) || back) go(waterside());

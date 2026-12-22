@@ -54,7 +54,7 @@ export const creek: Area = {
     { id: 'roots', at: { x: 15, y: 31, dir: 'right' }, zone: [0, 25, 35, 41] },
   ],
   people: [{ x: 15, y: 21, dir: 'right' }, { x: 17, y: 8, dir: 'right' }, { x: 15, y: 34, dir: 'right' }],
-  rival: { x: 14, y: 17, dir: 'down', look: 11 },
+  rival: { x: 16, y: 18, dir: 'left', look: 11, aside: { x: 14, y: 17, dir: 'down' } },
   exits: [{ to: 'pond', dir: 'left', box: [0, 18, 0, 19] }, { to: 'lake', dir: 'right', box: [35, 18, 35, 19] }],
   gate: { box: [18, 18, 25, 19], shut: ['p~~~p~~p', '~~p~~~~~'], open: ['BBBBBBBB', 'BBBBBBBB'], say: 'The flood took the middle of the bridge.', done: 'The bridge is whole again!' },
   finds: { minnow: [[18, 11], [16, 24]], worm: [[15, 25], [10, 30], [9, 24]], cricket: [[6, 11], [5, 28]] },

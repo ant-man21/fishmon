@@ -4,7 +4,7 @@ import { beatRival, isOpen, newAngler, type Angler } from '../src/battle/fishing
 import { arrive, boardOf, enter, leads, meets, route, shore } from '../src/battle/walk.ts';
 import { PLACES } from '../src/data/places.ts';
 import { GATHER, SPOTS, SPOT_BY } from '../src/data/tackle.ts';
-import { AREA, AREAS, STEP, board, free, inside, placeAt, shopDoor, tile, under, wet, who, type Board, type Dir } from '../src/data/world.ts';
+import { AREA, AREAS, STEP, board, free, inside, placeAt, rivalAt, shopDoor, tile, under, wet, who, type Board, type Dir } from '../src/data/world.ts';
 import { SPAN } from '../src/gfx/land.ts';
 
 type P = { x: number; y: number };
@@ -14,7 +14,7 @@ const both = AREAS.flatMap((a) => (a.gate ? [false, true] : [true]).map((o) => b
 
 test('every area is one square map with whole trees, houses and logs', () => {
   for (const b of both) {
-    const ok = '.",*+#:=wkdSFTbOcXUHChjM~Wolrg' + 'nmLpiDBs';
+    const ok = '.",*+#:=wkdSFTbOcXGUHChjM~Wolrg' + 'nmLpiDBs';
     b.rows.forEach((r, y) => { assert.equal(r.length, b.cols, `${name(b)} row ${y}`); for (const k of r) assert.ok(ok.includes(k), `${name(b)} row ${y}: ${k}`); });
     for (let y = 0; y < b.rows.length; y++) for (let x = 0; x < b.cols; x++) {
       const k = b.rows[y][x], [w, h] = SPAN[k] ?? [1, 1];
@@ -45,18 +45,19 @@ test('you can walk to every place, everybody and every exit, and fish where the 
       assert.ok(Object.values(STEP).some(([i, j]) => free(b, p.x + i, p.y + j) && reach(b, start, { x: p.x + i, y: p.y + j })), `angler ${n} in ${name(b)}`);
       assert.equal(who(b, p.x, p.y), n);
     });
-    const r = area.rival, front = { x: r.x + STEP[r.dir][0], y: r.y + STEP[r.dir][1] };
-    assert.ok(reach(b, start, front), `the rival in ${name(b)}`); assert.equal(meets(b, { ...front, dir: 'up' }), -1);
+    const r = rivalAt(b), front = { x: r.x + STEP[r.dir][0], y: r.y + STEP[r.dir][1] }, back = { down: 'up', up: 'down', left: 'right', right: 'left' } as const;
+    assert.ok(reach(b, start, front), `the rival in ${name(b)}`); assert.equal(meets(b, { ...front, dir: back[r.dir] }), -1); assert.equal(tile(b, r.x, r.y) !== '.', !b.open || !area.gate, `the rival stands in the way in ${name(b)}`);
     for (const e of area.exits) assert.equal(reach(b, start, { x: e.box[0], y: e.box[1] }), b.open || e.to !== AREAS[AREAS.indexOf(area) + 1]?.id, `${name(b)} to ${e.to}`);
   }
   assert.equal(new Set(AREAS.flatMap((a) => a.people.map((p) => `${a.id}${p.x},${p.y}`))).size, AREAS.length * 3);
 });
 test('the anglers stand at different places', () => { for (const a of AREAS) assert.equal(new Set(a.people.map((p) => placeAt(board(a.id, true), p.x, p.y))).size, 3, a.id); });
-test('the river bars the way on until the rival is beaten', () => {
+test('every rival keeps the next area shut until they are beaten', () => {
+  for (const a of AREAS.slice(0, -1)) assert.ok(a.gate && a.rival.aside, a.id);
   const a = newAngler();
   for (let i = 0; i < AREAS.length - 1; i++) {
     const { id } = AREAS[i], next = AREAS[i + 1].id, out = AREA[id].exits.find((e) => e.to === next)!, can = () => { const b = boardOf(a, id); return reach(b, b.area.start, { x: out.box[0], y: out.box[1] }); };
-    assert.equal(can(), isOpen(a, next), id); beatRival(a, id); assert.ok(can() && isOpen(a, next), id);
+    assert.ok(!can() && !isOpen(a, next), id); beatRival(a, id); assert.ok(can() && isOpen(a, next), id);
   }
 });
 test('leaving an area brings you to the matching edge of the next, and straight back', () => {

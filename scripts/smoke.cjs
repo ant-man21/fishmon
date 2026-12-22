@@ -163,7 +163,7 @@ async function fishing(br, name, size) {
   await p.waitForTimeout(700); await shot(`${name}-caught`); await tap('keep'); await wait('cast');
   const a = await saved(p), rec = await p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.records.v1')));
   ok(`${name}: a fish bites, fights, is landed and kept`, caught && a.team.length === 1 && rec[a.team[0].sp].caught >= 1 && !t.errors.length, `${casts} casts ${t.errors.slice(0, 3).join(' | ')}`);
-  await resave(p, 'return { team: x }', ready(READY, { m: 0.5, kg: 2, at: 'pond' }));
+  await resave(p, 'return { team: x, beat: { pond: 1 } }', ready(READY, { m: 0.5, kg: 2, at: 'pond' }));
   await tap('menu-Go fishing'); await tap('spot-creek'); await tap('rival'); await wait('duel-0'); await tap('rival'); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60);
   await fight(t); await rate(p, 1);
   const learned = await learn(t, 'next');
@@ -271,18 +271,22 @@ async function waters(br, name, size) {
   await t.cx.close();
 }
 
-/** The map: run to a place and fish it, on to the next area, beat the rival at the broken bridge, watch it being mended, and walk across. */
+/** The map: run to a place and fish it, then beat the rivals who stand in the way at the farm gate and at the broken bridge, watch the way open, and go on. */
 async function overworld(br, name, size) {
   const t = await open(br, size), { p, tap, wait, shot } = t, me = () => p.evaluate(() => { const s = window.fishmon.scene(); return { area: s.area, spot: s.spot, x: s.me?.x, y: s.me?.y }; }), still = () => p.waitForFunction(() => window.fishmon.scene().walking === false), into = (id) => p.waitForFunction((x) => window.fishmon.scene().area === x && !window.fishmon.busy(), id, { timeout: 8000 });
   await tap('menu-Go fishing'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await wait('cast'); // so that there is a save
   await resave(p, 'return { team: x, clock: 600 }', ready([['northern-pike', 60], ['largemouth-bass', 60], ['channel-catfish', 60]]));
   await tap('menu-Go fishing'); await tap('map'); await tap('go-pads'); await still(); const pads = await me(); await shot(`${name}-pads`); await tap('fish'); await wait('cast'); const a = await saved(p); await tap('back'); await wait('fish'); const home = await me();
   ok(`${name}: a button runs to a place, and that is where you fish`, pads.spot === 'pads' && a.place.pond === 'pads' && home.x === pads.x && home.y === pads.y && !t.errors.length, t.errors.slice(0, 3).join(' | '));
-  await tap('next'); await into('creek'); await wait('next'); await shot(`${name}-creek`); await tap('next'); await still(); await wait('fish'); const shut = await me(); await shot(`${name}-rival`);
-  await tap('fish'); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); await rate(p, 1); await learn(t, 'next'); await tap('next'); await p.waitForFunction(() => window.fishmon.scene().gate > 2.6); await shot(`${name}-mending`); await wait('next', 12000); await shot(`${name}-mended`);
+  const shut = [];
+  for (const id of ['pond', 'creek']) { // the button for the next area runs you up to the rival instead
+    await tap('next'); await still(); await wait('fish'); shut.push((await me()).area); await shot(`${name}-${id}-rival`);
+    await tap('fish'); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); await rate(p, 1); await learn(t, 'next'); await tap('next'); await p.waitForFunction((x) => window.fishmon.scene().gate > x, id === 'pond' ? 1.55 : 2.6); await shot(`${name}-${id}-opening`); await wait('next', 12000); await shot(`${name}-${id}-open`);
+    if (id === 'pond') { await tap('next'); await into('creek'); await wait('next'); }
+  }
   for (let i = 0; i < 7 && (await me()).area === 'creek'; i++) { await p.touchscreen.tap(size[0] * 0.96, size[1] * 0.5); await p.waitForTimeout(150); await p.waitForFunction(() => !window.fishmon.scene().walking); }
   await into('lake'); await wait('prev'); await shot(`${name}-lake`); const lake = await saved(p);
-  ok(`${name}: the river bars the way until the rival is beaten, then you walk on to the next water`, shut.area === 'creek' && lake.beat.creek === 1 && lake.walk.area === 'lake' && !t.errors.length, t.errors.slice(0, 3).join(' | '));
+  ok(`${name}: every rival bars the way until they are beaten, then you walk on to the next water`, shut.join() === 'pond,creek' && lake.beat.pond === 1 && lake.beat.creek === 1 && lake.walk.area === 'lake' && !t.errors.length, t.errors.slice(0, 3).join(' | '));
   await t.cx.close();
 }
 

@@ -9,7 +9,7 @@ import { clockText, sizeOf, timeAt, type Angler } from '../battle/fishing.ts';
 import { sfx } from '../audio.ts';
 import { COVER, PLACES } from '../data/places.ts';
 import { SPOT_BY, TIME_INFO, type Time } from '../data/tackle.ts';
-import { AREAS, STEP, TILE, board, free, inside, placeAt, shopDoor, tile, under, type Board, type Dir, type Walk } from '../data/world.ts';
+import { AREAS, STEP, TILE, board, free, inside, placeAt, rivalAt, shopDoor, tile, under, type Board, type Dir, type Walk } from '../data/world.ts';
 import { HOUSES } from '../gfx/houses.ts';
 import { LIGHT, SPAN, land, ripple, thing, work, type Land } from '../gfx/land.ts';
 import { hash } from '../gfx/pix.ts';
@@ -44,7 +44,7 @@ export function stageOf(b: Board): Stage {
     for (let x = 0; x < b.cols; x++) {
       const k = tile(b, x, y), [w, h] = SPAN[k] ?? [1, 1], first = k === 'T' ? !(x % 2) && !(y % 2) : w === 1 ? true : (x === 0 || tile(b, x - 1, y) !== k) && (y === 0 || tile(b, x, y - 1) !== k);
       if (k === 'W') s.rapids.push([x, y, flow.find((f) => inside(x, y, f.box))?.kind === 'east']);
-      if (!first || !(SPAN[k] || 'b"*+cSFolrOnmpigX'.includes(k))) continue;
+      if (!first || !(SPAN[k] || 'b"*+cSFolrOnmpigXG'.includes(k))) continue;
       s.items.push({ kind: k, x, y, v: k === 'F' ? (tile(b, x - 1, y) !== 'F' ? 1 : tile(b, x + 1, y) !== 'F' ? 2 : 0) : k === 'l' ? (x + y) % 2 : k === 'g' ? [0, 2, 1, 3, 2, 0, 3][(x * 2 + y * 3) % 7] * 2 : 0, foot: 'lo"*+gL'.includes(k) ? y * TILE - 1 : (y + h) * TILE - 2 });
       if (HOUSES[k]) for (const i of k === 'M' ? [24, 74] : [21, 75]) s.lamps.push([x * TILE + i, y * TILE + 60, 0.6]); if (k === 'i') s.lamps.push([x * TILE + 8, y * TILE - 8, 0.55]);
     }
@@ -95,7 +95,7 @@ export class WorldScene implements Scene {
     const a = this.a, me = arrive(a, from), id = me.area!;
     this.fresh = !a.walk; this.me = me; this.b = boardOf(a, id); this.place = placeAt(this.b, me.x, me.y);
     const { people, rival, finds, gate } = this.b.area;
-    this.folk = [...duels(a, id).map((d) => ({ n: d.n, at: people[d.n], look: d.look, done: d.done, d })), { n: -1, at: rival, look: rival.look, done: !!a.beat[id], d: null }];
+    this.folk = [...duels(a, id).map((d) => ({ n: d.n, at: people[d.n], look: d.look, done: d.done, d })), { n: -1, at: rivalAt(this.b), look: rival.look, done: !!a.beat[id], d: null }];
     const turn = Math.floor(a.clock / 240), f = toGather({ ...a, spot: id }), bait = f ? f.ids[turn % f.ids.length] : '', l = f && !f.done && finds[bait]; if (l) { const [x, y] = l[turn % l.length]; if (x !== me.x || y !== me.y) this.find = { id: bait, x, y }; }
     if (came.opened === id && gate) { this.gate = 0; this.placeT = 9; } came.opened = '';
   }
@@ -121,7 +121,7 @@ export class WorldScene implements Scene {
   /** Something bars this tile: say what, and how to get past it. */
   private bars(x: number, y: number): boolean {
     const { gate, end } = this.b.area;
-    if (gate && !this.b.open && inside(x, y, gate.box)) this.tell(`${gate.say} Beat ${SPOT_BY[this.area].rival} to get across!`); else if (end && tile(this.b, x, y) === 'X') this.tell(end.say); else if (tile(this.b, x, y) === 'S') { const p = PLACES[this.area].find((q) => q.id === placeAt(this.b, x, y))!; this.tell(`${p.name}: ${p.about[0].toLowerCase()}${p.about.slice(1)}.`); } else return false; // or a sign to read
+    if (gate && !this.b.open && inside(x, y, gate.box)) this.tell(`${gate.say} Beat ${SPOT_BY[this.area].rival} to go on!`); else if (end && tile(this.b, x, y) === 'X') this.tell(`${end.say} ${this.a.beat[this.area] ? 'All waters takes you there.' : `Beat ${SPOT_BY[this.area].rival}, and All waters takes you there.`}`); else if (tile(this.b, x, y) === 'S') { const p = PLACES[this.area].find((q) => q.id === placeAt(this.b, x, y))!; this.tell(`${p.name}: ${p.about[0].toLowerCase()}${p.about.slice(1)}.`); } else return false; // or a sign to read
     return true;
   }
   /** Take a step, or only turn when something is in the way. */
@@ -165,7 +165,7 @@ export class WorldScene implements Scene {
   frame(dt: number): void {
     this.t += dt; this.placeT += dt; this.up += dt; this.noteT += dt; if (this.goal) this.goal.t += dt;
     const v = view, { me, a, b } = this, time = timeAt(a.clock), W = b.cols * TILE, H = b.rows.length * TILE, { gate } = b.area, k = this.gate;
-    const pan = k < 0 ? 0 : k < 0.6 ? 0 : k < 1.3 ? (k - 0.6) / 0.7 : k < 5 ? 1 : Math.max(0, 1 - (k - 5) / 0.7), e = pan * pan * (3 - 2 * pan), look = (p: number, q: number) => (gate ? p + (q - p) * e : p);
+    const end = this.shown, pan = k < 0.75 ? 0 : k < 1.4 ? (k - 0.75) / 0.65 : k < end ? 1 : Math.max(0, 1 - (k - end) / 0.7), e = pan * pan * (3 - 2 * pan), look = (p: number, q: number) => (gate ? p + (q - p) * e : p);
     const cam = () => { const x = look(this.px, ((gate?.box[0] ?? 0) + (gate?.box[2] ?? 0) + 1) * 8), y = look(this.py - 8, ((gate?.box[1] ?? 0) + (gate?.box[3] ?? 0) + 1) * 8); return [v.w >= W ? (W - v.w) >> 1 : Math.round(Math.max(0, Math.min(W - v.w, x - (v.w >> 1)))), v.h >= H ? (H - v.h) >> 1 : Math.round(Math.max(0, Math.min(H - v.h, y - (v.h >> 1))))] as const; };
     if (k >= 0) this.opens(dt); else if (!this.off) this.move(dt, ...cam());
     if (this.find && !this.off && me.x === this.find.x && me.y === this.find.y && this.left < 0.2) { const { id } = this.find; this.find = null; a.spot = this.area; came.walking = came.direct = true; sfx('bubble'); this.leave(() => new GatherScene(id)); }
@@ -175,12 +175,14 @@ export class WorldScene implements Scene {
     this.hud(cx, cy);
     if (!this.off) { const i = AREAS.indexOf(b.area); work(2, ...[AREAS[i + 1], AREAS[i - 1]].filter(Boolean).map((q) => boardOf(a, q.id)), board(this.area, true)); } // the neighbours, before you get there
   }
-  /** The bridge is mended, or the stones come up, one after the other. */
+  /** Until when the open way is shown, in seconds. */
+  private get shown(): number { const { gate } = this.b.area; return gate ? 2.7 + (gate.box[2] - gate.box[0] + 1) * 0.28 : 0; }
+  /** The rival steps aside, and the gate opens, the bridge is mended or the stones come up, one after the other. */
   private opens(dt: number): void {
     const { gate } = this.b.area, n = gate!.box[2] - gate!.box[0] + 1, was = Math.floor((this.gate - 1.5) / 0.28), now = Math.floor(((this.gate += dt) - 1.5) / 0.28);
-    if (now !== was && now >= 0 && now < n) sfx(gate!.open[0].includes('s') ? 'bubble' : 'rock');
+    if (now !== was && now >= 0 && now < n) sfx(gate!.open[0].includes('s') ? 'bubble' : 'rock'); if (this.gate > 0.15 && this.gate - dt <= 0.15) sfx('tick');
     if (now >= n && was < n) { this.tell(gate!.done); sfx('level'); }
-    if (this.gate > 5.7) this.gate = -1;
+    if (this.gate > this.shown + 0.7) this.gate = -1;
   }
 
   /** The water and the ground of an area, in map pixels. */
@@ -204,8 +206,8 @@ export class WorldScene implements Scene {
     let { items } = stageOf(now);
     if (busy) { // what is there already is drawn from the open map, column by column
       const M = land(b, time), [l, u, r, d] = gate!.box, k = (this.gate - 1.5) / 0.28, y = u * 16 - 1, hh = (d - u + 1) * 16 + 7, sink = gate!.open[0].includes('s') ? 5 : -9;
-      for (let i = 0; i <= r - l; i++) { const q = Math.min(1, k - i); if (q <= 0) break; const s = 1 - q, dy = Math.round(sink * s * s), X = (l + i) * 16, x = i ? X : X - 16, w = 16 + (i ? 0 : 16) + (i === r - l ? 16 : 0); g.save(); g.beginPath(); g.rect(x, y - 10, w, hh + 10); g.clip(); g.drawImage(M.deep, x, y, w, hh, x, y, w, hh); g.globalAlpha = Math.min(1, q * 3); g.drawImage(M.ground, x, y, w, hh, x, y + dy, w, hh); g.restore(); if (q < 1) for (let j = 0; j < 8; j++) px('#ffffff', X + 8 + (j - 3.5) * (2 + q * 5), y + hh - 6 - Math.sin(q * 3.1) * (4 + (j % 3) * 4), 2, 2); }
-      items = items.filter((q) => !(inside(q.x, q.y, gate!.box) && q.x - l < k));
+      for (let i = 0; i <= r - l; i++) { const q = Math.min(1, k - i); if (q <= 0) break; const s = 1 - q, dy = Math.round(sink * s * s), X = (l + i) * 16, x = i ? X : X - 16, w = 16 + (i ? 0 : 16) + (i === r - l ? 16 : 0); g.save(); g.beginPath(); g.rect(x, y - 10, w, hh + 10); g.clip(); g.drawImage(M.deep, x, y, w, hh, x, y, w, hh); g.globalAlpha = Math.min(1, q * 3); g.drawImage(M.ground, x, y, w, hh, x, y + dy, w, hh); g.restore(); if (q < 1 && now.rows[u][l + i] !== 'G') for (let j = 0; j < 8; j++) px('#ffffff', X + 8 + (j - 3.5) * (2 + q * 5), y + hh - 6 - Math.sin(q * 3.1) * (4 + (j % 3) * 4), 2, 2); }
+      items = items.filter((q) => !(inside(q.x, q.y, gate!.box) && q.x - l < k - (q.kind === 'G' ? 1 : 0)));
     }
     const G = night ? LIT_AIR : LIGHT[time], c = this.walking ? walker(me.dir, 1 + (Math.floor((this.gone * 2 + (1 - this.left) * 2)) % 4), G, time) : walker(me.dir, 0, G, time), X = this.px, Y = this.py;
     const you = () => {
@@ -221,7 +223,8 @@ export class WorldScene implements Scene {
       const x = q.x * TILE, y = q.y * TILE, k = q.kind;
       if (x < cx - 100 || x > cx + w || y < cy - 100 || y > cy + h + 48) continue;
       const [wide, tall] = SPAN[k] ?? [1, 1], sway = Math.floor(t * 1.6 + 0.5 + (k === 'g' ? (q.x * 5 + q.y * 3) % 7 * 0.29 : 0)) % 2, pic = thing(k, HOUSES[k] || k === 'i' ? +(night || time === 'dusk') : '*+'.includes(k) ? sway : k === 'g' ? q.v + sway : q.v, time);
-      g.drawImage(pic, x + ((wide * TILE - pic.width) >> 1), y + tall * TILE - pic.height + ('SFbOX'.includes(k) ? 0 : 1));
+      const swing = k === 'G' && busy ? Math.max(0, Math.min(1, (this.gate - 1.5) / 0.28)) : 0; if (swing) g.globalAlpha = 1 - swing;
+      g.drawImage(pic, x + ((wide * TILE - pic.width) >> 1) + Math.round(swing * 12), y + tall * TILE - pic.height + ('SFbOXG'.includes(k) ? 0 : 1)); if (swing) g.globalAlpha = 1;
     }
     for (const p of folk) this.person(p, time);
     if (!drawn) you();
@@ -235,7 +238,8 @@ export class WorldScene implements Scene {
   }
   /** Somebody fishing, or the rival with folded arms. A bubble over their head says that they want to battle; the rival's is gold. */
   private person(p: Folk, time: Time): void {
-    const { t, me, b } = this, { at, d } = p, X = at.x * TILE + 8, Y = at.y * TILE + 13, near = Math.abs(me.x - at.x) + Math.abs(me.y - at.y) === 1 && !this.walking, dir: Dir = near ? (me.x < at.x ? 'left' : me.x > at.x ? 'right' : me.y < at.y ? 'up' : 'down') : at.dir, [dx, dy] = STEP[at.dir];
+    const { t, me, b } = this, { at, d } = p, was = b.area.rival, hop = p.n < 0 && this.gate >= 0 ? Math.max(0, Math.min(1, (this.gate - 0.15) / 0.5)) : 1; // out of the way, over whoever stands there
+    const X = Math.round((at.x + (was.x - at.x) * (1 - hop)) * TILE) + 8, Y = Math.round((at.y + (was.y - at.y) * (1 - hop)) * TILE) + 13, air = hop < 1 ? Math.round(Math.sin(hop * Math.PI) * 14) : 0, near = Math.abs(me.x - at.x) + Math.abs(me.y - at.y) === 1 && !this.walking, dir: Dir = near ? (me.x < at.x ? 'left' : me.x > at.x ? 'right' : me.y < at.y ? 'up' : 'down') : at.dir, [dx, dy] = STEP[at.dir];
     g.globalAlpha = 0.28; for (let j = -2; j <= 2; j++) px('#101c38', X - [4, 6, 7, 6, 4][j + 2], Y - 1 + j, [4, 6, 7, 6, 4][j + 2] * 2); g.globalAlpha = 1;
     const rod = () => { // held out over the water, with a float that bobs
       const hx = X + dx * 6, hy = Y - 9, tx = X + dx * 17 + (dx ? 0 : 5), ty = Y - 20 + dy * 6, fx = X + dx * 28 + (dx ? 0 : 5), fy = Y - 4 + dy * 26 + Math.round(Math.sin(t * 2 + X) * 0.8), n = 14;
@@ -244,7 +248,7 @@ export class WorldScene implements Scene {
       px(INK, fx - 1, fy - 1, 4, 4); px('#ec7060', fx, fy, 2, 1); px('#fffcec', fx, fy + 1, 2, 1);
     }, fishes = under(b, at.x + dx, at.y + dy);
     if (fishes && at.dir === 'up') rod();
-    g.drawImage(walker(dir, 0, time === 'night' ? LIT_AIR : LIGHT[time], time, p.look), X - FEET[0], Y - FEET[1]);
+    g.drawImage(walker(dir, 0, time === 'night' ? LIT_AIR : LIGHT[time], time, p.look), X - FEET[0], Y - FEET[1] - air);
     if (fishes && at.dir !== 'up') rod();
     if (p.done || near) return;
     const boss = !d, y = Y - 38 - Math.round(Math.abs(Math.sin(t * 2.2 + X)) * 2), c = boss ? '#f8d050' : '#f8f8e8', m = boss ? '#8c3048' : '#d83c30', s = boss ? 1 : 0; box({ x: X - 5 - s, y: y - s * 2, w: 11 + s * 2, h: 11 + s * 2 }, c, INK); px(c, X - 1, y + 10, 3, 1); px(INK, X, y + 12, 1, 1); px(INK, X - 1, y + 11, 1, 1); px(c, X, y + 11, 1, 1); px(INK, X + 1, y + 11, 1, 1); px(m, X - 1, y + 2 - s * 2, 2 + s, 4 + s * 2); px(m, X - 1, y + 7, 2 + s, 2);
@@ -312,7 +316,7 @@ export class WorldScene implements Scene {
       if (button(to ? id : 'spots', r, '', { col: !to ? '#50647c' : shut ? '#98a4b0' : '#d8703c' })) {
         if (!to) this.leave(() => new SpotsScene());
         else if (!shut) this.travel(to.id);
-        else { const { rival, gate } = b.area, [dx, dy] = STEP[rival.dir]; this.bars(gate!.box[0], gate!.box[1]); if (free(b, rival.x + dx, rival.y + dy)) this.send({ x: rival.x + dx, y: rival.y + dy, dir: ({ down: 'up', up: 'down', left: 'right', right: 'left' } as const)[rival.dir] }); }
+        else { const { gate } = b.area, rival = rivalAt(b), [dx, dy] = STEP[rival.dir]; this.bars(gate!.box[0], gate!.box[1]); if (free(b, rival.x + dx, rival.y + dy)) this.send({ x: rival.x + dx, y: rival.y + dy, dir: ({ down: 'up', up: 'down', left: 'right', right: 'left' } as const)[rival.dir] }); }
       }
       l.forEach((q, j) => tiny(q, r.x + r.w / 2 + (to ? -k * 4 : 0), y0 + j * 7, '#ffffff', { align: 'center' }));
       if (!to) return;
