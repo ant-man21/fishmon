@@ -19,6 +19,18 @@ function strand(x: number, y: number, lean: number, thick: boolean, gone: number
   for (const [q, r, c] of px) { g.fillStyle = WEED[c]; g.fillRect(q, r, 1, 1); }
   g.globalAlpha = 1;
 }
+/** Weeds on the end of the line, as small as they look from the bank. `back` is the way they trail: 1 to the right, 0 straight down. */
+export function weedsOn(x: number, y: number, n: number, t: number, back = 1): void {
+  for (let i = 0; i < n; i++) {
+    const len = 9 + ((i * 5) % 4), c = i % 2;
+    for (const lay of [0, 1]) for (let j = 0; j < len; j++) {
+      const w = Math.sin(t * 5 + i * 2 - j * 0.7) * (j / len) * 1.8, px = Math.round(x - 3 + ((i * 3) % 7) + (back ? j : w)), py = Math.round(y - 2 + ((i * 4) % 5) + (back ? w + j * 0.25 : j));
+      if (!lay) { g.fillStyle = '#163c50'; g.fillRect(px - 1, py - 1, 3, 3); continue; }
+      g.fillStyle = WEED[(j % 3 ? 2 : 3) + c]; g.fillRect(px, py, 1, 1);
+      if (j % 4 === 2) g.fillRect(px + (back ? 0 : j % 8 === 2 ? 1 : -1), py + (back ? (j % 8 === 2 ? 1 : -1) : 0), 1, 1);
+    }
+  }
+}
 /** The close-up. Returns the field the strands' places are measured in. */
 export function gunkView(r: Rect, q: Gunk, bait: string, t: number): Rect {
   const f: Rect = { x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 6 }, k = Math.max(2, Math.round(f.h / 42)), w = Math.ceil(f.w / k), h = Math.ceil(f.h / k);

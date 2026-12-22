@@ -219,7 +219,7 @@ export const distant: Entry[] = [
     dex: 'The largest of the trout and salmon family. In Mongolia it eats ducks and ground squirrels that try to swim across its pool.',
     base: [98, 108, 74, 58, 70, 88], apex: true, abil: ['ice-blood', 'pack-hunter'],
     learn: 'cold-snap quick-nip stalk numbing-cold fin-nip ice-fin vacuum-maw floe-crash slingjaw polar-gale death-roll',
-    hook: { at: 'far trout', cover: 'rocks open', bait: 'topwater fly spinner', time: 'dawn dusk', where: 'Cold rivers of Mongolia and Siberia', tip: 'Skate a mouse as long as your hand across the tail of a pool at first light. Then stay calm.', rare: 3 },
+    hook: { at: 'far', cover: 'rocks open', bait: 'topwater fly spinner', time: 'dawn dusk', where: 'Cold rivers of Mongolia and Siberia', tip: 'Skate a mouse as long as your hand across the tail of a pool at first light. Then stay calm.', rare: 3 },
     art: {
       px: 96, back: '#4c4c40', side: '#a08870', belly: '#e8dcc8', split: [0.45, -0.5], shine: 0.45, scale: 0.6,
       top: S(0.022, 0.06, 0.085, 0.1, 0.085, 0.055, 0.044), bot: S(0.035, 0.065, 0.085, 0.1, 0.082, 0.05, 0.04), wid: S(0.035, 0.06, 0.07, 0.075, 0.055, 0.032, 0.017),

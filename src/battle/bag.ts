@@ -8,16 +8,19 @@ import { DEX } from './mon.ts';
 import { Rng } from './rng.ts';
 
 export const START_COINS = 60;
+/** How many of a lure you get when you first get it. */
+export const NEW_LURES = 3;
 /** A new bag, or an old save that never had one: enough of everything to try it out. */
 export function pack(a: Angler): void {
   a.coins ??= START_COINS;
   a.stock ??= { weedless: 5, circle: 5, wire: 3, ...Object.fromEntries(a.tackle.filter((t) => t !== 'worm' && TACKLE_BY[t].kind === 'BAIT').map((t) => [t, 12])) };
+  for (const t of a.tackle) if (TACKLE_BY[t].kind === 'LURE') a.stock[t] ??= NEW_LURES; // new ones, and saves from when lures never got lost
 }
 export function add(a: Angler, id: string, n: number): void { pack(a); a.stock![id] = Math.min(99, (a.stock![id] ?? 0) + n); }
 export const today = (a: Angler): number => Math.floor(a.clock / 1440);
 
 // ---- the shop ----
-/** On the shelf: hooks and chum always, bait once you have been given some. */
+/** On the shelf: hooks and chum always, bait and lures once you have been given some. */
 export const goods = (a: Angler): typeof GOODS => GOODS.filter((g) => !TACKLE_BY[g.id] || a.tackle.includes(g.id));
 export function buy(a: Angler, id: string): boolean {
   const g = GOODS.find((x) => x.id === id);

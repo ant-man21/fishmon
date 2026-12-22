@@ -14,6 +14,8 @@ export class Spray {
     for (let i = 0; i < 1 + Math.min(2, size); i++) this.ring(x, 7 + size * 5, i * 0.13);
     for (let i = 0; i < 2 + size * 2; i++) this.bubble(x + (Math.random() - 0.5) * size * 7, this.surf + 4 + Math.random() * size * 6);
   }
+  /** Water running off something that was lifted out. */
+  drip(x: number, y: number): void { this.add({ k: 'drop', x, y, vy: 12 + Math.random() * 20, life: 3 }); }
   ring(x: number, size = 9, wait = 0): void { this.add({ k: 'ring', x, y: 0, age: -wait, life: 0.9, size }); }
   bubble(x: number, y: number, size = Math.random() < 0.3 ? 3 : Math.random() < 0.5 ? 2 : 1): void { this.add({ k: 'bubble', x, y, vy: -14 - Math.random() * 16, vx: Math.random() * 6, life: 5, size }); }
   puff(x: number, y: number, col: string, n = 6): void { for (let i = 0; i < n; i++) this.add({ k: 'puff', x: x + (Math.random() - 0.5) * 7, y, vx: (Math.random() - 0.5) * 16, vy: -3 - Math.random() * 7, life: 0.7 + Math.random() * 0.4, size: 2 + Math.floor(Math.random() * 3), col }); }

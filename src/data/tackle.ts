@@ -58,7 +58,7 @@ export interface Action {
   /** seconds to let the fish take it before striking */
   hold?: number;
 }
-export interface Tackle { id: string; name: string; kind: 'BAIT' | 'LURE' | 'GEAR'; col: string; about: string; /** none: it just waits */ action?: Action; /** a soft lure hides the point of a weedless hook; one with its own guard never needs one */ soft?: 'hides' | 'guarded' }
+export interface Tackle { id: string; name: string; kind: 'BAIT' | 'LURE' | 'GEAR'; col: string; about: string; /** none: it just waits */ action?: Action; /** left out, a lure comes with its own open hooks. A soft one has to be put on a hook, and hides the point of a weedless one; `guarded` brings its own weed guard */ soft?: 'hides' | 'guarded' }
 export const TACKLE: Tackle[] = [
   { id: 'worm', name: 'Nightcrawler', kind: 'BAIT', col: '#c87868', about: 'Nearly everything in fresh water eats worms.' },
   { id: 'cricket', name: 'Cricket', kind: 'BAIT', col: '#8c6c3c', about: 'For small mouths that watch the surface.' },
@@ -76,7 +76,7 @@ export const TACKLE: Tackle[] = [
   { id: 'plastic', name: 'Plastic Worm', kind: 'LURE', col: '#7848a0', soft: 'hides', about: 'Slow and wiggly. A bass classic.', action: { style: 'hop', lo: 0.2, hi: 0.5, deep: 0.8, how: 'Small lifts, then let it sink. They bite on the fall.' } },
   { id: 'topwater', name: 'Topwater Frog', kind: 'LURE', col: '#58a838', soft: 'guarded', about: 'Splashes on top. Watch for the explosion.', action: { style: 'pop', n: 1, lo: 0.4, hi: 0.82, deep: 0, hold: 0.5, how: 'Pop it, wait for the rings to fade, pop again.' } },
   { id: 'fly', name: 'Fly', kind: 'LURE', col: '#c89850', about: 'Feathers tied to look like an insect.', action: { style: 'drift', lo: 0.5, hi: 0.86, deep: 0.02, how: 'Let it drift. Mend the line before it drags.' } },
-  { id: 'jig', name: 'Jig', kind: 'LURE', col: '#f0f0f0', soft: 'hides', about: 'A weighted hook that hops along the bottom.', action: { style: 'hop', lo: 0.42, hi: 0.72, deep: 0.8, how: 'Lift it off the bottom and let it drop.' } },
+  { id: 'jig', name: 'Jig', kind: 'LURE', col: '#f0f0f0', about: 'A weighted hook that hops along the bottom.', action: { style: 'hop', lo: 0.42, hi: 0.72, deep: 0.8, how: 'Lift it off the bottom and let it drop.' } },
   { id: 'skirt', name: 'Trolling Skirt', kind: 'LURE', col: '#e850a8', about: 'Pulled fast behind a boat, far offshore.', action: { style: 'steady', lo: 0.62, hi: 0.93, deep: 0.08, how: 'Pull it fast, right behind the boat.' } },
   { id: 'glow', name: 'Glow Jig', kind: 'LURE', col: '#70f0c8', about: 'The only light where the sun never reaches.', action: { style: 'hop', lo: 0.5, hi: 0.82, deep: 0.8, how: 'Big slow lifts in the dark, then let it sink.' } },
   { id: 'net', name: 'Dip Net', kind: 'GEAR', col: '#5890c0', about: 'For fish too small for any hook.' },
@@ -102,10 +102,12 @@ export const GATHER: Record<string, Partial<Record<Time, string>>> = {
   flats: { dawn: 'shrimp', day: 'crab', dusk: 'crab', night: 'shrimp' }, jungle: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' }, reef: { day: 'crab', dusk: 'crab', night: 'squid' }, far: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' },
   kelp: { dawn: 'crab', day: 'crab', dusk: 'shrimp', night: 'squid' }, ice: { day: 'shrimp' }, blue: { dusk: 'squid', night: 'squid' }, deep: { night: 'squid' },
 };
-/** What the tackle shop sells: how many for how many coins. Bait shows up once a rival has given you some. */
+/** What the tackle shop sells: how many for how many coins. Bait and lures show up once a rival has given you some. */
 export const GOODS: { id: string; n: number; price: number }[] = [
   { id: 'cricket', n: 10, price: 12 }, { id: 'corn', n: 10, price: 8 }, { id: 'minnow', n: 10, price: 18 }, { id: 'shrimp', n: 10, price: 18 }, { id: 'squid', n: 10, price: 24 }, { id: 'cut', n: 10, price: 20 }, { id: 'crab', n: 10, price: 24 },
   { id: 'weedless', n: 5, price: 25 }, { id: 'circle', n: 5, price: 20 }, { id: 'wire', n: 4, price: 24 }, { id: 'chum', n: 1, price: 35 },
+  { id: 'spinner', n: 2, price: 16 }, { id: 'crank', n: 1, price: 16 }, { id: 'swim', n: 2, price: 18 }, { id: 'jerk', n: 1, price: 16 }, { id: 'fluke', n: 4, price: 14 }, { id: 'plastic', n: 5, price: 14 },
+  { id: 'topwater', n: 1, price: 18 }, { id: 'fly', n: 3, price: 15 }, { id: 'jig', n: 3, price: 18 }, { id: 'skirt', n: 1, price: 24 }, { id: 'glow', n: 2, price: 22 },
 ];
 /** What everyone starts with. */
 export const FIRST_TACKLE = ['worm', 'cricket', 'corn', 'spinner', 'net'];

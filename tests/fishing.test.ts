@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { COVER, PLACES } from '../src/data/places.ts';
 import { FIRST_TACKLE, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES } from '../src/data/tackle.ts';
-import { START_COINS, add, asBait, buy, chum, friend, gathered, goods, Hunt, pack, price, toGather, wanted } from '../src/battle/bag.ts';
+import { NEW_LURES, START_COINS, add, asBait, buy, chum, friend, gathered, goods, Hunt, pack, price, toGather, wanted } from '../src/battle/bag.ts';
 import { PER_DAY, collect, duels, stake, waiting, winRival } from '../src/battle/anglers.ts';
-import { Gunk, Snag } from '../src/battle/foul.ts';
-import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, isOpen, land, lost, newAngler, odds, owned, power, rarity, rigged, rivalTeam, sizeOf, stays, timeAt, usable, waitFor, waysOf, type Angler } from '../src/battle/fishing.ts';
+import { Drag, Gunk, Snag } from '../src/battle/foul.ts';
+import { Dip, QUIET } from '../src/battle/net.ts';
+import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, hooksFor, isOpen, land, lost, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -156,8 +157,8 @@ test('hooks matter: a weedless one gets through cover, wire stops teeth, a circl
   const rate = (o: Partial<Angler>): number => { const a = bag({ tackle: TACKLE.map((t) => t.id), ...o }), rng = new Rng(7); let n = 0; for (let i = 0; i < 2000; i++) if (fouls(a, rng)) n++; return n / 2000; };
   const pads = { spot: 'pond', place: { pond: 'pads' } };
   assert.equal(rate({ spot: 'pond', bait: 'worm' }), 0, 'nothing to catch on in open water');
-  assert.ok(rate({ ...pads, bait: 'worm' }) > 0.35 && rate({ ...pads, bait: 'worm', hook: 'weedless' }) < 0.1);
-  assert.ok(rate({ ...pads, bait: 'crank', hook: 'weedless' }) > 0.35, 'no weedless hook on a crankbait');
+  assert.ok(rate({ ...pads, bait: 'worm' }) > 0.25 && rate({ ...pads, bait: 'worm', hook: 'weedless' }) < 0.1);
+  assert.ok(rate({ ...pads, bait: 'crank', hook: 'weedless' }) > 0.25, 'no weedless hook on a crankbait');
   assert.ok(rate({ ...pads, bait: 'topwater' }) < 0.1, 'a frog has its own guard'); assert.equal(rate({ ...pads, bait: 'net' }), 0);
   assert.equal(hookOf(bag({ bait: 'spinner', hook: 'circle' })), 'plain'); assert.equal(hookOf(bag({ bait: 'worm', hook: 'circle' })), 'circle');
   assert.equal(hookOf(bag({ bait: 'worm', hook: 'weedless', stock: {} })), 'plain', 'none left');
@@ -167,14 +168,61 @@ test('hooks matter: a weedless one gets through cover, wire stops teeth, a circl
   assert.ok(play({ teeth: true }, good).cut > 40 && !play({}, good).cut);
   assert.equal(play({ circle: true }, () => false, 4).on, 200); assert.ok(play({}, () => false, 4).slack === 200);
   const a = bag({ bait: 'worm', hook: 'weedless', wire: true }); const n = [count(a, 'weedless'), count(a, 'wire')]; assert.match(lost(a), /weedless.*wire/); assert.deepEqual([count(a, 'weedless'), count(a, 'wire')], n.map((x) => x - 1));
-  const poor = bag({ bait: 'spinner', coins: 2 }); lost(poor); assert.equal(poor.coins, 0); assert.equal(lost(poor), '', 'nothing left to lose, and the lure stays');
 });
 test('weeds come off by hand and a snag comes loose, or breaks', () => {
   for (let seed = 0; seed < 50; seed++) {
-    const q = new Gunk(new Rng(seed)); let taps = 0; while (!q.clean) { const s = q.strands.find((x) => x.left)!; assert.ok(q.tap(s.x, s.y)); taps++; } assert.ok(taps >= 4 && taps <= 6 && !q.tap(0, 0));
+    const n = 1 + (seed % 5), q = new Gunk(new Rng(seed), n); let taps = 0; assert.equal(q.on, n); while (!q.clean) { const s = q.strands.find((x) => x.left)!; assert.ok(q.tap(s.x, s.y)); taps++; } assert.ok(taps === n + 1 && !q.on && !q.tap(0, 0));
     const run = (good: boolean): string => { const s = new Snag(new Rng(seed)); for (let i = 0; i < 60 * 30; i++) { s.step(1 / 60); if (good ? s.k > s.lo + 0.03 && s.k < s.hi - 0.03 : s.k < s.lo - 0.03 || s.k > s.hi + 0.03) { const r = s.tap(); if (r !== 'on') return r; } } return 'never'; };
     assert.equal(run(true), 'free'); assert.equal(run(false), 'broke');
   }
+});
+test('weeds: a lure worked well mostly stays clear of them, one left to sink does not; they put fish off', () => {
+  const pads = { spot: 'trout', place: { trout: 'meadow' }, bait: 'spinner' }, p = risk(bag(pads)).p;
+  const casts = (good: boolean, chance = p): number => { // share of casts that pick any up
+    let n = 0;
+    for (let seed = 0; seed < 400; seed++) {
+      const w = new Work(TACKLE_BY.spinner.action!, 0, new Rng(seed)), d = new Drag(chance, new Rng(seed + 5000)); let got = false, on = false, t = 0;
+      for (let e = 'on'; e === 'on'; t += 1 / 30) { const want: boolean = good ? w.cue.do === 'hold' : t % 3 < 1.2; e = w.step(1 / 30, want, want && !on); on = want; if (d.step(1 / 30, w.low)) got = true; }
+      if (got) n++;
+    }
+    return n / 400;
+  };
+  const good = casts(true), bad = casts(false); assert.ok(good > 0.1 && good < 0.27, `worked well: ${good}`); assert.ok(bad > good * 2, `left to sink: ${bad}`); assert.ok(casts(true, COVER.weeds.guarded) < 0.06);
+  const o = { place: 'meadow' }, clean = odds('trout', 'spinner', 'dawn', o).bite; assert.equal(odds('trout', 'spinner', 'dawn', { ...o, weed: 3 }).bite, clean / 8);
+  const a = bag({ ...pads, weed: 3 }); assert.equal(rigged(a).weed, 3); assert.match(advice(a), /weeds/); lost(a); assert.equal(a.weed, 0, 'gone with the lure');
+});
+test('hooks are only asked for where one is needed', () => {
+  assert.deepEqual(hooksFor('worm'), ['plain', 'weedless', 'circle']); assert.deepEqual(hooksFor('fluke'), ['plain', 'weedless']);
+  for (const id of ['spinner', 'crank', 'jerk', 'topwater', 'fly', 'jig', 'skirt', 'glow', 'net', 'dive']) assert.deepEqual(hooksFor(id), [], id);
+});
+test('lures are counted: some to start with, one gone when the line breaks, more in the shop', () => {
+  const a = bag({ bait: 'spinner', hook: 'weedless' }), hooks = count(a, 'weedless'); assert.equal(count(a, 'spinner'), NEW_LURES);
+  assert.match(lost(a), /a Spinner/); assert.equal(count(a, 'spinner'), NEW_LURES - 1); assert.equal(count(a, 'weedless'), hooks, 'its own hooks went, not one of yours');
+  lost(a); assert.match(lost(a), /last Spinner/); assert.equal(a.bait, 'worm'); assert.ok(!usable(a).includes('spinner'));
+  pack(a); assert.equal(count(a, 'spinner'), 0, 'no free ones'); assert.ok(goods(a).some((g) => g.id === 'spinner') && !goods(a).some((g) => g.id === 'jerk')); assert.ok(buy(a, 'spinner')); assert.ok(usable(a).includes('spinner'));
+  for (const t of TACKLE) if (t.kind === 'LURE') assert.ok(goods(bag({ tackle: [t.id] })).some((g) => g.id === t.id), t.id);
+  const old = { ...newAngler(), tackle: [...FIRST_TACKLE, 'jerk'], stock: { cricket: 4 } }; pack(old); assert.equal(count(old, 'jerk'), NEW_LURES); assert.equal(count(old, 'cricket'), 4);
+  const b = bag(); winRival(b, 'pond'); assert.equal(count(b, 'jerk'), NEW_LURES); winRival(b, 'pond'); assert.equal(count(b, 'jerk'), NEW_LURES, 'once');
+});
+test('the net: slow hands catch, quick ones frighten, and a fish that looks wants you to stop', () => {
+  const play = (seed: number, rar: number, speed: number, stop = true): boolean => {
+    const d = new Dip([rar], new Rng(seed)); let under = 0, w = { x: 0.08, y: 0.1 };
+    for (let t = 0; t < 40; t += 1 / 60) {
+      const { f } = d.near; under = d.ready ? under + 1 : 0;
+      if (f && d.lift < 0 && !(stop && d.watches(f))) { const dx = f.x - w.x, dy = f.y + 0.17 - w.y, l = Math.hypot(dx, dy) || 1, s = Math.min(l, speed / 60); d.pull((dx / l) * s, (dy / l) * s); w = { x: w.x + (dx / l) * s, y: w.y + (dy / l) * s }; }
+      const e = d.step(1 / 60, under < 12); if (e === 'got') return true; if (e === 'over') return false;
+    }
+    return false;
+  };
+  const share = (rar: number, speed: number, stop?: boolean): number => { let n = 0; for (let i = 0; i < 100; i++) if (play(i, rar, speed, stop)) n++; return n; };
+  const got = [share(1, QUIET * 0.9), share(4, QUIET * 0.9), share(3, 0.8, false), share(3, 0.4, false), share(3, 0.4)]; assert.ok(got[0] > 95 && got[1] > 85 && got[2] < 15 && got[3] < got[4], got.join());
+  const d = new Dip([1], new Rng(1)); d.step(1 / 60, true); d.step(1 / 60, false); assert.equal(d.lift, -1, 'nothing near, so letting go costs nothing'); let e = 'on'; for (let t = 0; e === 'on' && t < 60; t += 1 / 60) e = d.step(1 / 60, false); assert.equal(e, 'over'); assert.equal(d.tries, 3);
+  const key = new Dip([1], new Rng(2)); let k = 'on'; for (let t = 0; k === 'on' && t < 40; t += 1 / 60) { const down = !key.ready; if (down) key.creep(1 / 60); k = key.step(1 / 60, down); } assert.equal(k, 'got', 'it works with one key too');
+  for (const s of SPOTS) for (const p of PLACES[s.id]) for (const t of TIMES) { const a = bag({ spot: s.id, place: { [s.id]: p.id }, bait: 'net', clock: waitFor(1440, t) }), l = school(a, new Rng(3)); assert.ok(l.length <= 3 && l.every((f) => waysOf(f).bait.includes('net'))); if (here(s.id).some((f) => stays(f, p) && waysOf(f).bait.includes('net'))) assert.ok(l.length); }
+});
+test('Red Canyon holds trout, and nothing from another ocean', () => {
+  const p = PLACES.trout.find((x) => x.id === 'run')!, all = here('trout').filter((f) => stays(f, p)).map((f) => f.id).sort();
+  assert.deepEqual(all, ['brook-trout', 'brown-trout', 'cutthroat-trout', 'mottled-sculpin', 'rainbow-trout']); assert.ok(!here('trout').includes(DEX.taimen));
 });
 test('bait gets used up, and there is always a way to get more', () => {
   const a = bag({ tackle: owned({ ...newAngler(), beat: { pond: 1, creek: 1 } }) });

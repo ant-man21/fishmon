@@ -1,5 +1,5 @@
 // Plays the built game in a real browser, by tapping: every page, catching a fish
-// and beating a rival, weeds, snags, bait, the shop and the anglers at the water,
+// and beating a rival, weeds, snags, the net, bait, the shop and the anglers at the water,
 // a full quick battle (closed and reopened half-way), a streak with new moves and
 // trades, and offline.
 //   npm run build && npm run test:smoke        (needs Playwright with Chromium)
@@ -36,7 +36,7 @@ async function pages(br, name, size) {
   const t = await open(br, size), { tap, p, wait, shot } = t;
   await wait('menu-Fishdex'); await shot(`${name}-title`);
   await tap('menu-Fishdex'); await tap('f-SALT'); await tap('f-ALL'); await tap('dex-bluegill'); await tap('tab-CATCH'); await shot(`${name}-catch-tab`); await tap('tab-STATS'); await tap('tab-MOVES'); await tap('tab-INFO'); await tap('turn'); await tap('next'); await shot(`${name}-entry`); await tap('back'); await tap('back');
-  await tap('menu-Go fishing'); await wait('spot-pond'); await shot(`${name}-spots`); await tap('map'); await wait('spots'); await p.waitForTimeout(500); await shot(`${name}-map`); await tap('spots'); await tap('shop'); await tap('tab-sell'); await tap('tab-buy'); await shot(`${name}-shop`); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await tap('tackle'); await shot(`${name}-tackle`); await tap('size-2'); ok(`${name}: choose a large lure`, await p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')).size) === 2); await tap('size-1'); await tap('bait-cricket'); await tap('time'); await tap('until-dusk'); await shot(`${name}-water`); await tap('here'); await tap('f-bluegill'); await tap('back'); await tap('back'); await tap('rival'); await wait('duel-0'); await shot(`${name}-foes`); await tap('rival'); await shot(`${name}-rival`); await tap('team'); await tap('back'); await tap('back'); await tap('back'); await tap('back'); await tap('mine'); await tap('back'); await tap('back');
+  await tap('menu-Go fishing'); await wait('spot-pond'); await shot(`${name}-spots`); await tap('map'); await wait('spots'); await p.waitForTimeout(500); await shot(`${name}-map`); await tap('spots'); await tap('shop'); await tap('tab-sell'); await tap('tab-lures'); await shot(`${name}-shop`); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await tap('tackle'); await shot(`${name}-tackle`); await tap('tab-LURE'); await tap('bait-spinner'); await tap('size-2'); await tap('use'); await wait('cast'); ok(`${name}: choose a large lure`, await p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')).size) === 2); await tap('tackle'); await tap('tab-BAIT'); await tap('bait-cricket'); await tap('use'); await tap('time'); await tap('until-dusk'); await shot(`${name}-water`); await tap('here'); await tap('f-bluegill'); await tap('back'); await tap('back'); await tap('rival'); await wait('duel-0'); await shot(`${name}-foes`); await tap('rival'); await shot(`${name}-rival`); await tap('team'); await tap('back'); await tap('back'); await tap('back'); await tap('back'); await tap('mine'); await tap('back'); await tap('back');
   await tap('menu-types'); await tap('t-LUMEN'); await tap('back');
   await tap('menu-options'); await tap('BATTLE SPEED2'); await tap('MUSIC1'); await tap('back');
   await tap('menu-Quick battle'); await tap('FISH EACH-6'); await tap('mine-1'); await tap('swap'); await tap('back'); await tap('mine-2-a'); await tap('reroll'); await shot(`${name}-setup`); await tap('back');
@@ -107,7 +107,7 @@ async function learn(t, id) {
 /** Casts, and waits until the line is on its way. */
 const throwLine = async ({ p, tap }) => { await tap('cast'); await p.waitForFunction(() => window.fishmon.scene().phase !== 'idle', null, { timeout: 8000 }); };
 
-/** The hook is caught: picks the weeds off one by one, or pulls while the needle is in the green. */
+/** Picks the weeds off one by one, or works a stuck hook loose: pulls while the needle is in the green. */
 async function untangle(t) {
   const { p } = t, now = () => p.evaluate(() => { const { phase, knot, field, foul } = window.fishmon.scene(); if (phase !== 'foul' || !knot) return null; const s = knot.strands?.find((q) => q.left); return { foul, on: s ? window.fishmon.spot(field.x + ((s.x + 1) / 2) * field.w, field.y + ((s.y + 1) / 2) * field.h) : null, pull: !knot.strands && knot.k > knot.lo + 0.04 && knot.k < knot.hi - 0.04 ? window.fishmon.at('act') : null }; });
   let kind = '';
@@ -185,25 +185,61 @@ async function lure(br, name, size) {
   await t.cx.close();
 }
 
+/** The dip net: drags it slowly below a fish, stops when one looks, and lets go. */
+async function net(br, name, size) {
+  const t = await open(br, size), { p, tap, wait, shot } = t;
+  await tap('menu-Go fishing'); await tap('spot-pond'); await tap('place-pads'); await wait('cast'); // so that there is a save
+  await resave(p, 'return { clock: 600 }'); await tap('menu-Go fishing'); await tap('spot-pond');
+  await tap('tackle'); await tap('tab-GEAR'); await tap('bait-net'); await wait('cast');
+  let got = false, casts = 0;
+  for (const end = Date.now() + 50000; Date.now() < end && !got; casts++) {
+    await throwLine(t);
+    const from = [size[0] * 0.3, size[1] * 0.5], now = () => p.evaluate(() => { const s = window.fishmon.scene(), d = s.dip; if (s.phase !== 'dip' || !d) return null; const { f } = d.near, o = window.fishmon.spot(0, 0), q = window.fishmon.spot(s.reach.w, s.reach.h); return { live: s.ct > 1, up: d.lift >= 0, ready: d.ready, look: !!f && d.watches(f), go: f && [(f.x - d.x) * (q[0] - o[0]), (Math.min(1, f.y + 0.17) - d.y) * (q[1] - o[1])] }; });
+    let at = [...from], down = false, under = 0;
+    for (let s = await now(); s; s = await now()) {
+      if (s.live && !s.up) {
+        if (!down) { at = [...from]; await p.mouse.move(at[0], at[1]); await p.mouse.down(); down = true; under = 0; }
+        else if (s.ready && ++under > 3) { if (casts < 1) await shot(`${name}-ready`); await p.mouse.up(); down = false; await p.waitForTimeout(60); }
+        else if (s.go && !s.look) { const l = Math.hypot(...s.go) || 1, k = Math.min(l, 0.9); at = [at[0] + (s.go[0] / l) * k, at[1] + (s.go[1] / l) * k]; await p.mouse.move(at[0], at[1]); }
+      }
+      await p.waitForTimeout(16);
+    }
+    if (down) await p.mouse.up();
+    got = await wait('keep', 2500).then(() => true, () => false);
+  }
+  await p.waitForTimeout(500); await shot(`${name}-caught`);
+  if (got) await tap('keep');
+  const a = await saved(p);
+  ok(`${name}: a fish is scooped up with the net and kept`, got && a.team.length === 1 && !t.errors.length, `${casts} dips ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
 /** Weeds and rocks, hooks, gathering bait, the shop, and the anglers who are at the water today. */
 async function waters(br, name, size) {
   const t = await open(br, size), { p, tap, at, wait, shot } = t, phase = () => p.evaluate(() => window.fishmon.scene().phase), pet = ready(READY, { m: 0.5, kg: 2, at: 'pond' });
   await tap('menu-Go fishing'); await tap('spot-pond'); await tap('place-pads'); await wait('cast');
   await resave(p, 'return { team: x, tank: [...x, ...x], clock: 1440 + 600 }', pet);
   await tap('menu-Go fishing'); await tap('spot-pond');
-  const caughtOn = async (want) => { // casts until the hook is caught, and gets it off again
+  const weed = () => p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')).weed ?? 0);
+  let held = 0; // strands on the hook when it was reeled in
+  const caughtOn = async (want) => { // casts until the hook is caught, and gets it off again. With weeds on it the cast goes on, until it is reeled in
     for (const end = Date.now() + 40000; Date.now() < end;) {
       await throwLine(t); await rate(p, 8);
-      while (!['idle', 'foul'].includes(await phase())) await p.waitForTimeout(10); // a fish that bites is left alone
+      while (!['idle', 'foul'].includes(await phase())) { // a fish that bites is left alone
+        if ((await phase()) === 'wait' && (await at('reelin'))) { await rate(p, 0.2); held = await weed(); await shot(`${name}-weeds`); if ((await phase()) === 'wait') await tap('reelin'); await rate(p, 4); }
+        await p.waitForTimeout(10);
+      }
       await rate(p, want === 'snag' ? 0.5 : 1);
       if ((await phase()) === 'foul') { await shot(`${name}-${want}`); const kind = await untangle(t); await rate(p, 1); await wait('cast'); return kind; }
       await rate(p, 1);
     }
     return '';
   };
-  const gunk = await caughtOn('gunk'); await tap('place-dam'); const snag = await caughtOn('snag');
-  ok(`${name}: weeds are picked off, and a stuck hook is worked loose`, gunk === 'gunk' && snag === 'snag' && !t.errors.length, `${gunk} ${snag} ${t.errors.slice(0, 3).join(' | ')}`);
-  await tap('tackle'); await tap('hook-weedless'); await tap('hook-wire'); await shot(`${name}-hooks`); await tap('back');
+  const gunk = await caughtOn('gunk'), clean = await weed(); await tap('place-dam'); const snag = await caughtOn('snag');
+  ok(`${name}: weeds are reeled in and picked off, and a stuck hook is worked loose`, gunk === 'gunk' && held > 0 && clean === 0 && snag === 'snag' && !t.errors.length, `${gunk} ${snag} ${t.errors.slice(0, 3).join(' | ')}`);
+  await tap('tackle'); await tap('tab-LURE'); await tap('bait-spinner'); await wait('use'); const own = !(await at('hook-plain')) && !!(await at('size-1')); await tap('back'); // a spinner has hooks of its own
+  await tap('tab-BAIT'); await tap('bait-worm'); await tap('hook-weedless'); await tap('wire'); await shot(`${name}-hooks`); await tap('use');
+  await p.evaluate(() => { window.fishmon.scene().a.clock = 1440 + 600; }); // many casts can last until dusk, and then there is no waiting for it
   await tap('time'); await tap('until-dusk'); await wait('gather');
   const a = await saved(p);
   await tap('gather'); await p.waitForFunction(() => window.fishmon.scene().hunt);
@@ -213,11 +249,11 @@ async function waters(br, name, size) {
   }
   await shot(`${name}-gathered`); await tap('done'); await wait('cast');
   const b = await saved(p);
-  ok(`${name}: choose a hook and a leader, and gather bait`, a.hook === 'weedless' && a.wire === true && b.stock.cricket >= a.stock.cricket + 8 && !t.errors.length, `${a.stock.cricket} to ${b.stock.cricket} crickets ${t.errors.slice(0, 3).join(' | ')}`);
+  ok(`${name}: choose bait, then a hook and a leader, and gather bait`, own && a.bait === 'worm' && a.hook === 'weedless' && a.wire === true && b.stock.cricket >= a.stock.cricket + 8 && !t.errors.length, `${a.stock.cricket} to ${b.stock.cricket} crickets ${t.errors.slice(0, 3).join(' | ')}`);
   await tap('tackle'); await tap('shop'); await tap('tab-sell'); await tap('old-0'); await tap('old-1'); await shot(`${name}-sell`); await tap('sell');
   if ((await saved(p)).tank.length === 6) await tap('sell'); // it asks again when a rare one is among them
   await tap('old-0'); await tap('bait'); if ((await saved(p)).tank.length === 4) await tap('bait');
-  const c = await saved(p); await tap('tab-buy'); await tap('buy-corn');
+  const c = await saved(p); await tap('tab-bait'); await tap('buy-corn');
   const d = await saved(p); await tap('back'); await tap('back');
   ok(`${name}: old fish become coins and bait, and coins buy bait`, c.coins > b.coins && c.stock.cut > 0 && c.tank.length === 3 && d.stock.corn === c.stock.corn + 10 && d.coins === c.coins - 8 && !t.errors.length, `${b.coins}, ${c.coins}, ${d.coins} coins ${t.errors.slice(0, 3).join(' | ')}`);
   await tap('rival'); await tap('duel-0'); await shot(`${name}-foe`); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60);
@@ -277,7 +313,7 @@ async function offline(br) {
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No build found. Run: npm run build'); process.exit(1); }
   await new Promise((r) => server.listen(0, r));
-  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
+  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
   await Promise.all(Object.entries(jobs).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => ok(n, false, e.message.split('\n')[0]))));
   await br.close(); server.close();
   console.log(`${failed ? `${failed} failed` : 'all passed'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

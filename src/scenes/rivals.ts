@@ -1,5 +1,6 @@
 // Who wants to battle at the water: the rival who opens the next spot, and
 // three anglers who are there today with fish they caught.
+import { NEW_LURES } from '../battle/bag.ts';
 import { collect, duels, stake, winRival, type Duel, type Stake } from '../battle/anglers.ts';
 import { grown, isOpen, order, rivalTeam, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, type Mon } from '../battle/mon.ts';
@@ -137,7 +138,7 @@ class RivalDoneScene implements Scene {
     let y = r.y;
     const l = wrap(!won ? `${s.rival} wins. Your fish still learned from it. Battle the others here to train, or catch stronger ones, and try again.` : all ? 'You beat every rival from the farm pond to the deep. Now find every fish there is!' : `You beat ${s.rival}!`, r.w - 16);
     panel({ x: r.x, y, w: r.w, h: 13 + l.length * 10 }); l.forEach((q, i) => label(q, r.x + 8, y + 8 + i * 10, INK)); if (won) { const n = `+${won.coins}`; tackleIcon('coin', r.x + r.w - 24 - width(n), y + 5); label(n, r.x + r.w - 8, y + 8, '#a87010', { align: 'right' }); } y += 18 + l.length * 10;
-    for (const k of won?.gift ?? []) { const d = wrap(TACKLE_BY[k].about, r.w - 40, TINY); panel({ x: r.x, y, w: r.w, h: 22 + d.length * 7 }, '#d8a030'); tackleIcon(k, r.x + 9, y + 9); label(`New: ${TACKLE_BY[k].kind === 'BAIT' ? '15 x ' : ''}${TACKLE_BY[k].name}`, r.x + 30, y + 7, INK); d.forEach((q, i) => tiny(q, r.x + 30, y + 18 + i * 7, DIM)); y += 26 + d.length * 7; }
+    for (const k of won?.gift ?? []) { const d = wrap(TACKLE_BY[k].about, r.w - 40, TINY); panel({ x: r.x, y, w: r.w, h: 22 + d.length * 7 }, '#d8a030'); tackleIcon(k, r.x + 9, y + 9); label(`New: ${TACKLE_BY[k].kind === 'BAIT' ? '15 x ' : TACKLE_BY[k].kind === 'LURE' ? `${NEW_LURES} x ` : ''}${TACKLE_BY[k].name}`, r.x + 30, y + 7, INK); d.forEach((q, i) => tiny(q, r.x + 30, y + 18 + i * 7, DIM)); y += 26 + d.length * 7; }
     if (won?.next) { panel({ x: r.x, y, w: r.w, h: 48 }, '#48a068'); const pic = spotThumb(won.next.id, 58, 40); if (pic) g.drawImage(pic, r.x + 4, y + 4); label('New spot open!', r.x + 68, y + 8, '#2c7c58'); label(won.next.name, r.x + 68, y + 20, INK); tiny(won.next.about, r.x + 68, y + 32, DIM); y += 53; }
     y = row(a, r, y, this.t);
     const bh = Math.min(28, (r.y + r.h - y) / 2 - 3);

@@ -1,4 +1,4 @@
-// The tackle shop: bait and hooks for coins, and coins or bait for old fish.
+// The tackle shop: bait, lures and hooks for coins, and coins or bait for old fish.
 import { asBait, add, buy, friend, goods, price, wanted } from '../battle/bag.ts';
 import { count, rarity, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX } from '../battle/mon.ts';
@@ -12,6 +12,9 @@ import type { Scene } from './app.ts';
 import { Scroll, area, drawIcon, pageBg } from './widgets.ts';
 
 const INFO: Record<string, { name: string; about: string }> = { wire: WIRE, chum: CHUM, ...Object.fromEntries(HOOKS.map((h) => [h.id, { name: `${h.name} hook`, about: h.about }])) };
+type Tab = 'bait' | 'lures' | 'hooks' | 'sell';
+const TABS: [Tab, string][] = [['bait', 'BAIT'], ['lures', 'LURES'], ['hooks', 'HOOKS'], ['sell', 'OLD FISH']];
+const shelf = (id: string): Tab => (TACKLE_BY[id]?.kind === 'LURE' ? 'lures' : TACKLE_BY[id] || id === 'chum' ? 'bait' : 'hooks');
 const nameOf = (id: string): string => INFO[id]?.name ?? TACKLE_BY[id].name;
 
 export class ShopScene implements Scene {
@@ -20,25 +23,25 @@ export class ShopScene implements Scene {
   private t = 0;
   private a: Angler = loadAngler();
   private sc = new Scroll();
-  private tab: 'buy' | 'sell';
+  private tab: Tab;
   private picked = new Set<Caught>();
   private sure = false;
   private msg = '';
   private done: () => void;
-  constructor(done: () => void, tab: 'buy' | 'sell' = 'buy') { this.done = done; this.tab = tab; }
+  constructor(done: () => void, tab: Tab = 'bait') { this.done = done; this.tab = tab; }
   frame(dt: number): void {
     this.t += dt;
-    const { a, tab } = this, r = area(view.land ? 480 : 320), half = Math.floor((r.w - 4) / 2);
+    const { a, tab } = this, r = area(view.land ? 480 : 320), tw = Math.floor((r.w - 9) / 4);
     pageBg(this.t, '#d8a860', '#6c3c48');
     const back = header('Tackle shop', '#a86c28'), n = String(a.coins ?? 0), cw = width(n) + 24;
     box({ x: view.w - view.right - cw - 4, y: view.top + 3, w: cw, h: 16 }, '#f8f8e8', INK); tackleIcon('coin', view.w - view.right - cw - 1, view.top + 4); label(n, view.w - view.right - cw + 15, view.top + 7, INK);
-    (['buy', 'sell'] as const).forEach((k, i) => { if (button(`tab-${k}`, { x: r.x + i * (half + 4), y: r.y, w: half, h: 20 }, i ? 'USE OLD FISH' : 'BUY', { tiny: true, col: tab === k ? '#d8703c' : '#98788c' })) { this.tab = k; this.sc.y = 0; this.msg = ''; } });
+    TABS.forEach(([k, name], i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y, w: tw, h: 20 }, name, { tiny: true, col: tab === k ? '#d8703c' : '#98788c' })) { this.tab = k; this.sc.y = 0; this.msg = ''; } });
     const q: Rect = { x: r.x, y: r.y + 24, w: r.w, h: r.h - 24 };
-    if (tab === 'buy') this.buying(q); else this.selling(q);
+    if (tab === 'sell') this.selling(q); else this.buying(q);
     if (back) this.done();
   }
   private buying(r: Rect): void {
-    const { a } = this, cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 42, list = goods(a);
+    const { a } = this, cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 42, list = goods(a).filter((k) => shelf(k.id) === this.tab);
     clipped(r, () => {
       const y0 = r.y - Math.round(this.sc.y);
       list.forEach((k, i) => {

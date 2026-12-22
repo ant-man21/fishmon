@@ -11,10 +11,11 @@ export interface Place {
   /** only these live here; left out it is up to the cover each fish likes */
   who?: string;
 }
-/** `foul` is the chance per cast that an open hook catches on something, `guarded` the same for a weedless one. */
+/** `foul` is the chance per cast that an open hook catches on something, `guarded` the same for a weedless one. A lure
+ *  in the weeds depends on the hand that works it (battle/foul.ts): kept moving it picks up about half as many, left to sink far more. */
 export const COVER: Record<Cover, { name: string; col: string; foul: number; guarded: number; how: '' | 'gunk' | 'snag' }> = {
   open: { name: 'OPEN', col: '#4890c8', foul: 0, guarded: 0, how: '' },
-  weeds: { name: 'WEEDS', col: '#4c9c48', foul: 0.42, guarded: 0.06, how: 'gunk' },
+  weeds: { name: 'WEEDS', col: '#4c9c48', foul: 0.3, guarded: 0.05, how: 'gunk' },
   rocks: { name: 'ROCKS', col: '#8c8494', foul: 0.3, guarded: 0.12, how: 'snag' },
   wood: { name: 'TIMBER', col: '#a87844', foul: 0.38, guarded: 0.08, how: 'snag' },
   deep: { name: 'DEEP', col: '#3c5cac', foul: 0, guarded: 0, how: '' },
@@ -44,7 +45,7 @@ export const PLACES: Record<string, Place[]> = {
   ],
   trout: [
     { id: 'falls', name: 'Falls Pool', about: 'Salmon rest here on their way up', cover: 'open', look: 'trout' },
-    { id: 'run', name: 'Red Canyon', about: 'Fast water, big boulders', cover: 'rocks', look: 'trout-run' },
+    { id: 'run', name: 'Red Canyon', about: 'Trout country: red cliffs, fast water, big boulders', cover: 'rocks', look: 'trout-run', who: 'rainbow-trout brown-trout cutthroat-trout brook-trout mottled-sculpin' },
     { id: 'meadow', name: 'Beaver Meadow', about: 'Slow water with beds of green weed', cover: 'weeds', look: 'trout-meadow' },
   ],
   river: [

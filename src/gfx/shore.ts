@@ -203,7 +203,7 @@ kOOOOOk
 .kkkkk.`;
 /** Seconds: the rod swings back, then the lure flies, then it lands. */
 export const CAST = { back: 0.3, fly: 0.4, land: 0.8 };
-export interface Pose { way: Way; /** time since the cast, or a big number */ cast: number; pull: number; reel: boolean; /** the line is out */ on: boolean; fight: boolean; happy?: boolean }
+export interface Pose { way: Way; /** time since the cast, or a big number */ cast: number; pull: number; reel: boolean; /** the line is out */ on: boolean; fight: boolean; happy?: boolean; /** with a net: where its hoop is */ hoop?: [number, number]; /** colour of the water, for what is below it */ sea?: string }
 /** Where the angler sits and holds the rod when nothing happens. */
 export function seat(p: Painted): { x: number; y: number; hand: [number, number] } { const s = p.look.stand, x = p.left + (s === 'boat' ? 11 : 14), y = p.surf - (s === 'dock' ? 11 : s === 'boat' ? 6 : s === 'ice' ? 12 : 8); return { x, y, hand: [x + 18, y - 10] }; }
 /** Draws the stand and the angler. Returns the tip of the rod. */
@@ -213,7 +213,7 @@ export function angler(p: Painted, t: number, o: Pose): [number, number] {
   if (!boat) base();
   // the cast: back over the shoulder, then a whip forward
   const k = o.cast, wind = k < CAST.back ? Math.sin((k / CAST.back) * 1.57) : k < CAST.fly ? 1 - (k - CAST.back) / (CAST.fly - CAST.back) : 0, over = k >= CAST.fly && k < 1.1 ? Math.sin(((k - CAST.fly) / 0.7) * 3.1416) : 0;
-  const lean = Math.round(o.fight ? -1 - o.pull * 1.6 : -wind * 2 + over * 2), breath = Math.sin(t * 2.2) > 0.2 ? 0 : 1, x = s.x, hop = o.happy ? Math.round(Math.abs(Math.sin(t * 9)) * 2) : 0, hand: [number, number] = [s.hand[0] - wind * 10 + over * 3 - (o.fight ? 2 + o.pull * 3 : 0), y - 10 - wind * 9 - over * 2 - (o.fight ? 1 + o.pull * 4 : 0) - hop * 3 + (breath && !o.fight ? 1 : 0)];
+  const reach = o.hoop ? Math.max(0, Math.min(1, (o.hoop[0] - s.x - 50) / 110)) : 0, lean = Math.round(o.hoop ? reach * 4 - o.pull * 5 : o.fight ? -1 - o.pull * 1.6 : -wind * 2 + over * 2), breath = Math.sin(t * 2.2) > 0.2 ? 0 : 1, x = s.x, hop = o.happy ? Math.round(Math.abs(Math.sin(t * 9)) * 2) : 0, hand: [number, number] = [s.hand[0] - wind * 10 + over * 3 - (o.fight ? 2 + o.pull * 3 : 0), y - 10 - wind * 9 - over * 2 - (o.fight ? 1 + o.pull * 4 : 0) - hop * 3 + (breath && !o.fight ? 1 : 0)];
   const ang = -0.66 - wind * 1.7 + over * 0.42 - (o.fight ? 0.3 : 0), tip: [number, number] = [hand[0] + Math.cos(ang) * 33 + o.pull * 5, hand[1] + Math.sin(ang) * 33 + o.pull * 18];
   if (!gone) {
     if (look.stand === 'ice') { px(c('#586078'), x + 1, y, 11, 2); px(c('#3c4458'), x + 2, y + 2, 2, 3); px(c('#3c4458'), x + 9, y + 2, 2, 3); }
@@ -234,6 +234,16 @@ export function angler(p: Painted, t: number, o: Pose): [number, number] {
     px(c('#2c2434'), rx - 2, ry - 2, 4, 5); px(c('#2c2434'), rx - 3, ry - 1, 6, 3); px(c('#c8d4e0'), rx - 2, ry - 1, 4, 3); px(c('#7c8ca0'), rx - 1, ry, 2, 1); px(c('#2c2434'), rx - 1 + Math.cos(crank) * 3, ry + Math.sin(crank) * 3, 2, 2);
     const w: [number, number] = o.reel ? [rx - 1 + Math.cos(crank) * 2, ry + 1 + Math.sin(crank) * 2] : [hand[0] + 1, hand[1] + 1]; // the near arm works the reel
     curve([x + 5 + lean, y - 11 + breath], w, 4, c('#2c2434'), 4); curve([x + 5 + lean, y - 10 + breath], [w[0], w[1] + 1], 4, c('#e4604c'), 2); px(c('#2c2434'), w[0] - 1, w[1] - 1, 4, 4); px(c('#f4b88c'), w[0], w[1], 2, 2);
+  } else if (o.hoop) { // both hands on the pole: the far one steers in front, the near one holds the end
+    const h1: [number, number] = [x + 13 + lean - o.pull * 3, y - 7 + breath - hop - o.pull * 2], d0 = [o.hoop[0] - 15 - h1[0], o.hoop[1] - h1[1]], d = Math.hypot(d0[0], d0[1]) || 1, u = [d0[0] / d, d0[1] / d], bow = o.pull * -9, on = (k: number): [number, number] => [h1[0] + d0[0] * k, h1[1] + d0[1] * k + 4 * k * (1 - k) * bow];
+    const h2 = on(Math.min(0.5, 11 / d)), n = Math.ceil(d), butt = 9;
+    curve([x + 9 + lean, y - 12 + breath - hop], h2, 3, c('#2c2434'), 4); curve([x + 9 + lean, y - 11 + breath - hop], h2, 3, c('#b03c40'), 2);
+    for (const lay of [0, 1]) for (let i = -butt; i <= n; i++) { // ash wood, darker towards the wet end
+      const q = i < 0 ? [h1[0] + u[0] * i, h1[1] + u[1] * i] : on(i / d), wet = q[1] > surf, X = Math.round(q[0]), Y = Math.round(q[1]), tint = (z: string) => (wet && o.sea ? mix(z, o.sea, 0.36) : c(z)), steep = Math.abs(u[1]) > 0.75, end = i > n - 7;
+      if (!lay) px(tint('#38242c'), X - 1, Y - 1, steep ? 4 : 3, steep ? 3 : 4); else if (steep) { px(tint(end ? '#98a4b8' : '#a86c3c'), X, Y, 2, 1); px(tint(end ? '#e4ecf4' : '#e4b06c'), X, Y, 1, 1); } else { px(tint(end ? '#e4ecf4' : '#e4b06c'), X, Y, 1, 1); px(tint(end ? '#98a4b8' : '#a86c3c'), X, Y + 1, 1, 1); }
+    }
+    curve([x + 5 + lean, y - 11 + breath - hop], h1, 4, c('#2c2434'), 4); curve([x + 5 + lean, y - 10 + breath - hop], [h1[0], h1[1] + 1], 4, c('#e4604c'), 2);
+    for (const h of [h2, h1]) { px(c('#2c2434'), h[0] - 2, h[1] - 2, 5, 5); px(c('#f4b88c'), h[0] - 1, h[1] - 1, 3, 3); px(c('#d08860'), h[0] - 1, h[1] + 1, 3, 1); }
   } else { const w: [number, number] = [hand[0] - 2, hand[1] + 3]; curve([x + 5 + lean, y - 11 + breath], w, 3, c('#2c2434'), 4); curve([x + 5 + lean, y - 10 + breath], [w[0], w[1] + 1], 3, c('#e4604c'), 2); px(c('#f4b88c'), w[0] + 1, w[1] + 1, 2, 2); }
   return tip;
 }

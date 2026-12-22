@@ -3,7 +3,7 @@
 import { FISH } from '../data/dex.ts';
 import type { Species, Water } from '../data/species.ts';
 import { COVER, placeOf, type Place, type Cover } from '../data/places.ts';
-import { FIRST_TACKLE, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
+import { FIRST_TACKLE, HOOKS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
 import type { Walk } from '../data/world.ts';
 import { DEX, bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
@@ -40,6 +40,8 @@ export interface Angler {
   chum?: { spot: string; until: number };
   /** when bait was last gathered, by spot: the day and the time of day */
   picked?: Record<string, string>;
+  /** strands of weed on the hook right now */
+  weed?: number;
   /** anglers beaten today, as spot and number */
   duels?: { day: number; won: string[] };
 }
@@ -90,7 +92,7 @@ export function fits(s: Species, size: Size): number { return size === 0 ? SMALL
 /** How much of a fish's time is spent at a place: 1 is its favourite cover, 0.12 just passing by. */
 export function stays(s: Species, p: Place): number { if (p.who) return list(p.who).includes(s.id) ? 1 : 0; const i = waysOf(s).cover.indexOf(p.cover); return i < 0 ? 0.12 : i ? 0.6 : 1; }
 /** What is known about a cast besides the spot, the bait and the time. */
-export interface Rigged { place?: string; size?: Size; wire?: boolean; chum?: boolean }
+export interface Rigged { place?: string; size?: Size; wire?: boolean; chum?: boolean; /** strands of weed on the hook */ weed?: number }
 /** Smelling chum brings the hunters first. */
 const HUNTS = ['cut', 'squid', 'minnow', 'skirt', 'glow', 'jig', 'dive'];
 /** The chance of a bite on this cast, and each fish's share of it. */
@@ -99,7 +101,17 @@ export function odds(spot: string, bait: string, time: Time, o: Rigged = {}): { 
   const n = (s: Species): number => COUNT[rarity(s)] * stays(s, p) * (tight && rarity(s) > 2 ? 1.3 : 1);
   const fish = all.map((s): [Species, number] => [s, n(s) * keen(s, bait, time) * fits(s, size) * (o.chum && waysOf(s).bait.some((b) => HUNTS.includes(b)) ? 1.5 : 1)]).filter((x) => x[1] > 0);
   const sum = fish.reduce((t, x) => t + x[1], 0), total = all.reduce((t, s) => t + n(s), 0) * (tight ? 0.8 : 1) * (o.chum ? 0.5 : 1);
-  return { bite: (sum / (sum + total * [0.06, 0.1, 0.17][size])) * (o.wire ? 0.8 : 1), fish: fish.map(([s, k]) => [s, k / (sum || 1)]) };
+  return { bite: (sum / (sum + total * [0.06, 0.1, 0.17][size])) * (o.wire ? 0.8 : 1) * weedy(o.weed), fish: fish.map(([s, k]) => [s, k / (sum || 1)]) };
+}
+/** Hardly anything bites on a hook in a ball of weed: each strand halves what is left. */
+export const weedy = (n = 0): number => 0.5 ** n;
+export const WEEDS = 5;
+/** The small fish within reach of a net: up to three, and always one if any live here. */
+export function school(a: Angler, rng: Rng): Species[] {
+  const time = timeAt(a.clock), o = rigged(a), out: Species[] = [];
+  if (!odds(a.spot, 'net', time, o).fish.length) return out;
+  for (let i = 0; i < 3 || !out.length; i++) { const s = cast(a.spot, 'net', time, rng, o); if (s) out.push(s); }
+  return out;
 }
 export function cast(spot: string, bait: string, time: Time, rng: Rng, o: Rigged = {}): Species | null {
   const q = odds(spot, bait, time, o);
@@ -110,31 +122,34 @@ export function cast(spot: string, bait: string, time: Time, rng: Rng, o: Rigged
 }
 
 // ---- your rig ----
-/** How many you have. Night crawlers are dug up anywhere, and lures come back. */
-export const count = (a: Angler, id: string): number => (id === 'worm' || (TACKLE_BY[id] && TACKLE_BY[id].kind !== 'BAIT') ? (a.tackle.includes(id) ? Infinity : 0) : a.stock?.[id] ?? 0);
+/** How many you have. Night crawlers are dug up anywhere, and a net does not wear out. */
+export const count = (a: Angler, id: string): number => (id === 'worm' || TACKLE_BY[id]?.kind === 'GEAR' ? (a.tackle.includes(id) ? Infinity : 0) : a.stock?.[id] ?? 0);
 /** Everything you could tie on right now. */
 export const usable = (a: Angler): string[] => TACKLE.map((t) => t.id).filter((t) => count(a, t) > 0);
 /** May this hook go with this bait or lure? */
-export const takes = (bait: string, h: HookId): boolean => { const t = TACKLE_BY[bait]; return t.kind === 'BAIT' ? true : t.kind === 'LURE' && (h === 'plain' ? !t.soft || t.soft === 'hides' : h === 'weedless' && !!t.soft); };
+export const takes = (bait: string, h: HookId): boolean => { const t = TACKLE_BY[bait]; return t.kind === 'BAIT' || (t.soft === 'hides' && h !== 'circle'); };
+/** The hooks to choose from. None for a lure that comes with its own. */
+export const hooksFor = (bait: string): HookId[] => HOOKS.map((h) => h.id).filter((h) => takes(bait, h));
 /** The hook really on the line: the chosen one if it fits and there is one left. */
 export function hookOf(a: Angler): HookId { const h = a.hook ?? 'plain'; return TACKLE_BY[a.bait].soft === 'guarded' ? 'weedless' : h !== 'plain' && takes(a.bait, h) && count(a, h) > 0 ? h : 'plain'; }
 export const wired = (a: Angler): boolean => !!a.wire && TACKLE_BY[a.bait].kind !== 'GEAR' && count(a, 'wire') > 0;
 export const chummed = (a: Angler): boolean => a.chum?.spot === a.spot && a.clock < a.chum.until;
-export const rigged = (a: Angler): Rigged => ({ place: a.place?.[a.spot], size: sizeOf(a), wire: wired(a), chum: chummed(a) });
-/** Does this cast catch on something before a fish finds it? */
-export function fouls(a: Angler, rng: Rng): '' | 'gunk' | 'snag' {
+export const rigged = (a: Angler): Rigged => ({ place: a.place?.[a.spot], size: sizeOf(a), wire: wired(a), chum: chummed(a), weed: a.weed });
+/** What there is to catch on where you stand, and how likely that is on one cast. */
+export function risk(a: Angler): { how: '' | 'gunk' | 'snag'; p: number } {
   const c = COVER[placeOf(a.spot, a.place?.[a.spot]).cover], t = TACKLE_BY[a.bait];
-  if (!c.how || t.kind === 'GEAR') return '';
-  const p = (hookOf(a) === 'weedless' ? c.guarded : c.foul) * (t.action && t.action.deep < 0.1 && c.how === 'snag' ? 0.3 : 1); // on top it passes over rocks and wood
-  return rng.next() < p ? c.how : '';
+  if (!c.how || t.kind === 'GEAR') return { how: '', p: 0 };
+  return { how: c.how, p: (hookOf(a) === 'weedless' ? c.guarded : c.foul) * (t.action && t.action.deep < 0.1 && c.how === 'snag' ? 0.3 : 1) }; // on top it passes over rocks and wood
 }
+/** Does this cast catch on something before a fish finds it? */
+export function fouls(a: Angler, rng: Rng): '' | 'gunk' | 'snag' { const { how, p } = risk(a); return rng.next() < p ? how : ''; }
 /** The line broke: what was on the end of it is gone. */
 export function lost(a: Angler): string {
   const h = hookOf(a), t = TACKLE_BY[a.bait], out: string[] = [], use = (id: string) => { a.stock![id] = Math.max(0, count(a, id) - 1); };
-  a.stock ??= {};
+  a.stock ??= {}; a.weed = 0;
   if (h !== 'plain' && t.soft !== 'guarded') { use(h); out.push(`a ${h} hook`); }
   if (wired(a)) { use('wire'); out.push('a wire leader'); }
-  if (t.kind === 'LURE' && (a.coins ?? 0) > 0) { const n = Math.min(5, a.coins!); a.coins! -= n; out.push(`${n} coins for a new lure`); }
+  if (t.kind === 'LURE') { use(a.bait); const left = count(a, a.bait); out.unshift(left ? `a ${t.name}` : `your last ${t.name}`); if (!left) a.bait = 'worm'; }
   return out.length ? `That cost you ${out.join(' and ')}.` : '';
 }
 /** Something ate the bait. Says so when it was the last one. */
@@ -151,6 +166,7 @@ export function bestBait(a: Angler, time = timeAt(a.clock)): string {
 /** What to say when nothing took the bait. */
 export function advice(a: Angler): string {
   const time = timeAt(a.clock), p = placeOf(a.spot, a.place?.[a.spot]), name = TACKLE_BY[a.bait].name, best = bestBait(a), all = here(a.spot).filter((s) => waysOf(s).bait.includes(a.bait)), fish = all.filter((s) => stays(s, p) >= 0.6);
+  if (a.weed) return 'No fish wants a mouthful of weeds. Pick the hook clean first.';
   if (!all.length) return `Nothing here wants the ${name}. Try the ${TACKLE_BY[best].name}.`;
   if (!fish.length) return `The fish at the ${p.name.replace(/^The /, '')} do not care for the ${name}. Try another place, or the ${TACKLE_BY[best].name}.`;
   if (sizeOf(a) === 2 && !fish.some((s) => fits(s, 2))) return `Nothing here can swallow a ${name} that big. Try a smaller one.`;

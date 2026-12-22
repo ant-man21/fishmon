@@ -3,7 +3,7 @@
 // Easier than the rival, worth coins and a tip. No drawing here.
 import { SPOT_BY, TACKLE_BY } from '../data/tackle.ts';
 import type { Species } from '../data/species.ts';
-import { add, today } from './bag.ts';
+import { add, pack, today } from './bag.ts';
 import { beatRival, here, order, rarity, type Angler } from './fishing.ts';
 import { bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
@@ -76,7 +76,7 @@ const prize = (a: Angler, spot: string): number => { const i = order(spot); retu
 export function winRival(a: Angler, spot: string): ReturnType<typeof beatRival> & { coins: number } {
   const coins = prize(a, spot), won = beatRival(a, spot);
   a.coins = (a.coins ?? 0) + coins;
-  for (const k of won.gift) if (TACKLE_BY[k].kind === 'BAIT') add(a, k, 15);
+  pack(a); for (const k of won.gift) if (TACKLE_BY[k].kind === 'BAIT') add(a, k, 15); // pack counts out new lures
   return { ...won, coins };
 }
 /** How many are still waiting today, over all open waters given. */

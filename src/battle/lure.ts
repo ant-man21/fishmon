@@ -71,6 +71,13 @@ export class Work {
     this.looks++;
     return this.quality > 0.6;
   }
+  /** How far it has sunk towards the weeds, 0 to 1. Kept moving the way it should, a lure swims over most of them. */
+  get low(): number {
+    const { act, k } = this, { lo, hi, style } = act;
+    return style === 'steady' ? +(this.going && k < lo) : style === 'pop' ? +(this.pops > 0 && this.since > hi * PAUSE) : style === 'hop' ? (k > 0.05 ? 0 : this.rest > 0.6 ? 1 : 0.35) : +(k > hi);
+  }
+  /** Weeds got on it. `off` when the fish behind it saw that and turned away. */
+  weeds(off: boolean): void { if (off) { this.fish = 0; this.interest = 0; } this.say('WEEDS!'); }
   /** Struck too soon: the fish lets go, but it is still around. */
   miss(): void { this.interest = 0.5; this.pops = 0; this.since = 0; this.say('TOO SOON'); }
 
