@@ -61,7 +61,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 `u` runs along the body from the snout (0) to the tail root (1). `v` runs from belly (-1) to back (+1). Heights and widths are fractions of body length. `src/art/spec.ts` lists every option with a comment.
 
 - `px`: sprite length. About 40 for tiny fish, 60 to 75 for most, 88 for giants.
-- `...body('bass', height, width)` gives the whole outline from a ready-made shape: `bass`, `trout`, `disc`, `drum`, `cat`, `pike`, `tuna`, `shark`, `eel`, `cod`, `flat` or `head`. `ray({...})` builds a whole ray.
+- `...body('bass', height, width)` gives the whole outline from a ready-made shape: `bass`, `trout`, `disc`, `drum`, `cat`, `pike`, `tuna`, `shark`, `eel`, `cod`, `flat` or `head`. `ray({...})` builds a whole ray, and `sharkFins(color, {...})` gives a shark all its fins.
 - `top`, `bot`, `wid`: the same outline by hand, above and below the centre line, and the half-width. `S(...)` takes seven values at 0, .08, .2, .4, .6, .8 and 1. **Get this right first.** It does most of the work.
 - `skin`: `scaly` (default), `smooth` (sharks, catfish, eels) or `plated`. `scale` is the size of the scales. `line: false` hides the line along the flank.
 - `back`, `side`, `belly`, `split`: three colours and the heights where they change.

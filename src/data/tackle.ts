@@ -33,7 +33,7 @@ export const SPOTS: Spot[] = [
   { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', team: 'bonefish permit common-snook tarpon', gift: ['crab', 'jig'] },
   { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', gift: ['dive'] },
   { id: 'reef', name: 'Coral Reef', about: 'Bright colours, sharp spines', water: 'REEF', lv: 36, rival: 'Dr. Reef', team: 'red-lionfish porcupinefish green-moray giant-trevally goliath-grouper', gift: [] },
-  { id: 'far', name: 'Far Rivers', about: 'Fresh water of Africa and Asia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', gift: [] },
+  { id: 'far', name: 'Far Rivers', about: 'Great rivers of Africa, Asia, Europe and Australia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', gift: [] },
   { id: 'kelp', name: 'Cold Coast', about: 'Kelp, rocks and rough weather', water: 'COAST', lv: 44, rival: 'Captain Gil', team: 'atlantic-wolffish goosefish atlantic-cod lingcod pacific-halibut', gift: ['glow'] },
   { id: 'ice', name: 'Polar Ice', about: 'Both ends of the Earth', water: 'POLAR', lv: 48, rival: 'Ice Fisher Nils', team: 'burbot lake-trout blackfin-icefish atlantic-cod patagonian-toothfish greenland-shark', gift: [] },
   { id: 'blue', name: 'Blue Water', about: 'Miles from land, nothing small', water: 'OCEAN', lv: 53, rival: 'Skipper Wade', team: 'mahi-mahi wahoo sailfish yellowfin-tuna bluefin-tuna blue-marlin', gift: ['skirt'] },

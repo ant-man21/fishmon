@@ -20,6 +20,16 @@ export const pelv = (u: number, len: number, col: string, o: O = {}): Fin =>
 export const wing = (u: number, len: number, col: string, o: O = {}): Fin =>
   ({ at: 'side', u: [u, u + 0.11], v: -0.55, h: [[0, len], [0.35, len * 0.62], [1, len * 0.12]], out: 0.72, lift: -0.34, sweep: 0.55, fan: 0, col, ...o });
 
+/** The fins most sharks share: two on the back, one below, wings and a long upper tail lobe. `at` and `h` place the big one. */
+export function sharkFins(col: string, o: { at?: number; h?: number; second?: number; wings?: number; span?: number; low?: string; edge?: string } = {}): Fin[] {
+  const { at = 0.36, h = 0.14, second = 0.045, wings = 0.2, span = 0.34, low = col, edge } = o, tip: O = edge ? { edge, edgeW: 0.3 } : {}, small = [second * 0.7, second, second * 0.4];
+  return [
+    top(at, at + 0.13, [h * 0.35, h, h * 0.35], col, { sweep: 0.75, ...tip }), top(0.76, 0.82, small, col, { sweep: 0.8, ...tip }), bot(0.76, 0.82, small, low, { sweep: 0.8, ...tip }),
+    tail(span, [0.13, 0.1, 0.04, 0.05, 0.19, 0.27], col, { lift: 0.06, ...tip }), wing(0.25, wings, col, tip),
+    { at: 'side', u: [0.58, 0.63], v: -0.8, h: [[0, 0.07], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: low },
+  ];
+}
+
 // Body outlines to start from, as shares of the greatest height and width.
 const SHAPES = {
   bass: [[0.18, 0.5, 0.78, 1, 0.85, 0.5, 0.3], [0.3, 0.65, 0.85, 1, 0.82, 0.46, 0.27], [0.4, 0.8, 1, 0.96, 0.7, 0.36, 0.18]],

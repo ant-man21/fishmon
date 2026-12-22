@@ -4,11 +4,13 @@ Turn-based battles between real fish, in the style of third-generation handheld 
 
 ## What the owner asked for
 
-- Only fish, all real species, salt and fresh water. 150 now, and **eventually all of them**, so adding fish must stay repeatable (docs/ADDING_FISH.md).
+- Only fish, all real species, salt and fresh water. 250 now, and **eventually all of them**, so adding fish must stay repeatable (docs/ADDING_FISH.md).
 - Types and moves come from real fish biology. Moves may be fantasy, but each is inspired by something fish do, and its `real` line says what.
 - Gen-3 style pixel art, full battles and a Fishdex. **No evolutions**: players replace weak fish with better ones they catch.
 - **Catching is a big component**: where, bait and lures, time of day, all true to life.
 - **Natural bait is easy, lures take skill**: worked as in real life, pops and pauses for a jerkbait or fluke, a straight retrieve for a swimbait.
+- **Later: more real fishing.** The on-screen helpers go away over time and fishing gets closer to the real thing, while rarer fish get easier to land than now. Not started.
+- Fishing scenes look arcade, like handheld games of generations 3 to 5: rich detail and lively animation, always from the same side-on view with the water cut open.
 - **Size decides strength**, on a curve that flattens for giants. Apex predators get a bonus, and a special trait (a puffer's spines) can lift a small fish. A guppy or goldfish is close to worthless. A big tuna should be good enough against a shark when types and moves line up.
 - Rivals work like gyms, with hand-picked teams that fit the place: the first leads with a bass and has a pike as its ace.
 - Only random battles even fish out, by level. Everywhere else size counts.
