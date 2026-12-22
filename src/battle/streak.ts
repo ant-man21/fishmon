@@ -2,8 +2,9 @@
 // trade for after each win. No drawing, so the balance script can play it too.
 import { FISH } from '../data/dex.ts';
 import { MOVES } from '../data/moves.ts';
-import type { Species, Water } from '../data/species.ts';
+import type { Species } from '../data/species.ts';
 import { bst, learnset, restore, spec, type Mon } from './mon.ts';
+import { home } from './fishing.ts';
 import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
 
@@ -40,7 +41,7 @@ export function offers(team: Mon[], seed: number, wins: number): Mon[] {
 }
 
 export const NAMES = ['Angler Finn', 'Diver Coral', 'Captain Gil', 'Deckhand Kai', 'Old Salt Pete', 'Ranger Brook', 'Skipper Wade', 'Lure Maker Tess', 'Ice Fisher Nils', 'River Guide Ash', 'Bait Shop Bo', 'Marina', 'Dr. Reef', 'Tide Watcher Mo', 'Net Mender Isla', 'Harbor Master Sol'];
-export function foes(seed: number, wins: number): { name: string; team: Mon[]; arena: Water } {
+export function foes(seed: number, wins: number): { name: string; team: Mon[]; arena: string } {
   const rng = new Rng(seed ^ (wins * 104729 + 3)), lv = foeLevel(wins), n = foeCount(wins), boss = wins % 10 === 9, out: Species[] = [];
   if (boss && lv >= 28) out.push(rng.pick(FISH.filter((s) => (lv >= 45 ? s.legend : bst(s) >= 480 && meets(s, lv + 12)))));
   for (const s of rng.shuffle(FISH.filter((x) => meets(x, lv) && worthy(x, lv) && !x.legend))) {
@@ -49,7 +50,7 @@ export function foes(seed: number, wins: number): { name: string; team: Mon[]; a
   }
   if (boss) out.push(out.shift()!); // the big one comes last
   const team = out.map((s, i) => randomMon(s, lv + (i === out.length - 1 ? 1 : 0), rng, { extras: wins >= 8, items: wins >= 4 }));
-  return { name: boss ? `Champion ${rng.pick(NAMES).split(' ').at(-1)}` : rng.pick(NAMES), team, arena: spec(team[0]).water };
+  return { name: boss ? `Champion ${rng.pick(NAMES).split(' ').at(-1)}` : rng.pick(NAMES), team, arena: home(spec(team[0])) };
 }
 
 /** Moves it should be offered after growing past level `from`. */

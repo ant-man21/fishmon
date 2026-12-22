@@ -1,18 +1,20 @@
 import { FISH } from '../data/dex.ts';
-import type { Water } from '../data/species.ts';
 import { DEX } from '../battle/mon.ts';
+import { home } from '../battle/fishing.ts';
 import { TALL, text, width } from '../gfx/font.ts';
 import { fish, icon, silhouette } from '../gfx/sprites.ts';
 import { backdrop } from '../gfx/backdrop.ts';
+import { work } from '../gfx/land.ts';
 import { INK, button, g, tiny, view } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
 import { loadBattle, loadStreak, records, totals } from '../save.ts';
-import { SpotsScene, resumeRival } from './angler.ts';
+import { resumeRival } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { DexScene } from './dex.ts';
 import { OptionsScene, TypesScene } from './options.ts';
 import { SetupScene, resumeQuick } from './setup.ts';
 import { StreakScene, resumeStreak } from './streak.ts';
+import { WorldScene } from './world.ts';
 
 let logo: HTMLCanvasElement | null = null;
 /** FISHMON in chunky letters: gradient, highlight, thick outline. */
@@ -45,10 +47,11 @@ export class TitleScene implements Scene {
   constructor() { for (const f of FISH) icon(f.id); } // drawn quietly in the background, so the Fishdex opens full
   frame(dt: number): void {
     this.t += dt; this.at += dt;
-    const v = view, land = v.land, id = FISH[this.n % FISH.length].id, w: Water = DEX[id].water, cw = land ? Math.round(v.w * 0.56) : v.w, menuW = land ? Math.min(190, v.w - cw - v.right - 8) : Math.min(210, v.w - 36);
+    if (this.t > 0.8) work(3); // the map to walk on, ready before it is asked for
+    const v = view, land = v.land, id = FISH[this.n % FISH.length].id, w = home(DEX[id]), cw = land ? Math.round(v.w * 0.56) : v.w, menuW = land ? Math.min(190, v.w - cw - v.right - 8) : Math.min(210, v.w - 36);
     logo ??= makeLogo();
     const floor = land ? v.h - 26 : Math.round(v.h * 0.5), px = Math.round(v.left + (cw - v.left) / 2);
-    backdrop(g, w, v.w, v.h, this.t, { foe: [px, floor], me: [-200, floor] });
+    backdrop(w, v.w, v.h, this.t, { foe: [px, floor], me: [-200, floor] });
     // one fish after another swims through
     const T = 6.2, c = fish(id, 'side', this.t * 1.1), nx = FISH[(this.n + 7) % FISH.length].id;
     fish(nx, 'side', this.t);
@@ -66,7 +69,7 @@ export class TitleScene implements Scene {
     const items: [string, string, string, () => void][] = [];
     if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival })[this.quick!.mode](this.quick!)]);
     const got = FISH.filter((f) => records[f.id]?.caught).length;
-    items.push(['Go fishing', got ? `${got} OF ${FISH.length} CAUGHT` : 'CATCH A TEAM OF YOUR OWN', '#e09828', () => go(new SpotsScene())]);
+    items.push(['Go fishing', got ? `${got} OF ${FISH.length} CAUGHT` : 'CATCH A TEAM OF YOUR OWN', '#e09828', () => go(new WorldScene())]);
     items.push(['Quick battle', 'RANDOM TEAMS', '#3c88c8', () => go(new SetupScene())]);
     items.push(['Streak', this.streak && !this.streak.done ? `${this.streak.wins} WON SO FAR` : totals.best ? `BEST ${totals.best}` : 'HOW FAR CAN ONE TEAM GO?', '#48a068', () => go(new StreakScene())]);
     items.push(['Fishdex', `${FISH.length} FISH`, '#c85870', () => go(new DexScene())]);

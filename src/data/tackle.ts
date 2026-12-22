@@ -21,11 +21,13 @@ export interface Spot {
   team: string;
   /** new tackle for beating them */
   gift: string[];
+  /** open from the start, because anyone can walk there */
+  walk?: true;
 }
 /** In the order they open. */
 export const SPOTS: Spot[] = [
   { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', team: 'largemouth-bass black-crappie northern-pike', gift: ['jerk', 'fluke'] },
-  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', team: 'sea-lamprey american-eel smallmouth-bass', gift: ['minnow', 'plastic'] },
+  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', team: 'sea-lamprey american-eel smallmouth-bass', gift: ['minnow', 'plastic'], walk: true },
   { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', team: 'smallmouth-bass walleye largemouth-bass muskellunge', gift: ['crank', 'topwater'] },
   { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', team: 'bluefish oyster-toadfish red-drum striped-bass', gift: ['shrimp', 'squid'] },
   { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', team: 'rainbow-trout arctic-grayling brown-trout chinook-salmon', gift: ['fly', 'swim'] },
@@ -78,6 +80,9 @@ export const TACKLE: Tackle[] = [
   { id: 'net', name: 'Dip Net', kind: 'GEAR', col: '#5890c0', about: 'For fish too small for any hook.' },
   { id: 'dive', name: 'Dive Mask', kind: 'GEAR', col: '#3868a8', about: 'No hook. Swim beside rare giants and win their trust.' },
 ];
+/** Every lure comes in three sizes: 0 small, 1 medium, 2 large. Big lures get fewer bites, but from better fish. */
+export type Size = 0 | 1 | 2;
+export const SIZES: { name: string; about: string }[] = [{ name: 'Small', about: 'More bites, mostly small fish' }, { name: 'Medium', about: 'A bit of everything' }, { name: 'Large', about: 'Few bites, but better and bigger fish' }];
 /** What everyone starts with. */
 export const FIRST_TACKLE = ['worm', 'cricket', 'corn', 'spinner', 'net'];
 export const TACKLE_BY: Record<string, Tackle> = Object.fromEntries(TACKLE.map((t) => [t.id, t]));

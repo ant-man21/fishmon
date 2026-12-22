@@ -6,7 +6,7 @@ import { APEX, sizePower } from '../data/power.ts';
 import type { Species } from '../data/species.ts';
 import { TYPES, TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bst, extraMoves, learnset } from '../battle/mon.ts';
-import { sizeText, weightText } from '../battle/fishing.ts';
+import { home, sizeText, weightText } from '../battle/fishing.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { backdrop } from '../gfx/backdrop.ts';
 import { fish, silhouette, trim } from '../gfx/sprites.ts';
@@ -86,7 +86,7 @@ export class EntryScene implements Scene {
     box({ x: pic.x, y: pic.y, w: pic.w, h: pic.h }, '#1c4478');
     clipped({ x: pic.x + 2, y: pic.y + 2, w: pic.w - 4, h: pic.h - 4 }, () => {
       g.save(); g.translate(pic.x + 2, pic.y + 2);
-      backdrop(g, f.water, pic.w - 4, pic.h - 4, this.t);
+      backdrop(home(f), pic.w - 4, pic.h - 4, this.t);
       if (c) g.drawImage(c, Math.round((pic.w - 4) / 2 - c.width / 2), Math.round((pic.h - 4) / 2 - c.height / 2 + Math.sin(this.t * 2) * 2));
       g.restore();
     });

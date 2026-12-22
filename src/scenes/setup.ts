@@ -2,6 +2,7 @@
 import { randomMon, randomTeam, fairLevel } from '../battle/teams.ts';
 import { FISH } from '../data/dex.ts';
 import { DEX, spec, type Mon } from '../battle/mon.ts';
+import { home } from '../battle/fishing.ts';
 import { NAMES } from '../battle/streak.ts';
 import { Rng } from '../battle/rng.ts';
 import { icon } from '../gfx/sprites.ts';
@@ -70,7 +71,7 @@ export class SetupScene implements Scene {
     pickRow('RIVAL', LEVELS, settings.level, land ? ox : ox + w1 + 6, land ? ow : ow - w1 - 6, land ? y + 28 : y, (i) => { settings.level = i; });
     y = land ? y + 58 : full.y + full.h - foeH - goH - 4;
     const top = land ? y + foeH + 4 : listTop + 8 + n * (rh + 3) + 1;
-    faceOff({ x: ox, y: top, w: ow, h: (land ? full.y + full.h - goH : y) - 4 - top }, mine[0].sp, this.teams[1][0].sp, DEX[this.teams[1][0].sp].water, this.t);
+    faceOff({ x: ox, y: top, w: ow, h: (land ? full.y + full.h - goH : y) - 4 - top }, mine[0].sp, this.teams[1][0].sp, home(DEX[this.teams[1][0].sp]), this.t);
     panel({ x: ox, y, w: ow, h: foeH }, '#c0584c');
     tiny(`${this.foe} BRINGS`, ox + 7, y + 6);
     const step = Math.min(38, (ow - 14) / this.teams[1].length);
@@ -83,7 +84,7 @@ export class SetupScene implements Scene {
     y = land ? full.y + full.h - goH : y + foeH + 4;
     const rw = Math.round(ow * 0.34);
     if (button('reroll', { x: ox, y, w: rw, h: goH }, 'NEW TEAMS', { tiny: true, col: '#5878c0' })) { this.teams = [this.roll(), this.roll()]; this.foe = this.rng.pick(NAMES); sfx('splash'); }
-    if (button('battle', { x: ox + rw + 4, y, w: ow - rw - 4, h: goH }, 'BATTLE!', { col: '#d8503c' })) start({ mode: 'quick', teams: this.teams, seed: seed(), level: settings.level, arena: DEX[this.teams[1][0].sp].water, foe: this.foe, log: [] });
+    if (button('battle', { x: ox + rw + 4, y, w: ow - rw - 4, h: goH }, 'BATTLE!', { col: '#d8503c' })) start({ mode: 'quick', teams: this.teams, seed: seed(), level: settings.level, arena: home(DEX[this.teams[1][0].sp]), foe: this.foe, log: [] });
   }
 }
 function start(b: BattleSave): void { go(new BattleScene(b, (o) => go(new ResultScene(b, o))), true); }

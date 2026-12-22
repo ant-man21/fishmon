@@ -10,7 +10,7 @@ import { MOVES, describe, type Move } from '../data/moves.ts';
 import { TYPE_INFO } from '../data/types.ts';
 import { NATURES, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
 import { backdrop, bands } from '../gfx/backdrop.ts';
-import type { Species, Water } from '../data/species.ts';
+import type { Species } from '../data/species.ts';
 import { fish, icon } from '../gfx/sprites.ts';
 import { text, wrap } from '../gfx/font.ts';
 import { DIM, INK, TINY, badge, box, canvas, clipped, face, g, hot, hpBar, label, outline, panel, scrolled, statusBadge, tiny, view, width, type Rect } from '../gfx/ui.ts';
@@ -174,13 +174,13 @@ export function area(maxW = 320, foot = 0): Rect {
   return { x: Math.round(v.left + (v.w - v.left - v.right - w) / 2), y, w: Math.round(w), h: v.h - y - 4 - v.bottom - foot };
 }
 /** The two fish that go first, face to face in the water they will fight in. */
-export function faceOff(r: Rect, mine: string, foe: string, water: Water, t: number): void {
+export function faceOff(r: Rect, mine: string, foe: string, at: string, t: number): void {
   if (r.h < 60) return;
   const h = Math.min(r.h, 132), q = { x: r.x, y: Math.round(r.y + (r.h - h) / 2), w: r.w, h }, w = r.w - 4;
   box(q, '#1c4478');
   clipped({ x: q.x + 2, y: q.y + 2, w, h: h - 4 }, () => {
     g.save(); g.translate(q.x + 2, q.y + 2);
-    backdrop(g, water, w, h - 4, t);
+    backdrop(at, w, h - 4, t);
     [mine, foe].forEach((id, i) => {
       const c = fish(id, 'side', t * 0.9 + i * 0.4);
       if (!c) return;

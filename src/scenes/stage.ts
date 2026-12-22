@@ -3,7 +3,6 @@
 // and hands back the seconds that passed.
 import { TYPE_INFO, type Type } from '../data/types.ts';
 import type { Move, Status, Weather } from '../data/moves.ts';
-import type { Water } from '../data/species.ts';
 import { DEX } from '../battle/mon.ts';
 import type { Side } from '../battle/engine.ts';
 import { backdrop } from '../gfx/backdrop.ts';
@@ -44,7 +43,8 @@ type Layer = (t: number) => void;
 export class Stage {
   a: [Actor, Actor] = [actor(), actor()];
   w = 240; h = 220; top = 0; left = 0;
-  arena: Water;
+  /** a fishing spot */
+  arena: string;
   weather: Weather | null = null;
   bits: Bit[] = [];
   layers: Layer[] = [];
@@ -52,7 +52,7 @@ export class Stage {
   shake = 0;
   dim = 0;
   t = 0;
-  constructor(arena: Water) { this.arena = arena; }
+  constructor(arena: string) { this.arena = arena; }
 
   /** Where each fish floats, and where its platform is. */
   spot(s: Side): { x: number; y: number; pad: number } {
@@ -94,7 +94,7 @@ export class Stage {
     g.save();
     g.beginPath(); g.rect(0, 0, w, h); g.clip();
     g.translate(ox, oy);
-    backdrop(g, this.arena, w, h, this.t, { foe: [foe.x, foe.pad], me: [me.x, me.pad] });
+    backdrop(this.arena, w, h, this.t, { foe: [foe.x, foe.pad], me: [me.x, me.pad] });
     if (this.weather === 'sun') { g.fillStyle = 'rgba(255,220,120,0.16)'; g.fillRect(0, 0, w, h); }
     if (this.weather === 'rain') { g.fillStyle = 'rgba(30,50,110,0.22)'; g.fillRect(0, 0, w, h); }
     if (this.weather === 'silt') { g.fillStyle = 'rgba(170,130,70,0.22)'; g.fillRect(0, 0, w, h); }

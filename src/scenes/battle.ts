@@ -3,7 +3,6 @@
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
 import { MOVES, STAT_NAME, WEATHER_NAME, brief, type Move, type Stat } from '../data/moves.ts';
-import type { Water } from '../data/species.ts';
 import { TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bestSwitch, chooseAI } from '../battle/ai.ts';
 import { Battle, type Answer, type Choice, type Ev, type Side } from '../battle/engine.ts';
@@ -56,7 +55,7 @@ export class BattleScene implements Scene {
     this.onEnd = onEnd;
     const teams = JSON.parse(JSON.stringify(save.teams)) as [Mon[], Mon[]];
     this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode !== 'quick' });
-    this.stage = new Stage(save.arena as Water);
+    this.stage = new Stage(save.arena);
     this.ai = new Rng(save.seed ^ 0x5bd1e995 ^ save.log.length * 7919);
     trim(new Set(teams.flat().map((m) => m.sp)));
     warm(teams[1][0].sp, 'front'); warm(teams[0][0].sp, 'back');

@@ -34,7 +34,10 @@ let seen: { id: string; r: Rect }[] = [], last: { id: string; r: Rect }[] = [];
 let anyTap = false;
 let backKey = false;
 /** The action key is down; a press began this frame, and where. */
-let keyDown = false, press: { x: number; y: number } | null = null;
+let keyDown = false, press: { x: number; y: number; key?: boolean } | null = null;
+/** Arrow keys held down, and whether this screen walks with them instead of choosing buttons. */
+const arrow = new Set<string>();
+let walks = false;
 const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * view.w, y: ((e.clientY - r.top) / r.height) * view.h }; };
 canvas.addEventListener('pointerdown', (e) => {
   if (ptr.down) return;
@@ -62,7 +65,8 @@ canvas.addEventListener('wheel', (e) => { scrollBy += e.deltaY / 4; e.preventDef
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (dir) {
+  if (dir && walks) { arrow.add(e.key); e.preventDefault(); }
+  else if (dir) {
     useKeys = true;
     const cur = last.find((b) => b.id === focus);
     if (!cur) focus = last[0]?.id ?? '';
@@ -75,12 +79,13 @@ window.addEventListener('keydown', (e) => {
       }
     }
     e.preventDefault();
-  } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') { if (!e.repeat) { keyClick = true; anyTap = true; keyDown = true; press = { x: view.w / 2, y: view.h / 2 }; } e.preventDefault(); }
+  } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') { if (!e.repeat) { keyClick = true; anyTap = true; keyDown = true; press = { x: view.w / 2, y: view.h / 2, key: true }; } e.preventDefault(); }
   else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'x') backKey = true;
 });
-window.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') keyDown = false; });
+window.addEventListener('blur', () => arrow.clear());
+window.addEventListener('keyup', (e) => { arrow.delete(e.key); if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') keyDown = false; });
 
-export function beginFrame(): void { last = seen; seen = []; muted = false; }
+export function beginFrame(): void { last = seen; seen = []; muted = false; walks = false; }
 export function endFrame(): void {
   click = null; keyClick = false; scrollBy = 0; anyTap = false; backKey = false; press = null;
   if (!ptr.down) fling *= 0.93;
@@ -99,6 +104,13 @@ export const pressed = (r: Rect): boolean => press !== null && hit(press, r);
 export const pressing = (): boolean => ptr.down || keyDown;
 /** Forget the finger that is on the screen now, so lifting it does not press what comes next. */
 export function dropTouch(): void { ptr.down = false; ptr.id = -1; keyDown = false; }
+const onButton = (p: { x: number; y: number }): boolean => last.some((b) => hit(p, b.r));
+/** For walking: where a finger came down this frame, or rests, unless it is on a button. */
+export const pressAt = (): { x: number; y: number } | null => (press && !press.key && !onButton(press) ? press : null);
+export const finger = (): { x: number; y: number } | null => (ptr.down && !onButton({ x: ptr.sx, y: ptr.sy }) ? { x: ptr.x, y: ptr.y } : null);
+/** Which way the arrow keys point. A screen that asks takes them over; the action key then does its main thing. */
+export function arrows(): [number, number] { walks = true; const on = (k: string) => +arrow.has(k); return [on('ArrowRight') - on('ArrowLeft'), on('ArrowDown') - on('ArrowUp')]; }
+export function actionKey(): boolean { const k = keyClick; keyClick = false; return k; }
 /** Any tap this frame that no button took. */
 export function tapped(): boolean { const t = anyTap; anyTap = false; return t; }
 export const goBack = (): boolean => { const b = backKey; backKey = false; return b; };

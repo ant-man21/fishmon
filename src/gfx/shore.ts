@@ -1,10 +1,10 @@
 // The fishing view in motion: clouds, waves, wildlife, weeds and light over the
 // scenery that scenery.ts paints, and the angler with rod, line and catch.
 // Also the little pictures of baits and lures.
-import { TACKLE_BY, type Spot, type Time } from '../data/tackle.ts';
+import { TACKLE_BY, type Size, type Spot, type Time } from '../data/tackle.ts';
 import { mix } from '../art/color.ts';
 import { Pix, dither, graded, hash, stamp, type Grade } from './pix.ts';
-import { AIR, LIT_AIR, SEA, SUN, SWAY, paint, type Life, type Painted, type Plant } from './scenery.ts';
+import { AIR, LIT_AIR, SEA, SUN, SWAY, paint, type Life, type Painted, type Plant, type Water } from './scenery.ts';
 import { silhouette } from './sprites.ts';
 import { INK, clipped, g } from './ui.ts';
 
@@ -15,7 +15,7 @@ const px = (c: string, x: number, y: number, w = 1, h = 1): void => { g.fillStyl
 
 /** Text art as canvases, in the light of the hour. */
 const cut = new Map<string, HTMLCanvasElement>();
-function art(map: string, col: Record<string, string>, key: string, G: Grade, fog = '', k = 0): HTMLCanvasElement {
+export function art(map: string, col: Record<string, string>, key: string, G: Grade, fog = '', k = 0): HTMLCanvasElement {
   const id = `${key}${map}${Object.values(col).join('')}`;
   let c = cut.get(id);
   if (!c) { const rows = map.trim().split(/[/\n]/), p = new Pix(Math.max(...rows.map((r) => r.length)), rows.length); stamp(p, map, fog ? Object.fromEntries(Object.entries(col).map(([a, b]) => [a, mix(b, fog, k)])) : col, 0, 0); c = p.canvas(G); if (cut.size > 160) cut.clear(); cut.set(id, c); }
@@ -27,20 +27,33 @@ const flipped = (c: HTMLCanvasElement, x: number, y: number, flip: boolean): voi
 export const waveAt = (p: Painted, x: number, t: number): number => { const s = p.look.swell; return Math.sin(x * 0.075 + t * 1.5) * s * 0.6 + Math.sin(x * 0.17 - t * 2.1) * s * 0.3 + Math.sin(x * 0.031 + t * 0.7) * s * 0.4; };
 
 /** Animals and drifting things. The ones in the air go behind the water, the others into it. */
-function life(p: Painted, l: Life, n: number, t: number, scare: number): void {
+function life(p: Water, l: Life, n: number, t: number, scare: number): void {
   const { w, top, hz, surf, bed, time, look } = p, G = (l.kind === 'fly' || l.kind === 'float' ? AIR : SEA)[time], wet = l.kind === 'shoal' || l.kind === 'drift', num = l.n ?? 1, left = l.v < 0;
   if (time === 'night' && (l.kind === 'fly' || (l.kind === 'float' && l.art[0].includes('y')))) return; // birds sleep
-  const f = (i: number, rate: number) => art(l.art[Math.floor(t * rate + i * 1.7) % l.art.length], l.col, `${time}${wet ? p.id : ''}`, G, wet ? look.water[1] : '', wet ? (l.kind === 'shoal' ? 0.3 : 0.18) : 0);
+  const f = (i: number, rate: number) => art(l.art[Math.floor(t * rate + i * 1.7) % l.art.length], l.col, `${time}${wet ? look.water[1] : ''}`, G, wet ? look.water[1] : '', wet ? (l.kind === 'shoal' ? 0.3 : 0.18) : 0);
   if (l.kind === 'fly') for (let i = 0; i < num; i++) { const c = f(i, l.art[0].length > 30 ? 3.2 : 4.5), lap = w + 120, x = ((((t * l.v + i * (c.width + 7) + n * 71) % lap) + lap) % lap) - 60; flipped(c, x, top + (hz - top) * l.y + (i % 2 ? 6 : 0) + i * 2 + Math.sin(t * 0.8 + i) * 4, left); }
   if (l.kind === 'float') for (let i = 0; i < num; i++) { const c = f(0, 1), lap = w + 150, x = ((((t * l.v + 60 + n * 40 - Math.sign(l.v) * i * (c.width + 5)) % lap) + lap) % lap) - 40, far = c.width > 10; flipped(c, x, hz - c.height + (far ? 3 : 6) + Math.round(Math.sin(t * 1.6 + i) * 0.7), left); g.globalAlpha = 0.5; px('#ffffff', x - 1, hz + (far ? 3 : 6), c.width + 2); g.globalAlpha = 1; }
   if (l.kind === 'shoal') { const lap = w + 190, cx = ((((t * l.v + n * 90 + 60) % lap) + lap) % lap) - 90, cy = surf + (bed - surf) * l.y; for (let i = 0; i < num; i++) { const s = 1 + scare * 1.6, x = cx + (hash(i, 3) - 0.5) * (22 + num * 2.6) * s + Math.sin(t * 0.7 + i) * 3, y = cy + (hash(i, 4) - 0.5) * (12 + num * 1.3) * s + Math.sin(t * 1.1 + i * 2) * 2; flipped(f(i, 7), x, y, !left); } }
   if (l.kind === 'drift') for (let i = 0; i < num; i++) { const lap = w + 110, x = ((((t * l.v * (1 + i * 0.13) + i * 77 + n * 50) % lap) + lap) % lap) - 50; flipped(f(i, l.v < 5 ? 1.6 : 2.4), x, surf + (bed - surf) * (l.y + i * 0.13) + Math.sin(t * 0.9 + i * 2) * 5, left); }
 }
-function sway(list: Plant[], t: number): void { for (const q of list) g.drawImage(q.c, (Math.floor(t * 4.4 + q.ph) % SWAY) * q.w, 0, q.w, q.h, q.x, q.y, q.w, q.h); }
+export function sway(list: Plant[], t: number): void { for (const q of list) g.drawImage(q.c, (Math.floor(t * 4.4 + q.ph) % SWAY) * q.w, 0, q.w, q.h, q.x, q.y, q.w, q.h); }
 
+/** What moves in the water: light, shoals, plants, smoke, specks and bubbles. */
+export function underwater(p: Water, t: number, scare = 0, shoals = true): void {
+  const { w, h, surf, bed, look, time } = p, night = time === 'night';
+  if (p.net.length) { g.globalAlpha = 0.9; g.drawImage(p.net[Math.floor(t * 6) % p.net.length], 0, bed + 2); g.globalAlpha = 1; }
+  if (shoals) look.life.forEach((l, i) => { if (l.kind === 'shoal' || l.kind === 'drift') life(p, l, i, t, scare); });
+  if (!night && look.rays) for (let i = 0; i < 4; i++) { g.globalAlpha = Math.min(1, look.rays * (time === 'day' ? 0.85 : 0.6)) * (0.55 + 0.45 * Math.sin(t * 0.6 + i * 1.9)); g.drawImage(p.shaft, Math.round(w * (0.2 + i * 0.24) - 20 + Math.sin(t * 0.22 + i * 2) * 11), surf); } g.globalAlpha = 1;
+  sway(p.plants, t);
+  if (p.id === 'deep') for (const [x, d] of [[0.36, 24], [0.42, 15], [0.82, 32], [0.89, 20]]) for (let i = 0; i < 6; i++) { const k = (t * 0.16 + i / 6 + x) % 1, z = 2 + Math.round(k * 5); g.globalAlpha = 0.42 * (1 - k); px(i % 2 ? '#5c6480' : '#444c68', x * w + Math.sin(k * 7 + i) * 4 * k - z / 2 + k * 7, bed - d - k * (bed - surf) * 0.55, z, z); } g.globalAlpha = 1;
+  for (let i = 0; i < 20; i++) { const down = p.id === 'deep' ? 1 : -1, k = (t * (0.016 + hash(i) * 0.024) + hash(i, 5)) % 1; g.globalAlpha = (0.2 + 0.45 * hash(i, 9)) * (p.id === 'deep' || night ? 0.6 + 0.4 * Math.sin(t * 2 + i) : 1); px(look.motes, hash(i, 30) * w + Math.sin(t * 0.6 + i) * 5, surf + (down > 0 ? k : 1 - k) * (h - surf), hash(i, 40) > 0.8 ? 2 : 1, hash(i, 40) > 0.8 ? 2 : 1); }
+  g.globalAlpha = 1;
+  for (let v = 0; v < 2; v++) { const x = w * (0.33 + v * 0.36 + hash(v, p.id.length) * 0.12), k0 = t * 0.23 + v * 0.5; if (k0 % 1 < 0.75) for (let i = 0; i < 5; i++) { const k = (k0 % 1) / 0.75 - i * 0.07; if (k > 0) { g.globalAlpha = 0.7 * (1 - k * 0.6); px('#e8fcff', x + Math.sin(k * 14 + i) * 2.4, bed - k * (bed - surf - 4), i === 1 && k > 0.4 ? 2 : 1, i === 1 && k > 0.4 ? 2 : 1); } } } // air from the floor
+  g.globalAlpha = 1;
+}
 /** Everything behind the fish. `scare` from 0 to 1 scatters the shoals. */
 export function shoreBack(s: Spot, time: Time, w: number, h: number, top: number, t: number, left: number, scare = 0): Painted {
-  const p = paint(s.id, time, w, h, top, left, surfaceAt(h, top)), { surf, hz, bed, anchor: a, look } = p, night = time === 'night';
+  const p = paint(s.id, time, w, h, top, left, surfaceAt(h, top)), { surf, hz, anchor: a, look } = p, night = time === 'night';
   g.drawImage(p.sky, 0, 0);
   if (night) for (let i = 0; i < 9; i++) if (Math.sin(t * 1.7 + i * 2.3) > 0.55) px('#ffffff', hash(i, 1) * w, hash(i, 2) * hz * 0.85);
   if (night && t % 13 < 0.5) { const k = (t % 13) / 0.5, x = w * (0.2 + hash(Math.floor(t / 13)) * 0.5); for (let i = 0; i < 9; i++) { g.globalAlpha = (1 - i / 9) * (1 - k * 0.6); px('#f0f8ff', x + k * 46 - i * 2, top + 7 + k * 15 - i * 0.65, 2); } g.globalAlpha = 1; }
@@ -65,15 +78,7 @@ export function shoreBack(s: Spot, time: Time, w: number, h: number, top: number
   // the water itself
   g.drawImage(p.water, 0, surf);
   clipped({ x: 0, y: surf, w, h: h - surf }, () => {
-    if (p.net.length) { g.globalAlpha = 0.9; g.drawImage(p.net[Math.floor(t * 6) % p.net.length], 0, bed + 2); g.globalAlpha = 1; }
-    look.life.forEach((l, i) => { if (l.kind === 'shoal' || l.kind === 'drift') life(p, l, i, t, scare); });
-    if (!night) for (let i = 0; i < 4; i++) { g.globalAlpha = Math.min(1, look.rays * (time === 'day' ? 0.85 : 0.6)) * (0.55 + 0.45 * Math.sin(t * 0.6 + i * 1.9)); g.drawImage(p.shaft, Math.round(w * (0.2 + i * 0.24) - 20 + Math.sin(t * 0.22 + i * 2) * 11), surf); } g.globalAlpha = 1;
-    sway(p.plants, t);
-    if (s.id === 'deep') for (const [x, d] of [[0.36, 24], [0.42, 15], [0.82, 32], [0.89, 20]]) for (let i = 0; i < 6; i++) { const k = (t * 0.16 + i / 6 + x) % 1, z = 2 + Math.round(k * 5); g.globalAlpha = 0.42 * (1 - k); px(i % 2 ? '#5c6480' : '#444c68', x * w + Math.sin(k * 7 + i) * 4 * k - z / 2 + k * 7, bed - d - k * (bed - surf) * 0.55, z, z); } g.globalAlpha = 1;
-    for (let i = 0; i < 20; i++) { const down = s.id === 'deep' ? 1 : -1, k = (t * (0.016 + hash(i) * 0.024) + hash(i, 5)) % 1; g.globalAlpha = (0.2 + 0.45 * hash(i, 9)) * (s.id === 'deep' || night ? 0.6 + 0.4 * Math.sin(t * 2 + i) : 1); px(look.motes, hash(i, 30) * w + Math.sin(t * 0.6 + i) * 5, surf + (down > 0 ? k : 1 - k) * (h - surf), hash(i, 40) > 0.8 ? 2 : 1, hash(i, 40) > 0.8 ? 2 : 1); }
-    g.globalAlpha = 1;
-    for (let v = 0; v < 2; v++) { const x = w * (0.33 + v * 0.36 + hash(v, p.id.length) * 0.12), k0 = t * 0.23 + v * 0.5; if (k0 % 1 < 0.75) for (let i = 0; i < 5; i++) { const k = (k0 % 1) / 0.75 - i * 0.07; if (k > 0) { g.globalAlpha = 0.7 * (1 - k * 0.6); px('#e8fcff', x + Math.sin(k * 14 + i) * 2.4, bed - k * (bed - surf - 4), i === 1 && k > 0.4 ? 2 : 1, i === 1 && k > 0.4 ? 2 : 1); } } } // air from the floor
-    g.globalAlpha = 1;
+    underwater(p, t, scare);
   });
   return p;
 }
@@ -97,15 +102,19 @@ export function shoreFront(p: Painted, t: number): void {
   clipped({ x: 0, y: surf, w, h: h - surf }, () => sway(p.front, t * 0.8));
 }
 let lamp: HTMLCanvasElement | null = null;
+/** A pool of warm light, 88 pixels wide, to be added to what is there. */
+export function glow(): HTMLCanvasElement {
+  if (!lamp) { const q = new Pix(88, 88); for (let y = 0; y < 88; y++) for (let x = 0; x < 88; x++) { const d = Math.hypot(x - 44, y - 44) / 44; if (d < 1) { const k = Math.floor((1 - d) * 7 + dither(x, y) * 0.8) / 7; if (k > 0) q.dot(x, y, ((Math.round(k * k * 150) << 24) | 0x40a0ff) >>> 0); } } lamp = q.canvas(); }
+  return lamp;
+}
 /** Lit windows, the lighthouse and the angler's lantern, after dark. */
 export function lamps(p: Painted, t: number): void {
   const { time, left, surf, look, w } = p;
   if (time !== 'night' && time !== 'dusk') return;
   g.drawImage(p.lights, 0, 0);
-  if (!lamp) { const q = new Pix(88, 88); for (let y = 0; y < 88; y++) for (let x = 0; x < 88; x++) { const d = Math.hypot(x - 44, y - 44) / 44; if (d < 1) { const k = Math.floor((1 - d) * 7 + dither(x, y) * 0.8) / 7; if (k > 0) q.dot(x, y, ((Math.round(k * k * 150) << 24) | 0x40a0ff) >>> 0); } } lamp = q.canvas(); }
   const x = left + (look.stand === 'boat' ? 44 : 9), y = surf - (look.stand === 'boat' ? 12 : look.stand === 'dock' ? 15 : 12), beam = p.anchor.beam;
   px('#302838', x - 2, y - 4, 5, 8); px('#fcd868', x - 1, y - 2, 3, 4); px('#fffce0', x, y - 1, 1, 2); px('#302838', x - 1, y - 6, 3, 1);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = (time === 'night' ? 0.85 : 0.45) + Math.sin(t * 7) * 0.03 + Math.sin(t * 11.3) * 0.02; g.drawImage(lamp, x - 44, y - 44);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = (time === 'night' ? 0.85 : 0.45) + Math.sin(t * 7) * 0.03 + Math.sin(t * 11.3) * 0.02; g.drawImage(glow(), x - 44, y - 44);
   if (beam) { const s = Math.sin(t * 0.8), L = 95 * s; for (let i = 3; i < Math.abs(L); i += 2) { g.globalAlpha = 0.34 * (1 - i / 96); px('#fff0b0', beam[0] + Math.sign(s) * i - 1, beam[1] - i * 0.07, 2, 1 + Math.round(i * 0.14)); } }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (['pond', 'creek', 'river', 'jungle', 'lake'].includes(p.id)) for (let i = 0; i < 11; i++) { const al = Math.sin(t * 1.6 + i * 1.9); if (al > 0) { g.globalAlpha = al; px('#e0fc70', left + 50 + hash(i, 1) * (w - left - 60) + Math.sin(t * 0.5 + i) * 9, surf - 7 - hash(i, 2) * 25 + Math.sin(t * 0.8 + i * 3) * 4, i % 4 ? 1 : 2, 1); } } // fireflies
@@ -142,7 +151,7 @@ export function swimmer(c: HTMLCanvasElement, x: number, y: number, o: Swim): vo
 }
 
 // ---- the angler ----
-const MAN: Record<string, string> = { k: '#2c2434', h: '#e8c060', H: '#fce494', d: '#b88438', r: '#c83c38', s: '#f4b88c', S: '#d08860', n: '#6c4430', b: '#e4604c', B: '#b03c40', v: '#8c9c5c', V: '#647440', w: '#d0d89c', p: '#4c70a8', P: '#30508c', o: '#7c5038', O: '#583428' };
+export const MAN: Record<string, string> = { k: '#2c2434', h: '#e8c060', H: '#fce494', d: '#b88438', r: '#c83c38', s: '#f4b88c', S: '#d08860', n: '#6c4430', b: '#e4604c', B: '#b03c40', v: '#8c9c5c', V: '#647440', w: '#d0d89c', p: '#4c70a8', P: '#30508c', o: '#7c5038', O: '#583428' };
 const HEAD = `
 .....kkkkkk.....
 ....khHHhhdk....
@@ -282,16 +291,27 @@ const TACKLE_ART: Record<string, string> = {
   dive: '..........k/.........k/.#######.k/#wwwwwww#k/#w+++++w#k/#w++#++w#k/#ww#.#ww#k/.##...##.k/.........k/........kk',
 };
 const drawn = new Map<string, HTMLCanvasElement>();
-export function tackleIcon(id: string, x: number, y: number): void {
-  let c = drawn.get(id);
+/** The same picture on a smaller or bigger grid: every new square takes the colour it covers most of. */
+function resize(rows: string[], n: number): string[] {
+  const o = 11, z = 6; // looks at six by six points in each square
+  return Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => {
+    const c: Record<string, number> = {};
+    for (let q = 0; q < z * z; q++) { const v = rows[Math.floor(((j + (Math.floor(q / z) + 0.5) / z) / n) * o)]?.[Math.floor(((i + ((q % z) + 0.5) / z) / n) * o)] ?? '.'; c[v] = (c[v] ?? 0) + (v === '.' ? 0.7 : v === 'k' ? 1.3 : 1); }
+    return Object.entries(c).sort((x, y) => y[1] - x[1])[0][0];
+  }).join(''));
+}
+/** Thirteen pixels square with its outline. Small and large lures keep the same middle. */
+export function tackleIcon(id: string, x: number, y: number, size: Size = 1): void {
+  const key = id + size;
+  let c = drawn.get(key);
   if (!c) {
-    const main = TACKLE_BY[id].col, col: Record<string, string> = { '#': main, o: mix(main, '#201830', 0.45), '+': mix(main, '#ffffff', 0.45), k: INK, g: '#a0a8b8', r: '#e04848', w: '#ffffff' };
-    c = document.createElement('canvas'); c.width = 13; c.height = 13;
-    const q = c.getContext('2d')!, rows = TACKLE_ART[id].split('/'), at = (i: number, j: number) => rows[j]?.[i] !== undefined && rows[j][i] !== '.';
-    for (let j = -1; j < 12; j++) for (let i = -1; i < 12; i++) { const v = rows[j]?.[i]; if (at(i, j)) { q.fillStyle = col[v]; q.fillRect(i + 1, j + 1, 1, 1); } else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { q.fillStyle = INK; q.fillRect(i + 1, j + 1, 1, 1); } }
-    drawn.set(id, c);
+    const main = TACKLE_BY[id].col, col: Record<string, string> = { '#': main, o: mix(main, '#201830', 0.45), '+': mix(main, '#ffffff', 0.45), k: INK, g: '#a0a8b8', r: '#e04848', w: '#ffffff' }, n = [8, 11, 17][size];
+    c = document.createElement('canvas'); c.width = c.height = n + 2;
+    const q = c.getContext('2d')!, art = TACKLE_ART[id].split('/'), rows = size === 1 ? art : resize(art, n), at = (i: number, j: number) => rows[j]?.[i] !== undefined && rows[j][i] !== '.';
+    for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const v = rows[j]?.[i]; if (at(i, j)) { q.fillStyle = col[v]; q.fillRect(i + 1, j + 1, 1, 1); } else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { q.fillStyle = INK; q.fillRect(i + 1, j + 1, 1, 1); } }
+    drawn.set(key, c);
   }
-  g.drawImage(c, Math.round(x), Math.round(y));
+  g.drawImage(c, Math.round(x) + ((13 - c.width) >> 1), Math.round(y) + ((13 - c.height) >> 1));
 }
 /** Pictures of spots that are still to be made: one a frame, so a list never stutters. */
 let made = 0;

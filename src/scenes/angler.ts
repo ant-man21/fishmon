@@ -15,8 +15,8 @@ import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { EntryScene } from './dex.ts';
 import { grow } from './learn.ts';
-import { TitleScene } from './title.ts';
 import { WaterScene } from './water.ts';
+import { WorldScene } from './world.ts';
 import { Scroll, area, drawIcon, faceOff, monRow, pageBg, summary } from './widgets.ts';
 
 const BG = ['#58b0b8', '#1c4c78'] as const;
@@ -38,7 +38,7 @@ export class SpotsScene implements Scene {
     const { a } = this;
     pageBg(this.t, ...BG);
     if (a.grew?.length) { settle(a, () => go(new SpotsScene())); a.grew = []; return; }
-    const back = header('Go fishing'), r = area(view.land ? 480 : 320), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 46, got = FISH.filter((f) => records[f.id]?.caught).length;
+    const back = header('All spots'), r = area(view.land ? 480 : 320), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 46, got = FISH.filter((f) => records[f.id]?.caught).length;
     tiny(`${TIME_INFO[timeAt(a.clock)].name.toUpperCase()} ${clockText(a.clock)}`, r.x + 2, r.y + 1, '#ffffff'); tiny(`${got} OF ${FISH.length} KINDS CAUGHT`, r.x + r.w - 6, r.y + 1, '#ffffff', { align: 'right' });
     const top: Rect = { x: r.x, y: r.y + 10, w: r.w, h: r.h - 10 - 28 };
     clipped(top, () => {
@@ -63,7 +63,7 @@ export class SpotsScene implements Scene {
     });
     this.sc.run(top, Math.ceil(SPOTS.length / cols) * (h + 4));
     if (button('mine', { x: r.x, y: r.y + r.h - 24, w: r.w, h: 24 }, `My fish (${a.team.length + a.tank.length})`, { col: '#48a068' })) go(new MyFishScene(() => go(new SpotsScene())));
-    if (back) go(new TitleScene());
+    if (back) go(new WorldScene());
   }
 }
 
@@ -196,7 +196,7 @@ export class RivalScene implements Scene {
     const { a, s } = this, foe = this.r.team, won = a.beat[s.id] ?? 0, land = view.land, r = area(land ? 420 : 300, 34), W = land ? Math.round(r.w * 0.52) : r.w;
     pageBg(this.t, '#d88058', '#5c2850');
     const back = header(s.rival, '#a83c50'), next = SPOTS[order(s.id) + 1];
-    const say = won ? 'Back for more? My fish have grown since last time!' : next ? `Beat my team and I will show you the way to ${next.name}!` : 'You have come a long way. Show me what you caught!';
+    const say = won ? 'Back for more? My fish have grown since last time!' : next && !isOpen(a, next.id) ? `Beat my team and I will show you the way to ${next.name}!` : next ? 'Beat my team and some of my best tackle is yours!' : 'You have come a long way. Show me what you caught!';
     let y = r.y;
     const l = wrap(say, W - 16);
     panel({ x: r.x, y, w: W, h: 13 + l.length * 10 }, '#c0584c'); l.forEach((q, i) => label(q, r.x + 8, y + 8 + i * 10, INK)); y += 17 + l.length * 10;
@@ -212,11 +212,11 @@ export class RivalScene implements Scene {
     team('YOUR TEAM', a.team, '#4a90b8');
     if (!won && s.gift.length) { panel({ x: r.x, y, w: W, h: 26 }); tiny('PRIZE', r.x + 7, y + 10, '#b06820'); s.gift.forEach((k, i) => { const x = r.x + 34 + i * 92; tackleIcon(k, x, y + 6); label(TACKLE_BY[k].name, x + 17, y + 9, INK); }); y += 30; }
     const x = land ? r.x + W + 6 : r.x, top = land ? r.y : y;
-    if (a.team.length) faceOff({ x, y: top, w: land ? r.w - W - 6 : r.w, h: r.y + r.h - top }, a.team[0].sp, foe[0].sp, s.water, this.t);
+    if (a.team.length) faceOff({ x, y: top, w: land ? r.w - W - 6 : r.w, h: r.y + r.h - top }, a.team[0].sp, foe[0].sp, s.id, this.t);
     const by = r.y + r.h + 4, bw = Math.floor((r.w - 4) * 0.36), avg = a.team.length ? a.team.reduce((n, m) => n + m.lv, 0) / a.team.length : 0, few = a.team.length < foe.length || avg < foe[0].lv - 3;
     if (button('team', { x: r.x, y: by, w: bw, h: 30 }, 'MY FISH', { tiny: true, col: '#48a068' })) go(new MyFishScene(() => go(new RivalScene(s))));
     if (button('fight', { x: r.x + bw + 4, y: by, w: r.w - bw - 4, h: 30 }, 'Battle!', { col: a.team.length ? '#d8503c' : '#98a4b0', off: !a.team.length, sub: !a.team.length ? 'CATCH SOMETHING FIRST' : few ? 'TOUGH! CATCH MORE FIRST?' : undefined }))
-      resumeRival({ mode: 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena: s.water, foe: s.rival, log: [], spot: s.id });
+      resumeRival({ mode: 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena: s.id, foe: s.rival, log: [], spot: s.id });
     if (back) go(new WaterScene());
   }
 }
@@ -231,7 +231,7 @@ class RivalDoneScene implements Scene {
   constructor(s: Spot, won: ReturnType<typeof beatRival> | null) { this.s = s; this.won = won; this.music = won ? 'win' : 'calm'; }
   frame(dt: number): void {
     this.t += dt;
-    const { s, won, a } = this, r = area(280), all = won && !won.next && a.beat[s.id] === 1;
+    const { s, won, a } = this, r = area(280), all = won && a.beat[s.id] === 1 && SPOTS.every((q) => a.beat[q.id]);
     pageBg(this.t, won ? '#e8b850' : '#5878a0', won ? '#a84830' : '#243058');
     const back = header(won ? 'You won!' : 'Not this time', won ? '#c07028' : '#48587c');
     let y = r.y;

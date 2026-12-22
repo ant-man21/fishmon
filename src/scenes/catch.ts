@@ -33,7 +33,7 @@ export class CatchScene implements Scene {
     box(pic, '#1c4478');
     clipped({ x: pic.x + 2, y: pic.y + 2, w: pw - 4, h: ph - 4 }, () => {
       g.save(); g.translate(pic.x + 2, pic.y + 2);
-      backdrop(g, s.water, pw - 4, ph - 4, this.t);
+      backdrop(a.spot, pw - 4, ph - 4, this.t);
       const mx = (pw - 4) / 2, my = (ph - 4) / 2;
       for (let i = 0; i < 14; i++) { const an = (i / 14) * 6.283 + this.t * 0.4; g.fillStyle = i % 2 ? 'rgba(255,255,255,0.13)' : 'rgba(255,240,160,0.18)'; g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + Math.cos(an) * 260, my + Math.sin(an) * 260); g.lineTo(mx + Math.cos(an + 0.22) * 260, my + Math.sin(an + 0.22) * 260); g.fill(); }
       const f = fish(c.sp, 'front', this.t * 0.9);

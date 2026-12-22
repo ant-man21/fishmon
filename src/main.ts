@@ -19,7 +19,7 @@ window.addEventListener('error', () => { test.errors++; });
 let last = performance.now(), n = 0;
 function loop(now: number): void {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)) /* the first frame can be dated before the page was ready */;
   last = now;
   if (++n % 40 === 0) fit(); // iPhone settles the notch and home bar sizes a moment after opening, without telling anyone
   beginFrame();

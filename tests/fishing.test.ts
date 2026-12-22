@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { FIRST_TACKLE, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES } from '../src/data/tackle.ts';
-import { Fight, advice, beatRival, bestBait, cast, clockText, here, isOpen, land, newAngler, odds, owned, power, rivalTeam, timeAt, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Fight, advice, beatRival, bestBait, cast, clockText, here, isOpen, land, newAngler, odds, owned, power, rivalTeam, sizeOf, timeAt, waitFor, waysOf } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -107,6 +107,23 @@ test('a lively lure passes more fish, and draws bigger ones', () => {
   assert.equal(looks((_, __, since) => [since < 0.08, since > 0.18]), 0);
   const mean = (skill: number): number => { const rng = new Rng(4); let n = 0; for (let i = 0; i < 400; i++) n += land(DEX['largemouth-bass'], SPOTS[0], rng, skill).m; return n / 400; };
   assert.ok(mean(1) > mean(0) * 1.08, `${mean(1)} against ${mean(0)}`);
+});
+test('a bigger lure gets fewer bites from better and bigger fish; a small one the other way round', () => {
+  const good = (o: ReturnType<typeof odds>) => o.fish.reduce((n, [f, p]) => n + bst(f) * p, 0);
+  let fewer = 0, n = 0;
+  for (const s of SPOTS) for (const { id } of LURES) for (const t of TIMES) {
+    const [a, b, c] = ([0, 1, 2] as const).map((z) => odds(s.id, id, t, z));
+    if (!b.fish.length) continue;
+    n++; if (a.bite >= b.bite) fewer++;
+    assert.ok(c.bite < b.bite, `${s.id} ${id} ${t}: large ${c.bite.toFixed(2)}, medium ${b.bite.toFixed(2)}`);
+    // far out at sea every fish is a giant, so there the size of the lure hardly matters
+    assert.ok(good(a) <= good(b) + 1.5 && (!c.fish.length || good(c) >= good(b) - 1.5), `${s.id} ${id} ${t}: ${[a, b, c].map((o) => good(o).toFixed(0))}`);
+  }
+  assert.ok(fewer / n > 0.8, `a small lure gets more bites at ${fewer} of ${n}`);
+  const mean = (z: 0 | 1 | 2): number => { const rng = new Rng(4); let m = 0; for (let i = 0; i < 400; i++) m += land(DEX['largemouth-bass'], SPOTS[0], rng, 0.8, z).m; return m / 400; };
+  assert.ok(mean(2) > mean(1) * 1.08 && mean(1) > mean(0) * 1.08, `${[0, 1, 2].map((z) => mean(z as 0 | 1 | 2).toFixed(2))}`);
+  assert.equal(sizeOf({ ...newAngler(), bait: 'worm', size: 2 }), 1, 'bait has no size');
+  assert.match(advice({ ...newAngler(), spot: 'kelp', bait: 'fly', size: 2 }), /./);
 });
 test('an update hands over tackle from spots already won', () => {
   assert.deepEqual(owned({ ...newAngler(), tackle: ['worm', 'gone'], beat: { pond: 1 } }).sort(), [...new Set([...FIRST_TACKLE, ...SPOTS[0].gift])].sort());
