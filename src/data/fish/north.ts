@@ -24,7 +24,7 @@ export const north: Entry[] = [
     dex: 'It bites through sea urchins and wears out its teeth, then grows a new set every year. Its blood has its own antifreeze.',
     base: [90, 106, 96, 50, 80, 38], edge: [30, 'Jaws that crush shells whole, and antifreeze in its blood.'], abil: ['ice-blood', 'hard-head'],
     learn: 'cold-snap tail-smack lip-lock numbing-cold antifreeze hammer-pin ice-fin gill-flare death-roll floe-crash ramming-speed',
-    hook: { at: 'kelp', cover: 'rocks', bait: 'crab squid cut', time: 'day night', where: 'North Atlantic, Cape Cod to Norway', tip: 'Fish crab tight against boulders in deep cold water. Keep hands and boots away from that mouth.' },
+    hook: { teeth: true, at: 'kelp', cover: 'rocks', bait: 'crab squid cut', time: 'day night', where: 'North Atlantic, Cape Cod to Norway', tip: 'Fish crab tight against boulders in deep cold water. Keep hands and boots away from that mouth.' },
     art: {
       skin: 'smooth', px: 90, back: '#505c6c', side: '#7c8898', belly: '#c4c8c8', split: [0.4, -0.6], shine: 0.3, pitch: 5,
       top: S(0.08, 0.125, 0.135, 0.11, 0.08, 0.05, 0.02), bot: S(0.08, 0.125, 0.125, 0.1, 0.07, 0.045, 0.02), wid: S(0.08, 0.13, 0.125, 0.08, 0.05, 0.03, 0.012),

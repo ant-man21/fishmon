@@ -9,7 +9,7 @@ export const rivers: Entry[] = [
     dex: 'Its eggs are poisonous to people and other animals. It drifts like a log, then swipes sideways with a snout full of needles.',
     base: [70, 92, 98, 46, 72, 74], abil: ['plated-scales', 'elusive'],
     learn: 'scale-bash quick-nip bullet-dart harden-scales bill-slash slingjaw stalk chrome-rush death-roll plate-slam',
-    hook: { at: 'river lake', cover: 'weeds open', bait: 'minnow cut spinner', time: 'day night', where: 'Eastern and central North America', tip: 'Hooks bounce off its bony beak. Some anglers use frayed rope, which tangles in its teeth.' },
+    hook: { teeth: true, at: 'river lake', cover: 'weeds open', bait: 'minnow cut spinner', time: 'day night', where: 'Eastern and central North America', tip: 'Hooks bounce off its bony beak. Some anglers use frayed rope, which tangles in its teeth.' },
     art: {
       skin: 'plated', scale: 1, px: 92, back: '#5c6440', side: '#8c9060', belly: '#eceacc', split: [0.4, -0.45], shine: 0.35,
       top: S(0.008, 0.012, 0.022, 0.062, 0.072, 0.06, 0.036), bot: S(0.008, 0.012, 0.024, 0.06, 0.07, 0.056, 0.034), wid: S(0.01, 0.014, 0.026, 0.056, 0.058, 0.042, 0.018),

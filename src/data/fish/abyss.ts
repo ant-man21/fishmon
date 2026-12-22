@@ -132,7 +132,7 @@ export const abyss: Entry[] = [
     dex: 'Its jaws shoot out of its face at over 3 metres a second, the fastest of any shark. The long snout feels for the electricity of prey.',
     base: [110, 118, 72, 84, 80, 52], edge: [20, 'Jaws that shoot forward out of its face.'], abil: ['ampullae', 'ambusher'],
     learn: 'gloom-nip static-nip quick-nip electrosense lightless-lunge taser-tail slingjaw deep-grudge volt-slip crush-depth midnight-zone',
-    hook: { at: 'deep', cover: 'deep', bait: 'squid cut glow', where: 'Deep slopes, most often off Japan', tip: 'Mostly seen when deep nets bring one up by accident. It is flabby, slow and pink all over.' },
+    hook: { teeth: true, at: 'deep', cover: 'deep', bait: 'squid cut glow', where: 'Deep slopes, most often off Japan', tip: 'Mostly seen when deep nets bring one up by accident. It is flabby, slow and pink all over.' },
     art: {
       skin: 'smooth', px: 98, back: '#c08890', side: '#dca8ac', belly: '#f0d0cc', split: [0.4, -0.3], shine: 0.35,
       top: S(0.03, 0.065, 0.085, 0.09, 0.07, 0.045, 0.026), bot: S(0.05, 0.075, 0.085, 0.09, 0.065, 0.04, 0.024), wid: S(0.04, 0.07, 0.08, 0.075, 0.052, 0.03, 0.014),

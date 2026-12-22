@@ -61,6 +61,16 @@ export const START: Walk = { x: 11, y: 13, dir: 'down' };
 /** The fishing spots that are on the map, and where you stand when you did not walk there. */
 export const LANDING: Record<string, Walk> = { pond: { x: 13, y: 25, dir: 'right' }, creek: { x: 29, y: 25, dir: 'right' } };
 
+/** Where today's anglers stand at each spot (battle/anglers.ts), looking at the water. */
+export const PEOPLE: Record<string, Walk[]> = {
+  pond: [{ x: 9, y: 22, dir: 'right' }, { x: 15, y: 31, dir: 'up' }, { x: 23, y: 24, dir: 'left' }],
+  creek: [{ x: 30, y: 18, dir: 'right' }, { x: 36, y: 20, dir: 'left' }, { x: 28, y: 31, dir: 'right' }],
+};
+const stands = new Set(Object.values(PEOPLE).flat().map((p) => `${p.x},${p.y}`));
+export const taken = (x: number, y: number): boolean => stands.has(`${x},${y}`);
+/** Where bait turns up: tall grass that rustles, and the edge of the cornfield. */
+export const FINDS: Record<string, [number, number][]> = { cricket: [[23, 30], [10, 36], [18, 37]], corn: [[21, 11], [24, 11], [18, 11]] };
+
 /** Beyond the edge the woods go on. */
 export const tile = (x: number, y: number): string => ROWS[y]?.[x] ?? 'T';
 export const wet = (x: number, y: number): boolean => '~olr'.includes(tile(x, y));

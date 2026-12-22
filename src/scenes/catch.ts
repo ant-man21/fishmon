@@ -1,11 +1,13 @@
 // What you caught: its size, whether it is a first or a record, and keep it or not.
-import { TANK, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
+import { TANK, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX } from '../battle/mon.ts';
 import { cry } from '../audio.ts';
+import { placeOf } from '../data/places.ts';
 import { ITEMS } from '../data/items.ts';
 import { TYPE_INFO } from '../data/types.ts';
 import { backdrop } from '../gfx/backdrop.ts';
 import { wrap } from '../gfx/font.ts';
+import { tackleIcon } from '../gfx/shore.ts';
 import { fish, ready, silhouette } from '../gfx/sprites.ts';
 import { DIM, INK, badge, box, button, clipped, g, header, label, panel, tiny, view, type Rect } from '../gfx/ui.ts';
 import { recordCatch, saveAngler } from '../save.ts';
@@ -22,7 +24,14 @@ export class CatchScene implements Scene {
   private a: Angler;
   private c: Caught;
   private first: 'new' | 'best' | '';
-  constructor(a: Angler, c: Caught, first?: 'new' | 'best' | '') { this.a = a; this.c = c; this.first = first ?? recordCatch(c.sp, c.m, c.kg); }
+  private note: string;
+  /** coins for a kind you never caught before */
+  private prize: number;
+  /** `note` is something to say afterwards, such as that the bait ran out. */
+  constructor(a: Angler, c: Caught, first?: 'new' | 'best' | '', note = '') {
+    this.a = a; this.c = c; this.note = note; this.first = first ?? recordCatch(c.sp, c.m, c.kg); this.prize = this.first === 'new' ? rarity(DEX[c.sp]) * 10 : 0;
+    if (first === undefined && this.prize) { a.coins = (a.coins ?? 0) + this.prize; saveAngler(a); }
+  }
   frame(dt: number): void {
     this.t += dt;
     const { a, c } = this, s = DEX[c.sp], dive = a.bait === 'dive', land = view.land, r = area(land ? 420 : 300);
@@ -33,14 +42,14 @@ export class CatchScene implements Scene {
     box(pic, '#1c4478');
     clipped({ x: pic.x + 2, y: pic.y + 2, w: pw - 4, h: ph - 4 }, () => {
       g.save(); g.translate(pic.x + 2, pic.y + 2);
-      backdrop(a.spot, pw - 4, ph - 4, this.t);
+      backdrop(placeOf(a.spot, a.place?.[a.spot]).look, pw - 4, ph - 4, this.t);
       const mx = (pw - 4) / 2, my = (ph - 4) / 2;
       for (let i = 0; i < 14; i++) { const an = (i / 14) * 6.283 + this.t * 0.4; g.fillStyle = i % 2 ? 'rgba(255,255,255,0.13)' : 'rgba(255,240,160,0.18)'; g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + Math.cos(an) * 260, my + Math.sin(an) * 260); g.lineTo(mx + Math.cos(an + 0.22) * 260, my + Math.sin(an + 0.22) * 260); g.fill(); }
       const f = fish(c.sp, 'front', this.t * 0.9);
       if (f && this.show) { const x = Math.round(mx - f.width / 2), y = Math.round(my - f.height / 2 + Math.sin(this.t * 2) * 2), k = 1 - this.show / 0.5; g.drawImage(f, x, y); if (k > 0) { g.globalAlpha = k; g.drawImage(silhouette(f, '#ffffff'), x, y); g.globalAlpha = 1; } }
       g.restore();
     });
-    if (this.first) { const txt = this.first === 'new' ? 'NEW!' : 'YOUR BIGGEST!', w = this.first === 'new' ? 28 : 62; box({ x: pic.x + 6, y: pic.y + 6, w, h: 13 }, '#e84838', '#ffffff', { round: 1 }); tiny(txt, pic.x + 6 + w / 2, pic.y + 10, '#ffffff', { align: 'center' }); }
+    if (this.first) { const txt = this.first === 'new' ? 'NEW!' : 'YOUR BIGGEST!', w = this.first === 'new' ? 28 : 62; if (this.prize) { const n = `+${this.prize}`; box({ x: pic.x + pic.w - 44, y: pic.y + 6, w: 38, h: 15 }, '#f8f8e8', INK, { round: 1 }); tackleIcon('coin', pic.x + pic.w - 43, pic.y + 7); label(n, pic.x + pic.w - 28, pic.y + 10, '#a87010'); } box({ x: pic.x + 6, y: pic.y + 6, w, h: 13 }, '#e84838', '#ffffff', { round: 1 }); tiny(txt, pic.x + 6 + w / 2, pic.y + 10, '#ffffff', { align: 'center' }); }
     const x = land ? r.x + pw + 6 : r.x, w = land ? r.w - pw - 6 : r.w, full = a.team.length >= 6;
     let y = land ? r.y : r.y + ph + 5;
     const it = c.item ? ITEMS[c.item] : null, h = 47 + (it ? 11 : 0);
@@ -53,7 +62,7 @@ export class CatchScene implements Scene {
     const foot = 2 * 30 + 20, room = r.y + r.h - foot - y, about = wrap(s.dex, w - 14);
     if (room > 20 + 18) { const n = Math.min(about.length, Math.floor((room - 12) / 9)); panel({ x, y, w, h: 12 + n * 9 }); about.slice(0, n).forEach((q, i) => label(q, x + 7, y + 7 + i * 9, INK)); }
     y = r.y + r.h - foot;
-    const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(new WaterScene(m));
+    const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(new WaterScene(`${m} ${this.note}`.trim()));
     if (button('keep', { x, y, w, h: 27 }, tank ? 'Your tank is full' : dive ? 'Bring it along' : 'Keep it', { col: '#d8703c', off: tank || !ok, sub: tank ? undefined : full ? 'GOES TO YOUR TANK' : 'JOINS YOUR TEAM' })) {
       (full ? a.tank : a.team).push(c); saveAngler(a);
       if (full && a.tank.length === 1) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your tank. Swap fish here any time.')); else back(full ? `${s.name} went to your tank.` : `${s.name} joined your team!`);

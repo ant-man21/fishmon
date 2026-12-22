@@ -23,7 +23,7 @@ export const open: Entry[] = [
     dex: 'It rides currents around whole oceans on long wing-like fins. One tagged shark was caught again over 7,000 km away.',
     base: [88, 98, 64, 70, 68, 102], abil: ['never-stops', 'blood-frenzy'],
     learn: 'quick-nip leap-strike blood-scent fin-nip air-glide wing-slap feeding-frenzy sail-slash updraft slingjaw dive-bomb death-roll',
-    hook: { at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk night', where: 'All oceans except the polar seas', tip: 'Hang a bag of mashed fish over the side and drift. Within the hour, a blue shape glides up the trail.' },
+    hook: { teeth: true, at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk night', where: 'All oceans except the polar seas', tip: 'Hang a bag of mashed fish over the side and drift. Within the hour, a blue shape glides up the trail.' },
     art: {
       skin: 'smooth', px: 98, back: '#1c4c9c', side: '#3c78c8', belly: '#f8f8f8', split: [0.35, -0.2], shine: 0.5,
       top: S(0.014, 0.045, 0.065, 0.075, 0.062, 0.036, 0.02), bot: S(0.013, 0.04, 0.06, 0.07, 0.055, 0.032, 0.018), wid: S(0.032, 0.055, 0.065, 0.065, 0.048, 0.026, 0.012),
@@ -37,7 +37,7 @@ export const open: Entry[] = [
     dex: 'Once among the most common big sharks of the open sea, now critically endangered: its large white-tipped fins ended up in soup.',
     base: [98, 110, 76, 58, 72, 78], apex: true, abil: ['blood-frenzy', 'never-stops'],
     learn: 'quick-nip tide-slap blood-scent fin-nip jet-spit feeding-frenzy riptide vacuum-maw undertow death-roll rogue-wave',
-    hook: { at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk', where: 'Warm open oceans, far from land', tip: 'Often comes with small striped pilot fish in front. Protected in most places, so cut the line close.', rare: 3 },
+    hook: { teeth: true, at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk', where: 'Warm open oceans, far from land', tip: 'Often comes with small striped pilot fish in front. Protected in most places, so cut the line close.', rare: 3 },
     art: {
       px: 96, back: '#7c7060', side: '#a09480', belly: '#f8f4ec', split: [0.4, -0.2], shine: 0.35, pitch: 3,
       top: S(0.028, 0.065, 0.1, 0.115, 0.09, 0.05, 0.026), bot: S(0.022, 0.058, 0.085, 0.1, 0.075, 0.042, 0.022), wid: S(0.045, 0.078, 0.092, 0.092, 0.064, 0.034, 0.014),

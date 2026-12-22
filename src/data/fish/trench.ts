@@ -25,7 +25,7 @@ export const trench: Entry[] = [
     dex: 'It clamps on, spins and cuts out a round plug of flesh. Whales, tuna and even rubber parts of submarines have shown the marks.',
     base: [52, 88, 44, 82, 52, 70], edge: [70, 'It bites holes in whales, great whites and submarines.'], abil: ['lure-glow', 'blood-frenzy'],
     learn: 'glimmer quick-nip hypnotic-lure fin-nip photophore-flash countershade feeding-frenzy vacuum-maw starfield death-roll prism-beam',
-    hook: { at: 'deep blue', cover: 'open', bait: 'squid glow cut', time: 'night', where: 'Warm oceans, 2-3 km down by day', tip: 'It rises to the surface at night. Reel in a tuna with a neat round hole, and you know who was here.', rare: 2 },
+    hook: { teeth: true, at: 'deep blue', cover: 'open', bait: 'squid glow cut', time: 'night', where: 'Warm oceans, 2-3 km down by day', tip: 'It rises to the surface at night. Reel in a tuna with a neat round hole, and you know who was here.', rare: 2 },
     art: {
       skin: 'smooth', px: 70, back: '#5c4838', side: '#7c6450', belly: '#78f0b0', split: [0.4, -0.5], shine: 0.35, pitch: 3,
       top: S(0.045, 0.075, 0.085, 0.085, 0.072, 0.05, 0.03), bot: S(0.05, 0.075, 0.085, 0.085, 0.07, 0.045, 0.027), wid: S(0.05, 0.08, 0.08, 0.075, 0.055, 0.034, 0.016),

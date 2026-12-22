@@ -173,7 +173,7 @@ export const distant: Entry[] = [
     dex: 'The largest puffer of fresh water, painted like a maze. Its beak cracks clams and snails, and its flesh is deadly to eat.',
     base: [84, 78, 74, 56, 66, 40], edge: [50, 'It blows up like a ball, and its flesh is poisonous.'], abil: ['toxic-skin', 'hard-head'],
     learn: 'spine-jab tail-smack toxic-mucus gill-flare venom-spines lip-lock tetrodotoxin necrotize counter-thrash red-tide ramming-speed',
-    hook: { at: 'far', cover: 'open', bait: 'crab shrimp', time: 'day dawn', where: 'Congo River and Lake Tanganyika', tip: 'Offer a snail or crab on wire line, because it bites through hooks. Do not make it puff up.' },
+    hook: { teeth: true, at: 'far', cover: 'open', bait: 'crab shrimp', time: 'day dawn', where: 'Congo River and Lake Tanganyika', tip: 'Offer a snail or crab on wire line, because it bites through hooks. Do not make it puff up.' },
     art: {
       skin: 'smooth', px: 82, back: '#6c6c28', side: '#c8b040', belly: '#f8f4dc', split: [0.45, -0.4], shine: 0.35,
       top: S(0.05, 0.12, 0.155, 0.155, 0.12, 0.075, 0.055), bot: S(0.05, 0.12, 0.175, 0.19, 0.13, 0.07, 0.05), wid: S(0.055, 0.12, 0.15, 0.14, 0.095, 0.05, 0.022),

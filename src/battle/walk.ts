@@ -1,10 +1,16 @@
 // Walking on the map, tile by tile: what is solid, how to get somewhere, and
 // where you can fish. No drawing here.
-import { COLS, LANDING, ROWS, START, STEP, tile, waterOf, wet, type Dir, type Walk } from '../data/world.ts';
+import { COLS, LANDING, PEOPLE, ROWS, START, STEP, taken, tile, waterOf, wet, type Dir, type Walk } from '../data/world.ts';
 
 const DIRS: Dir[] = ['down', 'up', 'left', 'right'];
 /** Can you stand on this tile? */
-export const free = (x: number, y: number): boolean => '.#"*+DB'.includes(tile(x, y));
+export const free = (x: number, y: number): boolean => '.#"*+DB'.includes(tile(x, y)) && !taken(x, y);
+/** Somebody right in front of you: the spot they fish, and which of the three they are. */
+export function meets(p: Walk): { spot: string; n: number } | null {
+  const x = p.x + STEP[p.dir][0], y = p.y + STEP[p.dir][1];
+  for (const [spot, l] of Object.entries(PEOPLE)) { const n = l.findIndex((q) => q.x === x && q.y === y); if (n >= 0) return { spot, n }; }
+  return null;
+}
 
 /** The way from one tile to another, step by step, with as few turns as it takes. When there is no way, it leads to the nearest tile that can be reached. */
 export function route(from: { x: number; y: number }, x: number, y: number): Dir[] {

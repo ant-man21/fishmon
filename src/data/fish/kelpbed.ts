@@ -39,7 +39,7 @@ export const kelpbed: Entry[] = [
     dex: 'Not an eel and not a wolf. A pair may share one den for life, cracking urchins and crabs. Some learn to know their divers.',
     base: [96, 90, 78, 46, 68, 50], abil: ['hard-head', 'steadfast'],
     learn: 'pebble-flick tail-smack rockfall lip-lock coral-crunch gill-flare hook-shake urchin-field reef-wall atoll-crash counter-thrash',
-    hook: { at: 'kelp', cover: 'rocks', bait: 'dive crab squid', time: 'day dusk', where: 'North Pacific rocks, Japan to California', tip: 'Shine a torch into a deep crack and look for a wrinkled face. Offer an urchin with a slow hand.' },
+    hook: { teeth: true, at: 'kelp', cover: 'rocks', bait: 'dive crab squid', time: 'day dusk', where: 'North Pacific rocks, Japan to California', tip: 'Shine a torch into a deep crack and look for a wrinkled face. Offer an urchin with a slow hand.' },
     art: {
       skin: 'smooth', px: 98, back: '#747c84', side: '#949ca0', belly: '#b0b4b4', split: [0.35, -0.5], shine: 0.25, pitch: 3,
       spine: [[0, 0.12], [0.12, 0.12], [0.3, 0.02], [0.5, -0.08], [0.7, -0.02], [0.86, 0.06], [1, 0.0]],

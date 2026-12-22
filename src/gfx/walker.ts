@@ -87,20 +87,29 @@ const LEGS = { down: [`
 ..kOOk..kOOOk...
 ...kk....kkk....`] };
 /** The same outline as everything else on the map; a sleeve in front of the body gets a softer one. */
-const COL = { ...MAN, N: '#4c3028', k: '#28304c', K: '#28304c' }, SLEEVE = { ...COL, k: '#8c3048' };
+const COL = { ...MAN, N: '#4c3028', k: '#28304c', K: '#28304c' };
+/** What other people wear, by number: hat, hat band, shirt, vest, hair, skin and trousers, each light to dark. 0 is you. */
+const dress = (h: string, r: string, b: string, v: string, n: string, s: string, p: string): Record<string, string> => { const [H, h1, d] = h.split(' '), [b0, B] = b.split(' '), [v0, V, w] = v.split(' '), [s0, S] = s.split(' '), [p0, P] = p.split(' '); return { ...COL, H, h: h1, d, r, b: b0, B, v: v0, V, w, n, s: s0, S, p: p0, P }; };
+const DRESS: Record<string, string>[] = [COL,
+  dress('#a0e4f0 #48a4d4 #28649c', '#fffcec', '#f8d050 #e0a038', '#ec7060 #c84850 #fca890', '#a87048', '#fcd0a8 #e09c70', '#744c3c #58382c'),
+  dress('#d8c4a4 #a89484 #744c3c', '#707890', '#d0d4d8 #a0a8b8', '#3484bc #28649c #68c4e4', '#d0d4d8', '#f0b890 #cc8860', '#707890 #505870'),
+  dress('#fca890 #ec7060 #c84850', '#fffcec', '#a0e4f0 #68c4e4', '#f8d050 #e0a038 #fcf0a0', '#28304c', '#b07850 #885838', '#287048 #1c4c40'),
+  dress('#6cbc50 #40984c #287048', '#f8d050', '#f0d8a0 #d8b478', '#a87048 #744c3c #d09c60', '#744c3c', '#d89c70 #b07850', '#3484bc #28649c'),
+  dress('#fffcec #f4e8cc #d8c4a4', '#e46c94', '#fca4bc #e46c94', '#a0a8b8 #707890 #d0d4d8', '#8c3048', '#8c5c40 #6c4430', '#8c3048 #682840'),
+];
 const cache = new Map<string, HTMLCanvasElement>();
 /** Sixteen by twenty-five pixels, feet at the bottom. `step` 0 stands, 1 to 4 is a walk. */
-export function walker(dir: Dir, step: number, G: Grade, key: string): HTMLCanvasElement {
-  const id = `${dir}${step}${key}`;
+export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0): HTMLCanvasElement {
+  const id = `${dir}${step}${key}${look}`;
   let c = cache.get(id);
   if (c) return c;
   const side = dir === 'left' || dir === 'right', v = side ? 'side' : dir, flip = dir === 'left', f = step === 1 ? 1 : step === 3 ? 2 : 0, up = f ? 1 : 0, p = new Pix(30, 40), x = 7, y = 14;
-  const put = (m: string, dx: number, dy: number, mirror = flip, col = COL) => stamp(p, m, col, x + dx, y + dy, mirror);
-  const w = f === 1 ? 1 : f === 2 ? -1 : 0, legs = LEGS[side ? 'side' : 'down'][f], arm = (dx: number, dy: number, col = COL) => put(ARM, dx, dy, false, col);
+  const put = (m: string, dx: number, dy: number, mirror = flip, col = DRESS[look]) => stamp(p, m, col, x + dx, y + dy, mirror);
+  const w = f === 1 ? 1 : f === 2 ? -1 : 0, legs = LEGS[side ? 'side' : 'down'][f], arm = (dx: number, dy: number, soft = false) => put(ARM, dx, dy, false, soft ? { ...DRESS[look], k: DRESS[look].B } : DRESS[look]);
   put(legs, 0, 20 - up);
   if (side) { arm(7 - 1 - w * 3 * (flip ? -1 : 1), 14 - up); put(BODY.side, 0, 14 - up); }
   else put(BODY[v as 'down' | 'up'], 0, 14 - up);
-  if (side) arm(6 + w * 3 * (flip ? -1 : 1), 14 - up, SLEEVE); else { arm(1, 14 - up + (w > 0 ? -1 : 0)); arm(12, 14 - up + (w < 0 ? -1 : 0)); }
+  if (side) arm(6 + w * 3 * (flip ? -1 : 1), 14 - up, true); else { arm(1, 14 - up + (w > 0 ? -1 : 0)); arm(12, 14 - up + (w < 0 ? -1 : 0)); }
   put(FACE[v], 0, 7 - up + 3); put(HAT, 0, 3 - up);
   c = p.canvas(G); if (cache.size > 90) cache.clear(); cache.set(id, c);
   return c;

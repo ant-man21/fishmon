@@ -79,7 +79,7 @@ export const ponds: Entry[] = [
     dex: 'The pike of weedy eastern ponds, wrapped in a pattern like gold chain. It hangs still for minutes, then strikes in a blink.',
     base: [58, 80, 52, 48, 50, 78], abil: ['ambusher', 'weedbound'],
     learn: 'quick-nip weed-whip stalk fin-nip frond-flurry tangle weedbed-ambush slingjaw kelp-cutter death-roll',
-    hook: { at: 'pond lake', cover: 'weeds', bait: 'minnow spinner jerk fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
+    hook: { teeth: true, at: 'pond lake', cover: 'weeds', bait: 'minnow spinner jerk fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
     art: {
       px: 84, back: '#3c5830', side: '#a0a848', belly: '#ecead0', split: [0.5, -0.5], shine: 0.45, scale: 0.7, ...body('pike', 0.085, 0.06),
       pats: [{ k: 'scales', col: '#3c5428', n: 13, from: 0.22, v0: -0.6 }, stripe('#2c3820', -0.1, 0.05, { from: 0.1, to: 0.2 })],
@@ -166,7 +166,7 @@ export const ponds: Entry[] = [
     dex: 'A catfish small enough for one hand, but do not try it. The spines by its gills carry venom that hurts like a wasp sting.',
     base: [58, 52, 54, 52, 52, 40], edge: [20, 'Venom in the spines of its fins.'], abil: ['toxic-skin', 'barbel-sense'],
     learn: 'spine-jab mud-puff whisker-sweep toxic-mucus venom-spines bottom-burrow mudslide red-tide necrotize',
-    hook: { at: 'creek river', cover: 'rocks', bait: 'worm cut', time: 'night dusk', where: 'Fast stony streams, central North America', tip: 'Let a worm roll under big flat rocks after dark. Unhook it with pliers, never bare hands.' },
+    hook: { at: 'creek river', cover: 'rocks wood', bait: 'worm cut', time: 'night dusk', where: 'Fast stony streams, central North America', tip: 'Let a worm roll under big flat rocks after dark. Unhook it with pliers, never bare hands.' },
     art: {
       skin: 'smooth', px: 62, back: '#6c6048', side: '#a8946c', belly: '#ece0c0', split: [0.35, -0.4], shine: 0.35, pitch: 6, ...body('cat', 0.085, 0.09, 0.08),
       pats: [dot('#e8dcb8', 0.25, 0.85, 0.035)],

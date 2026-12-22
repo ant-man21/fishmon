@@ -28,7 +28,7 @@ export const blue: Entry[] = [
     dex: 'A hooked wahoo was once clocked at 77 km an hour. Its teeth close like scissors and snip smaller fish cleanly in half.',
     base: [72, 114, 62, 50, 58, 132], abil: ['burst-swimmer', 'ambusher'],
     learn: 'leap-strike quick-nip fin-nip wing-slap updraft bullet-dart slingjaw sail-slash stalk death-roll dive-bomb',
-    hook: { at: 'blue', cover: 'open weeds deep', bait: 'skirt cut minnow', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
+    hook: { teeth: true, at: 'blue', cover: 'open weeds deep', bait: 'skirt cut minnow', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
     art: {
       skin: 'smooth', px: 96, back: '#205078', side: '#88b0c0', belly: '#e8f0f0', split: [0.45, -0.5], shine: 0.9, ...body('pike', 0.082, 0.062),
       pats: [bars('#285c90', 16, 0.2, 0.96, 0.42, { v0: -0.6, wob: 0.3 })],
@@ -115,7 +115,7 @@ export const blue: Entry[] = [
     dex: 'Its tail is as long as the rest of it. It cracks it over its head like a whip and stuns several fish with one blow.',
     base: [86, 118, 72, 60, 72, 114], edge: [20, 'Its tail is a whip as long as the rest of it.'], abil: ['sandpaper-skin', 'slipstream'],
     learn: 'tail-smack leap-strike wing-slap startle updraft counter-thrash sail-slash hammer-pin breach ramming-speed dive-bomb',
-    hook: { at: 'blue', cover: 'open deep', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
+    hook: { teeth: true, at: 'blue', cover: 'open deep', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
     art: {
       skin: 'smooth', px: 100, back: '#3c3c58', side: '#6c6c88', belly: '#f0f0f0', split: [0.3, -0.2], shine: 0.45,
       top: S(0.025, 0.085, 0.125, 0.135, 0.095, 0.05, 0.028), bot: S(0.025, 0.08, 0.12, 0.13, 0.085, 0.045, 0.026), wid: S(0.03, 0.08, 0.1, 0.1, 0.065, 0.032, 0.018),
@@ -129,7 +129,7 @@ export const blue: Entry[] = [
     dex: 'The fastest shark alive. It runs warm like a tuna, eats swordfish, and leaps high into the air when hooked.',
     base: [82, 128, 70, 52, 62, 136], apex: true, abil: ['never-stops', 'blood-frenzy'],
     learn: 'quick-nip leap-strike fin-nip wing-slap slingjaw blood-scent updraft sail-slash death-roll breach feeding-frenzy',
-    hook: { at: 'blue', cover: 'open', bait: 'cut minnow', time: 'day dawn', where: 'Mild and warm oceans worldwide', tip: 'Endangered, and off limits in many waters. Anglers tag and release it with heavy wire and circle hooks.' },
+    hook: { teeth: true, at: 'blue', cover: 'open', bait: 'cut minnow', time: 'day dawn', where: 'Mild and warm oceans worldwide', tip: 'Endangered, and off limits in many waters. Anglers tag and release it with heavy wire and circle hooks.' },
     art: {
       skin: 'smooth', px: 98, back: '#24448c', side: '#4c74b8', belly: '#f8f8f8', split: [0.25, -0.12], shine: 0.6,
       top: S(0.008, 0.055, 0.1, 0.12, 0.085, 0.042, 0.022), bot: S(0.008, 0.055, 0.1, 0.12, 0.08, 0.038, 0.02), wid: S(0.012, 0.06, 0.09, 0.095, 0.06, 0.03, 0.026),
@@ -143,7 +143,7 @@ export const blue: Entry[] = [
     dex: 'It will try anything: turtles, licence plates, tyres. Its saw-edged teeth cut right through a sea turtle\'s shell.',
     base: [116, 124, 86, 54, 78, 80], apex: true, abil: ['apex-stare', 'sandpaper-skin'],
     learn: 'quick-nip scale-bash fin-nip tide-slap slingjaw blood-scent bullet-dart death-roll chrome-rush implosion-gulp feeding-frenzy',
-    hook: { at: 'blue reef', cover: 'deep open', bait: 'cut dive', time: 'night dusk', where: 'Warm coasts worldwide', tip: 'It hunts close to shore after dark. Most countries that allow fishing for it ask for release.' },
+    hook: { teeth: true, at: 'blue reef', cover: 'deep open', bait: 'cut dive', time: 'night dusk', where: 'Warm coasts worldwide', tip: 'It hunts close to shore after dark. Most countries that allow fishing for it ask for release.' },
     art: {
       skin: 'smooth', px: 100, back: '#586058', side: '#8c948c', belly: '#f4f4ec', split: [0.35, -0.15], shine: 0.35,
       top: S(0.045, 0.085, 0.11, 0.125, 0.09, 0.048, 0.024), bot: S(0.03, 0.075, 0.11, 0.125, 0.085, 0.04, 0.022), wid: S(0.07, 0.11, 0.12, 0.115, 0.07, 0.034, 0.016),

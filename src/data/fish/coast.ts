@@ -97,7 +97,7 @@ export const coast: Entry[] = [
     dex: 'Schools rip through smaller fish in a boiling frenzy called a blitz. Its teeth can take a fingertip.',
     base: [72, 100, 60, 48, 56, 104], abil: ['blood-frenzy', 'pack-hunter'],
     learn: 'quick-nip fin-tap fin-nip quick-dart swarm slingjaw blood-scent flash-turn school-rush death-roll feeding-frenzy',
-    hook: { at: 'pier', cover: 'open rocks', bait: 'cut crank topwater spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
+    hook: { teeth: true, at: 'pier', cover: 'open rocks', bait: 'cut crank topwater spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
     art: {
       px: 80, back: '#3c6474', side: '#a8c0c4', belly: '#f4f8f4', split: [0.5, -0.5], shine: 0.8, scale: 0.6, ...body('trout', 0.135, 0.075, 0.13),
       fins: [top(0.36, 0.5, [0.04, 0.07, 0.04], '#4c7480', { spikes: 7, notch: 0.4, rays: 7 }), top(0.52, 0.86, [0.12, 0.09, 0.06, 0.04], '#58808c', { rays: 12 }), bot(0.55, 0.86, [0.11, 0.08, 0.06, 0.04], '#8cacb0', { rays: 11 }), tail(0.38, [0.24, 0.1, 0.24], '#4c7078', { rays: 8 }), pec(0.28, -0.15, 0.12, '#58808c', { rays: 3 }), pelv(0.33, 0.09, '#a8bcbc')],
@@ -182,7 +182,7 @@ export const coast: Entry[] = [
     dex: 'It hangs still like a silver knife, then hits so fast that it slices fish clean in half. Shiny jewellery can draw a bite.',
     base: [74, 122, 62, 48, 58, 124], apex: true, abil: ['ambusher', 'burst-swimmer'],
     learn: 'quick-nip leap-strike fin-nip startle stalk wing-slap slingjaw updraft sail-slash death-roll dive-bomb',
-    hook: { at: 'reef flats', cover: 'open rocks weeds', bait: 'spinner minnow crank topwater jerk swim', time: 'day dawn', where: 'Warm seas worldwide', tip: 'A long plastic tube lure reeled at full speed. Do not eat big ones: they can carry ciguatera.' },
+    hook: { teeth: true, at: 'reef flats', cover: 'open rocks weeds', bait: 'spinner minnow crank topwater jerk swim', time: 'day dawn', where: 'Warm seas worldwide', tip: 'A long plastic tube lure reeled at full speed. Do not eat big ones: they can carry ciguatera.' },
     art: {
       px: 94, back: '#4c606c', side: '#c0ccd0', belly: '#f8f8f8', split: [0.45, -0.5], shine: 0.95, scale: 0.7, ...body('pike', 0.085, 0.06, 0.08),
       pats: [bars('#64787c', 14, 0.28, 0.95, 0.35, { v0: 0.25 }), spots('#1c2428', 11, 0.24, { v0: -0.9, v1: -0.1, from: 0.5, seed: 9 })],

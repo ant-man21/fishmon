@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SPOT_BY } from '../src/data/tackle.ts';
-import { COLS, LANDING, ROWS, START, STEP, tile, wet, type Walk } from '../src/data/world.ts';
-import { arrive, free, route, shore } from '../src/battle/walk.ts';
+import { COLS, LANDING, ROWS, START, STEP, tile, wet, type Walk, PEOPLE, FINDS } from '../src/data/world.ts';
+import { arrive, free, meets, route, shore } from '../src/battle/walk.ts';
 
 /** Walks a route tile by tile and says where it ends. */
 function follow(from: { x: number; y: number }, x: number, y: number): [number, number] {
@@ -35,4 +35,13 @@ test('coming back from fishing you stand where you left, or at the water you cam
   assert.deepEqual(arrive(undefined), START);
   assert.deepEqual(arrive({ x: 16, y: 25, dir: 'up' }), START, 'a place that is now water is let go');
   assert.deepEqual(arrive({ x: 178.5, y: 430, dir: 'up' }), START, 'and so is one off the map');
+});
+
+test('the anglers on the map stand by their water, and you can walk up to each; bait lies where you can step', () => {
+  for (const [spot, l] of Object.entries(PEOPLE)) l.forEach((p, n) => {
+    assert.ok(!free(p.x, p.y), 'nobody walks through them'); const s = shore(p); assert.ok(s?.spot === spot && s.dir === p.dir, `${spot} ${n} looks at the water`);
+    const [x, y] = follow(START, p.x, p.y); assert.equal(Math.abs(x - p.x) + Math.abs(y - p.y), 1, `${spot} ${n}: ${x},${y}`);
+    const dir = x < p.x ? 'right' : x > p.x ? 'left' : y < p.y ? 'down' : 'up'; assert.deepEqual(meets({ x, y, dir }), { spot, n });
+  });
+  for (const [id, l] of Object.entries(FINDS)) for (const [x, y] of l) { assert.deepEqual(follow(START, x, y), [x, y], `${id} at ${x},${y}`); if (id === 'cricket') assert.equal(tile(x, y), '"'); }
 });

@@ -56,7 +56,7 @@ export const reef: Entry[] = [
     dex: 'Its genome is one of the smallest of any animal with a backbone, about an eighth the size of yours.',
     base: [50, 46, 60, 54, 52, 40], edge: [100, 'Puffs up and carries a poison that keeps hunters away.'], abil: ['toxic-skin'],
     learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 coral-crunch@27 toxic-shallows@32',
-    hook: { at: 'far', cover: 'wood weeds', bait: 'net shrimp', time: 'day', where: 'River mouths of South and Southeast Asia', tip: 'It loves snails. Its beak never stops growing, so it needs hard food.' },
+    hook: { teeth: true, at: 'far', cover: 'wood weeds', bait: 'net shrimp', time: 'day', where: 'River mouths of South and Southeast Asia', tip: 'It loves snails. Its beak never stops growing, so it needs hard food.' },
     art: {
       skin: 'smooth', px: 54, back: '#7cb828', side: '#a8d038', belly: '#f8f8f0', split: [0.35, -0.1], shine: 0.4,
       top: S(0.045, 0.12, 0.185, 0.205, 0.16, 0.085, 0.05), bot: S(0.045, 0.115, 0.205, 0.24, 0.175, 0.08, 0.045), wid: S(0.045, 0.12, 0.185, 0.2, 0.14, 0.06, 0.02),
@@ -72,7 +72,7 @@ export const reef: Entry[] = [
     base: [86, 76, 126, 74, 90, 38], edge: [140, 'Swells into a ball of spines, full of poison. Even sharks think twice.'], abil: ['thorn-coat', 'toxic-skin'],
     learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 venom-spines@27 toxic-shallows@32 plate-slam@37 counter-thrash@43 mucus-cocoon@48',
     extra: 'coral-crunch chrome-rush red-tide',
-    hook: { at: 'reef', cover: 'rocks open', bait: 'crab shrimp squid', time: 'night', where: 'Warm seas worldwide', tip: 'It comes out at night to crush crabs, snails and urchins.' },
+    hook: { teeth: true, at: 'reef', cover: 'rocks open', bait: 'crab shrimp squid', time: 'night', where: 'Warm seas worldwide', tip: 'It comes out at night to crush crabs, snails and urchins.' },
     art: {
       skin: 'smooth', px: 72, back: '#8c7850', side: '#c0aa74', belly: '#f8f4e4', split: [0.35, -0.2], shine: 0.35,
       top: S(0.06, 0.16, 0.255, 0.29, 0.24, 0.11, 0.05), bot: S(0.06, 0.16, 0.29, 0.34, 0.27, 0.11, 0.045), wid: S(0.07, 0.17, 0.27, 0.3, 0.24, 0.09, 0.025),

@@ -108,7 +108,7 @@ export const ocean: Entry[] = [
     base: [86, 116, 80, 60, 72, 78], edge: [30, 'A second set of jaws waits in its throat.'], abil: ['thick-slime', 'ambusher'],
     learn: 'fin-nip@1 pebble-flick@1 quick-nip@7 toxic-mucus@13 startle@18 rockfall@23 slingjaw@28 death-roll@34 coral-crunch@39 blood-scent@45 feeding-frenzy@52',
     extra: 'lightless-lunge serpent-coil atoll-crash seabed-slam',
-    hook: { at: 'reef', cover: 'rocks', bait: 'cut squid shrimp', time: 'night', where: 'Western Atlantic', tip: 'It hunts by smell in the dark. Keep your fingers out of holes in the reef.' },
+    hook: { teeth: true, at: 'reef', cover: 'rocks', bait: 'cut squid shrimp', time: 'night', where: 'Western Atlantic', tip: 'It hunts by smell in the dark. Keep your fingers out of holes in the reef.' },
     art: {
       skin: 'smooth', px: 100, back: '#4c8c28', side: '#74b038', belly: '#a8cc58', split: [0.4, -0.4], shine: 0.5, pitch: 3,
       spine: [[0, 0.16], [0.14, 0.17], [0.27, 0.06], [0.42, -0.08], [0.6, -0.06], [0.76, 0.05], [0.9, 0.04], [1.02, -0.05]],

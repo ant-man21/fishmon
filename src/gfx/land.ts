@@ -297,6 +297,36 @@ export function land(time: Time): Land {
   return (last = { time, ground: raw.ground.canvas(G), deep: raw.deep.canvas(G), foam: raw.foam.map((f) => f.canvas(G)) });
 }
 
+/** A close look at one piece of the map, to gather bait on: a clearing in the meadow, a cornfield, or the shallows. It is laid out by hand and framed by tall things, so the middle stays free. */
+export function clearing(kind: 'meadow' | 'corn' | 'shallows', w: number, h: number, time: Time): HTMLCanvasElement {
+  const p = new Pix(w, h), wet = kind === 'shallows', sand = h - 30;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x & 15, v = y & 15, even = ((x >> 4) + (y >> 4)) & 1, tuft = (a: number, b: number) => (v === b && (u === a || u === a + 4)) || (v === b + 1 && (u === a + 1 || u === a + 3)) || (v === b + 2 && u === a + 2);
+    let c = (even ? tuft(2, 3) || tuft(9, 10) : tuft(6, 6)) ? at(P.grass, 2) : at(P.grass, 1);
+    if (kind === 'corn' && y > 26 && y < h - 14) { const j = (y - 26) % 22; c = at(P.wood, j < 2 ? 3 : j < 15 ? 1 : 2); }
+    if (wet) { // sand in front, a drop into deeper water behind, and foam between them
+      const shore = sand + Math.round(Math.sin(x * 0.05) * 4 + Math.sin(x * 0.13) * 1.5), drop = 34 + Math.round(Math.sin(x * 0.04 + 2) * 6), d = shore - y;
+      c = d > 5 ? at(P.water, y < drop ? 4 : y < drop + 2 ? 2 : 3) : d > 3 ? at(P.water, 2) : d > 1 ? at(P.water, 0) : d > -1 ? at(P.path, 3) : d > -4 ? at(P.path, 2) : at(P.path, 1);
+      if (d < -5 && (even ? (u === 4 && v === 5) || (u === 11 && v === 12) : u === 9 && v === 3)) c = at(P.path, 2);
+    }
+    p.dot(x, y, c);
+  }
+  const c = p.canvas(LIGHT[time]), q = c.getContext('2d')!, set = (k: string, v: number, x: number, y: number) => { const i = thing(k, v, time); q.drawImage(i, Math.round(x - i.width / 2), Math.round(y - i.height)); };
+  if (wet) { // two groups of stones and reeds, one of them bigger, and lilies in the far corner
+    set('r', 0, 14, 40); set('r', 0, 28, 34); set('r', 0, 8, 54); set('o', 0, w - 16, 34); set('o', 0, w - 31, 42); set('l', 1, w - 52, 30); set('l', 0, 48, 24); set('o', 0, 16, h - 10);
+  } else if (kind === 'corn') { // you stand between the rows, with corn on every side
+    for (let x = 8; x < w + 8; x += 16) set('c', 0, x, 27);
+    for (let y = 49; y < h + 8; y += 22) { set('c', 0, 9, y); set('c', 0, w - 8, y); if (((y - 49) / 22) % 3 === 1) { set('c', 0, 25, y); set('c', 0, w - 24, y); } }
+    for (let x = 41; x < w - 34; x += 16) set('"', 0, x, h + 2);
+  }
+  else {
+    for (let x = 8; x < w + 8; x += 16) { set('"', 0, x, 16); if (Math.abs(x - w / 2) > w * 0.2) set('"', 0, x, 30); if (x < 40 || x > w - 60) set('"', 0, x, h); }
+    for (const [x, y, n] of [[0.24, 0.5, 3], [0.62, 0.72, 2]]) for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) set('"', 0, Math.round(w * x) + i * 16, Math.round(h * y) + j * 16);
+    set('b', 0, 12, 48); set('b', 0, w - 14, h - 18); set('+', 0, w - 30, 52); set('*', 0, 34, h - 20);
+  }
+  return c;
+}
+
 const waves = new Map<string, HTMLCanvasElement[]>();
 /** Little waves in a square of 32 pixels that repeats, four frames of them. On the pond they rock, down the river they run. */
 export function ripple(run: boolean, time: Time): HTMLCanvasElement[] {

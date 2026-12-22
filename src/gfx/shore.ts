@@ -298,8 +298,15 @@ const TACKLE_ART: Record<string, string> = {
   skirt: '.../..###/.#k#+##/.##++#####/.#k#+##r#r#/..###.r#r#/....r#.r.r#/......#..r',
   glow: '.....k/....+#+/...+###+/...+#w#+/...+###+/...+###+/....###/....+#+/.....k/...g.g.g/....g.g',
   net: 'k/.k/..k..####/...k#w.w.#/...#.w.w.w#/...#w.w.w.#/...#.w.w.w#/....#.w.w#/.....####',
+  plain: '......##/.....#..#/......##/......#/......#/.#....#/.##...#/.#....#/.##..##/..####',
+  weedless: '......##/.....#..#/....G.##/...G..#/...G..#/..G...#/.##...#/.##...#/.##..##/..####',
+  circle: '.......##/......#..#/.......##/...###..#/..#..#..#/.#..##..#/.#......#/.#......#/..#....##/...####',
+  wire: '.##/#..#/.##/...#/...##/....#/.....#/.....##/......#.k/.......###/.......k#k',
+  chum: '..ooooooo/.orrwrrrwo/.o+rrrrrro/.#++++++o/.#+++###o/.#++###oo/..#++##o/..#++##o/..######',
+  coin: '...#####/..#++++##/.#++###+##/.#+#.oo.#o/.#+#oo#.#o/.#+##ooo#o/.#+######o/..##+###o/...#oooo',
   dive: '..........k/.........k/.#######.k/#wwwwwww#k/#w+++++w#k/#w++#++w#k/#ww#.#ww#k/.##...##.k/.........k/........kk',
 };
+const EXTRA: Record<string, string> = { plain: '#c4ccd8', weedless: '#c4ccd8', circle: '#e0b048', wire: '#b0b8c4', chum: '#6890b8', coin: '#f4c838' };
 const drawn = new Map<string, HTMLCanvasElement>();
 /** The same picture on a smaller or bigger grid: every new square takes the colour it covers most of. */
 function resize(rows: string[], n: number): string[] {
@@ -315,7 +322,7 @@ export function tackleIcon(id: string, x: number, y: number, size: Size = 1): vo
   const key = id + size;
   let c = drawn.get(key);
   if (!c) {
-    const main = TACKLE_BY[id].col, col: Record<string, string> = { '#': main, o: mix(main, '#201830', 0.45), '+': mix(main, '#ffffff', 0.45), k: INK, g: '#a0a8b8', r: '#e04848', w: '#ffffff' }, n = [8, 11, 17][size];
+    const main = TACKLE_BY[id]?.col ?? EXTRA[id], col: Record<string, string> = { G: '#58b048', '#': main, o: mix(main, '#201830', 0.45), '+': mix(main, '#ffffff', 0.45), k: INK, g: '#a0a8b8', r: '#e04848', w: '#ffffff' }, n = [8, 11, 17][size];
     c = document.createElement('canvas'); c.width = c.height = n + 2;
     const q = c.getContext('2d')!, art = TACKLE_ART[id].split('/'), rows = size === 1 ? art : resize(art, n), at = (i: number, j: number) => rows[j]?.[i] !== undefined && rows[j][i] !== '.';
     for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const v = rows[j]?.[i]; if (at(i, j)) { q.fillStyle = col[v]; q.fillRect(i + 1, j + 1, 1, 1); } else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { q.fillStyle = INK; q.fillRect(i + 1, j + 1, 1, 1); } }

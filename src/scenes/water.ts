@@ -1,22 +1,29 @@
 // At the water: cast, wait for a bite or work the lure, strike, and play the fish in.
-import { CAST_MINUTES, Fight, advice, bestBait, cast, clockText, fits, here, isOpen, keen, land as landFish, odds, power, rarity, sizeOf, timeAt, waitFor, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
+import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, fouls, here, hookOf, land as landFish, lost, odds, power, rarity, rigged, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, type Angler, type Caught } from '../battle/fishing.ts';
+import { waiting } from '../battle/anglers.ts';
+import { toGather } from '../battle/bag.ts';
+import { Gunk, Snag } from '../battle/foul.ts';
 import { Work } from '../battle/lure.ts';
 import { Rng } from '../battle/rng.ts';
 import { sfx } from '../audio.ts';
 import type { Species } from '../data/species.ts';
-import { SIZES, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, TIME_INFO, type Size, type Spot } from '../data/tackle.ts';
+import { COVER, PLACES, placeOf, type Place } from '../data/places.ts';
+import { GATHER, SIZES, SPOT_BY, TACKLE_BY, TIMES, TIME_INFO, type Spot } from '../data/tackle.ts';
 import { LANDING } from '../data/world.ts';
 import { CAST, angler, bobber, curve, diver, lamps, line, seat, shoreBack, shoreFront, swimmer, tackleIcon, waveAt, type Painted } from '../gfx/shore.ts';
 import { Spray, ring } from '../gfx/splash.ts';
+import { gunkView, snagView } from '../gfx/foul.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { fish, icon } from '../gfx/sprites.ts';
-import { DIM, INK, box, button, clipped, dropTouch, g, header, hot, label, mute, outline, panel, pressed, pressing, tiny, view, width, type Rect } from '../gfx/ui.ts';
+import { DIM, INK, box, button, clipped, dropTouch, g, header, hot, label, mute, panel, pressAt, pressed, pressing, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
-import { FishHereScene, MyFishScene, RivalScene, SpotsScene } from './angler.ts';
+import { FishHereScene, MyFishScene, SpotsScene } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { CatchScene } from './catch.ts';
+import { GatherScene } from './gather.ts';
+import { FoesScene } from './rivals.ts';
+import { TackleScene } from './tackle.ts';
 import { WorldScene } from './world.ts';
-import { Scroll, pageBg } from './widgets.ts';
 
 /** Three ways to fish share the same rules but not the same words. */
 interface Words { cast: string; wait: string; bite: string; tap: string; hold: string; stop: string; early: string; late: string; snap: string; slack: string; bar: string }
@@ -25,7 +32,12 @@ const WORDS: Record<'rod' | 'net' | 'dive', Words> = {
   net: { cast: 'Dip the net', wait: 'Wading in quietly...', bite: 'There is one!', tap: 'NOW!', hold: 'HOLD TO CREEP UP', stop: 'IT LOOKS UP! STOP!', early: 'Too soon! You scared it away.', late: 'Too slow! It darted off.', snap: 'It saw you coming and fled. Stop when it looks up.', slack: 'It wandered off.', bar: 'ALARM' },
   dive: { cast: 'Dive in', wait: 'Swimming along...', bite: 'Something is here!', tap: 'SAY HELLO!', hold: 'HOLD TO SWIM CLOSER', stop: 'IT IS NERVOUS! STOP!', early: 'Too soon! It turned away.', late: 'Too slow! It swam off.', snap: 'You scared it away. Stop when it gets nervous.', slack: 'It lost interest and swam off.', bar: 'FEAR' },
 };
-type Phase = 'idle' | 'wait' | 'work' | 'bite' | 'fight' | 'land';
+type Phase = 'idle' | 'wait' | 'work' | 'foul' | 'bite' | 'fight' | 'land';
+/** Did you walk here on the map? Then going back leads there. */
+/** `direct` is a battle or some bait found on the map itself. */
+export const came = { walking: false, direct: false };
+/** Back to where you were before a battle or gathering. */
+export const waterside = (msg = ''): Scene => (came.direct ? new WorldScene() : new WaterScene(msg));
 /** seconds for the cast, until a lure has settled */
 const FLIGHT = 1.05;
 /** seconds in the air when a hooked fish leaps, and when it comes in */
@@ -38,6 +50,7 @@ export class WaterScene implements Scene {
   private t = 0;
   private a: Angler = loadAngler();
   private spot: Spot = SPOT_BY[this.a.spot];
+  private place: Place = placeOf(this.a.spot, this.a.place?.[this.a.spot]);
   private rng = new Rng(Math.floor(Math.random() * 2 ** 31));
   phase: Phase = 'idle';
   /** time in this phase, and how long the wait will be */
@@ -53,10 +66,17 @@ export class WaterScene implements Scene {
   /** the lure being worked, and where it is */
   work: Work | null = null;
   private lure: [number, number] = [0, 0];
+  /** this cast will catch on something; when (seconds, or how far out the lure is); and what it caught on */
+  private foul: '' | 'gunk' | 'snag' = '';
+  private stuck = 0;
+  knot: Gunk | Snag | null = null;
+  private field: Rect = { x: 0, y: 0, w: 1, h: 1 };
+  /** something took the bait on this cast */
+  private bit = false;
+  private note = '';
   private msg = '';
   private tip = '';
-  private page: '' | 'tackle' | 'time' = '';
-  private sc = new Scroll();
+  private page: '' | 'time' = '';
   private click = 0;
   private wasRunning = false;
   /** splashes and bubbles; which way the hooked fish faces (1 towards the rod); time since its last leap */
@@ -65,21 +85,32 @@ export class WaterScene implements Scene {
   private leap = 9;
   /** what the picture showed a moment ago, to notice what happens */
   private was = { ct: 0, pops: 0, k: 0, phase: 'idle' as Phase, trail: 0 };
-  constructor(msg = '') { const all = here(this.spot.id); this.msg = msg || `${this.spot.about}. ${all.filter((f) => records[f.id]?.caught).length} of ${all.length} kinds caught here.`; for (const f of all) icon(f.id); }
+  constructor(msg = '') { came.direct = false; this.msg = msg || this.sight(); for (const f of here(this.spot.id)) icon(f.id); }
+  /** The fish that like it at this place. */
+  private get locals(): Species[] { return here(this.spot.id).filter((f) => stays(f, this.place) >= 0.6); }
+  private sight(): string { const all = this.locals; return `${this.place.about}. You caught ${all.filter((f) => records[f.id]?.caught).length} of the ${all.length} kinds that like it here.`; }
+  /** Walk on to another place at the same water. */
+  private visit(p: Place): void {
+    this.place = p; this.a.place = { ...this.a.place, [this.spot.id]: p.id }; saveAngler(this.a); this.fx = new Spray(); this.msg = this.sight(); sfx('splash');
+    const c = COVER[p.cover]; if (c.how && hookOf(this.a) === 'plain') this.msg = `${p.about}. ${c.how === 'gunk' ? 'Weeds wrap round a plain hook' : 'A plain hook gets stuck here'}, a weedless one slips through.`;
+  }
   get menu(): boolean { return this.phase === 'idle'; }
   private get way(): 'rod' | 'net' | 'dive' { return this.a.bait === 'net' || this.a.bait === 'dive' ? this.a.bait : 'rod'; }
 
   private throw(): void {
-    const { a, rng } = this, time = timeAt(a.clock);
-    do this.s = cast(a.spot, a.bait, time, rng, sizeOf(a)); while (!this.s && !a.team.length && odds(a.spot, a.bait, time, sizeOf(a)).fish.length); // the very first fish always bites
+    const { a, rng } = this, time = timeAt(a.clock), o = rigged(a);
+    do this.s = cast(a.spot, a.bait, time, rng, o); while (!this.s && !a.team.length && odds(a.spot, a.bait, time, o).fish.length); // the very first fish always bites
+    this.foul = a.team.length ? fouls(a, rng) : ''; this.knot = null; this.bit = false;
+    if (this.foul) this.s = null;
     this.c = this.s && landFish(this.s, this.spot, rng, 0, sizeOf(a));
     this.ready();
     const act = TACKLE_BY[a.bait].action;
     this.work = act ? new Work(act, this.s ? rarity(this.s) : 0, rng) : null;
     this.phase = act ? 'work' : 'wait'; this.pt = this.ct = 0; this.nib = 0;
+    this.stuck = act ? 0.45 + rng.next() * 0.4 : 1.4 + rng.next();
     this.wait = this.s ? 1.9 + rng.next() * 2.6 : 3.6;
     this.nibbles = this.way === 'rod' && this.s ? Array.from({ length: rng.int(0, 2) }, () => 1.1 + rng.next() * (this.wait - 1.7)) : [];
-    const all = here(a.spot), f = rng.pick(all.filter((x) => !records[x.id]?.caught).concat(rng.pick(all)));
+    const all = this.locals, f = rng.pick(all.filter((x) => !records[x.id]?.caught).concat(rng.pick(all)));
     this.tip = `${f.name}: ${f.hook.tip}`;
     this.msg = act ? act.how : WORDS[this.way].wait;
     setTimeout(() => sfx('slash'), CAST.back * 1000); setTimeout(() => sfx('splash'), CAST.land * 1000);
@@ -87,56 +118,76 @@ export class WaterScene implements Scene {
   /** Have the pictures of the fish drawn before it shows up. */
   private ready(): void { if (this.s) for (let f = 0; f < 8; f += 1) fish(this.s.id, 'side', f / 8); }
   private hook(): void {
-    const { work, way } = this;
-    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : 1); this.work = null;
+    const { work, way, a } = this, h = way === 'rod' ? hookOf(a) : 'plain';
+    if (h === 'weedless' && TACKLE_BY[a.bait].soft !== 'guarded' && this.rng.next() < 0.18) { this.lose('You pull, and it comes off. That happens with a weedless hook.'); return; }
+    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : 1, { teeth: way === 'rod' && !!this.s!.hook.teeth && !wired(a) && a.team.length > 0, circle: h === 'circle' }); this.work = null;
     this.msg = `${WORDS[way].bite} ${way === 'rod' ? 'Hold to reel, let go when it runs.' : 'Hold to get closer, stop when it notices.'}`; sfx('splash');
+  }
+  /** The hook caught on something. */
+  private snare(): void {
+    this.phase = 'foul'; this.pt = 0; this.knot = this.foul === 'gunk' ? new Gunk(this.rng) : new Snag(this.rng);
+    this.msg = this.foul === 'gunk' ? 'Weeds! Your hook is wrapped in them.' : this.place.cover === 'wood' ? 'Stuck in the wood! Pull it loose, but not too hard.' : 'Stuck between the rocks! Pull it loose, but not too hard.'; sfx('weak'); dropTouch();
+  }
+  private untangle(tap: boolean): void {
+    const q = this.knot!, { a } = this, better = hookOf(a) !== 'weedless' && takes(a.bait, 'weedless') ? ' A weedless hook would slip through.' : hookOf(a) === 'plain' ? ' Soft lures and bait can go weedless.' : '';
+    if (q instanceof Gunk) {
+      if (tap && !q.clean) { const p = pressAt(), f = this.field, s = q.strands.find((x) => x.left)!; if (p ? q.tap(((p.x - f.x) / f.w) * 2 - 1, ((p.y - f.y) / f.h) * 2 - 1) : q.tap(s.x, s.y)) sfx('slash'); }
+      if (q.clean && q.strands.every((s) => s.gone > 0.4)) this.lose(`All clean again.${better}`, 'heal');
+    } else if (tap) {
+      const was = q.right, e = q.tap(); sfx(q.right > was ? 'tick' : 'weak');
+      if (e === 'free') this.lose(`It came loose!${better}`, 'heal'); else if (e === 'broke') this.lose(`The line broke. ${lost(a)}`.trim(), 'weak');
+    }
   }
   /** One moment of working a lure. */
   private play(dt: number, tap: boolean): void {
     const w = this.work!, { a } = this, act = w.act, on = pressing();
     if (this.ct < FLIGHT) return;
+    if (this.foul && w.out < this.stuck) { this.snare(); return; }
     const e = w.step(dt, on, tap);
     if (tap && act.style === 'pop') sfx(act.deep ? 'bubble' : 'splash');
     if (on && act.style !== 'pop' && act.style !== 'drift' && (this.click += dt) > 0.11) { this.click = 0; sfx('type'); }
-    if (w.look()) {
-      this.s = cast(a.spot, a.bait, timeAt(a.clock), this.rng, sizeOf(a));
+    if (!this.foul && w.look()) {
+      this.s = cast(a.spot, a.bait, timeAt(a.clock), this.rng, rigged(a));
       if (this.s) { w.fish = rarity(this.s); this.ready(); }
     }
     if (e === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, w.quality, sizeOf(a)); this.phase = 'bite'; this.pt = 0; this.msg = act.hold ? 'It blew up on it! Wait until it has it...' : act.style === 'steady' ? 'It hit! Keep reeling!' : WORDS.rod.bite; sfx(act.hold ? 'splash' : 'bite'); }
     else if (e === 'in') { const near = this.s ? `Something followed the ${TACKLE_BY[a.bait].name}, then turned away.` : ''; this.lose(this.s ? `${near} ${w.advice}`.trim() : advice(a), 'shrink'); }
   }
   /** The cast is over. The finger may still be down, on the spot where the cast button comes back. */
-  private lose(msg: string, snd = 'down'): void { dropTouch(); this.work = null; this.phase = 'idle'; this.a.clock += CAST_MINUTES; saveAngler(this.a); this.msg = msg; this.fight = null; sfx(snd); }
+  private lose(msg: string, snd = 'down'): void { dropTouch(); if (this.bit) msg = `${msg} ${eaten(this.a)}`.trim(); this.bit = false; this.knot = null; this.s = null; this.work = null; this.phase = 'idle'; this.a.clock += CAST_MINUTES; saveAngler(this.a); this.msg = msg; this.fight = null; sfx(snd); }
   private step(dt: number, water: Rect): void {
     this.pt += dt; this.ct += dt; this.nib = Math.max(0, this.nib - dt);
-    const w = WORDS[this.way], tap = pressed(water);
+    const w = WORDS[this.way], tap = pressed(water), circle = this.way === 'rod' && hookOf(this.a) === 'circle';
     if (this.phase === 'work') this.play(dt, tap);
+    else if (this.phase === 'foul') { this.knot!.step(dt); this.untangle(tap); }
     else if (this.phase === 'wait') {
       if (this.nibbles.some((n) => n > this.pt - dt && n <= this.pt)) { this.nib = 0.4; sfx('bubble'); }
-      if (tap && this.nib > 0) { this.lose(w.early); return; }
+      if (this.foul && this.pt > this.stuck) { this.snare(); return; }
+      if (tap && this.nib > 0 && !circle) { this.lose(w.early); return; }
       if (this.pt > this.wait && (!this.s || fish(this.s.id, 'side', 0) || this.pt > this.wait + 4)) {
         if (!this.s) { this.lose(advice(this.a), 'shrink'); return; }
-        this.phase = 'bite'; this.pt = 0; this.msg = w.bite; sfx('bite');
+        this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = circle ? 'It is hooking itself. No strike, just reel!' : w.bite; sfx('bite');
       }
     } else if (this.phase === 'bite') {
       const act = this.work?.act, early = act?.hold ?? 0;
       if (tap && this.pt < early) { this.phase = 'work'; this.pt = 0; this.work!.miss(); this.msg = 'Too soon! You pulled it away. Keep going, it may come back.'; sfx('weak'); }
-      else if (tap || (act?.style === 'steady' && pressing() && this.pt > 0.3)) this.hook(); // on a straight retrieve the fish hooks itself
-      else if (this.pt > 1.5 + early - rarity(this.s!) * 0.12) this.lose(w.late);
+      else if (tap || ((circle || act?.style === 'steady') && pressing() && this.pt > 0.3)) this.hook(); // on a straight retrieve the fish hooks itself
+      else if (this.pt > 1.5 + early + (circle ? 2 : 0) - rarity(this.s!) * 0.12) this.lose(w.late);
     } else if (this.phase === 'fight') {
       const f = this.fight!, on = pressing(), r = f.step(dt, on);
       if (on && (this.click += dt) > 0.07) { this.click = 0; sfx('type'); }
       if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (this.way === 'rod' && leaper(this.s!) && f.line < 0.92 && Math.random() < 0.75) this.leap = 0; } }
-      if (r === 'in') { this.a.clock += CAST_MINUTES; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
-      else if (r !== 'on') this.lose(r === 'snap' ? w.snap : w.slack, r === 'snap' ? 'weak' : 'down');
-    } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!)); }
+      if (r === 'in') { this.a.clock += CAST_MINUTES; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
+      else if (r === 'cut') this.lose(`Bitten through! ${this.s!.name} teeth cut line. A wire leader stops that. ${lost(this.a)}`.trim(), 'weak');
+      else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.way === 'rod' ? lost(this.a) : ''}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
+    } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!, undefined, this.note)); }
   }
 
   frame(dt: number): void {
     this.t += dt;
     const v = view, land = v.land, { a, spot } = this, time = timeAt(a.clock), w = WORDS[this.way], over = this.page !== '';
     const side = land ? Math.round(Math.max(150, Math.min(200, v.w * 0.38)) + v.right) : 0, spare = land ? 0 : Math.max(0, v.h - v.top - v.bottom - 390), grow = Math.min(30, Math.round(spare * 0.3));
-    const msgH = 47, ctl = land ? 0 : 50 + grow, tabs = 28, W = v.w - side, H = v.h - msgH - (land ? Math.min(v.bottom, 6) : ctl + tabs + Math.max(v.bottom, 4)), top = v.top + 22, left = land ? v.left : 0;
+    const msgH = 47, ctl = land ? 0 : 50 + grow, tabs = 28, chip = 20, W = v.w - side, H = v.h - msgH - (land ? Math.min(v.bottom, 6) : ctl + tabs + chip + 2 + Math.max(v.bottom, 4)), top = v.top + 22, left = land ? v.left : 0;
     this.step(dt, { x: 0, y: top, w: v.w, h: v.h - top });
     if (over) mute(true);
     this.draw(W, H, top, left, dt);
@@ -152,35 +203,54 @@ export class WaterScene implements Scene {
     if (tip) lines.slice(0, 4).forEach((q, i) => tiny(q, mr.x + 8, mr.y + 14 + i * 7, INK)); else lines.slice(0, wk ? 2 : 3).forEach((q, i) => label(q, mr.x + 8, mr.y + 7 + i * 11, INK));
 
     // controls
-    const cr: Rect = land ? { x: W + 3, y: top + 4, w: side - v.right - 6, h: v.h - top - 8 - Math.min(v.bottom, 8) } : { x: 4, y: H + msgH, w: v.w - 8, h: ctl }, idle = this.phase === 'idle';
+    const pr: Rect = land ? { x: W + 3, y: top + 4, w: side - v.right - 6, h: chip } : { x: 4, y: H + msgH, w: v.w - 8, h: chip }, idle = this.phase === 'idle';
+    this.places(pr, idle);
+    const cr: Rect = { x: pr.x, y: pr.y + chip + 2, w: pr.w, h: land ? v.h - top - 8 - Math.min(v.bottom, 8) - chip - 2 : ctl };
     const bw = land ? cr.w : Math.round(cr.w * 0.4), bh = land ? 34 : cr.h, cx = land ? cr.x : cr.x + bw + 4, cy = land ? cr.y + 38 : cr.y, cw = land ? cr.w : cr.w - bw - 4, ch = land ? cr.h - 38 - 2 * 25 : cr.h;
     const tk = TACKLE_BY[a.bait], tb: Rect = { x: cr.x, y: cr.y, w: bw, h: bh };
-    if (button('tackle', tb, '', { col: '#48688c', off: !idle })) { this.page = 'tackle'; this.sc.y = 0; }
-    const tall = bh > 44, more = `${tk.action ? `${SIZES[sizeOf(a)].name.toUpperCase()}, ` : ''}TAP TO CHANGE`;
+    if (button('tackle', tb, '', { col: '#48688c', off: !idle })) go(new TackleScene());
+    const tall = bh > 44, have = count(a, a.bait), hk = this.way === 'rod' ? hookOf(a) : 'plain', extra = [tk.action ? SIZES[sizeOf(a)].name : have < 1e6 ? `${have} left` : '', hk === 'plain' || tk.soft === 'guarded' ? '' : hk, wired(a) ? 'wire' : ''].filter(Boolean).join(', ').toUpperCase(), more = extra || 'TAP TO CHANGE';
     if (tall) { tackleIcon(a.bait, tb.x + bw / 2 - 6, tb.y + 7, sizeOf(a)); wrap(tk.name, bw - 8).slice(0, 2).forEach((q, i) => label(q, tb.x + bw / 2, tb.y + 24 + i * 9, '#ffffff', { align: 'center' })); if (bh > 58) tiny(more, tb.x + bw / 2, tb.y + bh - 11, 'rgba(255,255,255,0.7)', { align: 'center' }); }
-    else { tackleIcon(a.bait, tb.x + 7, tb.y + bh / 2 - 7, sizeOf(a)); label(tk.name, tb.x + 26, tb.y + bh / 2 - 8, '#ffffff'); tiny(bw > 110 ? more : tk.action ? SIZES[sizeOf(a)].name : 'TAP TO CHANGE', tb.x + 26, tb.y + bh / 2 + 4, 'rgba(255,255,255,0.7)'); }
+    else { tackleIcon(a.bait, tb.x + 7, tb.y + bh / 2 - 7, sizeOf(a)); label(tk.name, tb.x + 26, tb.y + bh / 2 - 8, '#ffffff'); tiny(more, tb.x + 26, tb.y + bh / 2 + 4, 'rgba(255,255,255,0.7)'); }
     const cb: Rect = { x: cx, y: cy, w: cw, h: ch };
     if (idle) { if (button('cast', cb, w.cast, { col: '#d8703c' })) this.throw(); }
     else {
       const f = this.fight, warn = !!f && (f.running || f.tension > 0.78), cue = this.ct < FLIGHT ? null : wk?.cue, holdOn = this.phase === 'bite' && this.pt < (this.work?.act.hold ?? 0);
-      const [txt, col] = this.phase === 'wait' || this.phase === 'land' || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && this.work?.act.style === 'steady' ? ['KEEP REELING!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [warn ? w.stop : w.hold, warn ? '#c83838' : '#48a068'];
-      if (this.phase !== 'wait' && this.phase !== 'land') hot('act', cb);
+      const [txt, col] = this.phase === 'wait' || this.phase === 'land' || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : this.phase === 'foul' ? (this.foul === 'gunk' ? ['TAP THE WEEDS', '#3c8858'] : ['PULL!', '#d8703c']) : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && (this.work?.act.style === 'steady' || (hk === 'circle' && this.way === 'rod')) ? [this.work ? 'KEEP REELING!' : 'JUST REEL!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [warn ? w.stop : w.hold, warn ? '#c83838' : '#48a068'];
+      if (this.phase !== 'wait' && this.phase !== 'land' && !(this.knot instanceof Gunk)) hot('act', cb);
       box(cb, col, this.phase === 'bite' && !holdOn && Math.floor(this.t * 12) % 2 ? '#ffffff' : INK, { hi: 'rgba(255,255,255,0.35)', lo: (f || wk) && pressing() ? undefined : 'rgba(0,0,0,0.25)' });
       label(txt, cb.x + cb.w / 2, cb.y + cb.h / 2 - 4 + ((f || wk) && pressing() ? 1 : 0), '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' });
     }
-    const all = here(spot.id), done = !!a.beat[spot.id], row: [string, string, string, () => void][] = [
+    const all = here(spot.id), find = toGather(a), wait = waiting(a, spot.id), open = !!find && !find.done, row: [string, string, string, () => void][] = [
       ['here', `FISH ${all.filter((f) => records[f.id]?.caught).length}/${all.length}`, '#8868b0', () => go(new FishHereScene(spot))],
       ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene())))],
-      ['rival', 'RIVAL', done ? '#7890a4' : '#c8443c', () => go(new RivalScene(spot))],
+      ['rival', wait ? `BATTLE ${wait}` : 'BATTLE', !a.beat[spot.id] || wait ? '#c8443c' : '#7890a4', () => go(new FoesScene(spot))],
+      ['gather', 'GATHER', open ? '#d09028' : '#7890a4', () => { if (open) go(new GatherScene(find.id)); else this.msg = this.search(); }],
       ['time', 'REST', '#5878c0', () => { this.page = 'time'; }],
     ];
-    const n = land ? 2 : 4, rw = (cr.w - (n - 1) * 3) / n, ry = land ? cr.y + cr.h - 47 : cr.y + cr.h + 3;
-    row.forEach(([id, name, col, f], i) => { if (button(id, { x: Math.round(cr.x + (i % n) * (rw + 3)), y: ry + Math.floor(i / n) * 25, w: Math.floor(rw), h: 22 }, name, { tiny: true, col: idle ? col : '#58687c', off: !idle })) f(); });
+    const n = land ? 3 : 5, ry = land ? cr.y + cr.h - 47 : cr.y + cr.h + 3;
+    row.forEach(([id, name, col, f], i) => { const m = i >= n ? row.length - n : n, rw = (cr.w - (m - 1) * 3) / m; if (button(id, { x: Math.round(cr.x + (i % n) * (rw + 3)), y: ry + Math.floor(i / n) * 25, w: Math.floor(rw), h: 22 }, name, { tiny: true, col: idle ? col : '#58687c', off: !idle })) f(); });
 
     const back = header(spot.name, '#2c6c98');
     const clock = `${TIME_INFO[time].name.toUpperCase()} ${clockText(a.clock)}`, kw = width(clock, TINY) + 10;
     box({ x: v.w - v.right - kw - 4, y: v.top + 4, w: kw, h: 14 }, TIME_INFO[time].col, INK); tiny(clock, v.w - v.right - kw + 1, v.top + 9, '#ffffff');
-    if (over) { mute(false); this.popup(); } else if (back) { if (idle) go(LANDING[spot.id] ? new WorldScene(spot.id) : new SpotsScene()); else if (this.phase !== 'land') this.lose('You reeled in and tried again later.', 'shrink'); }
+    if (over) { mute(false); this.popup(); } else if (back) { if (idle) go(came.walking && LANDING[spot.id] ? new WorldScene(spot.id) : new SpotsScene()); else if (this.phase !== 'land') this.lose('You reeled in and tried again later.', 'shrink'); }
+  }
+
+  /** One button for every place at this water, with a stripe in the colour of what grows or lies there. */
+  private places(r: Rect, idle: boolean): void {
+    const all = PLACES[this.spot.id], w = Math.floor((r.w - (all.length - 1) * 3) / all.length);
+    all.forEach((p, i) => {
+      const q: Rect = { x: r.x + i * (w + 3), y: r.y, w, h: r.h }, on = p === this.place, c = COVER[p.cover], lines = wrap(p.name.toUpperCase(), w - 4, TINY);
+      if (button(`place-${p.id}`, q, '', { col: on ? '#f4f4ea' : '#48688c', off: !idle || on }) && !on) this.visit(p);
+      g.fillStyle = c.col; g.fillRect(q.x + 1, q.y + q.h - 4, q.w - 2, 3);
+      lines.slice(0, 2).forEach((s, j) => tiny(s, q.x + w / 2, q.y + (lines.length > 1 ? 2 : 6) + j * 7, on ? INK : idle ? '#ffffff' : 'rgba(255,255,255,0.6)', { align: 'center' }));
+    });
+  }
+  /** Why there is nothing to gather now, and when there will be. */
+  private search(): string {
+    const now = timeAt(this.a.clock), g1 = GATHER[this.spot.id] ?? {}, next = TIMES.map((_, i) => TIMES[(TIMES.indexOf(now) + 1 + i) % 4]).find((t) => g1[t]);
+    return `${toGather(this.a) ? 'You picked this place clean.' : 'No bait to gather here now.'} ${next ? `Come back at ${next}: ${TACKLE_BY[g1[next]!].name}.` : ''}`.trim();
   }
 
   /** Where the lure is: it comes back as you work it, and moves the way its kind does. */
@@ -224,9 +294,9 @@ export class WaterScene implements Scene {
 
   /** The water, whatever swims in it, and the line. */
   private draw(W: number, H: number, top: number, left: number, dt: number): void {
-    const { t, a, spot, way, fx, was, phase } = this, time = timeAt(a.clock), all = here(spot.id), f = this.fight, s = this.s, work = this.work, on = phase !== 'idle';
+    const { t, a, way, fx, was, phase } = this, time = timeAt(a.clock), all = this.locals, f = this.fight, s = this.s, work = this.work, on = phase !== 'idle';
     g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
-    const p = shoreBack(spot.id, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' ? 0.6 : 0), { surf } = p, deep = H - surf, hand = seat(p).hand, seen = !!s && !!records[s.id]?.caught;
+    const p = shoreBack(this.place.look, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' || this.knot ? 0.6 : 0), { surf } = p, deep = H - surf, hand = seat(p).hand, seen = !!s && !!records[s.id]?.caught;
     fx.surf = surf; fx.step(dt); if (phase !== was.phase) was.trail = 0; else if (this.nib > 0) was.trail = Math.min(was.trail, 0.2);
     const big = !!s && (rarity(s) >= 3 || s.m > 1.4), heft = !s ? 1 : Math.max(1, Math.min(4, 1.5 + Math.log10(s.kg + 0.1) * 0.9));
     const swim = (id: string, x: number, y: number, z: boolean, face: number, haze: number, al: number, ph: number, turn = 0): number => {
@@ -240,7 +310,7 @@ export class WaterScene implements Scene {
         swim(q.id, right ? k * (W + 60) - 30 : W + 30 - k * (W + 60), surf + deep * (0.24 + i * 0.14) + Math.sin(t + i * 2) * 3, false, right ? -1 : 1, known ? 0.35 : 1, known ? 0.8 : 0.34, t + i);
       }
     });
-    const pull = f ? 0.25 + f.tension * 0.75 : phase === 'bite' ? 0.35 : work ? this.bend(work) : phase === 'land' ? 0.5 : 0, sink = Math.min(1, Math.max(0, (this.ct - CAST.land) / 0.7));
+    const pull = f ? 0.25 + f.tension * 0.75 : this.knot ? (this.knot instanceof Snag ? 0.35 + this.knot.k * 0.5 : 0.4) : phase === 'bite' ? 0.35 : work ? this.bend(work) : phase === 'land' ? 0.5 : 0, sink = Math.min(1, Math.max(0, (this.ct - CAST.land) / 0.7));
     const x0 = hand[0] + 52, home: [number, number] = work ? this.swim(work, x0, W - 50, surf, deep) : [Math.min(W - 40, Math.max(hand[0] + 62, W * 0.6)), surf + deep * 0.5];
     if (on && was.ct < CAST.land && this.ct >= CAST.land) fx.splash(way === 'rod' ? home[0] : hand[0] + (way === 'net' ? 44 : 34), way === 'dive' ? 3.4 : way === 'net' ? 1.4 : 1);
 
@@ -302,6 +372,9 @@ export class WaterScene implements Scene {
     fx.draw(); lamps(p, t);
     if (work && phase === 'work' && work.wordAge < 0.9 && this.ct > FLIGHT) tiny(work.word, home[0], Math.max(surf - 8, home[1] - 16) - work.wordAge * 10, work.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
     if (phase === 'bite') { const k = Math.min(1, this.pt / 0.14), y = Math.round((way === 'rod' && !(work && work.act.deep > 0.1) ? surf - 30 : home[1] - 36) + (1 - k) * 8 - Math.abs(Math.sin(this.pt * 11)) * 3 * k), x = Math.round(home[0]), hh = Math.max(5, Math.round(17 * k)); box({ x: x - 7, y: y + 17 - hh, w: 14, h: hh }, '#f8f8e8'); g.fillStyle = '#f8f8e8'; g.fillRect(x - 2, y + 16, 4, 2); g.fillStyle = INK; g.fillRect(x - 1, y + 18, 2, 1); if (k === 1) label('!', x, y + 5, '#e03020', { align: 'center' }); }
+    if (chummed(a)) { for (let i = 0; i < 26; i++) { const k = (t * 0.05 + i * 0.137) % 1, x = hand[0] + 40 + ((i * 47) % 120) + Math.sin(t + i) * 5, y = surf + 4 + k * deep * 0.7; g.globalAlpha = 0.7 * (1 - k); g.fillStyle = i % 3 ? '#a84848' : '#e8a898'; g.fillRect(Math.round(x), Math.round(y), i % 4 ? 2 : 3, 2); } g.globalAlpha = 1; box({ x: left + 4, y: top + 4, w: 54, h: 12 }, '#b0586c', INK, { round: 1 }); tiny(`CHUM ${Math.max(1, Math.ceil((a.chum!.until - a.clock) / 60))} H`, left + 31, top + 7, '#ffffff', { align: 'center' }); }
+    if (this.knot instanceof Snag) snagView({ x: Math.round(left + (W - left - Math.min(W - left - 16, 200)) / 2), y: top + 5, w: Math.min(W - left - 16, 200), h: 36 }, this.knot);
+    if (this.knot instanceof Gunk) { const h = Math.min(H - top - 12, 134), w = Math.min(W - left - 16, Math.round(h * 1.6)); this.field = gunkView({ x: Math.round(left + (W - left - w) / 2), y: Math.round(top + (H - top - h) / 2), w, h }, this.knot, a.bait, t); }
     if (f || (work && phase === 'work')) {
       const bw = Math.min(W - left - 16, 190), x = Math.round(left + (W - left - bw) / 2), y = top + 5, X = x + 33, L = bw - 40, px = (k: number) => Math.round(L * Math.max(0, Math.min(1, k)));
       const bar = (yy: number, name: string, k: number, col: string) => { tiny(name, x + 6, yy + 1, INK); g.fillStyle = INK; g.fillRect(X - 1, yy, L + 2, 7); g.fillStyle = '#5a6478'; g.fillRect(X, yy + 1, L, 5); g.fillStyle = col; g.fillRect(X, yy + 1, px(k), 5); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(X, yy + 1, px(k), 1); };
@@ -325,7 +398,7 @@ export class WaterScene implements Scene {
   /** Choosing tackle, or resting until another time of day. */
   private popup(): void {
     const v = view, { a, spot } = this, time = timeAt(a.clock);
-    if (this.page === 'time') {
+    {
       g.fillStyle = 'rgba(16,24,56,0.6)'; g.fillRect(0, 0, v.w, v.h);
       const W = 188, r: Rect = { x: Math.round(v.w / 2 - W / 2), y: Math.round(v.h / 2 - 62), w: W, h: 124 };
       panel(r, TIME_INFO[time].col);
@@ -338,33 +411,5 @@ export class WaterScene implements Scene {
       if (button('close', { x: r.x + 8, y: r.y + 99, w: W - 17, h: 18 }, 'STAY HERE', { tiny: true, col: '#687890' })) this.page = '';
       return;
     }
-    pageBg(this.t);
-    if (header('Your tackle')) { this.page = ''; return; }
-    const w = Math.min(v.w - v.left - v.right - 8, 320), r: Rect = { x: Math.round(v.left + (v.w - v.left - v.right - w) / 2), y: v.top + 26, w, h: v.h - v.top - 30 - v.bottom }, all = here(spot.id), best = bestBait(a);
-    let H = 0;
-    clipped(r, () => {
-      const y0 = r.y - Math.round(this.sc.y), size = a.size ?? 1;
-      let y = y0;
-      for (const s of wrap('BAIT IS EASY: CAST AND WAIT. A LURE TAKES WORK, BUT WORKED WELL IT PASSES MORE FISH AND DRAWS BIGGER ONES.', w - 14, TINY)) { tiny(s, r.x + 4, y + 2, '#ffffff', { shadow: '#183858' }); y += 8; }
-      y += 3;
-      panel({ x: r.x, y, w: w - 5, h: 47 }, '#8868b0'); label('Lure size', r.x + 8, y + 7, INK); tiny(SIZES[size].about, r.x + w - 13, y + 9, '#6848a0', { align: 'right' });
-      SIZES.forEach((z, i) => { const bw = Math.floor((w - 5 - 16 - 8) / 3), q: Rect = { x: r.x + 8 + i * (bw + 4), y: y + 18, w: bw, h: 23 }; if (button(`size-${i}`, q, '', { col: i === size ? '#d8703c' : '#98a4b0', clip: r })) { a.size = i as Size; saveAngler(a); } tackleIcon('swim', q.x + 7, q.y + 5, i as Size); label(z.name, q.x + 28, q.y + 8, '#ffffff'); });
-      y += 51;
-      for (const k of [...TACKLE].sort((p, q) => +a.tackle.includes(q.id) - +a.tackle.includes(p.id))) {
-        const own = a.tackle.includes(k.id), lines = wrap(k.about, w - 40, TINY), how = k.action ? wrap(k.action.how.toUpperCase(), w - 40, TINY) : k.kind === 'BAIT' ? ['CAST IT AND WAIT.'] : [], h = 27 + (lines.length + how.length) * 7, q: Rect = { x: r.x, y, w: w - 5, h }, b = own ? hot(`bait-${k.id}`, q, r) : null, eat = all.filter((f) => waysOf(f).bait.includes(k.id) && (!k.action || fits(f, size))), now = eat.filter((f) => keen(f, k.id, time) >= 0.6).length;
-        box(q, !own ? '#a8b4bc' : k.id === a.bait ? '#bce4f0' : b!.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
-        if (!own) g.globalAlpha = 0.5; tackleIcon(k.id, q.x + 8, y + h / 2 - 7, k.action ? size : 1); g.globalAlpha = 1;
-        label(k.name, q.x + 29, y + 5, INK);
-        if (own && k.id === best) { const bx = q.x + 34 + width(k.name); box({ x: bx, y: y + 4, w: 41, h: 9 }, '#d8703c', INK, { round: 1 }); tiny('BEST NOW', bx + 21, y + 6, '#ffffff', { align: 'center' }); }
-        lines.forEach((s, i) => tiny(s, q.x + 29, y + 16 + i * 7, DIM)); how.forEach((s, i) => tiny(s, q.x + 29, y + 16 + (lines.length + i) * 7, '#6848a0'));
-        const from = SPOTS.find((s) => s.gift.includes(k.id));
-        tiny(own ? (eat.length ? `${eat.length === 1 ? '1 KIND HERE TAKES' : `${eat.length} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : k.action && size === 2 ? 'NOTHING HERE TAKES IT THAT BIG' : 'NOTHING HERE TAKES IT') : `BEAT ${(from?.rival ?? '').toUpperCase()}${from && isOpen(a, from.id) ? ` AT ${from.name.toUpperCase()}` : ''} TO GET IT`, q.x + 29, y + h - 9, own && now ? '#2c7c58' : '#a05038');
-        if (b?.focus) outline(q);
-        if (b?.hit) { a.bait = k.id; saveAngler(a); this.page = ''; this.msg = `${k.name}. ${k.action?.how ?? k.about}`; }
-        y += h + 3;
-      }
-      H = y - y0;
-    });
-    this.sc.run(r, H);
   }
 }

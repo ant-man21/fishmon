@@ -37,7 +37,7 @@ export const far: Entry[] = [
     dex: 'Its 32 teeth fit into notches along its jaw like a steel trap. It hunts the wild rapids of the Congo, where few fish can hold still.',
     base: [84, 126, 74, 52, 64, 118], apex: true, abil: ['blood-frenzy', 'apex-stare'],
     learn: 'quick-nip fin-nip tide-slap riptide startle slingjaw blood-scent wave-ram stalk death-roll feeding-frenzy',
-    hook: { at: 'far', cover: 'rocks open', bait: 'minnow cut crank', time: 'dawn dusk', where: 'Congo basin and Lake Tanganyika', tip: 'Steel wire and live bait in the eddies beside rapids. Most bites still end in a lost fish.' },
+    hook: { teeth: true, at: 'far', cover: 'rocks open', bait: 'minnow cut crank', time: 'dawn dusk', where: 'Congo basin and Lake Tanganyika', tip: 'Steel wire and live bait in the eddies beside rapids. Most bites still end in a lost fish.' },
     art: {
       scale: 1.3, px: 92, back: '#4c5c60', side: '#c0c8c4', belly: '#f0f0e8', split: [0.45, -0.5], shine: 0.9,
       top: S(0.03, 0.07, 0.11, 0.135, 0.11, 0.065, 0.04), bot: S(0.05, 0.09, 0.115, 0.13, 0.1, 0.055, 0.035), wid: S(0.035, 0.07, 0.085, 0.085, 0.06, 0.032, 0.016),

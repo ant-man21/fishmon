@@ -40,7 +40,7 @@ export const tropics: Entry[] = [
     dex: 'It lies like a sunken log between river rocks, all jaw and fangs. A hooked one fights so hard that guides keep a club ready.',
     base: [90, 108, 84, 44, 62, 62], abil: ['ambusher', 'hard-head'],
     learn: 'quick-nip tail-smack stalk fin-nip gill-flare hook-shake vacuum-maw slingjaw ramming-speed death-roll counter-thrash',
-    hook: { at: 'jungle', cover: 'rocks', bait: 'cut topwater minnow crank', time: 'dusk night dawn', where: 'Rocky jungle rivers, the Guianas and Brazil', tip: 'Slap a noisy lure beside rocks at dusk. The splash draws it in. Use wire, and mind the teeth.' },
+    hook: { teeth: true, at: 'jungle', cover: 'rocks', bait: 'cut topwater minnow crank', time: 'dusk night dawn', where: 'Rocky jungle rivers, the Guianas and Brazil', tip: 'Slap a noisy lure beside rocks at dusk. The splash draws it in. Use wire, and mind the teeth.' },
     art: {
       px: 88, back: '#2c2820', side: '#5c5040', belly: '#b0a48c', split: [0.45, -0.55], shine: 0.35, scale: 1.7, pitch: 3,
       top: S(0.045, 0.085, 0.105, 0.11, 0.095, 0.07, 0.058), bot: S(0.065, 0.1, 0.11, 0.11, 0.09, 0.062, 0.05), wid: S(0.06, 0.095, 0.095, 0.085, 0.065, 0.04, 0.022),

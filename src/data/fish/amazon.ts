@@ -26,7 +26,7 @@ export const amazon: Entry[] = [
     base: [70, 121, 68, 50, 62, 109], edge: [60, 'Teeth that lock together like scissors, and friends who help.'], abil: ['pack-hunter', 'blood-frenzy'],
     learn: 'fin-tap@1 fin-nip@1 quick-nip@5 swarm@10 startle@15 bait-ball@19 slingjaw@24 school-rush@30 blood-scent@36 death-roll@42 feeding-frenzy@50',
     extra: 'tail-smack flash-turn spiny-dorsal',
-    hook: { at: 'jungle', cover: 'open wood', bait: 'cut minnow', time: 'dawn day dusk', where: 'Rivers of South America', tip: 'Use a wire leader. It bites straight through ordinary line.' },
+    hook: { teeth: true, at: 'jungle', cover: 'open wood', bait: 'cut minnow', time: 'dawn day dusk', where: 'Rivers of South America', tip: 'Use a wire leader. It bites straight through ordinary line.' },
     art: {
       px: 74, back: '#48586c', side: '#8898a4', belly: '#f04028', split: [0.45, -0.12], shine: 0.7,
       top: S(0.05, 0.15, 0.225, 0.265, 0.22, 0.12, 0.06), bot: S(0.075, 0.145, 0.205, 0.235, 0.19, 0.1, 0.05), wid: S(0.045, 0.08, 0.1, 0.1, 0.07, 0.04, 0.018),

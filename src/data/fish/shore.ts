@@ -55,7 +55,7 @@ export const shore: Entry[] = [
     dex: 'Gold spots on silver, and teeth that cut a line like scissors. Schools slash through baitfish and leap clear of the water.',
     base: [56, 82, 46, 48, 48, 104], abil: ['burst-swimmer', 'pack-hunter'],
     learn: 'quick-nip leap-strike fin-nip air-glide feeding-frenzy wing-slap vacuum-maw sail-slash updraft dive-bomb slingjaw',
-    hook: { at: 'pier', cover: 'open', bait: 'spinner jig minnow', time: 'dawn dusk day', where: 'Atlantic coast from New England to Mexico', tip: 'Reel a small shiny spoon as fast as you can. Too slow, and it sees the line and bites that instead.' },
+    hook: { teeth: true, at: 'pier', cover: 'open', bait: 'spinner jig minnow', time: 'dawn dusk day', where: 'Atlantic coast from New England to Mexico', tip: 'Reel a small shiny spoon as fast as you can. Too slow, and it sees the line and bites that instead.' },
     art: {
       px: 84, back: '#2c6880', side: '#c0d4d8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, scale: 0.4, ...body('tuna', 0.085, 0.055, 0.085),
       pats: [spots('#e8b030', 15, 0.32, { v0: -0.45, v1: 0.4, from: 0.22, to: 0.95, seed: 6 })],
@@ -141,7 +141,7 @@ export const shore: Entry[] = [
     dex: 'A shark that thrives in rivers, and has turned up thousands of km up the Amazon. A few lived for years in a golf course lake.',
     base: [108, 118, 86, 52, 74, 74], apex: true, abil: ['ampullae', 'blood-frenzy'],
     learn: 'tail-smack tide-slap quick-nip hook-shake riptide hammer-pin blood-scent wave-ram counter-thrash feeding-frenzy ramming-speed rogue-wave',
-    hook: { at: 'flats jungle', cover: 'open wood', bait: 'cut minnow', time: 'dusk night dawn', where: 'Warm coasts and big rivers around the world', tip: 'Fish a big cut bait where a river turns the sea brown. Heavy wire, strong friends and no swimming.', rare: 3 },
+    hook: { teeth: true, at: 'flats jungle', cover: 'open wood', bait: 'cut minnow', time: 'dusk night dawn', where: 'Warm coasts and big rivers around the world', tip: 'Fish a big cut bait where a river turns the sea brown. Heavy wire, strong friends and no swimming.', rare: 3 },
     art: {
       px: 96, back: '#6c7478', side: '#90989c', belly: '#f4f4f0', split: [0.4, -0.2], shine: 0.35, pitch: 3,
       top: S(0.035, 0.08, 0.115, 0.13, 0.1, 0.055, 0.028), bot: S(0.026, 0.07, 0.1, 0.115, 0.085, 0.045, 0.024), wid: S(0.055, 0.09, 0.105, 0.105, 0.072, 0.036, 0.015),

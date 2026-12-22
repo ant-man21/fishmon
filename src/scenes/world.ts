@@ -1,10 +1,12 @@
 // Walking about, tile by tile: tap or hold to go somewhere, or use the arrow
 // keys. Next to the water a bubble offers to fish, and fishing ends back here.
-import { arrive, free, route, shore } from '../battle/walk.ts';
+import { duels, type Duel } from '../battle/anglers.ts';
+import { toGather } from '../battle/bag.ts';
+import { arrive, free, meets, route, shore } from '../battle/walk.ts';
 import { clockText, sizeOf, timeAt, type Angler } from '../battle/fishing.ts';
 import { sfx } from '../audio.ts';
-import { TIME_INFO, type Time } from '../data/tackle.ts';
-import { COLS, ROWS, STEP, TILE, placeAt, tile, wet, type Dir, type Walk } from '../data/world.ts';
+import { SPOT_BY, TIME_INFO, type Time } from '../data/tackle.ts';
+import { COLS, FINDS, PEOPLE, ROWS, STEP, TILE, placeAt, tile, wet, type Dir, type Walk } from '../data/world.ts';
 import { LIGHT, land, ripple, thing } from '../gfx/land.ts';
 import { hash } from '../gfx/pix.ts';
 import { LIT_AIR } from '../gfx/nature.ts';
@@ -14,9 +16,10 @@ import { TINY, wrap } from '../gfx/font.ts';
 import { INK, actionKey, arrows, box, button, finger, g, goBack, hot, label, outline, panel, pressAt, tiny, view, width } from '../gfx/ui.ts';
 import { loadAngler, saveAngler } from '../save.ts';
 import { MyFishScene, SpotsScene } from './angler.ts';
+import { GatherScene } from './gather.ts';
+import { FoeScene } from './rivals.ts';
 import { go, type Scene } from './app.ts';
-import { TitleScene } from './title.ts';
-import { WaterScene } from './water.ts';
+import { WaterScene, came } from './water.ts';
 
 /** seconds from one tile to the next */
 const PACE = 0.19, W = COLS * TILE, H = ROWS.length * TILE;
@@ -55,11 +58,17 @@ export class WorldScene implements Scene {
   private place = '';
   private placeT = 9;
   private fresh: boolean;
+  /** today's anglers by the water, and where some bait can be found */
+  private folk: { spot: string; at: Walk; d: Duel }[];
+  private find: { id: string; x: number; y: number } | null = null;
   /** `from` is the spot you were just fishing at. */
-  constructor(from = '') { this.me = arrive(this.a.walk, from); this.fresh = !this.a.walk; this.place = placeAt(this.me.x, this.me.y); this.placeT = 0; }
+  constructor(from = '') { this.me = arrive(this.a.walk, from); this.fresh = !this.a.walk; this.place = placeAt(this.me.x, this.me.y); this.placeT = 0;
+    this.folk = Object.entries(PEOPLE).flatMap(([spot, l]) => duels(this.a, spot).map((d) => ({ spot, at: l[d.n], d })));
+    const f = toGather({ ...this.a, spot: 'pond' }), l = f && !f.done && FINDS[f.id]; if (l) { const [x, y] = l[Math.floor(this.a.clock / 240) % l.length]; if (x !== this.me.x || y !== this.me.y) this.find = { id: f.id, x, y }; }
+  }
   get walking(): boolean { return this.left > 0 || this.way.length > 0; }
   /** The spot you could fish at from here. */
-  get spot(): string { return this.walking ? '' : shore(this.me)?.spot ?? ''; }
+  get spot(): string { return this.walking || meets(this.me) ? '' : shore(this.me)?.spot ?? ''; }
   /** Where your feet are, in pixels. */
   private get px(): number { return Math.round((this.me.x + (this.from[0] - this.me.x) * this.left) * TILE) + 8; }
   private get py(): number { return Math.round((this.me.y + (this.from[1] - this.me.y) * this.left) * TILE) + 13; }
@@ -103,6 +112,7 @@ export class WorldScene implements Scene {
     const v = view, { me, a } = this, time = timeAt(a.clock);
     const cam = () => [v.w >= W ? (W - v.w) >> 1 : Math.max(0, Math.min(W - v.w, this.px - (v.w >> 1))), v.h >= H ? (H - v.h) >> 1 : Math.max(0, Math.min(H - v.h, this.py - 8 - (v.h >> 1)))] as const;
     this.move(dt, ...cam());
+    if (this.find && me.x === this.find.x && me.y === this.find.y && this.left < 0.2) { const { id } = this.find; this.find = null; a.spot = 'pond'; came.walking = came.direct = true; sfx('bubble'); this.leave(() => new GatherScene(id)); }
     const now = placeAt(me.x, me.y); if (now && now !== this.place) { this.place = now; this.placeT = 0; }
     const [cx, cy] = cam();
     g.save(); g.translate(-cx, -cy); this.draw(cx, cy, time); g.restore();
@@ -128,21 +138,48 @@ export class WorldScene implements Scene {
       const [gx, gy] = this.left > 0.5 ? this.from : [me.x, me.y];
       if (tile(gx, gy) === '"') { const q = thing('"', 0, time), k = this.walking ? Math.floor(t * 9) % 2 : 0; g.drawImage(q, 0, 10, 16, 8, X - 8, Y - 6 + k, 16, 8); } // tall grass hides your feet
     };
-    let drawn = false;
+    let drawn = false; const folk = [...this.folk].sort((p, q) => p.at.y - q.at.y);
     for (const q of ITEMS) {
+      while (folk.length && q.foot > folk[0].at.y * TILE + 13) this.person(folk.shift()!, time);
       if (!drawn && q.foot > Y) { you(); drawn = true; }
       const x = q.x * TILE, y = q.y * TILE;
       if (x < cx - 100 || x > cx + w || y < cy - 32 || y > cy + h + 48) continue;
       const pic = thing(q.kind, q.kind === 'H' ? +(night || time === 'dusk') : q.kind === '*' || q.kind === '+' ? Math.floor(t * 1.6 + 0.5) % 2 : q.v, time), tall = q.kind === 'T' ? 2 : q.kind === 'H' ? 5 : 1, wide = q.kind === 'T' ? 2 : q.kind === 'H' ? 6 : 1;
       g.drawImage(pic, x + ((wide * TILE - pic.width) >> 1), y + tall * TILE - pic.height + ('SFb'.includes(q.kind) ? 0 : 1));
     }
+    for (const p of folk) this.person(p, time);
     if (!drawn) you();
+    this.hint();
     if (this.goal && this.goal.t < 0.7) { const k = 2 + Math.round(Math.abs(Math.sin(this.goal.t * 9)) * 2), gx = this.goal.x * TILE + 8, gy = this.goal.y * TILE + 8; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const qx = gx + a * (5 + k), qy = gy + b * (5 + k); px('#ffffff', a > 0 ? qx - 3 : qx, qy, 4); px('#ffffff', qx, b > 0 ? qy - 3 : qy, 1, 4); } }
     if (!night) return;
     g.globalCompositeOperation = 'lighter';
     const lamp = (x: number, y: number, k: number) => { g.globalAlpha = k; g.drawImage(glow(), x - 44, y - 44); };
     lamp(9 * TILE + 21, 10 * TILE - 2, 0.6); lamp(14 * TILE - 6, 10 * TILE - 2, 0.6); lamp(X, Y - 10, 0.6);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  /** Somebody fishing. A bubble over their head says that they want to battle. */
+  private person(p: { at: Walk; d: Duel }, time: Time): void {
+    const { t } = this, { at, d } = p, X = at.x * TILE + 8, Y = at.y * TILE + 13, me = this.me, near = Math.abs(me.x - at.x) + Math.abs(me.y - at.y) === 1 && !this.walking, dir: Dir = near ? (me.x < at.x ? 'left' : me.x > at.x ? 'right' : me.y < at.y ? 'up' : 'down') : at.dir, [dx, dy] = STEP[at.dir];
+    g.globalAlpha = 0.28; for (let j = -2; j <= 2; j++) px('#101c38', X - [4, 6, 7, 6, 4][j + 2], Y - 1 + j, [4, 6, 7, 6, 4][j + 2] * 2); g.globalAlpha = 1;
+    const rod = () => { // held out over the water, with a float that bobs
+      const hx = X + dx * 6, hy = Y - 9, tx = X + dx * 17 + (dx ? 0 : 5), ty = Y - 20 + dy * 6, fx = X + dx * 28 + (dx ? 0 : 5), fy = Y - 4 + dy * 26 + Math.round(Math.sin(t * 2 + X) * 0.8), n = 14;
+      for (let i = 0; i <= n; i++) px('#744c3c', hx + ((tx - hx) * i) / n, hy + ((ty - hy) * i) / n);
+      g.globalAlpha = 0.75; for (let i = 0; i <= 18; i++) { const k = i / 18; px('#f4f4ec', tx + (fx - tx) * k, ty + (fy - ty) * k * k); } g.globalAlpha = 1;
+      px(INK, fx - 1, fy - 1, 4, 4); px('#ec7060', fx, fy, 2, 1); px('#fffcec', fx, fy + 1, 2, 1);
+    };
+    if (at.dir === 'up') rod();
+    g.drawImage(walker(dir, 0, time === 'night' ? LIT_AIR : LIGHT[time], time, d.look), X - FEET[0], Y - FEET[1]);
+    if (at.dir !== 'up') rod();
+    if (d.done || near) return;
+    const y = Y - 38 - Math.round(Math.abs(Math.sin(t * 2.2 + X)) * 2); box({ x: X - 5, y, w: 11, h: 11 }, '#f8f8e8', INK); px('#f8f8e8', X - 1, y + 10, 3, 1); px(INK, X, y + 12, 1, 1); px(INK, X - 1, y + 11, 1, 1); px('#f8f8e8', X, y + 11, 1, 1); px(INK, X + 1, y + 11, 1, 1); px('#d83c30', X - 1, y + 2, 2, 4); px('#d83c30', X - 1, y + 7, 2, 2);
+  }
+  /** Where the grass rustles, or a ripe cob lies, there is bait. */
+  private hint(): void {
+    const { t, find } = this; if (!find) return;
+    const X = find.x * TILE + 8, Y = find.y * TILE + 8;
+    if (find.id === 'cricket') { const k = t % 1.6; if (k < 0.7) for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4; px(i % 2 ? '#b0e078' : '#6cb454', X + Math.cos(a) * (3 + k * 12), Y - 4 - Math.sin(k * 4.5) * 7 + (i % 3), 2, 1); } const h = k < 0.7 ? Math.round(Math.sin(k * 26)) : 0; g.drawImage(thing('"', 0, timeAt(this.a.clock)), X - 8 + h, Y - 10); }
+    else tackleIcon(find.id, X - 6, Y - 6 - Math.round(Math.abs(Math.sin(t * 2)) * 2));
+    if (t % 1.2 < 0.6) { px('#fffcec', X + 7, Y - 10, 1, 5); px('#fffcec', X + 5, Y - 8, 5, 1); }
   }
   /** Dark shapes under the surface, and rings where something rises. */
   private fish(night: boolean): void {
@@ -158,18 +195,21 @@ export class WorldScene implements Scene {
     const v = view, { a } = this, spot = this.spot;
     const clock = `${TIME_INFO[time].name.toUpperCase()} ${clockText(a.clock)}`, kw = width(clock, TINY) + 10;
     box({ x: v.w - v.right - kw - 5, y: v.top + 5, w: kw, h: 14 }, TIME_INFO[time].col, INK); tiny(clock, v.w - v.right - kw, v.top + 10, '#ffffff');
-    if (button('back', { x: v.left + 5, y: v.top + 4, w: 36, h: 17 }, 'MENU', { tiny: true, col: '#50647c' }) || goBack()) this.leave(() => new TitleScene());
+    if (button('back', { x: v.left + 5, y: v.top + 4, w: 36, h: 17 }, 'MENU', { tiny: true, col: '#50647c' }) || goBack()) this.leave(() => new SpotsScene());
     if (this.placeT < 3 && this.place) { const k = Math.min(1, this.placeT / 0.3, (3 - this.placeT) / 0.3), w = width(this.place) + 22; panel({ x: v.left + 5 - (1 - k) * (w + 12 + v.left), y: v.top + 26, w, h: 21 }, '#48a068'); label(this.place, v.left + 16 - (1 - k) * (w + 12 + v.left), v.top + 33, INK); }
     const bw = 74, by = v.h - Math.max(v.bottom, 5) - 24;
-    if (button('spots', { x: v.left + 5, y: by, w: bw, h: 22 }, 'ALL SPOTS', { tiny: true, col: '#3c88b4' })) this.leave(() => new SpotsScene());
+    if (button('spots', { x: v.left + 5, y: by, w: bw, h: 22 }, 'ALL WATERS', { tiny: true, col: '#3c88b4' })) this.leave(() => new SpotsScene());
     if (button('mine', { x: v.w - v.right - 5 - bw, y: by, w: bw, h: 22 }, `MY FISH (${a.team.length + a.tank.length})`, { tiny: true, col: '#48a068' })) this.leave(() => new MyFishScene(() => go(new WorldScene())));
     if (this.fresh && this.gone < 5) { const s = wrap('Tap where you want to go. Walk up to the water to fish.', Math.min(210, v.w - 40)), w = Math.min(226, v.w - 20), r = { x: Math.round((v.w - w) / 2), y: by - 14 - s.length * 10, w, h: 12 + s.length * 10 }; panel(r); s.forEach((q, i) => label(q, v.w / 2, r.y + 7 + i * 10, INK, { align: 'center' })); }
-    if (!spot || this.up < 0.12) return;
-    const k = Math.min(1, (this.up - 0.12) / 0.16), w = 78, h = Math.round(24 * k), x = Math.max(v.left + 4, Math.min(v.w - v.right - w - 4, this.px - cx - w / 2)), tip = this.py - cy - 27 - Math.round(Math.abs(Math.sin(this.t * 2.4)) * 2), y = Math.max(v.top + 50, tip - h), r = { x, y, w, h }, b = hot('fish', { x: x - 4, y: y - 6, w: w + 8, h: h + 14 });
+    const who = this.walking ? null : meets(this.me), foe = who && this.folk.find((f) => f.spot === who.spot && f.d.n === who.n)!.d, gone = foe?.done;
+    if ((!spot && !who) || this.up < 0.12) return;
+    const k = Math.min(1, (this.up - 0.12) / 0.16), w = gone ? 66 : 78, h = Math.round(24 * k), x = Math.max(v.left + 4, Math.min(v.w - v.right - w - 4, this.px - cx - w / 2)), tip = this.py - cy - 27 - Math.round(Math.abs(Math.sin(this.t * 2.4)) * 2), y = Math.max(v.top + 50, tip - h), r = { x, y, w, h }, b = hot('fish', { x: x - 4, y: y - 6, w: w + 8, h: h + 14 });
     box(r, b.held ? '#dce8ec' : '#f8f8e8', INK, { lo: 'rgba(40,60,100,0.16)' });
     const tx = this.px - cx; px('#f8f8e8', tx - 3, y + h - 1, 6, 2); px(INK, tx - 4, y + h - 1, 1, 2); px(INK, tx + 3, y + h - 1, 1, 2); px('#f8f8e8', tx - 1, y + h + 1, 2, 2); px(INK, tx - 3, y + h + 1, 2, 1); px(INK, tx + 1, y + h + 1, 2, 1); px(INK, tx - 2, y + h + 2, 1, 1); px(INK, tx + 1, y + h + 2, 1, 1); px(INK, tx - 1, y + h + 3, 2, 1);
-    if (k === 1) { tackleIcon(a.bait, x + 5, y + 5, sizeOf(a)); label('Fish here', x + 21, y + 8, INK); }
+    if (k === 1) { if (who) label(gone ? 'Well fought!' : 'Battle me!', x + w / 2, y + 8, gone ? INK : '#b83828', { align: 'center' }); else { tackleIcon(a.bait, x + 5, y + 5, sizeOf(a)); label('Fish here', x + 21, y + 8, INK); } }
     if (b.focus) outline(r);
-    if (b.hit || actionKey()) { a.spot = spot; sfx('bite'); this.leave(() => new WaterScene()); }
+    if (b.hit || actionKey()) {
+      came.walking = true; if (who) { if (gone) return; a.spot = who.spot; came.direct = true; this.leave(() => new FoeScene(SPOT_BY[who.spot], who.n)); return; }
+      a.spot = spot; sfx('bite'); this.leave(() => new WaterScene()); }
   }
 }

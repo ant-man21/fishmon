@@ -8,13 +8,13 @@ import { work } from '../gfx/land.ts';
 import { INK, button, g, tiny, view } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
 import { loadBattle, loadStreak, records, totals } from '../save.ts';
-import { resumeRival } from './angler.ts';
+import { SpotsScene } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { DexScene } from './dex.ts';
 import { OptionsScene, TypesScene } from './options.ts';
+import { resumeRival } from './rivals.ts';
 import { SetupScene, resumeQuick } from './setup.ts';
 import { StreakScene, resumeStreak } from './streak.ts';
-import { WorldScene } from './world.ts';
 
 let logo: HTMLCanvasElement | null = null;
 /** FISHMON in chunky letters: gradient, highlight, thick outline. */
@@ -67,9 +67,9 @@ export class TitleScene implements Scene {
     tiny('CATCH AND BATTLE REAL FISH', px, ly + 54, '#ffffff', { align: 'center', shadow: INK });
 
     const items: [string, string, string, () => void][] = [];
-    if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival })[this.quick!.mode](this.quick!)]);
+    if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, angler: resumeRival })[this.quick!.mode](this.quick!)]);
     const got = FISH.filter((f) => records[f.id]?.caught).length;
-    items.push(['Go fishing', got ? `${got} OF ${FISH.length} CAUGHT` : 'CATCH A TEAM OF YOUR OWN', '#e09828', () => go(new WorldScene())]);
+    items.push(['Go fishing', got ? `${got} OF ${FISH.length} CAUGHT` : 'CATCH A TEAM OF YOUR OWN', '#e09828', () => go(new SpotsScene())]);
     items.push(['Quick battle', 'RANDOM TEAMS', '#3c88c8', () => go(new SetupScene())]);
     items.push(['Streak', this.streak && !this.streak.done ? `${this.streak.wins} WON SO FAR` : totals.best ? `BEST ${totals.best}` : 'HOW FAR CAN ONE TEAM GO?', '#48a068', () => go(new StreakScene())]);
     items.push(['Fishdex', `${FISH.length} FISH`, '#c85870', () => go(new DexScene())]);

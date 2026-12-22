@@ -1,7 +1,9 @@
 // Everything kept on the phone: settings, Fishdex records, your fishing, the
 // streak and a battle in progress. Plain JSON in localStorage, under one key each.
 import type { Answer } from './battle/engine.ts';
-import { newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
+import type { Stake } from './battle/anglers.ts';
+import { pack } from './battle/bag.ts';
+import { count, newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
 import { DEX, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
@@ -39,7 +41,7 @@ export function recordCatch(id: string, m: number, kg: number): 'new' | 'best' |
 }
 
 /** A battle can be rebuilt by replaying its choices, so closing the app never loses one. */
-export interface BattleSave { mode: 'quick' | 'streak' | 'rival'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; log: Answer[]; /** fishing spot, for a rival */ spot?: string; rules?: string }
+export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; log: Answer[]; /** fishing spot, for a rival or an angler */ spot?: string; /** what an angler pays */ stake?: Stake; rules?: string }
 /** An update may drop or rename a fish or move; a save that mentions one is let go rather than crashing. */
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
@@ -66,7 +68,8 @@ export function loadAngler(): Angler {
   const a = load<Angler>('angler', newAngler()), ok = (m: Mon) => known([m]);
   a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
-  if (!a.tackle.includes(a.bait)) a.bait = a.tackle[0];
+  pack(a);
+  if (count(a, a.bait) < 1) a.bait = a.tackle[0];
   return a;
 }
 export const saveAngler = (a: Angler | null): void => store('angler', a);
