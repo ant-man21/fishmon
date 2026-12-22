@@ -100,6 +100,11 @@ const DRESS: Record<string, string>[] = [COL,
   dress('#707890 #505870 #28304c', '#f8d050', '#ec7060 #c84850', '#744c3c #58382c #a87048', '#28304c', '#c88858 #a06840', '#a89484 #744c3c'),
   dress('#ec7060 #c84850 #8c3048', '#fffcec', '#f8d050 #e0a038', '#28649c #1c4c78 #68c4e4', '#a87048', '#b07850 #885838', '#d8c4a4 #a89484'),
   dress('#28649c #1c4c78 #28304c', '#fca4bc', '#fffcec #d8c4a4', '#8c3048 #682840 #e46c94', '#f0d8a0', '#fcd0a8 #e09c70', '#707890 #505870'),
+  // the rivals: Joey in overalls, June in waders, Randy in his sponsor's colours, Dee in yellow oilskin
+  dress('#fcf0a0 #f8d050 #e0a038', '#3484bc', '#fffcec #d8c4a4', '#48a4d4 #3484bc #a0e4f0', '#c84850', '#fcd0a8 #e09c70', '#3484bc #28649c'),
+  dress('#a4dc68 #6cbc50 #40984c', '#744c3c', '#f0d8a0 #d8b478', '#40984c #287048 #a4dc68', '#a83c30', '#fcd0a8 #e09c70', '#287048 #1c4c40'),
+  dress('#ec7060 #c84850 #8c3048', '#f8d050', '#fffcec #d8c4a4', '#505870 #28304c #f8d050', '#58382c', '#e8b088 #c08058', '#505870 #38405c'),
+  dress('#707890 #505870 #38405c', '#505870', '#a0a8b8 #707890', '#f8d050 #e0a038 #fcf0a0', '#28304c', '#a06840 #7c4c30', '#e0a038 #a87048'),
 ];
 const cache = new Map<string, HTMLCanvasElement>();
 /** Sixteen by twenty-five pixels, feet at the bottom. `step` 0 stands, 1 to 4 is a walk. */

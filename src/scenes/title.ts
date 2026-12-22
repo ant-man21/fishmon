@@ -4,10 +4,11 @@ import { home } from '../battle/fishing.ts';
 import { TALL, text, width } from '../gfx/font.ts';
 import { fish, icon, silhouette } from '../gfx/sprites.ts';
 import { backdrop } from '../gfx/backdrop.ts';
+import { arrive, boardOf } from '../battle/walk.ts';
 import { work } from '../gfx/land.ts';
 import { INK, button, g, tiny, view } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
-import { loadBattle, loadStreak, records, totals } from '../save.ts';
+import { loadAngler, loadBattle, loadStreak, records, totals } from '../save.ts';
 import { SpotsScene } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { DexScene } from './dex.ts';
@@ -44,10 +45,11 @@ export class TitleScene implements Scene {
   private at = 0;
   private quick = loadBattle();
   private streak = loadStreak();
+  private map = boardOf(loadAngler(), arrive(loadAngler()).area!);
   constructor() { for (const f of FISH) icon(f.id); } // drawn quietly in the background, so the Fishdex opens full
   frame(dt: number): void {
     this.t += dt; this.at += dt;
-    if (this.t > 0.8) work(3); // the map to walk on, ready before it is asked for
+    if (this.t > 0.8) work(3, this.map); // the map to walk on, ready before it is asked for
     const v = view, land = v.land, id = FISH[this.n % FISH.length].id, w = home(DEX[id]), cw = land ? Math.round(v.w * 0.56) : v.w, menuW = land ? Math.min(190, v.w - cw - v.right - 8) : Math.min(210, v.w - 36);
     logo ??= makeLogo();
     const floor = land ? v.h - 26 : Math.round(v.h * 0.5), px = Math.round(v.left + (cw - v.left) / 2);

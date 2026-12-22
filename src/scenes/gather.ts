@@ -64,7 +64,7 @@ export class GatherScene implements Scene {
     box(f, '#1c4c40', INK);
     clipped({ x: f.x + 2, y: f.y + 2, w, h }, () => {
       g.save(); g.translate(f.x + 2, f.y + 2); g.drawImage(this.bg!, 0, 0);
-      if (wet) { g.save(); g.beginPath(); g.rect(0, 0, w, h - 36); g.clip(); const c = ripple(false, time)[Math.floor(this.t * 2.5) % 4]; g.globalAlpha = 0.6; for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) g.drawImage(c, x, y); g.restore(); }
+      if (wet) { g.save(); g.beginPath(); g.rect(0, 0, w, h - 36); g.clip(); const c = ripple('still', time)[Math.floor(this.t * 2.5) % 4]; g.globalAlpha = 0.6; for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) g.drawImage(c, x, y); g.restore(); }
       if (time === 'night') { const l = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.55); l.addColorStop(0, 'rgba(255,240,170,0.34)'); l.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); } // your lamp
       for (const c of [...hunt.critters].sort((p, q) => p.y - q.y)) {
         if (c.got > 0.35) continue;

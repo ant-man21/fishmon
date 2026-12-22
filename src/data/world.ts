@@ -1,82 +1,90 @@
-// The map you walk on: a farm, a pond and a river, built from square tiles like
-// the maps of handheld games. One letter is one tile of 16 pixels.
-//   .  grass          T  a tree, two by two     #  path         ~  water
-//   "  tall grass     * +  flowers              b  bush         F  fence
-//   D  dock           B  bridge                 H  the house    c  corn
-//   S  sign           o  boulder, l  lily pads and r  reeds, all in the water
+// The map you walk on. Every water is an area of its own, built from square
+// tiles like the maps of handheld games, and every place you can fish there is a
+// part of that area. The areas are in maps/, in the order you get to them. One
+// letter is one tile of 16 pixels.
+//   on land    .  grass        "  tall grass     * +  flowers      #  path
+//              ,  sand         :  shingle        =  paved square   w  stone dam
+//              k  breakwater   d  planks         S  sign           F  fence
+//              T  a tree, two by two             b  bush           O  boulder
+//              c  corn         X  road block     U  rowing boat, three by two
+//   houses     H  the farm     C  a cabin        h j  in town      M  tackle shop, all six by five
+//   water      ~  water        W  white water    o  boulder        g  weeds under the surface
+//              l  lily pads    r  reeds          n m  drowned trees L  log, three long
+//              p  broken post  i  thick post with a lantern
+//   over it    D  dock         B  bridge         s  stepping stone
+//   x  is the gate: what is there depends on the rival (`gate`)
+import { creek } from './maps/creek.ts';
+import { lake } from './maps/lake.ts';
+import { pier } from './maps/pier.ts';
+import { pond } from './maps/pond.ts';
+
 export const TILE = 16;
-export const ROWS = [
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~~~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~~~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~~~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT~~~o~.TTTTTTTT',
-  'TTTTTTTT..........TTTTTTTTTTTT~~~~~.TTTTTTTT',
-  'TTTTTTTT..........TTTTTTTTTTTT~~~~~.TTTTTTTT',
-  'TTTTTT...HHHHHH...........TT..~~~~~...TTTTTT',
-  'TTTTTT...HHHHHH...ccccccccTT..~~~~~...TTTTTT',
-  'TTTT.....HHHHHH...cccccccc....~~o~~.....TTTT',
-  'TTTT.....HHHHHH...cccccccc....~~~~~.....TTTT',
-  'TTTT....bHHHHHHb..cccccccc.....~~~~~..TTTTTT',
-  'TTTT....+**##**+...............~~~o~..TTTTTT',
-  'TTTT.......##S...FFFFFFFFFF....~~~~~..TTTTTT',
-  'TTTT.......##..................~~~~~..TTTTTT',
-  'TTTT..########################BBBBBBB##.TTTT',
-  'TTTT..########################BBBBBBB##.TTTT',
-  'TTTT..##..................##S..~~~~~.##.TTTT',
-  'TTTT..##b**+b.........""".##.b.~~~~~.##.TTTT',
-  'TTTT..##........+**...""".##.b.~oo~~.##"TTTT',
-  'TTTT..##..................##...~~~~~.##"TTTT',
-  'TTTT..##....rrr~~~~~r.....##...~~~~~.##"TTTT',
-  'TTTT..##...r~~~~~~~~~r..*+##..~~~~~~.##"TTTT',
-  'TTTT..##..~~~l~~~~~~~~r.*+##..~~~~~~"##"TTTT',
-  'TTTT..##S.~~~~~~~~~l~~r...##..~~~~~~"##"TTTT',
-  'TTTT..##..~~~~~~~~~~~~~...##..~~~~o~"##"TTTT',
-  'TTTT..##DDDDDD~~~~~~~~~...##..~~~~~~"##.TTTT',
-  'TTTT..##..~~~~~~~~~~~~~.b.##..~~~~~~"##.TTTT',
-  'TTTT..##..~~~~~~~~l~l~~.b.##..~o~~~~.##.TTTT',
-  'TTTT..##..r~~~~~~l~l~~r...##..~~~~~~.##*TTTT',
-  'TTTT..##...r~~l~~~~~~r."".##..~~~~~~.##*TTTT',
-  'TTTT..##....r~~~~~rr..."".##.~~~~~~..##+TTTT',
-  'TTTT..##+*............."".##.~~~~~~.*##.TTTT',
-  'TTTT..##+*......++........##.~~~~~~.+##.TTTT',
-  'TTTT..######################.~~~o~~..##.TTTT',
-  'TTTT..######################.~~~~~~..##.TTTT',
-  'TTTT......................##.~~~~~~..##.TTTT',
-  'TTTTTT..."""""".""""......##*~~~~~~.....TTTT',
-  'TTTTTT..."""""".""""......##+~~~~~~..b..TTTT',
-  'TTTTTTTTTT........TTTTTTTT...~o~~~~.TTTTTTTT',
-  'TTTTTTTTTT........TTTTTTTT...~~~~~~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT.~~~~o~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT.~~~~~~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT.~~~~~~.TTTTTTTT',
-  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT.~~~~~~.TTTTTTTT',
-];
-export const COLS = ROWS[0].length;
 export type Dir = 'down' | 'up' | 'left' | 'right';
 /** A place on the map, in tiles. */
-export interface Walk { x: number; y: number; dir: Dir }
+export interface Walk { x: number; y: number; dir: Dir; /** which area; left out in saves from before there was more than one */ area?: string }
 export const STEP: Record<Dir, [number, number]> = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
-/** Where a new player begins. */
-export const START: Walk = { x: 11, y: 13, dir: 'down' };
-/** The fishing spots that are on the map, and where you stand when you did not walk there. */
-export const LANDING: Record<string, Walk> = { pond: { x: 13, y: 25, dir: 'right' }, creek: { x: 29, y: 25, dir: 'right' } };
+/** left, top, right, bottom, all of them inside */
+export type Box = [number, number, number, number];
+export interface Area {
+  /** the fishing spot (data/tackle.ts) */
+  id: string;
+  rows: string[];
+  /** Where you begin when nothing says otherwise. */
+  start: Walk;
+  /** A part of the area for every place at this water (data/places.ts): where you stand to fish it, and its ground. Land and water belong to the nearest one. */
+  places: { id: string; at: Walk; zone: Box }[];
+  /** Where today's three anglers stand (battle/anglers.ts), looking at the water, each at another place. */
+  people: [Walk, Walk, Walk];
+  /** The rival waits by the way out. `look` is an outfit in gfx/walker.ts. */
+  rival: Walk & { look: number };
+  /** Ways out at the edge. You leave when you step on one of the tiles looking `dir`. */
+  exits: { to: string; dir: Dir; box: Box }[];
+  /** What blocks the way until the rival is beaten: the `x` tiles, row by row, before and after. */
+  gate?: { box: Box; shut: string[]; open: string[]; say: string; done: string };
+  /** The end of the map as far as it is drawn. */
+  end?: { box: Box; say: string };
+  /** Where bait turns up. */
+  finds: Record<string, [number, number][]>;
+  /** How the water moves. */
+  flow: { kind: 'still' | 'south' | 'east' | 'sea'; box: Box }[];
+  /** Shadows of fish that circle: middle, reach, and how many. Those in a river follow it by themselves. */
+  fish: [x: number, y: number, rx: number, ry: number, n: number][];
+}
+/** In the order you get to them. */
+export const AREAS: Area[] = [pond, creek, lake, pier];
+export const AREA: Record<string, Area> = Object.fromEntries(AREAS.map((a) => [a.id, a]));
 
-/** Where today's anglers stand at each spot (battle/anglers.ts), looking at the water. */
-export const PEOPLE: Record<string, Walk[]> = {
-  pond: [{ x: 9, y: 22, dir: 'right' }, { x: 15, y: 31, dir: 'up' }, { x: 23, y: 24, dir: 'left' }],
-  creek: [{ x: 30, y: 18, dir: 'right' }, { x: 36, y: 20, dir: 'left' }, { x: 28, y: 31, dir: 'right' }],
-};
-const stands = new Set(Object.values(PEOPLE).flat().map((p) => `${p.x},${p.y}`));
-export const taken = (x: number, y: number): boolean => stands.has(`${x},${y}`);
-/** Where bait turns up: tall grass that rustles, the edge of the cornfield, and damp ground by the pond. */
-export const FINDS: Record<string, [number, number][]> = { cricket: [[23, 30], [10, 36], [18, 37]], corn: [[21, 11], [24, 11], [18, 11]], worm: [[9, 21], [24, 25], [9, 28]] };
-
-/** Beyond the edge the woods go on. */
-export const tile = (x: number, y: number): string => ROWS[y]?.[x] ?? 'T';
-export const wet = (x: number, y: number): boolean => '~olr'.includes(tile(x, y));
-/** Water with a deck over it still counts as water for the painter. */
-export const under = (x: number, y: number): boolean => wet(x, y) || (tile(x, y) === 'D' && x >= 10) || (tile(x, y) === 'B' && x > 30 && x < 36);
-/** The fishing spot this water belongs to. */
-export const waterOf = (x: number): string => (x < 26 ? 'pond' : 'creek');
-/** The name on the sign that slides in when you walk somewhere new. */
-export const placeAt = (x: number, y: number): string => (x >= 28 ? 'Rocky Creek' : y > 18 && x < 25 ? 'Farm Pond' : y < 16 ? "Joey's Farm" : '');
+/** An area as it is now: with the gate shut or open. */
+export interface Board { area: Area; rows: string[]; cols: number; open: boolean }
+const boards = new Map<string, Board>();
+export function board(id: string, open: boolean): Board {
+  const area = AREA[id], key = `${id}${open && !!area.gate}`;
+  let b = boards.get(key);
+  if (!b) {
+    const { gate } = area, rows = area.rows.map((r, y) => (gate && y >= gate.box[1] && y <= gate.box[3] ? r.slice(0, gate.box[0]) + (open ? gate.open : gate.shut)[y - gate.box[1]] + r.slice(gate.box[2] + 1) : r));
+    boards.set(key, (b = { area, rows, cols: rows[0].length, open: open || !gate }));
+  }
+  return b;
+}
+export const inside = (x: number, y: number, [l, t, r, b]: Box): boolean => x >= l && x <= r && y >= t && y <= b;
+/** Beyond the edge things go on as they are at the edge. */
+export const tile = (b: Board, x: number, y: number): string => b.rows[Math.max(0, Math.min(b.rows.length - 1, y))][Math.max(0, Math.min(b.cols - 1, x))];
+const on = (b: Board, x: number, y: number): boolean => x >= 0 && y >= 0 && x < b.cols && y < b.rows.length;
+/** Water you can cast into. */
+export const wet = (b: Board, x: number, y: number): boolean => on(b, x, y) && '~olrWgnmLpi'.includes(tile(b, x, y));
+/** Water, also where something lies over it. */
+export const under = (b: Board, x: number, y: number): boolean => '~olrWgnmLpiDBs'.includes(tile(b, x, y));
+/** Somebody stands here: an angler by number, or -1 for the rival. */
+export function who(b: Board, x: number, y: number): number | null {
+  const { people, rival } = b.area, n = people.findIndex((p) => p.x === x && p.y === y);
+  return n >= 0 ? n : rival.x === x && rival.y === y ? -1 : null;
+}
+/** Can you stand on this tile? */
+export const free = (b: Board, x: number, y: number): boolean => on(b, x, y) && '.#"*+DBds,:=wk'.includes(tile(b, x, y)) && who(b, x, y) === null;
+/** The place this tile belongs to. */
+export function placeAt(b: Board, x: number, y: number): string {
+  const far = ({ zone: [l, t, r, d] }: Area['places'][number]) => Math.hypot(Math.max(l - x, 0, x - r), Math.max(t - y, 0, y - d));
+  return b.area.places.reduce((p, q) => (far(q) < far(p) ? q : p)).id;
+}
+/** Is this the door of the shop? */
+export const shopDoor = (b: Board, x: number, y: number): boolean => tile(b, x, y) === 'M' && tile(b, x, y + 1) !== 'M' && [2, 3].some((k) => tile(b, x - k, y) === 'M' && tile(b, x - k - 1, y) !== 'M');

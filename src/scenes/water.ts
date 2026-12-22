@@ -11,7 +11,7 @@ import { sfx } from '../audio.ts';
 import type { Species } from '../data/species.ts';
 import { COVER, PLACES, placeOf, type Place } from '../data/places.ts';
 import { GATHER, SIZES, SPOT_BY, TACKLE_BY, TIMES, TIME_INFO, type Spot } from '../data/tackle.ts';
-import { LANDING } from '../data/world.ts';
+import { AREA } from '../data/world.ts';
 import { CAST, angler, bobber, diver, lamps, line, seat, shoreBack, shoreFront, swimmer, tackleIcon, waveAt, type Painted } from '../gfx/shore.ts';
 import { Spray, ring } from '../gfx/splash.ts';
 import { gunkView, snagView, weedsOn } from '../gfx/foul.ts';
@@ -37,8 +37,8 @@ const WORDS: Record<'rod' | 'dive', Words> = {
 };
 type Phase = 'idle' | 'wait' | 'work' | 'reel' | 'foul' | 'bite' | 'fight' | 'dip' | 'land';
 /** Did you walk here on the map? Then going back leads there. */
-/** `direct` is a battle or some bait found on the map itself. */
-export const came = { walking: false, direct: false };
+/** `direct` is a battle or some bait found on the map itself, `opened` the water whose rival you just beat for the first time. */
+export const came = { walking: false, direct: false, opened: '' };
 /** Back to where you were before a battle or gathering. */
 export const waterside = (msg = ''): Scene => (came.direct ? new WorldScene() : new WaterScene(msg));
 /** seconds for the cast, until a lure has settled */
@@ -321,7 +321,7 @@ export class WaterScene implements Scene {
     const back = header(spot.name, '#2c6c98');
     const clock = `${TIME_INFO[time].name.toUpperCase()} ${clockText(a.clock)}`, kw = width(clock, TINY) + 10;
     box({ x: v.w - v.right - kw - 4, y: v.top + 4, w: kw, h: 14 }, TIME_INFO[time].col, INK); tiny(clock, v.w - v.right - kw + 1, v.top + 9, '#ffffff');
-    if (over) { mute(false); this.popup(); } else if (back) { if (idle) go(came.walking && LANDING[spot.id] ? new WorldScene(spot.id) : new SpotsScene()); else if (this.knot instanceof Gunk) this.done('You leave the weeds on. Fish will not like it.'); else if (this.phase !== 'land' && this.phase !== 'reel') this.lose(this.way === 'net' ? 'You lift the net out and let the water calm down.' : 'You reeled in and tried again later.', 'shrink'); }
+    if (over) { mute(false); this.popup(); } else if (back) { if (idle) go(came.walking && AREA[spot.id] ? new WorldScene(spot.id) : new SpotsScene()); else if (this.knot instanceof Gunk) this.done('You leave the weeds on. Fish will not like it.'); else if (this.phase !== 'land' && this.phase !== 'reel') this.lose(this.way === 'net' ? 'You lift the net out and let the water calm down.' : 'You reeled in and tried again later.', 'shrink'); }
   }
 
   /** One button for every place at this water, with a stripe in the colour of what grows or lies there. */

@@ -68,7 +68,7 @@ export class SpotsScene implements Scene {
     const bw = Math.floor((r.w - 8) / 3), foot = (i: number): Rect => ({ x: r.x + i * (bw + 4), y: r.y + r.h - 25, w: bw, h: 25 });
     if (button('mine', foot(0), 'MY FISH', { tiny: true, col: '#48a068', sub: `${a.team.length + a.tank.length} IN ALL` })) go(new MyFishScene(() => go(new SpotsScene())));
     if (button('shop', foot(1), 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new SpotsScene())));
-    if (button('map', foot(2), 'WALK', { tiny: true, col: '#5878c0', sub: 'TEST MAP' })) go(new WorldScene());
+    if (button('map', foot(2), 'WALK', { tiny: true, col: '#5878c0', sub: 'ON THE MAP' })) go(new WorldScene());
     if (back) go(new TitleScene());
   }
 }

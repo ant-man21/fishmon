@@ -3,37 +3,21 @@
 // follows the same rules: only colours from `P`, light from the upper left,
 // flat steps of shade without speckles, one dark outline round whatever stands
 // up, and a shadow of darker grass under it.
-import { COLS, ROWS, TILE, tile, under } from '../data/world.ts';
+import { TILE, tile, under, type Board } from '../data/world.ts';
 import type { Time } from '../data/tackle.ts';
+import { HOUSES, PANES, house } from './houses.ts';
+import { P, at, INKY, outline } from './tone.ts';
 import { C, Pix, stamp, type Grade } from './pix.ts';
 
-/** The whole palette, each row from light to dark. `ink` is the outline. */
-const P = {
-  ink: '#28304c',
-  grass: ['#b0e078', '#8ccc60', '#6cb454', '#48944c', '#2c6c48'],
-  sun: ['#9cd86c'],
-  leaf: ['#a4dc68', '#6cbc50', '#40984c', '#287048', '#1c4c40'],
-  path: ['#fcecc0', '#f0d8a0', '#d8b478', '#b08858'],
-  wood: ['#f0c888', '#d09c60', '#a87048', '#744c3c'],
-  water: ['#e8fcfc', '#a0e4f0', '#68c4e4', '#48a4d4', '#3484bc', '#28649c'],
-  red: ['#fca890', '#ec7060', '#c84850', '#8c3048'],
-  wall: ['#fffcec', '#f4e8cc', '#d8c4a4', '#a89484'],
-  stone: ['#f4f4ec', '#d0d4d8', '#a0a8b8', '#707890'],
-  gold: ['#fcf0a0', '#f8d050', '#e0a038'],
-  pink: ['#ffe4ec', '#fca4bc', '#e46c94'],
-};
-const paints = new Map(Object.values(P).filter((r): r is string[] => typeof r !== 'string').map((r) => [r, r.map(C)]));
-const at = (row: string[], i: number): number => paints.get(row)![i];
-const INKY = C(P.ink), W = COLS * TILE, H = ROWS.length * TILE;
 /** The light of the hour, laid over the whole map alike. */
 export const LIGHT: Record<Time, Grade> = { dawn: [1, 0.95, 0.92, 6, 2, 8], day: [1, 1, 1, 0, 0, 0], dusk: [0.96, 0.88, 0.85, 6, 2, 16], night: [0.42, 0.5, 0.74, 2, 8, 26] };
 
 // ---- shapes made of tiles, with round corners ----
 type Mask = (cx: number, cy: number) => boolean;
 /** Marks the pixels of a shape. Corners that stick out are cut round by `r`, corners that go in are filled by `q`. */
-function shape(m: Mask, r: number, q: number): Uint8Array {
-  const d = new Uint8Array(W * H), on = ROWS.map((_, y) => Array.from({ length: COLS }, (_c, x) => m(x, y))), get = (x: number, y: number) => on[y]?.[x] ?? m(x, y);
-  for (let cy = 0; cy < ROWS.length; cy++) for (let cx = 0; cx < COLS; cx++) for (let c = 0; c < 4; c++) { // a quarter of a tile at a time
+function shape(cols: number, rows: number, m: Mask, r: number, q: number): Uint8Array {
+  const W = cols * TILE, d = new Uint8Array(W * rows * TILE), on = Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_c, x) => m(x, y))), get = (x: number, y: number) => on[y]?.[x] ?? m(x, y);
+  for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < cols; cx++) for (let c = 0; c < 4; c++) { // a quarter of a tile at a time
     const right = c & 1, low = c >> 1, h = get(cx + (right ? 1 : -1), cy), k = get(cx, cy + (low ? 1 : -1)), me = on[cy][cx];
     if (!me && !(h && k)) continue;
     for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { // counted from the corner
@@ -42,12 +26,6 @@ function shape(m: Mask, r: number, q: number): Uint8Array {
     }
   }
   return d;
-}
-/** An outline round everything painted so far. */
-function outline(p: Pix, c = INKY): Pix {
-  const s = p.d.slice(), get = (x: number, y: number) => x >= 0 && y >= 0 && x < p.w && y < p.h && s[y * p.w + x];
-  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (!s[y * p.w + x] && (get(x - 1, y) || get(x + 1, y) || get(x, y - 1) || get(x, y + 1))) p.d[y * p.w + x] = c;
-  return p;
 }
 
 // ---- things that stand up ----
@@ -178,25 +156,70 @@ function reeds(): Pix {
   for (let y = 0; y < p.h; y++) for (let x = 1; x < p.w - 1; x++) if (!s[y * p.w + x] && s[y * p.w + x - 1] && s[y * p.w + x + 1]) p.d[y * p.w + x] = at(P.leaf, 3);
   return p;
 }
-/** The farmhouse: six tiles wide, its door between the third and the fourth. `lit` has light in the windows. */
-function house(lit: boolean): Pix {
-  const p = new Pix(100, 90), wall = 52, eave = 50;
-  p.rect(6, wall, 88, 36, at(P.wall, 1)); p.rect(6, wall, 2, 36, at(P.wall, 0)); p.rect(90, wall, 4, 36, at(P.wall, 2));
-  for (let y = wall + 7; y < 86; y += 5) p.rect(8, y, 82, 1, at(P.wall, 2)); // boards
-  p.rect(6, 84, 88, 4, at(P.stone, 2)); p.rect(6, 84, 88, 1, at(P.stone, 1)); for (let x = 12; x < 92; x += 10) p.rect(x, 85, 1, 3, at(P.stone, 3));
-  p.rect(6, wall, 88, 4, at(P.wall, 3)); // the shadow of the roof
-  const win = (x: number) => { p.rect(x, 61, 16, 15, INKY); p.rect(x + 1, 62, 14, 13, at(P.wall, 0)); p.rect(x + 2, 63, 12, 11, C(lit ? P.gold[1] : P.water[3])); for (let i = 0; i < 5; i++) p.rect(x + 3 + i, 69 - i, 2, 1, C(lit ? P.gold[0] : P.water[1])); p.rect(x + 7, 63, 2, 11, at(P.wall, 0)); p.rect(x + 2, 68, 12, 1, at(P.wall, 0)); p.rect(x - 1, 76, 18, 2, at(P.wood, 1)); p.rect(x - 1, 78, 18, 1, INKY); };
-  win(15); win(69);
-  p.rect(40, 58, 20, 30, INKY); p.rect(41, 59, 18, 29, at(P.wood, 1)); p.rect(41, 59, 18, 1, at(P.wood, 0)); p.rect(43, 62, 14, 26, at(P.wood, 2)); p.rect(43, 62, 14, 1, at(P.wood, 3)); p.rect(49, 63, 1, 25, at(P.wood, 3)); p.rect(45, 65, 3, 8, C(lit ? P.gold[1] : P.water[2])); p.rect(51, 65, 3, 8, C(lit ? P.gold[1] : P.water[2])); p.rect(54, 77, 2, 2, at(P.gold, 1));
-  // the roof: rows of shingles, each lit along its upper edge, wider towards the eave
-  for (let y = 6; y < eave + 3; y++) {
-    const row = Math.floor((y - 6) / 6), j = (y - 6) % 6, o = Math.max(0, Math.round((26 - (y - 6)) * 0.42)), l = 2 + o, w = 96 - o * 2;
-    for (let i = 0; i < w; i++) { const x = l + i, seam = (x + (row % 2) * 5) % 10 === 0; p.dot(x, y, at(P.red, y < 8 ? 0 : y > eave ? 3 : j === 5 ? 3 : (seam && j > 0) ? 2 : j === 0 || (j === 1 && (x + (row % 2) * 5) % 10 < 5) ? 0 + (x > 78 ? 1 : 0) : x > 80 ? 2 : 1)); }
+/** A tree that stood here before the water came: bare and silver, with a dark foot where it is wet. 0 is a tall one, 1 broke off long ago. */
+function snag(v: number): Pix {
+  const p = new Pix(34, v ? 32 : 46), t = P.wall.map(C), draw = (x0: number, y0: number, x1: number, y1: number, w0: number, w1: number) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), flat = Math.abs(x1 - x0) > Math.abs(y1 - y0);
+    for (let i = 0; i <= n; i++) { const k = i / n, w = Math.round(w0 + (w1 - w0) * k), x = Math.round(x0 + (x1 - x0) * k), y = Math.round(y0 + (y1 - y0) * k); for (let j = 0; j < w; j++) p.dot(flat ? x : x + j, flat ? y + j : y, t[j === 0 ? 1 : j < w * 0.6 ? 2 : 3]); }
+  };
+  if (!v) {
+    draw(14, 42, 15, 12, 7, 3); draw(15, 13, 12, 3, 3, 1); draw(17, 14, 20, 6, 2, 1); // the trunk, and where it forks
+    draw(14, 26, 7, 20, 3, 2); draw(7, 20, 4, 12, 2, 1); draw(8, 20, 9, 14, 1, 1); // left arm
+    draw(19, 22, 25, 17, 3, 2); draw(25, 17, 28, 10, 2, 1); draw(24, 18, 29, 17, 1, 1); // right arm, higher up
+    for (const [x, y] of [[17, 31], [18, 32], [16, 37], [17, 20]]) p.dot(x, y, INKY);
+    for (let y = 38; y < 43; y++) for (let x = 0; x < p.w; x++) if (p.at(x, y)) p.dot(x, y, at(P.wood, y > 40 ? 3 : 2));
+  } else {
+    draw(12, 28, 13, 12, 9, 7); draw(13, 12, 14, 7, 4, 1); draw(18, 12, 19, 9, 2, 1); // splintered at the top
+    draw(20, 20, 26, 15, 3, 2); draw(26, 15, 28, 11, 2, 1);
+    for (const [x, y] of [[16, 17], [16, 18], [17, 22], [14, 24]]) p.dot(x, y, INKY);
+    for (let y = 24; y < 29; y++) for (let x = 0; x < p.w; x++) if (p.at(x, y)) p.dot(x, y, at(P.wood, y > 26 ? 3 : 2));
   }
-  p.rect(70, 1, 11, 13, at(P.stone, 1)); p.rect(78, 1, 3, 13, at(P.stone, 2)); p.rect(69, 0, 13, 3, at(P.stone, 0)); p.rect(69, 2, 13, 1, at(P.stone, 3)); for (const y of [6, 10]) p.rect(70, y, 11, 1, at(P.stone, 2));
   return outline(p);
 }
-const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, l: lily, r: reeds, H: (v) => house(v === 1) };
+function log(): Pix { // lying in the water, one end up, moss along its back
+  const p = new Pix(52, 20);
+  for (let x = 3; x < 49; x++) { const y = 9 - Math.round(((x - 3) / 46) ** 2 * 4), h = x > 43 ? 8 : 8 - Math.round((1 - (x - 3) / 46) * 2); for (let j = 0; j < h; j++) p.dot(x, y + j, at(P.wood, j === 0 ? 0 : j < h * 0.55 ? 1 : j < h - 1 ? 2 : 3)); }
+  for (const [x, n] of [[8, 7], [22, 10], [36, 4]]) for (let i = 0; i < n; i++) { const y = 9 - Math.round(((x + i - 3) / 46) ** 2 * 4); p.rect(x + i, y - (i > 1 && i < n - 2 ? 1 : 0), 1, i % 3 ? 2 : 3, at(P.leaf, i % 4 === 1 ? 0 : 1)); }
+  for (const [x, n] of [[14, 6], [27, 8], [38, 5]]) p.rect(x, 13 - Math.round(x / 14), n, 1, at(P.wood, 2)); // bark
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 7; x++) { const d = Math.hypot((x - 3) / 3.4, (y - 4.5) / 4.8); if (d <= 1) p.dot(44 + x, 4 + y, at(P.wood, d > 0.8 ? 2 : d > 0.52 ? 0 : d > 0.3 ? 1 : 0)); }
+  for (let i = 0; i < 6; i++) { p.dot(16 - i, 6 - i, at(P.wood, 1)); p.dot(17 - i, 6 - i, at(P.wood, 2)); } // the stump of a branch
+  return outline(p);
+}
+/** What is left of the bridge, and the posts that carry the pier, with a lantern on top. */
+function post(v: number): Pix {
+  const p = new Pix(18, v ? 34 : 22), h = p.h;
+  if (!v) { for (let y = 6; y < h - 3; y++) for (let x = 5; x < 12; x++) if (y > 6 + [2, 0, 1, 4, 3, 5, 4][x - 5]) p.dot(x, y, at(P.wood, x < 7 ? 1 : x < 10 ? 2 : 3)); return outline(p); }
+  p.rect(5, 12, 8, h - 15, at(P.wood, 2)); p.rect(5, 12, 2, h - 15, at(P.wood, 1)); p.rect(11, 12, 2, h - 15, at(P.wood, 3)); p.rect(4, 11, 10, 3, at(P.wood, 1)); p.rect(4, 11, 10, 1, at(P.wood, 0)); p.rect(5, 18, 8, 2, at(P.wall, 1)); p.rect(5, 20, 8, 1, at(P.wall, 3));
+  p.rect(6, 5, 6, 6, C(v === 2 ? P.gold[0] : P.water[1])); p.rect(6, 5, 1, 6, at(P.wood, 3)); p.rect(11, 5, 1, 6, at(P.wood, 3)); p.rect(5, 3, 8, 2, at(P.stone, 3)); p.rect(7, 1, 4, 2, at(P.stone, 3)); p.rect(8, 6, 2, 4, C(v === 2 ? '#ffffff' : P.gold[1]));
+  return outline(p);
+}
+/** Weeds that reach for the surface: four clumps that differ, each in two frames of swaying. */
+function weed(v: number): Pix {
+  const p = new Pix(18, 18), c = { a: P.leaf[1], b: P.leaf[2], c: P.leaf[3] }, s = v % 2, big = '..a...a../.ab..ab.a/.b.a.b.ab/ab.bab.b./.bab.bab./..bcbcb../..ccbcc../...ccc...', small = '.a...a./ab.a.ab/.bab.b./..bcb../..ccc..', tall = '...a...../a..b..a../ab.b.ab.a/.b.ab.b.b/.ab.b.bab/..b.bab../..babb.../..bcbb.../..ccbc.../...ccc...';
+  const put = (m: string, x: number, y: number, k: number) => stamp(p, m, c, x + (s ? k : 0), y);
+  if (v < 2) { put(big, 1, 1, 1); put(small, 10, 11, -1); } else if (v < 4) put(tall, 5, 5, 1); else if (v < 6) { put(small, 1, 10, 1); put(small, 9, 3, -1); } else put(big, 7, 7, -1);
+  return p;
+}
+function barrier(): Pix { // boards across the road
+  const p = new Pix(18, 20);
+  for (const x of [3, 13]) { p.rect(x, 4, 2, 15, at(P.wood, 1)); p.rect(x + 1, 4, 1, 15, at(P.wood, 3)); }
+  for (const y of [5, 11]) { p.rect(1, y, 16, 4, at(P.wall, 0)); for (let x = 0; x < 16; x++) for (let j = 0; j < 4; j++) if ((x + j + (y === 11 ? 4 : 0)) % 8 < 4) p.dot(1 + x, y + j, at(P.red, j === 3 ? 2 : 1)); }
+  return outline(p);
+}
+/** A rowing boat pulled up on the sand. */
+function boat(): Pix {
+  const p = new Pix(50, 36), oval = (cx: number, cy: number, rx: number, ry: number, c: (u: number, v: number) => number) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) { const u = x / (rx + 0.4), v = y / (ry + 0.4); if (Math.abs(u) ** 2.6 + v * v <= 1) p.dot(cx + x, cy + y, c(u, v)); } };
+  oval(24, 20, 22, 12, (_u, v) => at(P.red, v < -0.2 ? 0 : v < 0.5 ? 1 : 2)); // the hull
+  for (let x = 4; x < 45; x++) if (p.at(x, 28)) p.dot(x, 28, at(P.wall, 0));
+  oval(24, 17, 20, 9, () => at(P.wall, 0)); oval(24, 17, 18, 7, (_u, v) => at(P.wood, v < -0.45 ? 3 : 2)); // the rim, and the inside in shade
+  for (const x of [13, 24, 34]) { p.rect(x, 11, 5, 13, at(P.wood, 0)); p.rect(x + 4, 11, 1, 13, at(P.wood, 1)); p.rect(x - 1, 11, 1, 13, at(P.wood, 3)); p.rect(x + 5, 11, 1, 13, at(P.wood, 3)); }
+  for (let i = 0; i < 34; i++) { const y = 13 + Math.round(i * 0.2); p.dot(9 + i, y, INKY); p.dot(9 + i, y + 1, at(P.wall, 1)); p.dot(9 + i, y + 2, at(P.wall, 2)); p.dot(9 + i, y + 3, INKY); } p.rect(39, 18, 7, 5, INKY); p.rect(40, 19, 6, 3, at(P.wall, 1)); // an oar
+  return outline(p);
+}
+const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, O: rock, l: lily, r: reeds, n: () => snag(0), m: () => snag(1), L: log, p: () => post(0), i: (v) => post(1 + v), g: weed, X: barrier, U: boat };
+for (const k of Object.keys(HOUSES)) MAKE[k] = (v) => house(k, v === 1);
+/** How many tiles a thing covers, where it is not one. */
+export const SPAN: Record<string, [number, number]> = { T: [2, 2], L: [3, 1], U: [3, 2], ...Object.fromEntries(Object.keys(HOUSES).map((k) => [k, [6, 5]])) };
 const cut = new Map<string, HTMLCanvasElement>();
 /** A thing on a tile, in the light of the hour. Its feet are at the bottom of the picture, one pixel below the tile. */
 export function thing(kind: string, v: number, time: Time): HTMLCanvasElement {
@@ -204,97 +227,201 @@ export function thing(kind: string, v: number, time: Time): HTMLCanvasElement {
   let c = cut.get(id);
   if (!c) {
     let p = pics.get(key); if (!p) pics.set(key, (p = MAKE[kind](v)));
-    if (cut.size > 90) cut.clear();
+    if (cut.size > 120) cut.clear();
     cut.set(id, (c = p.canvas(LIGHT[time])));
-    if (kind === 'H' && v === 1) { const q = c.getContext('2d')!; q.fillStyle = P.gold[1]; for (const [x, y, w, h] of [[17, 63, 5, 5], [24, 63, 5, 5], [17, 69, 5, 5], [24, 69, 5, 5], [71, 63, 5, 5], [78, 63, 5, 5], [71, 69, 5, 5], [78, 69, 5, 5], [45, 65, 3, 8], [51, 65, 3, 8]]) q.fillRect(x, y, w, h); }
+    if (v === 1 && PANES[kind]) { const q = c.getContext('2d')!; q.fillStyle = P.gold[1]; for (const [x, y, w, h] of PANES[kind]) q.fillRect(x, y, w, h); }
+    if (kind === 'i' && v === 1) { const q = c.getContext('2d')!; q.fillStyle = P.gold[0]; q.fillRect(7, 5, 4, 6); }
   }
   return c;
 }
 
 // ---- the ground ----
 /** ground with holes where the water shows, what lies deep in the water, and the foam along the shore in two frames */
-export interface Land { ground: HTMLCanvasElement; deep: HTMLCanvasElement; foam: HTMLCanvasElement[]; time: Time }
+export interface Land { ground: HTMLCanvasElement; deep: HTMLCanvasElement; foam: HTMLCanvasElement[] }
 interface Raw { ground: Pix; deep: Pix; foam: Pix[] }
-let raw: Raw | null = null, last: Land | null = null, job: Generator<void, Raw> | null = null;
+const raws = new Map<string, Raw>(), lands = new Map<string, Land>(), keyOf = (b: Board): string => `${b.area.id}${b.open}`;
+let job: { key: string; run: Generator<void, Raw> } | null = null;
 
-/** Painted in small pieces, so it can be done quietly while the title shows. */
-function* paint(): Generator<void, Raw> {
+/** Flat stones that fit into each other, in a square that repeats. Each has a middle and a size, set by hand; the pattern is the joint (3), the lit edge (0), the face (1) and its shaded foot (2). */
+function flags(size: number, stones: [number, number, number][]): Uint8Array {
+  const id = new Uint8Array(size * size), near = (x: number, y: number) => stones.map(([a, b, r], i) => { const dx = Math.min(Math.abs(x - a), size - Math.abs(x - a)), dy = Math.min(Math.abs(y - b), size - Math.abs(y - b)); return [Math.hypot(dx, dy * 1.15) - r, i]; }).sort((p, q) => p[0] - q[0]);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const [p, q] = near(x, y); id[y * size + x] = q[0] - p[0] < 1.5 ? 0 : p[1] + 1; }
+  const get = (x: number, y: number) => id[((y + size) % size) * size + ((x + size) % size)];
+  return id.map((v, n) => { const x = n % size, y = Math.floor(n / size); return !v ? 3 : !get(x, y - 1) || !get(x - 1, y) ? 0 : !get(x, y + 1) || !get(x, y + 2) ? 2 : 1; });
+}
+const DAM = flags(32, [[7, 6, 5], [22, 4, 7], [14, 15, 3], [28, 14, 3], [5, 20, 6], [21, 22, 6], [12, 28, 2], [30, 26, 2]]), PIER = flags(32, [[9, 8, 8], [26, 5, 5], [24, 17, 5], [7, 23, 5], [17, 27, 3], [29, 28, 3], [15, 18, 1]]);
+/** Pebbles on a bar of gravel: a few big ones with small ones beside them. */
+const PEBBLES = `
+................................
+...aaaa.........................
+..aabbbb.......aa...............
+..abbbbc......abbc..............
+..bbbbcc.......cc........aaa....
+...cccc.................aabbb...
+.........aa.............abbbc...
+........abbc.............ccc....
+.........cc.....................
+.....................aa.........
+.................aaa.bcc........
+................aabbb...........
+................abbbbc..........
+................bbbbcc..........
+.................cccc...........
+.aa.........................aa..
+abbc.......................abbc.
+.cc.........................cc..
+................................
+......aaaa......................
+.....aabbbb.....................
+.....abbbbbc..aa................
+.....bbbbbcc.abbc......aa.......
+......ccccc...cc......abbc......
+.......................cc.......
+...........................aaa..
+.......aa.................aabbb.
+......abbc................abbbc.
+.......cc...........aa.....ccc..
+...................abbc.........
+....................cc..........
+................................`.trim().split('\n');
+
+/** Painted in small pieces, so it can be done quietly while the title shows or while you walk about next door. */
+function* paint(b: Board): Generator<void, Raw> {
+  const { cols } = b, rows = b.rows.length, W = cols * TILE, H = rows * TILE, tl = (x: number, y: number) => tile(b, x, y), wet: Mask = (x, y) => under(b, x, y), mask = (m: Mask, r: number, q: number) => shape(cols, rows, m, r, q);
   const ground = new Pix(W, H), deep = new Pix(W, H), foam = [new Pix(W, H), new Pix(W, H)], edge = (x: number, y: number) => Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x));
-  const wet: Mask = (x, y) => (y < 0 || y >= ROWS.length ? under(x, Math.max(0, Math.min(ROWS.length - 1, y))) : under(x, y)), all = (x: number, y: number) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) return false; return true; };
-  const water = shape(wet, 8, 5); yield;
-  const low = shape(all, 7, 5); yield;
-  const way = shape((x, y) => '#SB'.includes(tile(x, y)) && !(tile(x, y) === 'S' && tile(x - 1, y) !== '#') || (tile(x, y) === 'D' && x < 9), 6, 5); yield;
-  const soil = shape((x, y) => tile(x, y) === 'c', 5, 4); yield;
-  const light = shape((x, y) => '*+'.includes(tile(x, y)), 6, 5); yield; // brighter where flowers grow
+  const all = (x: number, y: number) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) return false; return true; };
+  /** What the bank next to some water is made of: 0 earth, 1 sand, 2 stone, 3 gravel. */
+  const kind = (k: string) => (k === ',' ? 1 : 'wk'.includes(k) ? 2 : k === ':' ? 3 : 0), bank = (x: number, y: number) => { const n = [0, 0, 0, 0]; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) n[kind(tl(x + i, y + j))] += i && j ? 1 : 2.1; return n.indexOf(Math.max(...n)); };
+  const banks = b.rows.map((_, y) => Array.from({ length: cols }, (_c, x) => (wet(x, y) && !all(x, y) ? bank(x, y) : 0)));
+  const water = mask(wet, 8, 5); yield;
+  const low = mask(all, 7, 5); yield;
+  const way = mask((x, y) => '#B'.includes(tl(x, y)) || (tl(x, y) === 'S' && tl(x - 1, y) === '#'), 6, 5); yield;
+  const soil = mask((x, y) => tl(x, y) === 'c', 5, 4); yield;
+  const light = mask((x, y) => '*+'.includes(tl(x, y)), 6, 5); yield; // brighter where flowers grow
+  const sand = mask((x, y) => ',U'.includes(tl(x, y)) || ('dk'.includes(tl(x, y)) && [-1, 1, -3, 3].some((i) => tl(x + i, y) === ',')) || ('=X'.includes(tl(x, y)) && ',dk'.includes(tl(x, y + 1))) || banks[y]?.[x] === 1, 7, 5); yield;
+  const gravel = mask((x, y) => tl(x, y) === ':' || (tl(x, y) === 'O' && [-1, 1].some((i) => tl(x + i, y) === ':')) || banks[y]?.[x] === 3, 7, 6); yield;
+  const white = mask((x, y) => tl(x, y) === 'W' || (tl(x, y) === 'o' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => tl(x + i, y + j) === 'W')), 8, 5), bed = mask((x, y) => 'g'.includes(tl(x, y)) || (tl(x, y) === 'l' && [-1, 1].some((i) => tl(x + i, y) === 'g')), 8, 6); yield;
   const shade = new Uint8Array(W * H), dark = (cx: number, cy: number, rx: number, ry: number) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / (rx + 0.5)) ** 2 + (y / (ry + 0.5)) ** 2 <= 1) shade[edge(cx + x, cy + y)] = 1; };
-  for (let y = 0; y < ROWS.length; y++) for (let x = 0; x < COLS; x++) {
-    const k = tile(x, y), X = x * 16, Y = y * 16;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const k = tl(x, y), X = x * 16, Y = y * 16;
     if (k === 'T' && x % 2 === 0 && y % 2 === 0) dark(X + 18, Y + 28, 15, 5);
-    if (k === 'b') dark(X + 9, Y + 13, 8, 3); if (k === 'S') dark(X + 9, Y + 15, 6, 2);
+    if (k === 'b' || k === 'O') dark(X + 9, Y + 13, 8, 3); if (k === 'S' || k === 'X') dark(X + 9, Y + 15, 6, 2); if (k === 'U' && tl(x - 1, y) !== 'U' && tl(x, y - 1) !== 'U') dark(X + 26, Y + 27, 23, 5);
     if (k === 'F') for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) shade[edge(X + i, Y + 14 + j)] = 1;
-    if (k === 'H') for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { shade[edge(X + i + 3, Y + j + 3)] = 1; }
+    if (HOUSES[k]) for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { shade[edge(X + i + 3, Y + j + 3)] = 1; }
+    if ('wk'.includes(k) && !wet(x + 1, y)) for (let j = 0; j < 16; j++) for (let i = 0; i < 3; i++) shade[edge(X + 16 + i, Y + j + 2)] = 1;
   }
   yield;
   for (let y = 0; y < H; y++) {
     if (y % 16 === 0) yield;
     for (let x = 0; x < W; x++) {
-      const n = y * W + x, u = x & 15, v = y & 15, even = ((x >> 4) + (y >> 4)) & 1;
+      const n = y * W + x, u = x & 15, v = y & 15, tx = x >> 4, ty = y >> 4, even = (tx + ty) & 1, k = tl(tx, ty);
       if (water[n]) {
-        let up = 0; while (up < 12 && water[edge(x, y - up - 1)] && y - up > 0) up++;
-        let side = 0; while (side < 5 && water[edge(x - side - 1, y)] && water[edge(x + side + 1, y)]) side++;
-        let down = 0; while (down < 5 && water[edge(x, y + down + 1)]) down++;
-        if (up < 6) { ground.d[n] = up === 0 ? at(P.grass, 4) : at(P.wood, up === 1 ? 3 : up < 4 ? 1 : up < 5 ? 2 : 3); if (up > 1 && up < 5 && (x + up * 3) % 9 === 0) ground.d[n] = at(P.wood, 2); continue; } // the bank under the far side
+        const mat = banks[ty][tx], soft = mat === 1 || mat === 3, reach = soft ? 12 : 5;
+        let up = 0; while (up < 12 && (y - up < 1 || water[edge(x, y - up - 1)])) up++; // a river does not end at the edge of the map
+        let side = 0; while (side < reach && water[edge(x - side - 1, y)] && water[edge(x + side + 1, y)]) side++;
+        let down = 0; while (down < reach && water[edge(x, y + down + 1)]) down++;
+        const f = (hit: (w: number, q: number) => boolean, c = at(P.water, 0)) => { for (const q of [0, 1]) if (hit(Math.floor((x + q * 8) / 8) % 2, q)) foam[q].d[n] = c; };
+        if (soft) { // it runs out flat: wet sand, a line of foam that comes and goes, then the shallows
+          const d = Math.min(up, side, down);
+          if (d < 2) { ground.d[n] = at(P.path, mat === 1 ? 2 : 3); continue; }
+          deep.d[n] = at(P.water, d < 7 ? 2 : low[n] ? 4 : 3); f((w, q) => d === 3 + (w ^ q) || d === 8 + q * 2 - w, at(P.water, 0));
+          if (d > 6 && d < 12) foam[0].d[n] = foam[1].d[n] = foam[0].d[n] && d > 6 ? at(P.water, 1) : foam[0].d[n];
+          continue;
+        }
+        if (mat === 2 && (up < 7 || side < 2 || down < 1)) { ground.d[n] = up === 0 || side < 1 || down < 1 ? INKY : at(P.stone, up < 7 && up > 5 ? 3 : up < 7 && (x + (up > 3 ? 5 : 0)) % 11 === 0 ? 3 : up < 3 ? 2 : 3); if (up > 1 && up < 6 && side >= 1 && ground.d[n] === at(P.stone, 3) && (x + (up > 3 ? 5 : 0)) % 11) ground.d[n] = at(P.stone, 2); continue; }
+        if (mat !== 2 && up < 6) { ground.d[n] = up === 0 ? at(P.grass, 4) : at(P.wood, up === 1 ? 3 : up < 4 ? 1 : up < 5 ? 2 : 3); if (up > 1 && up < 5 && (x + up * 3) % 9 === 0) ground.d[n] = at(P.wood, 2); continue; } // the bank under the far side
         if (side < 2 || down < 1) { ground.d[n] = side < 1 || down < 1 ? at(P.wood, 3) : at(P.wood, 1); continue; }
-        if (low[n]) deep.d[n] = at(P.water, 4); else deep.d[n] = up < 9 ? at(P.water, 5) : at(P.water, 3);
-        for (let f = 0; f < 2; f++) { const w = Math.floor((x + f * 8) / 8) % 2; if ((up === 8 + w && up < 10) || (up > 8 && side === 2 + (Math.floor((y + f * 8) / 8) % 2)) || (up > 8 && side > 1 && down === 1 + w)) foam[f].d[n] = at(P.water, 0); }
+        deep.d[n] = at(P.water, white[edge(x, y + [0, 1, 2, 2, 1, 0, -1, -1][x & 7] * 2)] ? 2 : bed[n] ? 5 : low[n] ? 4 : up < 9 ? 5 : 3);
+        for (const q of [0, 1]) { const w = Math.floor((x + q * 8) / 8) % 2; if ((up === 8 + w && up < 10) || (up > 8 && side === 2 + (Math.floor((y + q * 8) / 8) % 2)) || (up > 8 && side > 1 && down === 1 + w)) foam[q].d[n] = at(P.water, 0); }
         continue;
       }
       let c = light[n] ? at(P.sun, 0) : at(P.grass, 1);
       // the same two tufts on every other tile
-      const tuft = (a: number, b: number) => (v === b && (u === a || u === a + 4)) || (v === b + 1 && (u === a + 1 || u === a + 3)) || (v === b + 2 && u === a + 2);
+      const tuft = (a: number, d: number) => (v === d && (u === a || u === a + 4)) || (v === d + 1 && (u === a + 1 || u === a + 3)) || (v === d + 2 && u === a + 2);
       if (even ? tuft(2, 3) || tuft(9, 10) : tuft(6, 6)) c = at(P.grass, 2);
       if (shade[n]) c = at(P.grass, 3);
-      if (way[n]) {
+      if (banks[ty][tx] === 2) c = at(P.stone, 3); // the foot of a wall, where the water cuts the corner
+      if (k === '=' || k === 'X') { // slabs, a row of them set across at the kerb, and a step down to the sand
+        const U = (x + (ty % 2) * 8) & 15; c = at(P.wall, v === 15 || U === 15 ? 2 : v === 0 || U === 0 ? 0 : 1);
+        if (shade[n]) c = at(P.wall, 2);
+        if (tl(tx, ty - 1) !== '=' && !'#X'.includes(tl(tx, ty - 1)) && v < 2) c = at(P.stone, v ? 1 : 3);
+        if (!'=dkX#'.includes(tl(tx, ty + 1)) && v > 8) c = v === 9 ? INKY : v < 12 ? at(P.stone, 1) : v === 15 ? INKY : at(P.stone, x % 12 === 0 ? 3 : 2);
+      } else if ('wk'.includes(k)) {
+        const q = (k === 'w' ? DAM : PIER)[(y & 31) * 32 + (x & 31)]; c = at(P.stone, q);
+        if (tl(tx - 1, ty) !== k && u < 1 || tl(tx + 1, ty) !== k && u > 14 || tl(tx, ty - 1) !== k && !'=#'.includes(tl(tx, ty - 1)) && v < 1 || tl(tx, ty + 1) !== k && v > 14) c = INKY;
+        else if (tl(tx - 1, ty) !== k && u < 3) c = at(P.stone, 0); else if (tl(tx + 1, ty) !== k && u > 12) c = at(P.stone, 2);
+      } else if (way[n]) {
         const top = !way[edge(x, y - 1)], top2 = !way[edge(x, y - 2)], lft = !way[edge(x - 1, y)], rgt = !way[edge(x + 1, y)], bot = !way[edge(x, y + 1)];
         c = at(P.path, top || lft || rgt || bot ? 3 : top2 ? 2 : 1);
         if (c === at(P.path, 1)) { if (even ? (u === 4 && v === 5) || (u === 11 && v === 12) : u === 9 && v === 3) c = at(P.path, 2); else if (even ? (u === 5 && v === 5) || (u > 9 && u < 13 && v === 4) : (u > 2 && u < 7 && v === 10)) c = at(P.path, 0); }
         if (shade[n] && c !== at(P.path, 3)) c = at(P.path, 2);
+      } else if (sand[n] || banks[ty][tx] === 1) { // wind has drawn short ripples in it
+        const X = x & 31, Y = y & 31, wave = (a: number, d: number, w: number) => X >= a && X < a + w && Y === d + (X === a || X === a + w - 1 ? 1 : 0);
+        c = at(P.path, shade[n] ? 2 : wave(3, 5, 9) || wave(9, 8, 6) || wave(20, 19, 8) || wave(16, 22, 7) ? 2 : wave(4, 6, 8) || wave(21, 20, 7) || (X > 25 && X < 28 && Y === 9) ? 0 : 1);
+      } else if (gravel[n] || banks[ty][tx] === 3) {
+        const rim = !gravel[edge(x, y - 1)] || !gravel[edge(x - 1, y)] || !gravel[edge(x + 1, y)] || !gravel[edge(x, y + 1)], q = PEBBLES[y & 31][x & 31];
+        c = rim ? at(P.path, 3) : q === '.' ? at(P.path, shade[n] ? 3 : 2) : at(P.stone, 'abc'.indexOf(q) + (shade[n] ? 1 : 0));
       } else if (soil[n]) {
         const rim = !soil[edge(x, y - 1)] || !soil[edge(x, y + 1)] || !soil[edge(x - 1, y)] || !soil[edge(x + 1, y)];
         c = at(P.wood, rim ? 3 : v < 3 ? 3 : v < 11 ? 1 : 2);
       } else if (way[edge(x, y + 1)] && x % 5 < 2) c = at(P.grass, 3); // blades that lean over the path
-      if (tile(x >> 4, y >> 4) === '"') c = at(P.grass, 3);
+      if (k === '"') c = at(P.grass, 3);
       ground.d[n] = c;
     }
   }
   yield;
-  // decks over the water
-  for (let y = 0; y < ROWS.length; y++) for (let x = 0; x < COLS; x++) {
-    const k = tile(x, y), X = x * 16, Y = y * 16;
-    if (k !== 'D' && k !== 'B') continue;
-    const first = tile(x, y - 1) !== k, end = tile(x, y + 1) !== k, lft = tile(x - 1, y) !== k, rgt = tile(x + 1, y) !== k;
-    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const seam = i % 8 === 7; ground.dot(X + i, Y + j, at(P.wood, seam ? 3 : i % 8 === 0 ? 0 : (first && j < 2) ? 0 : 1)); }
-    for (const i of [3, 11]) { ground.dot(X + i, Y + 3, at(P.wood, 3)); ground.dot(X + i, Y + 12, at(P.wood, 3)); }
-    if (first) ground.rect(X, Y, 16, 1, INKY);
-    if (end) { ground.rect(X, Y + 13, 16, 3, at(P.wood, 2)); ground.rect(X, Y + 15, 16, 1, INKY); if (under(x, y + 1)) { ground.rect(X, Y + 16, 16, 2, at(P.water, 5)); if (x % 2) { ground.rect(X + 3, Y + 16, 4, 5, at(P.wood, 2)); ground.rect(X + 2, Y + 16, 1, 5, INKY); ground.rect(X + 7, Y + 16, 1, 5, INKY); ground.rect(X + 3, Y + 21, 4, 1, INKY); } } }
-    if (k === 'D' && lft) ground.rect(X, Y, 1, 16, INKY); if (k === 'D' && rgt) ground.rect(X + 15, Y, 1, 16, INKY);
+  // decks over the water and the sand: the boards run across the way you walk
+  const deck = (x: number, y: number) => 'DBd'.includes(tl(x, y)), across = new Map<number, boolean>();
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (deck(x, y) && !across.has(y * cols + x)) {
+    const all = [[x, y]], seen = new Set([y * cols + x]); let [l, r, t, d] = [x, x, y, y];
+    for (const [a, c] of all) { l = Math.min(l, a); r = Math.max(r, a); t = Math.min(t, c); d = Math.max(d, c); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + i, ny = c + j; if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && deck(nx, ny) && !seen.has(ny * cols + nx)) { seen.add(ny * cols + nx); all.push([nx, ny]); } } }
+    for (const n of seen) across.set(n, d - t > r - l);
+  }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const X = x * 16, Y = y * 16;
+    if (!deck(x, y)) continue;
+    const X0 = across.get(y * cols + x)!, first = !deck(x, y - 1), end = !deck(x, y + 1), side = (i: number) => !deck(x + i, y) && !'#=S'.includes(tl(x + i, y)), broken = tl(x, y) === 'B' && [-1, 1].find((i) => wet(x + i, y) && !deck(x + i, y));
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
+      const a = X0 ? j : i; if (broken) { const far = broken > 0 ? 15 - i : i, bite = [3, 9, 5, 12, 2, 7][(Math.floor(i / 8) + y * 2 + (broken > 0 ? 3 : 0)) % 6]; if (far < 8 && (j + y * 7) % 16 > 15 - bite) { if (!water[edge(X + i, Y + j)]) continue; ground.d[edge(X + i, Y + j)] = 0; deep.d[edge(X + i, Y + j)] = at(P.water, 4); if ((j + y * 7) % 16 === 16 - bite) ground.dot(X + i, Y + j, INKY); continue; } }
+      ground.dot(X + i, Y + j, at(P.wood, a % 8 === 7 ? 3 : a % 8 === 0 || (first && j < 2) ? 0 : 1));
+    }
+    for (const q of [3, 11]) { if (X0) { if (side(-1)) ground.dot(X + 3, Y + q, at(P.wood, 3)); if (side(1)) ground.dot(X + 12, Y + q, at(P.wood, 3)); } else if (!broken) { ground.dot(X + q, Y + 3, at(P.wood, 3)); ground.dot(X + q, Y + 12, at(P.wood, 3)); } }
+    if (first && !'#='.includes(tl(x, y - 1))) ground.rect(X, Y, 16, 1, INKY);
+    if (end && !broken) { ground.rect(X, Y + 13, 16, 3, at(P.wood, 2)); ground.rect(X, Y + 15, 16, 1, INKY); if (wet(x, y + 1)) { ground.rect(X, Y + 16, 16, 2, at(P.water, 5)); if (x % 2) { ground.rect(X + 3, Y + 16, 4, 5, at(P.wood, 2)); ground.rect(X + 2, Y + 16, 1, 5, INKY); ground.rect(X + 7, Y + 16, 1, 5, INKY); ground.rect(X + 3, Y + 21, 4, 1, INKY); } } }
+    if (side(-1) && !broken) ground.rect(X, Y, 1, 16, INKY); if (side(1) && !broken) ground.rect(X + 15, Y, 1, 16, INKY);
   }
   yield;
-  for (const [k, v] of [['T', 0], ['b', 0], ['"', 0], ['*', 0], ['*', 1], ['+', 0], ['+', 1], ['H', 0], ['o', 0], ['r', 0]] as const) { const key = `${k}${v}`; if (!pics.has(key)) pics.set(key, MAKE[k](v)); }
+  // stones to step on, each a little different
+  let nth = 0;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (tl(x, y) === 's') {
+    const [rx, ry, dx, dy] = [[7, 6, 0, 1], [6, 5, -1, -1], [7, 6, 1, 0], [6, 6, 0, 1], [7, 5, -1, -1], [6, 6, 1, 1]][nth++ % 6], cx = x * 16 + 8 + dx, cy = y * 16 + 8 + dy;
+    for (let j = -ry - 1; j <= ry + 4; j++) for (let i = -rx - 1; i <= rx + 1; i++) {
+      const d = (a: number, r: number, q: number) => (i / (rx + a)) ** 2 + ((j - q) / (ry + r)) ** 2;
+      if (d(0.3, 0.3, 0) <= 1) ground.dot(cx + i, cy + j, at(P.stone, d(0.3, 0.3, 1.4) > 1 ? 0 : d(-1, -1, -1) > 1 && i + j > 2 ? 2 : 1)); else if (d(0.3, 0.3, 3) <= 1) ground.dot(cx + i, cy + j, at(P.stone, 3)); else if (d(1.2, 1.2, 1.5) <= 1.12) ground.dot(cx + i, cy + j, INKY);
+    }
+  }
+  // a bright ring where something stands in the water
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const k = tl(x, y), [rx, up] = 'nm'.includes(k) ? [9, 3] : k === 'i' ? [7, 3] : k === 'p' ? [6, 3] : [0, 0]; if (rx) for (const q of [0, 1]) for (let a = 0; a < 40; a++) { const X = Math.round(x * 16 + 8 + Math.cos(a * 0.157) * (rx + q)), Y = Math.round(y * 16 + 16 - up + Math.sin(a * 0.157) * (3 + q)); if ((a + q * 5) % 10 < 7) foam[q].dot(X, Y, at(P.water, 0)); } }
+  // roots that hang into the water under the trees on the bank
+  for (let y = 0; y < rows; y += 2) for (let x = 1; x < cols; x += 2) if (tl(x, y) === 'T' && wet(x + 1, y) && wet(x + 1, y + 1)) for (const [dy, n, sag] of [[8, 10, 7], [15, 17, 11], [24, 11, 5]]) for (let i = 0; i < n; i++) { const X = x * 16 + 14 + i, Y = y * 16 + dy + Math.round(sag * (i / n) ** 2), w = i < n * 0.4 ? 3 : i < n * 0.75 ? 2 : 1; for (let j = -1; j <= w; j++) ground.dot(X, Y + j, j < 0 || j === w ? INKY : at(P.wood, j ? 2 : 1)); if (i === n - 1) ground.dot(X + 1, Y, INKY); }
+  yield;
+  for (const row of b.rows) for (const k of row) if (MAKE[k] && !pics.has(`${k}0`)) { pics.set(`${k}0`, MAKE[k](0)); for (let i = 1; i < (k === 'g' ? 8 : '*+'.includes(k) ? 2 : 1); i++) pics.set(`${k}${i}`, MAKE[k](i)); yield; }
   return { ground, deep, foam };
 }
-/** Paint for a few milliseconds, if there is anything left to paint. */
-export function work(ms: number): void {
-  if (raw) return;
-  const j = (job ??= paint());
-  for (const end = performance.now() + ms; !raw && performance.now() < end;) { const r = j.next(); if (r.done) { raw = r.value; job = null; } }
+/** Paint for a few milliseconds, if any of these is not painted yet. */
+export function work(ms: number, ...list: Board[]): void {
+  const b = list.find((q) => !raws.has(keyOf(q))); if (!b) return;
+  const key = keyOf(b); if (job?.key !== key) job = { key, run: paint(b) };
+  for (const end = performance.now() + ms; job && performance.now() < end;) { const r = job.run.next(); if (r.done) { if (raws.size > 4) raws.delete(raws.keys().next().value!); raws.set(key, r.value); job = null; } }
 }
-/** The whole map in the light of the hour. */
-export function land(time: Time): Land {
-  if (last?.time === time) return last;
-  while (!raw) work(1e9);
-  const G = LIGHT[time];
-  return (last = { time, ground: raw.ground.canvas(G), deep: raw.deep.canvas(G), foam: raw.foam.map((f) => f.canvas(G)) });
+/** A whole area in the light of the hour. */
+export function land(b: Board, time: Time): Land {
+  const key = keyOf(b), id = key + time, had = lands.get(id);
+  if (had) return had;
+  while (!raws.has(key)) work(1e9, b);
+  const raw = raws.get(key)!, G = LIGHT[time], l = { ground: raw.ground.canvas(G), deep: raw.deep.canvas(G), foam: raw.foam.map((f) => f.canvas(G)) };
+  if (lands.size > 1) lands.delete(lands.keys().next().value!);
+  lands.set(id, l); return l;
 }
 
 /** A close look at one piece of the map, to gather bait on: a clearing in the meadow, a cornfield, a damp bank with bare soil, or the shallows. It is laid out by hand and framed by tall things, so the middle stays free. */
@@ -343,14 +470,17 @@ export function clearing(kind: 'meadow' | 'corn' | 'soil' | 'shallows', w: numbe
 }
 
 const waves = new Map<string, HTMLCanvasElement[]>();
-/** Little waves in a square of 32 pixels that repeats, four frames of them. On the pond they rock, down the river they run. */
-export function ripple(run: boolean, time: Time): HTMLCanvasElement[] {
-  const key = `${run}${time}`;
+export type Flow = 'still' | 'south' | 'east' | 'sea' | 'white' | 'whiteeast';
+/** Little waves in a square of 32 pixels that repeats, four frames of them: they rock on a pond, run down a river, roll in from the sea, or tumble over stones. */
+export function ripple(flow: Flow, time: Time): HTMLCanvasElement[] {
+  const key = `${flow}${time}`;
   let r = waves.get(key);
   if (!r) {
     r = [0, 1, 2, 3].map((f) => {
-      const p = new Pix(32, 32), dot = (x: number, y: number, c: number) => p.dot((x + 32) % 32, (y + 32) % 32, c), a = at(P.water, 2), b = at(P.water, 1);
-      if (run) for (const [x, y, n] of [[3, 2, 7], [11, 17, 9], [19, 7, 6], [27, 22, 8], [7, 26, 5]]) for (let j = 0; j < n; j++) dot(x + (j === 0 ? 1 : 0), y + j + f * 8, j < 2 ? b : a);
+      const p = new Pix(32, 32), east = flow.endsWith('east'), dot = (x: number, y: number, c: number) => (east ? p.dot((y + 32) % 32, (x + 32) % 32, c) : p.dot((x + 32) % 32, (y + 32) % 32, c)), a = at(P.water, 2), b = at(P.water, 1), w = at(P.water, 0);
+      if (flow === 'south' || flow === 'east') for (const [x, y, n] of [[3, 2, 7], [11, 17, 9], [19, 7, 6], [27, 22, 8], [7, 26, 5]]) for (let j = 0; j < n; j++) dot(x + (j === 0 ? 1 : 0), y + j + f * 8, j < 2 ? b : a);
+      else if (flow.startsWith('white')) for (const [x, y, n, k] of [[1, 1, 13, 3], [6, 14, 9, 2], [10, 3, 15, 3], [15, 20, 11, 3], [19, 7, 12, 2], [23, 16, 14, 3], [28, 1, 11, 2], [4, 24, 8, 2], [27, 26, 6, 1], [13, 12, 5, 1]]) for (let j = 0; j < n; j++) for (let i = 0; i < k; i++) dot(x + i + (j < 2 ? 1 : 0), y + j + f * 8, j < n - 3 ? w : b);
+      else if (flow === 'sea') for (const [x, y, n] of [[1, 3, 13], [17, 11, 12], [5, 19, 10], [20, 27, 11]]) for (let i = 0; i < n; i++) { const u = i / (n - 1), h = Math.round(Math.sin(u * 3.1416) * 2), s = [0, 1, 1, 0][f]; dot(x + i, y - h + s * 2, i > 2 && i < n - 3 ? b : a); if (i > 3 && i < n - 4 && f < 3) dot(x + i, y - h + s * 2 + 1, a); }
       else for (const [x, y] of [[2, 4], [18, 12], [6, 21], [23, 28]]) { const s = [0, 1, 2, 1][f]; for (let i = 0; i < 7; i++) dot(x + i + s, y + (i === 0 || i === 6 ? 1 : 0), i > 1 && i < 5 ? b : a); for (let i = 0; i < 4; i++) dot(x + 8 + i + s, y + 1 + (i === 3 ? -1 : 0), a); }
       return p.canvas(LIGHT[time]);
     });

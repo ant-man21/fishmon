@@ -5,6 +5,7 @@ import { grown, isOpen, order, rivalTeam, type Angler, type Caught } from '../ba
 import { DEX, type Mon } from '../battle/mon.ts';
 import { rest } from '../battle/streak.ts';
 import { placeOf } from '../data/places.ts';
+import { AREA } from '../data/world.ts';
 import { SPOTS, SPOT_BY, TACKLE_BY, type Spot } from '../data/tackle.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { LIGHT } from '../gfx/land.ts';
@@ -76,7 +77,7 @@ function after(b: BattleSave, o: Outcome): void {
   rest(o.team);
   a.team = o.team as Caught[];
   let won: ReturnType<typeof winRival> | null = null;
-  if (o.won && b.stake) collect(a, spot, b.stake); else if (o.won) won = winRival(a, spot);
+  if (o.won && b.stake) collect(a, spot, b.stake); else if (o.won) { won = winRival(a, spot); if (a.beat[spot] === 1) came.opened = spot; }
   saveAngler(a);
   settle(a, () => go(b.stake ? new DuelDoneScene(SPOT_BY[spot], b.stake, o.won) : new RivalDoneScene(SPOT_BY[spot], won)));
 }
@@ -94,13 +95,13 @@ export class FoeScene implements Scene {
   constructor(s: Spot, n: number) { this.s = s; this.n = n; this.d = n < 0 ? null : duels(this.a, s.id)[n]; this.r = this.d ?? rivalTeam(this.a, s.id); for (const m of this.r.team) icon(m.sp); }
   frame(dt: number): void {
     this.t += dt;
-    const { a, s, d } = this, foe = this.r.team, won = a.beat[s.id] ?? 0, land = view.land, r = area(land ? 420 : 300, 34), W = land ? Math.round(r.w * 0.52) : r.w, name = d?.name ?? s.rival;
+    const { a, s, d } = this, foe = this.r.team, won = a.beat[s.id] ?? 0, land = view.land, r = area(land ? 420 : 300, 34), W = land ? Math.round(r.w * 0.52) : r.w, name = d?.name ?? s.rival, look = d?.look ?? AREA[s.id]?.rival.look;
     pageBg(this.t, '#d88058', '#5c2850');
     const back = header(name, '#a83c50'), next = SPOTS[order(s.id) + 1];
     const say = d ? d.hi : won ? 'Back for more? My fish have grown since last time!' : next && !isOpen(a, next.id) ? `Beat my team and I will show you the way to ${next.name}!` : next ? 'Beat my team and I will tell the shop what I fish with!' : 'You have come a long way. Show me what you caught!';
     let y = r.y;
-    const px = d ? 34 : 0, l = wrap(say, W - 16 - px), ph = Math.max(d ? 42 : 0, 13 + l.length * 10);
-    panel({ x: r.x, y, w: W, h: ph }, '#c0584c'); if (d) portrait(d.look, r.x + 4, y + 3, this.t); l.forEach((q, i) => label(q, r.x + 8 + px, y + 8 + i * 10, INK)); y += ph + 4;
+    const px = look ? 34 : 0, l = wrap(say, W - 16 - px), ph = Math.max(look ? 42 : 0, 13 + l.length * 10);
+    panel({ x: r.x, y, w: W, h: ph }, '#c0584c'); if (look) portrait(look, r.x + 4, y + 3, this.t); l.forEach((q, i) => label(q, r.x + 8 + px, y + 8 + i * 10, INK)); y += ph + 4;
     if (!land) y += styleCard(this.r.style, d?.theme, r.x, y, W) + 4;
     const team = (t: string, list: Mon[], col: string) => {
       panel({ x: r.x, y, w: W, h: 50 }, col);
@@ -143,9 +144,10 @@ class RivalDoneScene implements Scene {
     if (won?.next) { panel({ x: r.x, y, w: r.w, h: 48 }, '#48a068'); const pic = spotThumb(won.next.id, 58, 40); if (pic) g.drawImage(pic, r.x + 4, y + 4); label('New spot open!', r.x + 68, y + 8, '#2c7c58'); label(won.next.name, r.x + 68, y + 20, INK); tiny(won.next.about, r.x + 68, y + 32, DIM); y += 53; }
     y = row(a, r, y, this.t);
     const bh = Math.min(28, (r.y + r.h - y) / 2 - 3);
-    if (won?.next) { if (button('next', { x: r.x, y, w: r.w, h: bh }, `Go to ${won.next.name}`, { col: '#d8703c' })) { a.spot = won.next.id; saveAngler(a); came.walking = false; go(new WaterScene()); } }
+    if (won?.next && came.direct) { if (button('next', { x: r.x, y, w: r.w, h: bh }, 'See the way open!', { col: '#d8703c' })) go(waterside()); } // back on the map
+    else if (won?.next) { if (button('next', { x: r.x, y, w: r.w, h: bh }, `Go to ${won.next.name}`, { col: '#d8703c' })) { a.spot = won.next.id; saveAngler(a); came.walking = false; go(new WaterScene()); } }
     else if (button('again', { x: r.x, y, w: r.w, h: bh }, won ? 'Battle again' : 'Who else is here?', { col: '#d8703c' })) go(won ? new FoeScene(s, -1) : new FoesScene(s));
-    if (button('fish', { x: r.x, y: y + bh + 4, w: r.w, h: bh }, 'Back to the water', { col: '#3c88c8' }) || back) go(waterside());
+    if (button('fish', { x: r.x, y: y + bh + 4, w: r.w, h: bh }, came.direct ? 'Back to the map' : 'Back to the water', { col: '#3c88c8' }) || back) go(waterside());
   }
 }
 /** Your team after the battle. Returns where the next thing goes. */
@@ -181,6 +183,6 @@ class DuelDoneScene implements Scene {
     y = row(a, r, y, this.t);
     const bh = Math.max(18, Math.min(28, (r.y + r.h - y) / 2 - 3)), left = duels(a, s.id).some((d) => !d.done);
     if (button('again', { x: r.x, y, w: r.w, h: bh }, left ? 'Who is next?' : 'Battle the rival', { col: '#d8703c' })) go(left ? new FoesScene(s) : new FoeScene(s, -1));
-    if (button('fish', { x: r.x, y: y + bh + 4, w: r.w, h: bh }, 'Back to the water', { col: '#3c88c8' }) || back) go(waterside());
+    if (button('fish', { x: r.x, y: y + bh + 4, w: r.w, h: bh }, came.direct ? 'Back to the map' : 'Back to the water', { col: '#3c88c8' }) || back) go(waterside());
   }
 }
