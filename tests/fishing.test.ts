@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { COVER, PLACES } from '../src/data/places.ts';
-import { FIRST_TACKLE, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES } from '../src/data/tackle.ts';
-import { NEW_LURES, START_COINS, add, asBait, buy, chum, friend, gathered, goods, Hunt, pack, price, toGather, wanted } from '../src/battle/bag.ts';
+import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, GOODS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf } from '../src/data/tackle.ts';
+import { START_COINS, add, asBait, buy, chum, friend, gathered, goods, Hunt, later, pack, price, toGather, wanted } from '../src/battle/bag.ts';
 import { PER_DAY, collect, duels, stake, waiting, winRival } from '../src/battle/anglers.ts';
 import { Drag, Gunk, Snag } from '../src/battle/foul.ts';
 import { Dip, QUIET } from '../src/battle/net.ts';
-import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, hooksFor, isOpen, land, lost, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -27,13 +27,13 @@ test('playing through the spots in order, no fish and no spot is ever a dead end
   pack(a);
   for (const s of SPOTS) {
     assert.ok(isOpen(a, s.id), s.id);
-    a.spot = s.id;
+    a.spot = s.id; for (const g of goods(a)) add(a, g.id, 9); // been to the shop
     for (const t of TIMES) {
       const best = PLACES[s.id].map((p) => { a.place = { [s.id]: p.id }; const k = odds(s.id, bestBait(a, t), t, { place: p.id }).bite; assert.ok(k > 0.25, `${s.id}, ${p.name} at ${t}: ${k.toFixed(2)}`); return k; });
       assert.ok(Math.max(...best) > 0.55, `${s.id} at ${t}: ${best.map((k) => k.toFixed(2))}`);
     }
     for (const f of here(s.id)) if (waysOf(f).bait.some((b) => a.tackle.includes(b))) got.add(f.id);
-    assert.ok(winRival(a, s.id).coins >= 100);
+    assert.ok(winRival(a, s.id).coins >= 50);
   }
   for (const s of SPOTS) for (const f of here(s.id)) if (waysOf(f).bait.some((b) => a.tackle.includes(b))) got.add(f.id);
   assert.deepEqual(FISH.filter((f) => !got.has(f.id)).map((f) => f.id), []);
@@ -167,7 +167,7 @@ test('hooks matter: a weedless one gets through cover, wire stops teeth, a circl
   const good = (f: Fight) => !f.running && f.tension < 0.7;
   assert.ok(play({ teeth: true }, good).cut > 40 && !play({}, good).cut);
   assert.equal(play({ circle: true }, () => false, 4).on, 200); assert.ok(play({}, () => false, 4).slack === 200);
-  const a = bag({ bait: 'worm', hook: 'weedless', wire: true }); const n = [count(a, 'weedless'), count(a, 'wire')]; assert.match(lost(a), /weedless.*wire/); assert.deepEqual([count(a, 'weedless'), count(a, 'wire')], n.map((x) => x - 1));
+  const a = bag({ bait: 'worm', hook: 'weedless', wire: true }); add(a, 'wire', 2); const n = [count(a, 'weedless'), count(a, 'wire')]; assert.match(lost(a), /weedless.*wire/); assert.deepEqual([count(a, 'weedless'), count(a, 'wire')], n.map((x) => x - 1));
 });
 test('weeds come off by hand and a snag comes loose, or breaks', () => {
   for (let seed = 0; seed < 50; seed++) {
@@ -195,14 +195,31 @@ test('hooks are only asked for where one is needed', () => {
   assert.deepEqual(hooksFor('worm'), ['plain', 'weedless', 'circle']); assert.deepEqual(hooksFor('fluke'), ['plain', 'weedless']);
   for (const id of ['spinner', 'crank', 'jerk', 'topwater', 'fly', 'jig', 'skirt', 'glow', 'net', 'dive']) assert.deepEqual(hooksFor(id), [], id);
 });
-test('lures are counted: some to start with, one gone when the line breaks, more in the shop', () => {
-  const a = bag({ bait: 'spinner', hook: 'weedless' }), hooks = count(a, 'weedless'); assert.equal(count(a, 'spinner'), NEW_LURES);
-  assert.match(lost(a), /a Spinner/); assert.equal(count(a, 'spinner'), NEW_LURES - 1); assert.equal(count(a, 'weedless'), hooks, 'its own hooks went, not one of yours');
-  lost(a); assert.match(lost(a), /last Spinner/); assert.equal(a.bait, 'worm'); assert.ok(!usable(a).includes('spinner'));
+test('lures are counted: one to start with, gone when the line breaks, more in the shop', () => {
+  const a = bag({ bait: 'spinner', hook: 'weedless' }), hooks = count(a, 'weedless'); add(a, 'spinner', 1); assert.equal(count(a, 'spinner'), 2);
+  assert.match(lost(a), /a Spinner/); assert.equal(count(a, 'spinner'), 1); assert.equal(count(a, 'weedless'), hooks, 'its own hooks went, not one of yours');
+  assert.equal(eaten(a), ''); assert.equal(count(a, 'spinner'), 1, 'a fish does not wear out a hard lure');
+  assert.match(lost(a), /last Spinner/); assert.equal(a.bait, 'worm'); assert.ok(!usable(a).includes('spinner'));
   pack(a); assert.equal(count(a, 'spinner'), 0, 'no free ones'); assert.ok(goods(a).some((g) => g.id === 'spinner') && !goods(a).some((g) => g.id === 'jerk')); assert.ok(buy(a, 'spinner')); assert.ok(usable(a).includes('spinner'));
   for (const t of TACKLE) if (t.kind === 'LURE') assert.ok(goods(bag({ tackle: [t.id] })).some((g) => g.id === t.id), t.id);
-  const old = { ...newAngler(), tackle: [...FIRST_TACKLE, 'jerk'], stock: { cricket: 4 } }; pack(old); assert.equal(count(old, 'jerk'), NEW_LURES); assert.equal(count(old, 'cricket'), 4);
-  const b = bag(); winRival(b, 'pond'); assert.equal(count(b, 'jerk'), NEW_LURES); winRival(b, 'pond'); assert.equal(count(b, 'jerk'), NEW_LURES, 'once');
+  const old = { ...newAngler(), tackle: [...FIRST_TACKLE, 'jerk'], stock: { cricket: 4 } }; pack(old); assert.equal(count(old, 'jerk'), 1, 'an old save keeps one of each'); assert.equal(count(old, 'plastic'), 4); assert.equal(count(old, 'worm'), 15); assert.equal(count(old, 'cricket'), 4);
+  const b = bag(), gift = SPOT_BY.pond.gift, before = later(b).length; assert.ok(gift.every((id) => !buy(b, id) || goods(b).every((g) => g.id !== id)));
+  const c = bag({ coins: 0 }), won = winRival(c, 'pond'); assert.equal(c.coins, won.coins); assert.equal(later(c).length, before - gift.length);
+  for (const id of gift) { assert.equal(count(c, id), 0, 'for sale, not for free'); assert.ok(goods(c).some((g) => g.id === id)); } pack(c); assert.equal(count(c, gift[0]), 0, 'nor after closing the app');
+  assert.ok(c.coins! >= Math.min(...gift.map((id) => GOODS.find((g) => g.id === id)!.price)), 'the prize buys one of them');
+});
+test('plastics are torn up fish by fish, and take the hook you choose', () => {
+  for (const t of TACKLE) assert.equal(shelfOf(t.id), ['swim', 'fluke', 'plastic'].includes(t.id) ? 'PLASTIC' : t.kind, t.id);
+  const a = bag({ tackle: [...FIRST_TACKLE, 'swim'], bait: 'swim', stock: { ...FIRST_BAG, swim: 2 } }); assert.equal(eaten(a), ''); assert.equal(count(a, 'swim'), 1); assert.match(eaten(a), /last Swimbait/); assert.equal(a.bait, 'worm');
+  assert.ok(hooksFor('swim').length > 1);
+});
+test('every lure is worth buying: enough fish take it, and it draws stronger ones than a worm', () => {
+  const many = (id: string, spots = SPOTS): number => new Set(spots.flatMap((s) => here(s.id)).filter((f) => waysOf(f).bait.includes(id))).size;
+  for (const t of TACKLE) if (t.kind === 'LURE') assert.ok(many(t.id) >= 5, `${t.id}: ${many(t.id)}`);
+  for (const s of [SPOTS.slice(0, 4), SPOTS.slice(4, 9), SPOTS.slice(9)]) assert.ok(many('swim', s) >= 10, `swimbait: ${many('swim', s)}`);
+  const good = (spot: string, id: string): number => { const q = odds(spot, id, 'dawn'), all = q.fish.reduce((x, [, w]) => x + w, 0); return q.fish.reduce((x, [f, w]) => x + bst(f) * w, 0) / all; };
+  for (const s of ['pond', 'creek', 'lake', 'trout', 'river']) assert.ok(good(s, 'swim') > good(s, 'worm') + 10, `${s}: ${good(s, 'swim').toFixed(0)} and ${good(s, 'worm').toFixed(0)}`);
+  const rng = new Rng(9), bass = DEX['largemouth-bass'], lv = (skill: number): number => { let n = 0; for (let i = 0; i < 300; i++) n += land(bass, SPOT_BY.lake, rng, skill).lv; return n / 300; }; assert.ok(lv(1) > lv(0) + 1.5, 'and a lure worked well brings them bigger');
 });
 test('the net: slow hands catch, quick ones frighten, and a fish that looks wants you to stop', () => {
   const play = (seed: number, rar: number, speed: number, stop = true): boolean => {
@@ -224,15 +241,23 @@ test('Red Canyon holds trout, and nothing from another ocean', () => {
   const p = PLACES.trout.find((x) => x.id === 'run')!, all = here('trout').filter((f) => stays(f, p)).map((f) => f.id).sort();
   assert.deepEqual(all, ['brook-trout', 'brown-trout', 'cutthroat-trout', 'mottled-sculpin', 'rainbow-trout']); assert.ok(!here('trout').includes(DEX.taimen));
 });
+test('nobody can get stuck: without a coin or a crumb of bait there are worms to dig, all day at every fresh water', () => {
+  for (const s of SPOTS) {
+    const l = TIMES.map((t) => { const a = bag({ spot: s.id, stock: {}, coins: 0, bait: 'worm', clock: waitFor(1440, t) }); a.stock!.worm = 0; instead(a); assert.equal(a.bait, 'net', 'the net is free'); return { t, a, g: toGather(a) }; });
+    assert.ok(l.some((x) => x.g), `${s.id}: something can be found here`);
+    for (const { t, g } of l) if (!['pier', 'flats', 'reef', 'kelp', 'ice', 'blue', 'deep'].includes(s.id)) { assert.ok(g?.ids.includes('worm'), `${s.id} at ${t}`); assert.ok(Math.max(...PLACES[s.id].map((p) => Math.max(...g!.ids.map((id) => odds(s.id, id, t, { place: p.id }).bite)))) > 0.3, `${s.id} at ${t}: what you find also catches`); }
+  }
+  const a = bag({ stock: {}, coins: 0 }); a.stock!.worm = 0; gathered(a, 'worm', 6); assert.equal(count(a, 'worm'), 6); const c = land(DEX.bluegill, SPOT_BY.pond, new Rng(1)); assert.ok(price(a, c) > 0, 'and what it catches brings the first coins');
+});
 test('bait gets used up, and there is always a way to get more', () => {
   const a = bag({ tackle: owned({ ...newAngler(), beat: { pond: 1, creek: 1 } }) });
-  assert.equal(a.coins, START_COINS); assert.equal(count(a, 'worm'), Infinity); assert.ok(count(a, 'minnow') > 5, 'an old save gets some of all it had');
+  assert.equal(a.coins, FIRST_COINS); assert.equal(count(a, 'worm'), FIRST_BAG.worm); const old = bag({ tackle: a.tackle, stock: undefined, coins: undefined }); assert.ok(count(old, 'minnow') > 5 && old.coins === START_COINS, 'an old save gets some of all it had');
   a.bait = 'cricket'; a.stock!.cricket = 2; assert.equal(eaten(a), ''); assert.match(eaten(a), /last Cricket/); assert.equal(a.bait, 'worm'); assert.ok(!usable(a).includes('cricket'));
   assert.ok(goods(a).every((g) => g.id !== 'squid') && goods(a).some((g) => g.id === 'minnow'));
-  assert.ok(buy(a, 'cricket')); assert.equal(count(a, 'cricket'), 10); assert.equal(a.coins, START_COINS - 12); a.coins = 0; assert.ok(!buy(a, 'cricket'));
-  for (const s of SPOTS) for (const t of TIMES) { const b = { ...a, spot: s.id, clock: waitFor(1440, t), picked: {}, stock: {} }, g = toGather(b); if (!g) continue; assert.equal(TACKLE_BY[g.id].kind, 'BAIT'); assert.ok(!g.done); gathered(b, 6); assert.equal(count(b, g.id), 6); if (timeAt(b.clock) === t) assert.ok(toGather(b)!.done, `${s.id} ${t}`); b.clock = waitFor(b.clock + 60, t); assert.ok(!toGather(b)!.done, 'more the next day'); }
-  const night = { ...a, spot: 'pond', clock: 1440 + 23.5 * 60 + 60 - 30, picked: {} }; gathered(night, 2); night.clock = 2 * 1440 + 2 * 60; assert.ok(toGather(night)!.done, 'still the same night after midnight');
-  for (const id of ['cricket', 'corn', 'minnow', 'shrimp', 'squid', 'crab']) { const h = new Hunt(id, new Rng(2)); let next = 0; for (let t = 0; !h.over; t += 1 / 30) { h.step(1 / 30); const c = h.critters.find((x) => !x.got); if (c && t > next) { next = t + 0.8; assert.ok(h.tap(c.x, c.y, 200, 200)); } } assert.ok(h.caught >= 5 && h.worth >= 10, `${id}: ${h.caught}`); }
+  assert.ok(buy(a, 'cricket')); assert.equal(count(a, 'cricket'), 10); assert.equal(a.coins, FIRST_COINS - 8); a.coins = 0; assert.ok(!buy(a, 'cricket'));
+  for (const s of SPOTS) for (const t of TIMES) { const b = { ...a, spot: s.id, clock: waitFor(1440, t), picked: {}, stock: {} }, g = toGather(b); if (!g) continue; assert.ok(g.ids.every((id) => TACKLE_BY[id].kind === 'BAIT') && !g.done); const [id] = g.ids; b.stock = { [id]: 0 }; gathered(b, id, 6); assert.equal(count(b, id), 6); if (timeAt(b.clock) === t) assert.ok(toGather(b)!.done, `${s.id} ${t}`); b.clock = waitFor(b.clock + 60, t); assert.ok(!toGather(b)!.done, 'more the next day'); }
+  const night = { ...a, spot: 'pond', clock: 1440 + 23.5 * 60 + 60 - 30, picked: {} }; gathered(night, 'cricket', 2); night.clock = 2 * 1440 + 2 * 60; assert.ok(toGather(night)!.done, 'still the same night after midnight');
+  for (const id of ['worm', 'cricket', 'corn', 'minnow', 'shrimp', 'squid', 'crab']) { const h = new Hunt(id, new Rng(2)); let next = 0; for (let t = 0; !h.over; t += 1 / 30) { h.step(1 / 30); const c = h.critters.find((x) => !x.got && !x.hid); if (c && t > next) { next = t + 0.8; assert.ok(h.tap(c.x, c.y, 200, 200)); } } assert.ok(h.caught >= 5 && h.worth >= 10, `${id}: ${h.caught}`); }
 });
 test('an old fish is worth something: coins, bait or chum; friends are not for sale', () => {
   const a = bag({ beat: Object.fromEntries(SPOTS.map((s) => [s.id, 1])) }), rng = new Rng(5);
@@ -253,7 +278,7 @@ test('three anglers a day at every water, with fish that live there; easier than
     const sum = (t: typeof r.team) => t.reduce((n, m) => n + bst(DEX[m.sp]), 0);
     for (const d of l) { assert.ok(d.team.every((m) => waysOf(DEX[m.sp]).at.includes(s.id)) && d.coins > 0); assert.ok(sum(d.team) < sum(r.team), `${s.id}: ${d.name}`); }
     for (let day = 0; day < 20; day++) for (const d of duels({ ...a, clock: day * 1440 }, s.id)) for (const m of d.team) kinds.add(m.sp);
-    const w = stake(a, s.id, 1, (id) => id !== l[1].team[0].sp); assert.equal(w.tip, l[1].team[0].sp, 'a tip on the one you lack'); collect(a, s.id, w); collect(a, s.id, w); assert.ok(w.coins > 0 && a.coins === START_COINS + w.coins, 'paid once');
+    const w = stake(a, s.id, 1, (id) => id !== l[1].team[0].sp); assert.equal(w.tip, l[1].team[0].sp, 'a tip on the one you lack'); collect(a, s.id, w); collect(a, s.id, w); assert.ok(w.coins > 0 && a.coins === FIRST_COINS + w.coins, 'paid once');
     assert.ok(duels(a, s.id)[1].done); assert.equal(waiting(a, s.id), PER_DAY - 1); assert.equal(stake(a, s.id, 1, () => true).coins, 0, 'once a day'); a.clock += 1440; assert.equal(waiting(a, s.id), PER_DAY);
   }
   assert.ok(kinds.size > 200, `${kinds.size} kinds turn up over twenty days`);

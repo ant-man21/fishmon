@@ -22,7 +22,7 @@ function battle(team: Mon[], foe: Mon[], lv: number, seed: number): boolean {
 function tank(spot: number, n: number, rng: Rng): Caught[] {
   const a = newAngler(), s = SPOTS[spot], out: Caught[] = []; a.spot = s.id;
   for (const x of SPOTS.slice(0, spot)) a.tackle.push(...x.gift);
-  pack(a); for (const t of a.tackle) if (TACKLE_BY[t].kind === 'BAIT') a.stock![t] = 99;
+  pack(a); for (const t of a.tackle) if (TACKLE_BY[t].kind !== 'GEAR') a.stock![t] = 99;
   for (let i = 0; i < n; i++) { a.clock += 60; a.place = { [s.id]: rng.pick(PLACES[s.id]).id }; a.bait = bestBait(a); const f = cast(a.spot, a.bait, timeAt(a.clock), rng, rigged(a)); if (f) out.push(land(f, s, rng, 0.6)); }
   return out;
 }

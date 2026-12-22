@@ -36,7 +36,7 @@ async function pages(br, name, size) {
   const t = await open(br, size), { tap, p, wait, shot } = t;
   await wait('menu-Fishdex'); await shot(`${name}-title`);
   await tap('menu-Fishdex'); await tap('f-SALT'); await tap('f-ALL'); await tap('dex-bluegill'); await tap('tab-CATCH'); await shot(`${name}-catch-tab`); await tap('tab-STATS'); await tap('tab-MOVES'); await tap('tab-INFO'); await tap('turn'); await tap('next'); await shot(`${name}-entry`); await tap('back'); await tap('back');
-  await tap('menu-Go fishing'); await wait('spot-pond'); await shot(`${name}-spots`); await tap('map'); await wait('spots'); await p.waitForTimeout(500); await shot(`${name}-map`); await tap('spots'); await tap('shop'); await tap('tab-sell'); await tap('tab-lures'); await shot(`${name}-shop`); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await tap('tackle'); await shot(`${name}-tackle`); await tap('tab-LURE'); await tap('bait-spinner'); await tap('size-2'); await tap('use'); await wait('cast'); ok(`${name}: choose a large lure`, await p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')).size) === 2); await tap('tackle'); await tap('tab-BAIT'); await tap('bait-cricket'); await tap('use'); await tap('time'); await tap('until-dusk'); await shot(`${name}-water`); await tap('here'); await tap('f-bluegill'); await tap('back'); await tap('back'); await tap('rival'); await wait('duel-0'); await shot(`${name}-foes`); await tap('rival'); await shot(`${name}-rival`); await tap('team'); await tap('back'); await tap('back'); await tap('back'); await tap('back'); await tap('mine'); await tap('back'); await tap('back');
+  await tap('menu-Go fishing'); await wait('spot-pond'); await shot(`${name}-spots`); await tap('map'); await wait('spots'); await p.waitForTimeout(500); await shot(`${name}-map`); await tap('spots'); await tap('shop'); await tap('buy-cricket'); await tap('tab-sell'); await tap('tab-lures'); await shot(`${name}-shop`); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await tap('tackle'); await shot(`${name}-tackle`); await tap('tab-LURE'); await tap('bait-spinner'); await tap('size-2'); await tap('use'); await wait('cast'); ok(`${name}: choose a large lure`, await p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')).size) === 2); await tap('tackle'); await tap('tab-BAIT'); await tap('bait-cricket'); await tap('use'); await tap('time'); await tap('until-dusk'); await shot(`${name}-water`); await tap('here'); await tap('f-bluegill'); await tap('back'); await tap('back'); await tap('rival'); await wait('duel-0'); await shot(`${name}-foes`); await tap('rival'); await shot(`${name}-rival`); await tap('team'); await tap('back'); await tap('back'); await tap('back'); await tap('back'); await tap('mine'); await tap('back'); await tap('back');
   await tap('menu-types'); await tap('t-LUMEN'); await tap('back');
   await tap('menu-options'); await tap('BATTLE SPEED2'); await tap('MUSIC1'); await tap('back');
   await tap('menu-Quick battle'); await tap('FISH EACH-6'); await tap('mine-1'); await tap('swap'); await tap('back'); await tap('mine-2-a'); await tap('reroll'); await shot(`${name}-setup`); await tap('back');
@@ -218,7 +218,7 @@ async function net(br, name, size) {
 async function waters(br, name, size) {
   const t = await open(br, size), { p, tap, at, wait, shot } = t, phase = () => p.evaluate(() => window.fishmon.scene().phase), pet = ready(READY, { m: 0.5, kg: 2, at: 'pond' });
   await tap('menu-Go fishing'); await tap('spot-pond'); await tap('place-pads'); await wait('cast');
-  await resave(p, 'return { team: x, tank: [...x, ...x], clock: 1440 + 600 }', pet);
+  await resave(p, 'return { team: x, tank: [...x, ...x], clock: 1440 + 600, stock: { ...s.stock, worm: 60, weedless: 5, wire: 3 } }', pet);
   await tap('menu-Go fishing'); await tap('spot-pond');
   const weed = () => p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')).weed ?? 0);
   let held = 0; // strands on the hook when it was reeled in
@@ -238,24 +238,26 @@ async function waters(br, name, size) {
   const gunk = await caughtOn('gunk'), clean = await weed(); await tap('place-dam'); const snag = await caughtOn('snag');
   ok(`${name}: weeds are reeled in and picked off, and a stuck hook is worked loose`, gunk === 'gunk' && held > 0 && clean === 0 && snag === 'snag' && !t.errors.length, `${gunk} ${snag} ${t.errors.slice(0, 3).join(' | ')}`);
   await tap('tackle'); await tap('tab-LURE'); await tap('bait-spinner'); await wait('use'); const own = !(await at('hook-plain')) && !!(await at('size-1')); await tap('back'); // a spinner has hooks of its own
-  await tap('tab-BAIT'); await tap('bait-worm'); await tap('hook-weedless'); await tap('wire'); await shot(`${name}-hooks`); await tap('use');
+  await tap('tab-BAIT'); await tap('bait-worm'); await tap('hook-weedless'); await tap('wire'); await shot(`${name}-hooks`); await tap('use'); await wait('cast');
   await p.evaluate(() => { window.fishmon.scene().a.clock = 1440 + 600; }); // many casts can last until dusk, and then there is no waiting for it
   await tap('time'); await tap('until-dusk'); await wait('gather');
   const a = await saved(p);
-  await tap('gather'); await p.waitForFunction(() => window.fishmon.scene().hunt);
-  for (const end = Date.now() + 15000; Date.now() < end && !(await at('done'));) {
-    const q = await p.evaluate(() => { const { hunt, field: f } = window.fishmon.scene(), c = hunt?.critters.find((x) => !x.got && x.rest > 0.15); return c && window.fishmon.spot(f.x + c.x * f.w, f.y + c.y * f.h); });
-    if (q) await p.touchscreen.tap(q[0], q[1]); await p.waitForTimeout(40);
-  }
-  await shot(`${name}-gathered`); await tap('done'); await wait('cast');
-  const b = await saved(p);
-  ok(`${name}: choose bait, then a hook and a leader, and gather bait`, own && a.bait === 'worm' && a.hook === 'weedless' && a.wire === true && b.stock.cricket >= a.stock.cricket + 8 && !t.errors.length, `${a.stock.cricket} to ${b.stock.cricket} crickets ${t.errors.slice(0, 3).join(' | ')}`);
+  const find = async (id) => {
+    await tap('gather'); await wait(`find-${id}`); await shot(`${name}-find`); await tap(`find-${id}`); await p.waitForFunction(() => window.fishmon.scene().hunt); await shot(`${name}-${id}`);
+    for (const end = Date.now() + 15000; Date.now() < end && !(await at('done'));) {
+      const q = await p.evaluate(() => { const { hunt, field: f } = window.fishmon.scene(), c = hunt?.critters.find((x) => !x.got && !x.hid && x.rest > 0.15); return c && window.fishmon.spot(f.x + c.x * f.w, f.y + c.y * f.h); });
+      if (q) await p.touchscreen.tap(q[0], q[1]); await p.waitForTimeout(40);
+    }
+    await shot(`${name}-gathered`); await tap('done'); await wait('cast'); return saved(p);
+  };
+  const b1 = await find('cricket'); await tap('time'); await tap('until-night'); await wait('gather'); const b = await find('worm');
+  ok(`${name}: choose bait, then a hook and a leader, and gather bait`, own && a.bait === 'worm' && a.hook === 'weedless' && a.wire === true && b1.stock.cricket >= (a.stock.cricket ?? 0) + 8 && b.stock.worm >= a.stock.worm + 8 && !t.errors.length, `${a.stock.cricket} to ${b1.stock.cricket} crickets, ${a.stock.worm} to ${b.stock.worm} worms ${t.errors.slice(0, 3).join(' | ')}`);
   await tap('tackle'); await tap('shop'); await tap('tab-sell'); await tap('old-0'); await tap('old-1'); await shot(`${name}-sell`); await tap('sell');
   if ((await saved(p)).tank.length === 6) await tap('sell'); // it asks again when a rare one is among them
   await tap('old-0'); await tap('bait'); if ((await saved(p)).tank.length === 4) await tap('bait');
   const c = await saved(p); await tap('tab-bait'); await tap('buy-corn');
   const d = await saved(p); await tap('back'); await tap('back');
-  ok(`${name}: old fish become coins and bait, and coins buy bait`, c.coins > b.coins && c.stock.cut > 0 && c.tank.length === 3 && d.stock.corn === c.stock.corn + 10 && d.coins === c.coins - 8 && !t.errors.length, `${b.coins}, ${c.coins}, ${d.coins} coins ${t.errors.slice(0, 3).join(' | ')}`);
+  ok(`${name}: old fish become coins and bait, and coins buy bait`, c.coins > b.coins && c.stock.cut > 0 && c.tank.length === 3 && d.stock.corn === c.stock.corn + 10 && d.coins === c.coins - 6 && !t.errors.length, `${b.coins}, ${c.coins}, ${d.coins} coins ${t.errors.slice(0, 3).join(' | ')}`);
   await tap('rival'); await tap('duel-0'); await shot(`${name}-foe`); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60);
   await fight(t, 1);
   await p.reload(); await p.waitForFunction(() => window.fishmon?.scene()); // close the app half-way

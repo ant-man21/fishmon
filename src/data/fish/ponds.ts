@@ -37,7 +37,7 @@ export const ponds: Entry[] = [
     dex: 'It hides in stumps and swamp mud where other sunfish cannot breathe well. War paint on its cheeks gave it its name, some say.',
     base: [58, 62, 54, 42, 50, 42], abil: ['ambusher', 'elusive'],
     learn: 'quick-nip mud-puff stalk fin-nip whisker-sweep bottom-burrow vacuum-maw mudslide slingjaw silt-storm',
-    hook: { at: 'pond lake', cover: 'weeds wood', bait: 'worm cricket minnow jig', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
+    hook: { at: 'pond lake', cover: 'weeds wood', bait: 'worm cricket minnow jig spinner', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
     art: {
       px: 60, back: '#4c4030', side: '#8c7048', belly: '#d8b060', split: [0.45, -0.5], shine: 0.25, ...body('bass', 0.18, 0.095, 0.165),
       pats: [blotch('#5c4830', 13, 0.45, { v0: -0.7, seed: 8 }), stripe('#3c2c24', 0.25, 0.08, { from: 0.04, to: 0.26 }), stripe('#3c2c24', -0.1, 0.08, { from: 0.06, to: 0.26 }), dot('#241c18', 0.285, 0.15, 0.034)],
@@ -51,7 +51,7 @@ export const ponds: Entry[] = [
     dex: 'Anglers call it red-eye or goggle-eye. It changes colour quickly to match the rocks, from silver to almost black.',
     base: [60, 60, 58, 44, 52, 46], abil: ['ambusher', 'elusive'],
     learn: 'pebble-flick quick-nip rockfall stalk fin-nip coral-crunch vacuum-maw reef-wall slingjaw',
-    hook: { at: 'creek lake', cover: 'rocks wood', bait: 'worm minnow jig spinner', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
+    hook: { at: 'creek lake', cover: 'rocks wood', bait: 'worm minnow jig spinner crank plastic', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
     art: {
       px: 62, back: '#4c5038', side: '#98905c', belly: '#dcd8b0', split: [0.45, -0.5], shine: 0.35, ...body('bass', 0.18, 0.09, 0.165),
       pats: [blotch('#5c5838', 9, 0.4, { v0: -0.1, seed: 5 }), spots('#38382c', 19, 0.24, { v0: -0.65, v1: 0.4, from: 0.25, seed: 1 })],
@@ -65,7 +65,7 @@ export const ponds: Entry[] = [
     dex: 'Packs of them drive shad to the surface until the water boils. Each spring they crowd up rivers by the thousand to spawn.',
     base: [60, 62, 50, 48, 50, 72], abil: ['pack-hunter', 'schooling'],
     learn: 'fin-tap quick-nip quick-dart fin-nip swarm flash-turn vacuum-maw silver-scatter feeding-frenzy school-rush',
-    hook: { at: 'lake river', cover: 'open', bait: 'spinner jig minnow swim', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
+    hook: { at: 'lake river', cover: 'open', bait: 'spinner jig minnow swim crank', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
     art: {
       px: 68, back: '#5c7080', side: '#d4dce0', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, ...body('bass', 0.155, 0.075, 0.13),
       pats: [stripe('#4c5c6c', 0.5, 0.06, { from: 0.24 }), stripe('#4c5c6c', 0.27, 0.06, { from: 0.24 }), stripe('#4c5c6c', 0.04, 0.06, { from: 0.24 }), stripe('#5c6c7c', -0.2, 0.05, { from: 0.26, wob: 0.05 })],
@@ -79,7 +79,7 @@ export const ponds: Entry[] = [
     dex: 'The pike of weedy eastern ponds, wrapped in a pattern like gold chain. It hangs still for minutes, then strikes in a blink.',
     base: [58, 80, 52, 48, 50, 78], abil: ['ambusher', 'weedbound'],
     learn: 'quick-nip weed-whip stalk fin-nip frond-flurry tangle weedbed-ambush slingjaw kelp-cutter death-roll',
-    hook: { teeth: true, at: 'pond lake', cover: 'weeds', bait: 'minnow spinner jerk fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
+    hook: { teeth: true, at: 'pond lake', cover: 'weeds', bait: 'minnow spinner swim jerk topwater crank fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
     art: {
       px: 84, back: '#3c5830', side: '#a0a848', belly: '#ecead0', split: [0.5, -0.5], shine: 0.45, scale: 0.7, ...body('pike', 0.085, 0.06),
       pats: [{ k: 'scales', col: '#3c5428', n: 13, from: 0.22, v0: -0.6 }, stripe('#2c3820', -0.1, 0.05, { from: 0.1, to: 0.2 })],

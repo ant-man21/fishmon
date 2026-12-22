@@ -9,7 +9,7 @@ export const distant: Entry[] = [
     dex: 'In a Ngarrindjeri story, a giant cod called Ponde carved the bends of the Murray River with its tail. It eats whatever fits.',
     base: [116, 102, 88, 56, 78, 52], apex: true, abil: ['apex-stare', 'ambusher'],
     learn: 'tail-smack quick-nip sonic-grunt fin-nip gill-flare stalk lip-lock vacuum-maw hammer-pin implosion-gulp ramming-speed',
-    hook: { at: 'far', cover: 'wood', bait: 'crank topwater swim spinner worm', time: 'night dusk dawn', where: 'Murray-Darling rivers, Australia', tip: 'At night, crawl a big lure across the surface past sunken trees. Big ones are let go to breed.', rare: 3 },
+    hook: { at: 'far', cover: 'wood', bait: 'crank topwater swim spinner jerk worm', time: 'night dusk dawn', where: 'Murray-Darling rivers, Australia', tip: 'At night, crawl a big lure across the surface past sunken trees. Big ones are let go to breed.', rare: 3 },
     art: {
       px: 94, back: '#4c5c34', side: '#98a058', belly: '#f0ecc8', split: [0.45, -0.5], shine: 0.3, scale: 0.6, pitch: 3,
       top: S(0.025, 0.07, 0.115, 0.14, 0.125, 0.08, 0.06), bot: S(0.05, 0.1, 0.13, 0.14, 0.115, 0.07, 0.05), wid: S(0.055, 0.1, 0.11, 0.105, 0.08, 0.045, 0.022),
@@ -70,7 +70,7 @@ export const distant: Entry[] = [
     dex: 'Its scales can grow as big as your palm. Himalayan anglers call it the tiger of the river, and dams now block its way to spawn.',
     base: [96, 94, 92, 58, 70, 88], abil: ['plated-scales', 'slipstream'],
     learn: 'tide-slap scale-bash jet-spit harden-scales bullet-dart upstream-surge riptide chrome-rush wave-ram plate-slam',
-    hook: { at: 'far', cover: 'rocks', bait: 'spinner crank minnow', time: 'dawn dusk', where: 'Himalayan rivers, Pakistan to Myanmar', tip: 'Throw a spoon where a cold side stream joins the main river. The first run will empty your reel.' },
+    hook: { at: 'far', cover: 'rocks', bait: 'spinner crank minnow fly', time: 'dawn dusk', where: 'Himalayan rivers, Pakistan to Myanmar', tip: 'Throw a spoon where a cold side stream joins the main river. The first run will empty your reel.' },
     art: {
       px: 92, back: '#5c5830', side: '#d8a840', belly: '#f4e4b0', split: [0.5, -0.5], shine: 0.8, scale: 2.6,
       top: S(0.03, 0.065, 0.1, 0.12, 0.1, 0.06, 0.045), bot: S(0.03, 0.065, 0.1, 0.115, 0.09, 0.055, 0.04), wid: S(0.045, 0.075, 0.09, 0.085, 0.06, 0.034, 0.017),

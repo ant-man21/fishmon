@@ -99,7 +99,7 @@ export const jungle: Entry[] = [
     dex: 'Its two lower fangs are so long that it has holes in its upper jaw to hold them when it shuts its mouth.',
     base: [70, 112, 62, 60, 62, 112], edge: [30, 'Two lower fangs so long they need holes in its skull.'], abil: ['ambusher', 'blood-frenzy'],
     learn: 'quick-nip tide-slap fin-nip riptide undertow slingjaw stalk wave-ram death-roll upstream-surge feeding-frenzy',
-    hook: { teeth: true, at: 'jungle', cover: 'rocks', bait: 'minnow crank spinner', time: 'dawn dusk', where: 'Fast rivers of the Amazon and Orinoco', tip: 'Cast big plugs into white water below rapids. Those fangs make most hook-ups slip.' },
+    hook: { teeth: true, at: 'jungle', cover: 'rocks', bait: 'minnow crank jerk spinner', time: 'dawn dusk', where: 'Fast rivers of the Amazon and Orinoco', tip: 'Cast big plugs into white water below rapids. Those fangs make most hook-ups slip.' },
     art: {
       scale: 0.5, px: 84, back: '#5c6c74', side: '#c4ced0', belly: '#e8eeec', split: [0.5, -0.6], shine: 0.95, pitch: -3,
       top: S(0.05, 0.075, 0.1, 0.115, 0.095, 0.06, 0.03), bot: S(0.05, 0.13, 0.155, 0.135, 0.1, 0.055, 0.03), wid: S(0.02, 0.05, 0.065, 0.065, 0.05, 0.028, 0.012),
@@ -114,7 +114,7 @@ export const jungle: Entry[] = [
     dex: 'Not related to salmon or to the ocean dorado. Packs drive baitfish against the bank, and it leaps the moment it feels a hook.',
     base: [80, 114, 70, 60, 66, 112], apex: true, abil: ['pack-hunter', 'burst-swimmer'],
     learn: 'leap-strike quick-nip fin-nip wing-slap updraft slingjaw sail-slash stalk breach death-roll dive-bomb',
-    hook: { teeth: true, at: 'jungle', cover: 'rocks open', bait: 'minnow fly crank topwater fluke', time: 'dawn day', where: 'Parana, Paraguay and Uruguay rivers', tip: 'Fast water, big streamer flies and a wire leader. Set the hook hard into that bony jaw.' },
+    hook: { teeth: true, at: 'jungle', cover: 'rocks open', bait: 'minnow crank jerk swim fly topwater fluke', time: 'dawn day', where: 'Parana, Paraguay and Uruguay rivers', tip: 'Fast water, big streamer flies and a wire leader. Set the hook hard into that bony jaw.' },
     art: {
       px: 86, back: '#9c7420', side: '#f0b828', belly: '#f8e088', split: [0.5, -0.5], shine: 0.95, ...body('drum', 0.15, 0.09, 0.145),
       pats: [stripe('#a8781c', 0.36, 0.06, { from: 0.26 }), stripe('#a8781c', 0.12, 0.06, { from: 0.26 }), stripe('#a8781c', -0.12, 0.06, { from: 0.26 }), stripe('#a8781c', -0.36, 0.06, { from: 0.28 })],

@@ -69,7 +69,7 @@ export const coast: Entry[] = [
     dex: 'The black spot near its tail may fool predators into aiming for the wrong end. Males drum loudly to call females at dusk.',
     base: [90, 98, 80, 58, 70, 74], abil: ['steadfast', 'hard-head'],
     learn: 'tide-slap tail-smack undertow lip-lock riptide hook-shake sonic-grunt wave-ram gill-flare ramming-speed rogue-wave',
-    hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp cut jig swim fluke', time: 'dawn dusk', where: 'Atlantic and Gulf coasts, Massachusetts to Mexico', tip: 'Look for tails waving above shallow grass as it noses for crabs. Land the bait softly.' },
+    hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp swim cut topwater spinner jig fluke', time: 'dawn dusk', where: 'Atlantic and Gulf coasts, Massachusetts to Mexico', tip: 'Look for tails waving above shallow grass as it noses for crabs. Land the bait softly.' },
     art: {
       px: 86, back: '#985030', side: '#d89060', belly: '#f8ece0', split: [0.45, -0.5], shine: 0.7, scale: 1.2, ...body('bass', 0.135, 0.095, 0.125),
       pats: [dot('#1c1814', 0.94, 0.35, 0.028, { rv: 0.36 })],
@@ -83,7 +83,7 @@ export const coast: Entry[] = [
     dex: 'Not a trout but a drum. It lurks over seagrass, and its mouth is so soft that hooks tear free, so anglers call it papermouth.',
     base: [74, 80, 60, 74, 64, 82], abil: ['weedbound', 'ambusher'],
     learn: 'tide-slap weed-whip jet-spit quick-nip root-drain undertow riptide weedbed-ambush tangle wave-ram kelp-cutter',
-    hook: { at: 'flats', cover: 'weeds', bait: 'shrimp topwater jig minnow fluke jerk swim', time: 'dawn dusk night', where: 'Southeast USA and the Gulf of Mexico', tip: 'Shrimp under a popping cork over grass beds. Work a topwater slowly at first light.' },
+    hook: { at: 'flats', cover: 'weeds', bait: 'shrimp swim topwater minnow jig fluke jerk', time: 'dawn dusk night', where: 'Southeast USA and the Gulf of Mexico', tip: 'Shrimp under a popping cork over grass beds. Work a topwater slowly at first light.' },
     art: {
       px: 80, back: '#5c6c64', side: '#b8c4bc', belly: '#f8f8f4', split: [0.45, -0.5], shine: 0.8, scale: 0.7, ...body('trout', 0.12, 0.08, 0.115),
       pats: [spots('#1c2420', 17, 0.24, { v0: 0.1, from: 0.24, seed: 6 })],
@@ -97,7 +97,7 @@ export const coast: Entry[] = [
     dex: 'Schools rip through smaller fish in a boiling frenzy called a blitz. Its teeth can take a fingertip.',
     base: [72, 100, 60, 48, 56, 104], abil: ['blood-frenzy', 'pack-hunter'],
     learn: 'quick-nip fin-tap fin-nip quick-dart swarm slingjaw blood-scent flash-turn school-rush death-roll feeding-frenzy',
-    hook: { teeth: true, at: 'pier', cover: 'open rocks', bait: 'cut crank topwater spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
+    hook: { teeth: true, at: 'pier', cover: 'open rocks', bait: 'cut crank topwater jig spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
     art: {
       px: 80, back: '#3c6474', side: '#a8c0c4', belly: '#f4f8f4', split: [0.5, -0.5], shine: 0.8, scale: 0.6, ...body('trout', 0.135, 0.075, 0.13),
       fins: [top(0.36, 0.5, [0.04, 0.07, 0.04], '#4c7480', { spikes: 7, notch: 0.4, rays: 7 }), top(0.52, 0.86, [0.12, 0.09, 0.06, 0.04], '#58808c', { rays: 12 }), bot(0.55, 0.86, [0.11, 0.08, 0.06, 0.04], '#8cacb0', { rays: 11 }), tail(0.38, [0.24, 0.1, 0.24], '#4c7078', { rays: 8 }), pec(0.28, -0.15, 0.12, '#58808c', { rays: 3 }), pelv(0.33, 0.09, '#a8bcbc')],
@@ -124,7 +124,7 @@ export const coast: Entry[] = [
     dex: 'Its mirror scales make it nearly invisible over sand. In stale water it can gulp air into a lung-like swim bladder.',
     base: [66, 74, 60, 64, 66, 118], abil: ['burst-swimmer', 'elusive'],
     learn: 'leap-strike mud-puff fin-tap whisker-sweep wing-slap updraft bottom-burrow air-glide mirror-scale sail-slash mudslide',
-    hook: { at: 'flats', cover: 'open weeds', bait: 'fly shrimp crab', time: 'day dawn', where: 'Florida, the Bahamas and the Caribbean', tip: 'Wade slowly, look for shadows and tails, and lead it with a shrimp fly. Then hold on.' },
+    hook: { at: 'flats', cover: 'open weeds', bait: 'fly shrimp crab jig', time: 'day dawn', where: 'Florida, the Bahamas and the Caribbean', tip: 'Wade slowly, look for shadows and tails, and lead it with a shrimp fly. Then hold on.' },
     art: {
       px: 78, back: '#6c8078', side: '#d0dcd8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, ...body('trout', 0.125, 0.08, 0.11),
       pats: [stripe('#8ca098', 0.65, 0.07, { from: 0.24 }), stripe('#8ca098', 0.42, 0.07, { from: 0.24 }), stripe('#8ca098', 0.2, 0.06, { from: 0.24 })],
@@ -152,7 +152,7 @@ export const coast: Entry[] = [
     dex: 'The black line down its side hears ripples in the dark. A razor edge on its gill cover saws through fishing line.',
     base: [80, 98, 76, 62, 70, 92], abil: ['ambusher', 'steadfast'],
     learn: 'tide-slap scale-bash quick-nip riptide bill-slash undertow vacuum-maw wave-ram harden-scales chrome-rush upstream-surge',
-    hook: { at: 'flats', cover: 'wood', bait: 'minnow shrimp topwater jig swim jerk fluke', time: 'night dusk dawn', where: 'Florida to Brazil', tip: 'Fish mangrove edges and bridge lights on a moving tide. It needs warm water; cold snaps can kill it.' },
+    hook: { at: 'flats', cover: 'wood', bait: 'minnow shrimp swim topwater jerk jig fluke', time: 'night dusk dawn', where: 'Florida to Brazil', tip: 'Fish mangrove edges and bridge lights on a moving tide. It needs warm water; cold snaps can kill it.' },
     art: {
       px: 84, back: '#6c6c40', side: '#d0ccac', belly: '#f8f8f0', split: [0.5, -0.5], shine: 0.8, scale: 0.8, line: false,
       top: S(0.012, 0.035, 0.075, 0.135, 0.115, 0.075, 0.05), bot: S(0.035, 0.065, 0.095, 0.12, 0.1, 0.06, 0.042), wid: S(0.03, 0.055, 0.075, 0.085, 0.06, 0.034, 0.018),
@@ -167,7 +167,7 @@ export const coast: Entry[] = [
     dex: 'Packs herd mullet against sea walls and tear in from all sides. It grunts when caught and never seems to quit.',
     base: [84, 104, 78, 48, 66, 100], abil: ['pack-hunter', 'steadfast'],
     learn: 'tail-smack fin-tap lip-lock quick-dart swarm hook-shake flash-turn sonic-grunt counter-thrash school-rush ramming-speed',
-    hook: { at: 'flats pier', cover: 'open', bait: 'topwater minnow spinner jig', time: 'dawn day dusk', where: 'Both sides of the Atlantic', tip: 'Reel as fast as you can. A slow lure bores it, a fleeing one gets crushed.' },
+    hook: { at: 'flats pier', cover: 'open', bait: 'topwater minnow swim spinner jig', time: 'dawn day dusk', where: 'Both sides of the Atlantic', tip: 'Reel as fast as you can. A slow lure bores it, a fleeing one gets crushed.' },
     art: {
       px: 84, back: '#5c7848', side: '#c4c890', belly: '#f0e8b8', split: [0.5, -0.4], shine: 0.7, scale: 0.6,
       top: S(0.05, 0.13, 0.17, 0.175, 0.13, 0.055, 0.022), bot: S(0.045, 0.09, 0.125, 0.155, 0.12, 0.05, 0.022), wid: S(0.04, 0.075, 0.095, 0.095, 0.065, 0.03, 0.02),
@@ -196,7 +196,7 @@ export const coast: Entry[] = [
     dex: 'Its scales are as big as a playing card. It rolls at the surface to gulp air, and a hooked one leaps higher than a person.',
     base: [98, 106, 82, 70, 78, 106], abil: ['living-fossil', 'burst-swimmer'],
     learn: 'leap-strike relic-nip wing-slap fossil-force updraft mirror-scale serpent-coil sail-slash ancestral-pulse breach primeval-rage',
-    hook: { at: 'flats', cover: 'open wood', bait: 'crab minnow fly swim', time: 'dawn dusk night', where: 'Both sides of the warm Atlantic', tip: 'When it jumps, bow: drop the rod tip to give slack, or it will throw the hook.' },
+    hook: { at: 'flats', cover: 'open wood', bait: 'crab minnow swim fly jig', time: 'dawn dusk night', where: 'Both sides of the warm Atlantic', tip: 'When it jumps, bow: drop the rod tip to give slack, or it will throw the hook.' },
     art: {
       scale: 2.4, px: 94, back: '#4c6470', side: '#ccdce0', belly: '#f4f8f8', split: [0.5, -0.5], shine: 1,
       top: S(0.02, 0.055, 0.095, 0.135, 0.115, 0.07, 0.04), bot: S(0.05, 0.1, 0.125, 0.145, 0.12, 0.065, 0.036), wid: S(0.03, 0.06, 0.08, 0.08, 0.058, 0.03, 0.015),

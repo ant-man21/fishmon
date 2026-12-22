@@ -10,7 +10,7 @@ export const gardens: Entry[] = [
     dex: 'It roots in the sand like a pig. Its skin can sense light, which may help it check its own colours as it blends in.',
     base: [78, 72, 72, 56, 64, 58], abil: ['elusive', 'mouthbrooder'],
     learn: 'mud-puff pebble-flick whisker-sweep rockfall bottom-burrow coral-crunch mudslide reef-wall seabed-slam atoll-crash',
-    hook: { at: 'reef', cover: 'open rocks', bait: 'shrimp crab', time: 'day dawn', where: 'Reefs from North Carolina to Brazil', tip: 'A live shrimp on light line, right on the sand beside a reef. Divers know it for its curiosity.' },
+    hook: { at: 'reef', cover: 'open rocks', bait: 'shrimp crab jig', time: 'day dawn', where: 'Reefs from North Carolina to Brazil', tip: 'A live shrimp on light line, right on the sand beside a reef. Divers know it for its curiosity.' },
     art: {
       px: 78, back: '#c85038', side: '#e88868', belly: '#f8d8c8', split: [0.45, -0.5], shine: 0.35, scale: 1.2,
       top: S(0.018, 0.085, 0.185, 0.215, 0.165, 0.09, 0.06), bot: S(0.028, 0.07, 0.125, 0.155, 0.13, 0.075, 0.052), wid: S(0.02, 0.055, 0.08, 0.08, 0.06, 0.035, 0.017),

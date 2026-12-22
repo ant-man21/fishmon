@@ -58,7 +58,7 @@ export const ocean: Entry[] = [
     base: [90, 121, 80, 58, 74, 112], edge: [20, 'Warm-blooded muscle that never stops.'], abil: ['never-stops', 'hard-head'],
     learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 flash-turn@21 bullet-dart@25 scald-tackle@30 upstream-surge@36 hot-blood-rush@43 stalk@50',
     extra: 'wave-ram chrome-rush ramming-speed breach',
-    hook: { at: 'blue', cover: 'open deep', bait: 'minnow skirt cut', time: 'dawn day', where: 'Atlantic and Mediterranean', tip: 'Live bait and very heavy gear. A giant can fight for hours.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'minnow skirt topwater fluke jig cut', time: 'dawn day', where: 'Atlantic and Mediterranean', tip: 'Live bait and very heavy gear. A giant can fight for hours.' },
     art: {
       skin: 'smooth', px: 96, back: '#1c3468', side: '#8ca4c0', belly: '#eef2f4', split: [0.25, -0.35], shine: 0.9,
       top: S(0.018, 0.075, 0.125, 0.155, 0.12, 0.05, 0.016), bot: S(0.022, 0.08, 0.13, 0.155, 0.12, 0.05, 0.016), wid: S(0.02, 0.075, 0.11, 0.12, 0.085, 0.035, 0.016),
@@ -74,7 +74,7 @@ export const ocean: Entry[] = [
     base: [70, 116, 64, 68, 64, 130], edge: [35, 'One of the fastest fish alive, with a bill like a sword.'], abil: ['burst-swimmer', 'never-stops'],
     learn: 'leap-strike@1 bullet-dart@1 quick-nip@7 wing-slap@13 updraft@19 bill-slash@25 flash-turn@30 sail-slash@36 chrome-rush@42 dive-bomb@49',
     extra: 'breach wave-ram kelp-cutter lightless-lunge',
-    hook: { at: 'blue', cover: 'open weeds', bait: 'minnow skirt', time: 'day', where: 'Warm oceans', tip: 'Skip a bait fast behind the boat. Most anglers let it go.' },
+    hook: { at: 'blue', cover: 'open weeds', bait: 'minnow skirt fly', time: 'day', where: 'Warm oceans', tip: 'Skip a bait fast behind the boat. Most anglers let it go.' },
     art: {
       skin: 'smooth', px: 100, back: '#24407c', side: '#6c8cb4', belly: '#e8eef4', split: [0.3, -0.45], shine: 0.9,
       top: S(0.022, 0.05, 0.072, 0.075, 0.062, 0.04, 0.016), bot: S(0.022, 0.048, 0.07, 0.072, 0.06, 0.038, 0.014), wid: S(0.022, 0.045, 0.055, 0.055, 0.042, 0.022, 0.012),

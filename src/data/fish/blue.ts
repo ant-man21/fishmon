@@ -13,7 +13,7 @@ export const blue: Entry[] = [
     dex: 'It flashes gold, green and blue when excited and fades within minutes of dying. It can spawn at four months old and rarely lives past five years.',
     base: [78, 90, 62, 92, 66, 116], abil: ['burst-swimmer', 'schooling'],
     learn: 'glimmer leap-strike quick-dart photophore-flash wing-slap updraft flash-fin starfield sail-slash prism-beam breach',
-    hook: { at: 'blue', cover: 'weeds open', bait: 'skirt minnow squid', time: 'day dawn', where: 'Warm oceans worldwide', tip: 'Find anything that floats: weed, a log, a crate. Keep one hooked fish in the water and the school stays.' },
+    hook: { at: 'blue', cover: 'weeds open', bait: 'skirt minnow squid topwater jig', time: 'day dawn', where: 'Warm oceans worldwide', tip: 'Find anything that floats: weed, a log, a crate. Keep one hooked fish in the water and the school stays.' },
     art: {
       px: 90, back: '#1c8c78', side: '#e0c838', belly: '#f8e870', split: [0.45, -0.4], shine: 0.7, scale: 0.4,
       top: S(0.1, 0.17, 0.165, 0.14, 0.105, 0.06, 0.028), bot: S(0.05, 0.085, 0.1, 0.1, 0.08, 0.048, 0.025), wid: S(0.04, 0.06, 0.07, 0.065, 0.048, 0.026, 0.014),
@@ -28,7 +28,7 @@ export const blue: Entry[] = [
     dex: 'A hooked wahoo was once clocked at 77 km an hour. Its teeth close like scissors and snip smaller fish cleanly in half.',
     base: [72, 114, 62, 50, 58, 132], abil: ['burst-swimmer', 'ambusher'],
     learn: 'leap-strike quick-nip fin-nip wing-slap updraft bullet-dart slingjaw sail-slash stalk death-roll dive-bomb',
-    hook: { teeth: true, at: 'blue', cover: 'open weeds deep', bait: 'skirt cut minnow', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
+    hook: { teeth: true, at: 'blue', cover: 'open weeds deep', bait: 'skirt cut minnow crank jig', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
     art: {
       skin: 'smooth', px: 96, back: '#205078', side: '#88b0c0', belly: '#e8f0f0', split: [0.45, -0.5], shine: 0.9, ...body('pike', 0.082, 0.062),
       pats: [bars('#285c90', 16, 0.2, 0.96, 0.42, { v0: -0.6, wob: 0.3 })],
@@ -42,7 +42,7 @@ export const blue: Entry[] = [
     dex: 'Called ahi in Hawaii. Big ones often travel under pods of dolphins, and no one is quite sure what either side gets out of it.',
     base: [92, 106, 76, 58, 68, 124], abil: ['never-stops', 'schooling'],
     learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft bullet-dart flash-turn sail-slash school-rush breach',
-    hook: { at: 'blue', cover: 'open deep', bait: 'minnow squid skirt', time: 'dawn day dusk', where: 'Warm oceans worldwide', tip: 'Toss live sardines to bring the school up, then drift one with no weight at all.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'minnow squid skirt topwater jig', time: 'dawn day dusk', where: 'Warm oceans worldwide', tip: 'Toss live sardines to bring the school up, then drift one with no weight at all.' },
     art: {
       px: 92, back: '#203c70', side: '#a8b8c0', belly: '#f0f0ec', split: [0.4, -0.5], shine: 0.9, scale: 0.4, ...body('tuna', 0.145, 0.115),
       pats: [stripe('#e8c838', 0.32, 0.12, { from: 0.06 })],
@@ -56,7 +56,7 @@ export const blue: Entry[] = [
     dex: 'At one atoll in the Seychelles it leaps out of the water and snatches birds in mid-air, judging their speed as it swims below.',
     base: [96, 122, 86, 48, 72, 104], apex: true, abil: ['steadfast', 'ambusher'],
     learn: 'tail-smack leap-strike lip-lock wing-slap updraft hook-shake hammer-pin gill-flare ramming-speed breach dive-bomb',
-    hook: { at: 'reef blue', cover: 'deep open', bait: 'topwater minnow jig', time: 'dawn dusk', where: 'Indian and Pacific Oceans', tip: 'Rip a big popper across the reef edge with the drag locked down, and hang on.' },
+    hook: { at: 'reef blue', cover: 'deep open', bait: 'topwater minnow jig fly', time: 'dawn dusk', where: 'Indian and Pacific Oceans', tip: 'Rip a big popper across the reef edge with the drag locked down, and hang on.' },
     art: {
       px: 92, back: '#58646c', side: '#b0bcc0', belly: '#e8ecec', split: [0.5, -0.5], shine: 0.75, scale: 0.6,
       top: S(0.05, 0.13, 0.185, 0.2, 0.15, 0.06, 0.024), bot: S(0.045, 0.085, 0.12, 0.15, 0.12, 0.05, 0.024), wid: S(0.045, 0.08, 0.105, 0.105, 0.07, 0.032, 0.022),

@@ -9,7 +9,7 @@ export const sunfish: Entry[] = [
     dex: 'Males fan out saucer-shaped nests side by side in the shallows and guard them against everyone, including their neighbours.',
     base: [45, 50, 50, 48, 52, 55], abil: ['weedbound'],
     learn: 'tail-smack@1 weed-whip@1 quick-nip@6 frond-flurry@10 tangle@13 lip-lock@17 root-drain@21 bait-ball@25 kelp-cutter@30 sun-soak@36',
-    hook: { at: 'pond lake', cover: 'weeds wood open', bait: 'worm cricket spinner', time: 'dawn day dusk', where: 'Eastern and central North America', tip: 'A bit of worm under a small float beside the weeds is how most anglers start.' },
+    hook: { at: 'pond lake', cover: 'weeds wood open', bait: 'worm cricket fly spinner jig', time: 'dawn day dusk', where: 'Eastern and central North America', tip: 'A bit of worm under a small float beside the weeds is how most anglers start.' },
     art: {
       px: 62, back: '#3c6a5c', side: '#5f9c80', belly: '#f2a13c', split: [0.42, -0.42], shine: 0.4,
       top: S(0.03, 0.13, 0.225, 0.27, 0.21, 0.1, 0.055), bot: S(0.03, 0.1, 0.18, 0.225, 0.18, 0.085, 0.05), wid: S(0.02, 0.06, 0.085, 0.09, 0.065, 0.035, 0.015),
@@ -24,7 +24,7 @@ export const sunfish: Entry[] = [
     dex: 'Anglers call it the hardest-fighting freshwater fish for its size. The father guards the eggs and then the fry, without eating much himself.',
     base: [62, 76, 62, 55, 62, 79], abil: ['weedbound', 'steadfast'],
     learn: 'tail-smack@1 weed-whip@1 quick-nip@6 frond-flurry@10 tangle@13 lip-lock@16 spiny-dorsal@20 hook-shake@24 weedbed-ambush@29 kelp-cutter@34 ramming-speed@42',
-    hook: { at: 'creek lake river', cover: 'rocks wood', bait: 'plastic spinner minnow crank jig jerk fluke swim', time: 'dawn day dusk', where: 'Rocky rivers and lakes of eastern North America', tip: 'Cast to rocks and slack water beside current. Crayfish are its favourite food.' },
+    hook: { at: 'creek lake river', cover: 'rocks wood', bait: 'plastic minnow crank spinner swim jerk topwater jig fluke', time: 'dawn day dusk', where: 'Rocky rivers and lakes of eastern North America', tip: 'Cast to rocks and slack water beside current. Crayfish are its favourite food.' },
     art: {
       px: 74, back: '#5a5228', side: '#a08a48', belly: '#ece0b8', split: [0.5, -0.5], shine: 0.4,
       top: S(0.03, 0.085, 0.13, 0.165, 0.14, 0.085, 0.05), bot: S(0.035, 0.085, 0.125, 0.15, 0.125, 0.075, 0.045), wid: S(0.03, 0.075, 0.1, 0.1, 0.075, 0.04, 0.02),
@@ -40,7 +40,7 @@ export const sunfish: Entry[] = [
     base: [92, 116, 80, 62, 80, 85], apex: true, abil: ['ambusher', 'weedbound'],
     learn: 'tail-smack@1 weed-whip@1 quick-nip@6 frond-flurry@10 tangle@13 lip-lock@16 spiny-dorsal@20 hook-shake@24 weedbed-ambush@29 vacuum-maw@34 kelp-cutter@38 slingjaw@44 stalk@50 feeding-frenzy@56',
     extra: 'mud-puff wave-ram',
-    hook: { at: 'lake pond', cover: 'weeds wood', bait: 'plastic topwater crank spinner minnow fluke swim jerk', time: 'dawn dusk', where: 'Eastern North America, stocked worldwide', tip: 'Work a topwater frog over the weeds at dawn, then slow down with a plastic worm.' },
+    hook: { at: 'lake pond', cover: 'weeds wood', bait: 'plastic minnow topwater swim spinner crank fluke jig jerk', time: 'dawn dusk', where: 'Eastern North America, stocked worldwide', tip: 'Work a topwater frog over the weeds at dawn, then slow down with a plastic worm.' },
     art: {
       px: 88, back: '#46682c', side: '#93a64c', belly: '#ece8c8', split: [0.4, -0.35], shine: 0.4,
       top: S(0.03, 0.08, 0.125, 0.165, 0.14, 0.085, 0.05), bot: S(0.055, 0.105, 0.14, 0.165, 0.135, 0.075, 0.045), wid: S(0.045, 0.09, 0.115, 0.11, 0.08, 0.04, 0.02),

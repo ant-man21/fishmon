@@ -9,7 +9,7 @@ export const coral: Entry[] = [
     dex: 'It can live more than 50 years. So many cheaper fish are sold under its name that scientists use DNA tests to catch the fakes.',
     base: [80, 92, 78, 66, 68, 78], abil: ['firegill', 'schooling'],
     learn: 'pebble-flick ember-spit quick-nip rockfall throat-flare heat-current scald-tackle coral-crunch hot-blood-rush black-smoker atoll-crash',
-    hook: { at: 'reef', cover: 'deep rocks', bait: 'squid cut minnow', time: 'day dawn', where: 'Gulf of Mexico and southeast USA', tip: 'Drop bait to wrecks and reefs 30 m or more down. Use a descending tool to let deep ones go.' },
+    hook: { at: 'reef', cover: 'deep rocks', bait: 'squid cut minnow jig', time: 'day dawn', where: 'Gulf of Mexico and southeast USA', tip: 'Drop bait to wrecks and reefs 30 m or more down. Use a descending tool to let deep ones go.' },
     art: {
       px: 80, back: '#c83c34', side: '#e87060', belly: '#f8d8cc', split: [0.45, -0.5], shine: 0.6, scale: 1.2, ...body('drum', 0.18, 0.09, 0.14),
       fins: [top(0.3, 0.86, [0.05, 0.11, 0.1, 0.09, 0.05], '#d0483c', { spikes: 10, notch: 0.35, rays: 12 }), bot(0.64, 0.82, [0.08, 0.12, 0.04], '#d85c4c', { rays: 6 }), tail(0.34, [0.21, 0.14, 0.21], '#d0443c', { rays: 8, edge: '#8c2824' }), pec(0.28, -0.35, 0.19, '#f09888', { rays: 4 }), pelv(0.33, 0.13, '#f08878', { rays: 3 })],

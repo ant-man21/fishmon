@@ -3,12 +3,12 @@
 import type { Answer } from './battle/engine.ts';
 import type { Stake } from './battle/anglers.ts';
 import { pack } from './battle/bag.ts';
-import { count, newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
+import { count, instead, newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
 import { DEX, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
 import { MOVES } from './data/moves.ts';
-import { SPOT_BY } from './data/tackle.ts';
+import { SPOT_BY, TACKLE_BY } from './data/tackle.ts';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -69,7 +69,7 @@ export function loadAngler(): Angler {
   a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   pack(a);
-  if (count(a, a.bait) < 1) a.bait = a.tackle[0];
+  if (!TACKLE_BY[a.bait] || count(a, a.bait) < 1) instead(a);
   return a;
 }
 export const saveAngler = (a: Angler | null): void => store('angler', a);

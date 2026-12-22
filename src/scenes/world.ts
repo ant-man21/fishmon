@@ -64,7 +64,7 @@ export class WorldScene implements Scene {
   /** `from` is the spot you were just fishing at. */
   constructor(from = '') { this.me = arrive(this.a.walk, from); this.fresh = !this.a.walk; this.place = placeAt(this.me.x, this.me.y); this.placeT = 0;
     this.folk = Object.entries(PEOPLE).flatMap(([spot, l]) => duels(this.a, spot).map((d) => ({ spot, at: l[d.n], d })));
-    const f = toGather({ ...this.a, spot: 'pond' }), l = f && !f.done && FINDS[f.id]; if (l) { const [x, y] = l[Math.floor(this.a.clock / 240) % l.length]; if (x !== this.me.x || y !== this.me.y) this.find = { id: f.id, x, y }; }
+    const f = toGather({ ...this.a, spot: 'pond' }), id = f ? f.ids[Math.floor(this.a.clock / 240) % f.ids.length] : '', l = f && !f.done && FINDS[id]; if (l) { const [x, y] = l[Math.floor(this.a.clock / 240) % l.length]; if (x !== this.me.x || y !== this.me.y) this.find = { id, x, y }; }
   }
   get walking(): boolean { return this.left > 0 || this.way.length > 0; }
   /** The spot you could fish at from here. */

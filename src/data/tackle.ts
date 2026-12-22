@@ -21,7 +21,7 @@ export interface Spot {
   team: string;
   /** how far the rival's levels are above the fish here, from scripts/ladder.ts */
   up: number;
-  /** new tackle for beating them */
+  /** new tackle for beating them: the shop sells it from then on (a dive mask is given) */
   gift: string[];
   /** open from the start, because anyone can walk there */
   walk?: true;
@@ -29,12 +29,12 @@ export interface Spot {
 /** In the order they open. */
 export const SPOTS: Spot[] = [
   { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', team: 'largemouth-bass black-crappie northern-pike', up: 1, gift: ['jerk', 'fluke'] },
-  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', team: 'sea-lamprey american-eel smallmouth-bass', up: 5, gift: ['minnow', 'plastic'], walk: true },
+  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', team: 'sea-lamprey american-eel smallmouth-bass', up: 5, gift: ['minnow', 'swim'], walk: true },
   { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', team: 'smallmouth-bass walleye largemouth-bass muskellunge', up: 4, gift: ['crank', 'topwater'] },
   { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', team: 'bluefish oyster-toadfish red-drum striped-bass', up: 7, gift: ['shrimp', 'squid'] },
-  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', team: 'rainbow-trout arctic-grayling brown-trout chinook-salmon', up: 6, gift: ['fly', 'swim'] },
+  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', team: 'rainbow-trout arctic-grayling brown-trout chinook-salmon', up: 7, gift: ['fly', 'jig'] },
   { id: 'river', name: 'Muddy River', about: 'Slow, deep and home to giants', water: 'RIVER', lv: 24, rival: 'Catfish Earl', team: 'channel-catfish alligator-gar blue-catfish flathead-catfish', up: 5, gift: ['cut'] },
-  { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', team: 'bonefish permit common-snook tarpon', up: 3, gift: ['crab', 'jig'] },
+  { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', team: 'bonefish permit common-snook tarpon', up: 3, gift: ['crab'] },
   { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', up: 1, gift: ['dive'] },
   { id: 'reef', name: 'Coral Reef', about: 'Bright colours, sharp spines', water: 'REEF', lv: 36, rival: 'Dr. Reef', team: 'red-lionfish porcupinefish green-moray giant-trevally goliath-grouper', up: 0, gift: [] },
   { id: 'far', name: 'Far Rivers', about: 'Africa, Asia, Europe and Australia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', up: -2, gift: [] },
@@ -70,7 +70,7 @@ export const TACKLE: Tackle[] = [
   { id: 'crab', name: 'Crab', kind: 'BAIT', col: '#d8783c', about: 'For jaws that crush shells.' },
   { id: 'spinner', name: 'Spinner', kind: 'LURE', col: '#d8dce4', about: 'A flashing blade that thumps in the water.', action: { style: 'steady', lo: 0.4, hi: 0.74, deep: 0.35, how: 'Reel it straight back at an even speed.' } },
   { id: 'crank', name: 'Crankbait', kind: 'LURE', col: '#e85038', about: 'Dives and wobbles like a scared baitfish.', action: { style: 'steady', lo: 0.5, hi: 0.82, deep: 0.6, how: 'Reel briskly and keep it digging.' } },
-  { id: 'swim', name: 'Swimbait', kind: 'LURE', col: '#6898c8', soft: 'hides', about: 'A soft fish with a paddle tail that kicks by itself.', action: { style: 'steady', lo: 0.28, hi: 0.58, deep: 0.5, how: 'Slow and straight. Just keep it swimming.' } },
+  { id: 'swim', name: 'Swimbait', kind: 'LURE', col: '#6898c8', soft: 'hides', about: 'A soft fish. Its paddle tail kicks by itself.', action: { style: 'steady', lo: 0.28, hi: 0.58, deep: 0.5, how: 'Slow and straight. Just keep it swimming.' } },
   { id: 'jerk', name: 'Jerkbait', kind: 'LURE', col: '#e8a030', about: 'A slim hard minnow that darts, then hangs there.', action: { style: 'pop', n: 2, lo: 0.36, hi: 0.76, deep: 0.35, how: 'Pop, pop, pause. They hit it on the pause.' } },
   { id: 'fluke', name: 'Fluke', kind: 'LURE', col: '#c8d8c0', soft: 'hides', about: 'A soft minnow that glides down like a dying baitfish.', action: { style: 'pop', n: 2, lo: 0.44, hi: 0.86, deep: 0.3, how: 'Pop, pop, then let it glide a good while.' } },
   { id: 'plastic', name: 'Plastic Worm', kind: 'LURE', col: '#7848a0', soft: 'hides', about: 'Slow and wiggly. A bass classic.', action: { style: 'hop', lo: 0.2, hi: 0.5, deep: 0.8, how: 'Small lifts, then let it sink. They bite on the fall.' } },
@@ -82,6 +82,15 @@ export const TACKLE: Tackle[] = [
   { id: 'net', name: 'Dip Net', kind: 'GEAR', col: '#5890c0', about: 'For fish too small for any hook.' },
   { id: 'dive', name: 'Dive Mask', kind: 'GEAR', col: '#3868a8', about: 'No hook. Swim beside rare giants and win their trust.' },
 ];
+/** The four shelves of a tackle box. Bait and plastics are used up, one for every fish; lures last until the line breaks; gear needs no line. */
+export type Shelf = 'BAIT' | 'PLASTIC' | 'LURE' | 'GEAR';
+export const shelfOf = (id: string): Shelf => (TACKLE_BY[id].soft === 'hides' ? 'PLASTIC' : TACKLE_BY[id].kind);
+export const SHELVES: Record<Shelf, { name: string; about: string }> = {
+  BAIT: { name: 'BAIT', about: 'Easy: cast and wait. Every bite uses one up, and small fish get to it first.' },
+  PLASTIC: { name: 'PLASTICS', about: 'Soft lures that go on a hook. Better fish, but each one tears a lure up.' },
+  LURE: { name: 'LURES', about: 'They last for years, until the line breaks. Then they are gone.' },
+  GEAR: { name: 'NO LINE', about: 'Nothing to rig, and it never runs out.' },
+};
 /** Every lure comes in three sizes: 0 small, 1 medium, 2 large. Big lures get fewer bites, but from better fish. */
 export type Size = 0 | 1 | 2;
 export const SIZES: { name: string; about: string }[] = [{ name: 'Small', about: 'More bites, mostly small fish' }, { name: 'Medium', about: 'A bit of everything' }, { name: 'Large', about: 'Few bites, but better and bigger fish' }];
@@ -95,22 +104,25 @@ export const HOOKS: { id: HookId; name: string; about: string }[] = [
 export const WIRE = { name: 'Wire leader', about: 'Teeth cannot cut it. Shy fish see it, so there are fewer bites.' };
 export const CHUM = { name: 'Chum bucket', about: 'Old fish, chopped. For three hours far more fish come close, and big hunters first.' };
 
-/** Bait you can collect yourself, and when. Crickets sing at night, squid come to lights, crabs forage by day. */
+/** Bait you can collect yourself, and when. Worms live in any damp bank, and at night they come up by themselves. Crickets sing at night, squid come to lights, crabs forage by day. */
 export const GATHER: Record<string, Partial<Record<Time, string>>> = {
-  pond: { dawn: 'corn', day: 'corn', dusk: 'cricket', night: 'cricket' }, creek: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' }, lake: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' },
-  pier: { dawn: 'minnow', day: 'crab', dusk: 'shrimp', night: 'squid' }, trout: { dawn: 'minnow', day: 'cricket', dusk: 'cricket' }, river: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' },
-  flats: { dawn: 'shrimp', day: 'crab', dusk: 'crab', night: 'shrimp' }, jungle: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' }, reef: { day: 'crab', dusk: 'crab', night: 'squid' }, far: { dawn: 'minnow', day: 'minnow', dusk: 'cricket', night: 'cricket' },
+  pond: { dawn: 'worm corn', day: 'corn worm', dusk: 'cricket worm', night: 'worm cricket' }, creek: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' }, lake: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
+  pier: { dawn: 'minnow', day: 'crab minnow', dusk: 'shrimp', night: 'squid shrimp' }, trout: { dawn: 'minnow worm', day: 'cricket worm', dusk: 'cricket worm', night: 'worm' }, river: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
+  flats: { dawn: 'shrimp', day: 'crab', dusk: 'crab', night: 'shrimp' }, jungle: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' }, reef: { day: 'crab', dusk: 'crab', night: 'squid' }, far: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
   kelp: { dawn: 'crab', day: 'crab', dusk: 'shrimp', night: 'squid' }, ice: { day: 'shrimp' }, blue: { dusk: 'squid', night: 'squid' }, deep: { night: 'squid' },
 };
-/** What the tackle shop sells: how many for how many coins. Bait and lures show up once a rival has given you some. */
+/** What the tackle shop sells: how many for how many coins. New bait and lures show up once the right rival is beaten. Checked with scripts/economy.ts. */
 export const GOODS: { id: string; n: number; price: number }[] = [
-  { id: 'cricket', n: 10, price: 12 }, { id: 'corn', n: 10, price: 8 }, { id: 'minnow', n: 10, price: 18 }, { id: 'shrimp', n: 10, price: 18 }, { id: 'squid', n: 10, price: 24 }, { id: 'cut', n: 10, price: 20 }, { id: 'crab', n: 10, price: 24 },
-  { id: 'weedless', n: 5, price: 25 }, { id: 'circle', n: 5, price: 20 }, { id: 'wire', n: 4, price: 24 }, { id: 'chum', n: 1, price: 35 },
-  { id: 'spinner', n: 2, price: 16 }, { id: 'crank', n: 1, price: 16 }, { id: 'swim', n: 2, price: 18 }, { id: 'jerk', n: 1, price: 16 }, { id: 'fluke', n: 4, price: 14 }, { id: 'plastic', n: 5, price: 14 },
-  { id: 'topwater', n: 1, price: 18 }, { id: 'fly', n: 3, price: 15 }, { id: 'jig', n: 3, price: 18 }, { id: 'skirt', n: 1, price: 24 }, { id: 'glow', n: 2, price: 22 },
+  { id: 'worm', n: 10, price: 8 }, { id: 'cricket', n: 10, price: 8 }, { id: 'corn', n: 10, price: 6 }, { id: 'minnow', n: 10, price: 16 }, { id: 'shrimp', n: 10, price: 16 }, { id: 'squid', n: 10, price: 20 }, { id: 'cut', n: 10, price: 20 }, { id: 'crab', n: 10, price: 24 }, { id: 'chum', n: 1, price: 35 },
+  { id: 'plastic', n: 8, price: 20 }, { id: 'fluke', n: 6, price: 22 }, { id: 'swim', n: 6, price: 28 },
+  { id: 'spinner', n: 1, price: 25 }, { id: 'jig', n: 1, price: 35 }, { id: 'fly', n: 1, price: 35 }, { id: 'jerk', n: 1, price: 50 }, { id: 'crank', n: 1, price: 60 }, { id: 'topwater', n: 1, price: 65 }, { id: 'glow', n: 1, price: 100 }, { id: 'skirt', n: 1, price: 140 },
+  { id: 'weedless', n: 5, price: 20 }, { id: 'circle', n: 5, price: 20 }, { id: 'wire', n: 4, price: 24 },
 ];
-/** What everyone starts with. */
-export const FIRST_TACKLE = ['worm', 'cricket', 'corn', 'spinner', 'net'];
+/** What the shop sells from the first day; a net comes for free. */
+export const FIRST_TACKLE = ['worm', 'cricket', 'corn', 'spinner', 'plastic', 'net'];
+/** What is in a new player's bag: enough for a morning. */
+export const FIRST_BAG = { worm: 12, cricket: 0, corn: 0, spinner: 1, plastic: 0, weedless: 2, circle: 2, wire: 0 };
+export const FIRST_COINS = 40;
 export const TACKLE_BY: Record<string, Tackle> = Object.fromEntries(TACKLE.map((t) => [t.id, t]));
 export const SPOT_BY: Record<string, Spot> = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
 

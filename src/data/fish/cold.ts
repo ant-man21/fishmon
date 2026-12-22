@@ -9,7 +9,7 @@ export const cold: Entry[] = [
     dex: 'Big ones turn into night hunters that eat other trout, frogs and even mice. No two have the same pattern of spots.',
     base: [74, 88, 66, 76, 70, 90], abil: ['elusive', 'tide-surge'],
     learn: 'tide-slap quick-nip jet-spit riptide undertow startle slingjaw wave-ram stalk upstream-surge feeding-frenzy',
-    hook: { at: 'trout', cover: 'weeds rocks wood', bait: 'fly spinner minnow worm jerk', time: 'dusk night dawn', where: 'Europe and western Asia, stocked worldwide', tip: 'The wariest trout. Stay low, fish at dusk, and swing a big streamer for the giants.' },
+    hook: { at: 'trout', cover: 'weeds rocks wood', bait: 'fly spinner minnow worm jerk crank swim', time: 'dusk night dawn', where: 'Europe and western Asia, stocked worldwide', tip: 'The wariest trout. Stay low, fish at dusk, and swing a big streamer for the giants.' },
     art: {
       scale: 0.7, px: 80, back: '#6c5428', side: '#c89c48', belly: '#f4e4b0', split: [0.45, -0.5], shine: 0.5, ...body('trout', 0.145, 0.085, 0.14),
       pats: [spots('#38281c', 14, 0.27, { v0: 0, ring: '#e0c078', seed: 3 }), spots('#d83c28', 9, 0.17, { v0: -0.4, v1: 0.25, ring: '#ecd49c', from: 0.26, seed: 11 })],
@@ -37,7 +37,7 @@ export const cold: Entry[] = [
     dex: 'The biggest char in the world. It grows slowly in icy depths and can live more than 60 years.',
     base: [96, 92, 76, 70, 78, 72], apex: true, abil: ['ice-blood', 'ambusher'],
     learn: 'cold-snap quick-nip fin-nip numbing-cold undertow slingjaw antifreeze ice-fin stalk brinicle floe-crash',
-    hook: { at: 'ice', cover: 'rocks open', bait: 'jig minnow spinner cut swim jerk', time: 'dawn day', where: 'Deep lakes of Canada and the northern USA', tip: 'In summer go very deep with a heavy spoon. In spring they cruise the shallows.' },
+    hook: { at: 'ice', cover: 'rocks open', bait: 'jig minnow swim spinner cut jerk', time: 'dawn day', where: 'Deep lakes of Canada and the northern USA', tip: 'In summer go very deep with a heavy spoon. In spring they cruise the shallows.' },
     art: {
       scale: 0.6, px: 86, back: '#4c5c4c', side: '#8c9880', belly: '#f0ece0', split: [0.45, -0.45], shine: 0.45, ...body('trout', 0.135, 0.09, 0.14),
       pats: [spots('#dce0c8', 19, 0.27, { v0: -0.5, seed: 8 })],

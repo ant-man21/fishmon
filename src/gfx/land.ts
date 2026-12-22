@@ -297,8 +297,8 @@ export function land(time: Time): Land {
   return (last = { time, ground: raw.ground.canvas(G), deep: raw.deep.canvas(G), foam: raw.foam.map((f) => f.canvas(G)) });
 }
 
-/** A close look at one piece of the map, to gather bait on: a clearing in the meadow, a cornfield, or the shallows. It is laid out by hand and framed by tall things, so the middle stays free. */
-export function clearing(kind: 'meadow' | 'corn' | 'shallows', w: number, h: number, time: Time): HTMLCanvasElement {
+/** A close look at one piece of the map, to gather bait on: a clearing in the meadow, a cornfield, a damp bank with bare soil, or the shallows. It is laid out by hand and framed by tall things, so the middle stays free. */
+export function clearing(kind: 'meadow' | 'corn' | 'soil' | 'shallows', w: number, h: number, time: Time): HTMLCanvasElement {
   const p = new Pix(w, h), wet = kind === 'shallows', sand = h - 30;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const u = x & 15, v = y & 15, even = ((x >> 4) + (y >> 4)) & 1, tuft = (a: number, b: number) => (v === b && (u === a || u === a + 4)) || (v === b + 1 && (u === a + 1 || u === a + 3)) || (v === b + 2 && u === a + 2);
@@ -309,6 +309,14 @@ export function clearing(kind: 'meadow' | 'corn' | 'shallows', w: number, h: num
       c = d > 5 ? at(P.water, y < drop ? 4 : y < drop + 2 ? 2 : 3) : d > 3 ? at(P.water, 2) : d > 1 ? at(P.water, 0) : d > -1 ? at(P.path, 3) : d > -4 ? at(P.path, 2) : at(P.path, 1);
       if (d < -5 && (even ? (u === 4 && v === 5) || (u === 11 && v === 12) : u === 9 && v === 3)) c = at(P.path, 2);
     }
+    if (kind === 'soil') { // a bank worn bare: one large bed and a small one beside it, darker where it is wet
+      const e = (cx: number, cy: number, rx: number, ry: number) => Math.hypot((x / w - cx) / rx, (y / h - cy) / ry), rim = Math.sin(x * 0.21) * 0.02 + Math.sin(y * 0.17 + x * 0.05) * 0.025;
+      const flow = (...l: number[]) => -Math.log(l.reduce((t, d) => t + Math.exp(-7 * d), 0)) / 7; // rounds the corners where two of them meet
+      const bed = flow(e(0.42, 0.52, 0.36, 0.26), e(0.66, 0.68, 0.27, 0.2), e(0.3, 0.72, 0.2, 0.13), e(0.62, 0.38, 0.24, 0.13)) + rim + 0.08, wetter = flow(e(0.36, 0.5, 0.2, 0.13), e(0.68, 0.7, 0.16, 0.1)) + rim * 1.5;
+      if (bed < 1.06) c = at(P.grass, 3);
+      if (bed < 1) c = at(P.wood, 1);
+      if (bed < 0.93) c = wetter < 1 ? at(P.wood, 3) : at(P.wood, 2);
+    }
     p.dot(x, y, c);
   }
   const c = p.canvas(LIGHT[time]), q = c.getContext('2d')!, set = (k: string, v: number, x: number, y: number) => { const i = thing(k, v, time); q.drawImage(i, Math.round(x - i.width / 2), Math.round(y - i.height)); };
@@ -318,6 +326,13 @@ export function clearing(kind: 'meadow' | 'corn' | 'shallows', w: number, h: num
     for (let x = 8; x < w + 8; x += 16) set('c', 0, x, 27);
     for (let y = 49; y < h + 8; y += 22) { set('c', 0, 9, y); set('c', 0, w - 8, y); if (((y - 49) / 22) % 3 === 1) { set('c', 0, 25, y); set('c', 0, w - 24, y); } }
     for (let x = 41; x < w - 34; x += 16) set('"', 0, x, h + 2);
+  }
+  else if (kind === 'soil') { // tall grass closes the top, a bush leans in from one side, flowers from the other
+    for (let x = 8; x < w + 8; x += 16) set('"', 0, x, 16);
+    for (const x of [8, 24, w - 24, w - 8]) set('"', 0, x, 30);
+    const lump = (x: number, y: number, s: number) => { const X = Math.round(w * x), Y = Math.round(h * y); q.fillStyle = 'rgba(40,24,32,0.35)'; q.fillRect(X - s, Y + 1, s * 2 + 1, 2); q.fillStyle = 'rgba(240,200,136,0.45)'; q.fillRect(X - s + 1, Y - 1, s * 2 - 1, 2); q.fillRect(X - s + 2, Y - 2, Math.max(1, s * 2 - 4), 1); };
+    for (const [x, y, s] of [[0.2, 0.4, 3], [0.235, 0.415, 2], [0.17, 0.43, 1], [0.6, 0.33, 2], [0.64, 0.345, 3], [0.57, 0.82, 3], [0.61, 0.835, 1], [0.53, 0.81, 1], [0.86, 0.6, 2], [0.26, 0.78, 2], [0.3, 0.79, 1], [0.52, 0.55, 1], [0.55, 0.56, 2]]) lump(x, y, s); // clods lie in little groups where someone has dug
+    set('b', 0, 13, 58); set('r', 0, w - 14, 52); set('*', 0, w - 15, h * 0.47); set('o', 0, 15, h - 26); set('+', 0, 36, h - 12); set('"', 0, w - 9, h - 2); set('"', 0, w - 25, h - 2); set('b', 0, w - 13, h - 20);
   }
   else {
     for (let x = 8; x < w + 8; x += 16) { set('"', 0, x, 16); if (Math.abs(x - w / 2) > w * 0.2) set('"', 0, x, 30); if (x < 40 || x > w - 60) set('"', 0, x, h); }

@@ -89,7 +89,7 @@ export class WaterScene implements Scene {
   private note = '';
   private msg = '';
   private tip = '';
-  private page: '' | 'time' = '';
+  private page: '' | 'time' | 'gather' = '';
   private click = 0;
   private wasRunning = false;
   /** splashes and bubbles; which way the hooked fish faces (1 towards the rod); time since its last leap */
@@ -196,7 +196,7 @@ export class WaterScene implements Scene {
       if (q.clean && q.strands.every((s) => s.gone > 0.4)) this.done(`All clean again.${better}`, 'heal');
     } else if (tap) {
       const was = q.right, e = q.tap(); sfx(q.right > was ? 'tick' : 'weak');
-      if (e === 'free') this.lose(`It came loose!${better}`, 'heal'); else if (e === 'broke') this.lose(`The line broke. ${lost(a)}`.trim(), 'weak');
+      if (e === 'free') this.lose(`It came loose!${better}`, 'heal'); else if (e === 'broke') this.lose(`The line broke. ${this.broke()}`.trim(), 'weak');
     }
   }
   /** One moment of working a lure. */
@@ -219,10 +219,12 @@ export class WaterScene implements Scene {
   private done(msg: string, snd = 'down'): void { dropTouch(); this.knot = null; this.s = null; this.work = null; this.dip = null; this.fight = null; this.phase = 'idle'; this.msg = msg; sfx(snd); }
   /** The cast is over. With weeds on the hook they come first. */
   private lose(msg: string, snd = 'down'): void {
-    const { a } = this, gone = this.bit ? eaten(a) : '';
+    const { a } = this, gone = this.bit && (this.fight || TACKLE_BY[a.bait].kind === 'BAIT') ? eaten(a) : ''; // a lure is only torn by a fish that was on it
     this.bit = false; a.clock += CAST_MINUTES; saveAngler(a); this.done(`${msg} ${gone}`.trim(), snd);
     if (this.way === 'rod' && a.weed) this.comb(gone);
   }
+  /** The line broke. A lure went with it, so there is nothing left for the fish to use up. */
+  private broke(): string { if (TACKLE_BY[this.a.bait].kind === 'LURE') this.bit = false; return lost(this.a); }
   private step(dt: number, water: Rect, reel: Rect): void {
     this.pt += dt; this.ct += dt; this.nib = Math.max(0, this.nib - dt);
     const w = this.words, back = !!this.a.weed && this.ct > FLIGHT && (this.phase === 'wait' || this.phase === 'work') && pressed(reel), tap = pressed(water), circle = this.way === 'rod' && hookOf(this.a) === 'circle';
@@ -249,8 +251,8 @@ export class WaterScene implements Scene {
       if (on && (this.click += dt) > 0.07) { this.click = 0; sfx('type'); }
       if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (this.way === 'rod' && leaper(this.s!) && f.line < 0.92 && Math.random() < 0.75) this.leap = 0; } }
       if (r === 'in') { this.a.clock += CAST_MINUTES; this.a.weed = 0; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
-      else if (r === 'cut') this.lose(`Bitten through! ${this.s!.name} teeth cut line. A wire leader stops that. ${lost(this.a)}`.trim(), 'weak');
-      else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.way === 'rod' ? lost(this.a) : ''}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
+      else if (r === 'cut') this.lose(`Bitten through! ${this.s!.name} teeth cut line. A wire leader stops that. ${this.broke()}`.trim(), 'weak');
+      else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.way === 'rod' ? this.broke() : ''}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
     } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!, undefined, this.note)); }
   }
 
@@ -303,7 +305,7 @@ export class WaterScene implements Scene {
       ['here', `FISH ${all.filter((f) => records[f.id]?.caught).length}/${all.length}`, '#8868b0', () => go(new FishHereScene(spot))],
       ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene())))],
       ['rival', wait ? `BATTLE ${wait}` : 'BATTLE', !a.beat[spot.id] || wait ? '#c8443c' : '#7890a4', () => go(new FoesScene(spot))],
-      ['gather', 'GATHER', open ? '#d09028' : '#7890a4', () => { if (open) go(new GatherScene(find.id)); else this.msg = this.search(); }],
+      ['gather', 'GATHER', open ? '#d09028' : '#7890a4', () => { if (!open) this.msg = this.search(); else if (find.ids.length > 1) this.page = 'gather'; else go(new GatherScene(find.ids[0])); }],
       ['time', 'REST', '#5878c0', () => { this.page = 'time'; }],
     ];
     const n = land ? 3 : 5, ry = land ? cr.y + cr.h - 47 : cr.y + cr.h + 3;
@@ -328,7 +330,7 @@ export class WaterScene implements Scene {
   /** Why there is nothing to gather now, and when there will be. */
   private search(): string {
     const now = timeAt(this.a.clock), g1 = GATHER[this.spot.id] ?? {}, next = TIMES.map((_, i) => TIMES[(TIMES.indexOf(now) + 1 + i) % 4]).find((t) => g1[t]);
-    return `${toGather(this.a) ? 'You picked this place clean.' : 'No bait to gather here now.'} ${next ? `Come back at ${next}: ${TACKLE_BY[g1[next]!].name}.` : ''}`.trim();
+    return `${toGather(this.a) ? 'You picked this place clean.' : 'No bait to gather here now.'} ${next ? `Come back at ${next}: ${g1[next]!.split(' ').map((x) => TACKLE_BY[x].name).join(' or ')}.` : ''}`.trim();
   }
 
   /** Where the lure is: it comes back as you work it, and moves the way its kind does. */
@@ -507,9 +509,17 @@ export class WaterScene implements Scene {
     was.ct = this.ct; was.phase = phase; was.pops = work?.pops ?? 0; was.k = work?.k ?? 0;
   }
 
-  /** Choosing tackle, or resting until another time of day. */
+  /** What to look for here, or resting until another time of day. */
   private popup(): void {
     const v = view, { a, spot } = this, time = timeAt(a.clock);
+    if (this.page === 'gather') {
+      const ids = toGather(a)?.ids ?? [], W = 188, H = 56 + ids.length * 27, r: Rect = { x: Math.round(v.w / 2 - W / 2), y: Math.round(v.h / 2 - H / 2), w: W, h: H };
+      g.fillStyle = 'rgba(16,24,56,0.6)'; g.fillRect(0, 0, v.w, v.h); panel(r, '#48a068');
+      label('Look for...', v.w / 2, r.y + 9, INK, { align: 'center' }); tiny('ONE KIND, THEN IT TAKES A WHILE', v.w / 2, r.y + 21, DIM, { align: 'center' });
+      ids.forEach((id, i) => { const q: Rect = { x: r.x + 8, y: r.y + 31 + i * 27, w: W - 17, h: 24 }; if (button(`find-${id}`, q, '', { col: '#d09028' })) go(new GatherScene(id)); tackleIcon(id, q.x + 7, q.y + 5); label(TACKLE_BY[id].name, q.x + 26, q.y + 8, '#ffffff'); tiny(`YOU HAVE ${count(a, id)}`, q.x + q.w - 7, q.y + 9, 'rgba(255,255,255,0.8)', { align: 'right' }); });
+      if (button('close', { x: r.x + 8, y: r.y + H - 24, w: W - 17, h: 18 }, 'NOT NOW', { tiny: true, col: '#687890' })) this.page = '';
+      return;
+    }
     {
       g.fillStyle = 'rgba(16,24,56,0.6)'; g.fillRect(0, 0, v.w, v.h);
       const W = 188, r: Rect = { x: Math.round(v.w / 2 - W / 2), y: Math.round(v.h / 2 - 62), w: W, h: 124 };

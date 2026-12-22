@@ -3,7 +3,7 @@
 import { FISH } from '../data/dex.ts';
 import type { Species, Water } from '../data/species.ts';
 import { COVER, placeOf, type Place, type Cover } from '../data/places.ts';
-import { FIRST_TACKLE, HOOKS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
+import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, HOOKS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
 import type { Walk } from '../data/world.ts';
 import { DEX, bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
@@ -45,7 +45,7 @@ export interface Angler {
   /** anglers beaten today, as spot and number */
   duels?: { day: number; won: string[] };
 }
-export const newAngler = (): Angler => ({ clock: 6 * 60, spot: 'pond', bait: 'worm', tackle: [...FIRST_TACKLE], beat: {}, team: [], tank: [] });
+export const newAngler = (): Angler => ({ clock: 6 * 60, spot: 'pond', bait: 'worm', tackle: [...FIRST_TACKLE], beat: {}, team: [], tank: [], stock: { ...FIRST_BAG }, coins: FIRST_COINS });
 export const TANK = 200;
 
 // ---- time ----
@@ -78,10 +78,12 @@ export const rarity = (s: Species): 1 | 2 | 3 | 4 => s.hook.rare ?? (bst(s) <= 3
 export const RARITY = ['', 'COMMON', 'UNCOMMON', 'RARE', 'TROPHY'];
 const COUNT = [0, 10, 6, 3, 1.4];
 
-/** How keen a fish is: 0 will not touch it, 1 its favourite at the right time. */
+/** Small fish get to a small bait first, so a big one hardly ever finds it, unless it is just what that one was looking for. */
+const SMALL_BAIT = ['worm', 'cricket', 'corn', 'shrimp'], LEFT = [0, 1, 1, 0.6, 0.4];
+/** How keen a fish is: 0 will not touch it, 1 its favourite at the right time. The first lure on its list is nearly as good, and so is the first bait. */
 export function keen(s: Species, bait: string, time: Time): number {
-  const w = waysOf(s), i = w.bait.indexOf(bait);
-  return i < 0 ? 0 : (i === 0 ? 1 : 0.6) * (w.time.includes(time) ? 1 : 0.12);
+  const w = waysOf(s), i = w.bait.indexOf(bait), kind = TACKLE_BY[bait].kind;
+  return i < 0 ? 0 : (i === 0 ? 1 : (w.bait.find((b) => TACKLE_BY[b].kind === kind) === bait ? 0.85 : 0.6) * (SMALL_BAIT.includes(bait) ? LEFT[rarity(s)] : 1)) * (w.time.includes(time) ? 1 : 0.12);
 }
 /** Only lures come in sizes. */
 export const sizeOf = (a: Angler): Size => (TACKLE_BY[a.bait].action ? a.size ?? 1 : 1);
@@ -122,8 +124,8 @@ export function cast(spot: string, bait: string, time: Time, rng: Rng, o: Rigged
 }
 
 // ---- your rig ----
-/** How many you have. Night crawlers are dug up anywhere, and a net does not wear out. */
-export const count = (a: Angler, id: string): number => (id === 'worm' || TACKLE_BY[id]?.kind === 'GEAR' ? (a.tackle.includes(id) ? Infinity : 0) : a.stock?.[id] ?? 0);
+/** How many you have. Only a net and a mask never wear out. */
+export const count = (a: Angler, id: string): number => (TACKLE_BY[id]?.kind === 'GEAR' ? (a.tackle.includes(id) ? Infinity : 0) : a.stock?.[id] ?? 0);
 /** Everything you could tie on right now. */
 export const usable = (a: Angler): string[] => TACKLE.map((t) => t.id).filter((t) => count(a, t) > 0);
 /** May this hook go with this bait or lure? */
@@ -149,15 +151,23 @@ export function lost(a: Angler): string {
   a.stock ??= {}; a.weed = 0;
   if (h !== 'plain' && t.soft !== 'guarded') { use(h); out.push(`a ${h} hook`); }
   if (wired(a)) { use('wire'); out.push('a wire leader'); }
-  if (t.kind === 'LURE') { use(a.bait); const left = count(a, a.bait); out.unshift(left ? `a ${t.name}` : `your last ${t.name}`); if (!left) a.bait = 'worm'; }
-  return out.length ? `That cost you ${out.join(' and ')}.` : '';
+  if (t.kind === 'LURE') { use(a.bait); const left = count(a, a.bait); out.unshift(left ? `a ${t.name}` : `your last ${t.name}`); }
+  const next = count(a, a.bait) ? '' : ` ${instead(a)}`;
+  return out.length ? `That cost you ${out.join(' and ')}.${next}` : '';
 }
-/** Something ate the bait. Says so when it was the last one. */
+/** Is one gone with every fish? Bait is eaten and plastics are torn; the rest lasts until the line breaks. */
+export const wears = (id: string): boolean => shelfOf(id) === 'BAIT' || shelfOf(id) === 'PLASTIC';
+/** A fish had it in its mouth. Says so when it was the last one. */
 export function eaten(a: Angler): string {
-  if (TACKLE_BY[a.bait].kind !== 'BAIT' || a.bait === 'worm') return '';
+  if (!wears(a.bait)) return '';
   const n = Math.max(0, count(a, a.bait) - 1), name = TACKLE_BY[a.bait].name; (a.stock ??= {})[a.bait] = n;
-  if (n) return '';
-  a.bait = 'worm'; return `That was your last ${name}.`;
+  return n ? '' : `That was your last ${name}. ${instead(a)}`;
+}
+/** Nothing left of what was on the line: ties on the bait that works best here, or takes up the net, which is always there. So nobody is ever stuck. */
+export function instead(a: Angler): string {
+  const time = timeAt(a.clock), o = rigged(a), l = usable(a).filter((t) => TACKLE_BY[t].kind === 'BAIT').map((t) => [t, odds(a.spot, t, time, { ...o, size: 1 }).bite] as const).filter((x) => x[1] > 0.1).sort((x, y) => y[1] - x[1]);
+  a.bait = l[0]?.[0] ?? 'net';
+  return l.length ? `${TACKLE_BY[a.bait].name} is on the hook now.` : 'You have the net. Gather some bait, or buy it in the shop.';
 }
 /** The tackle you own that works best here and now. */
 export function bestBait(a: Angler, time = timeAt(a.clock)): string {
@@ -176,9 +186,9 @@ export function advice(a: Angler): string {
 }
 
 // ---- the catch ----
-/** `skill` is how well the lure was worked, 0 to 1: a lively lure draws bigger fish, and so does a large one. */
+/** `skill` is how well the lure was worked, 0 to 1: a lively lure draws bigger and stronger fish, and so does a large one. */
 export function land(s: Species, spot: Spot, rng: Rng, skill = 0, size: Size = 1): Caught {
-  const low = [0.24, 0.3, 0.42][size], k = low + ([0.84, 0.92, 0.96][size] - low) * rng.next() ** (1.7 - 0.8 * skill), lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7)); // share of the record length: most are middling, a few are giants
+  const low = [0.24, 0.3, 0.42][size], k = low + ([0.84, 0.92, 0.96][size] - low) * rng.next() ** (1.7 - 0.8 * skill), lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7 + skill * 2)); // share of the record length: most are middling, a few are giants
   const m = randomMon(s, lv, rng, { extras: false }), round = (v: number) => +v.toPrecision(v < 10 ? 2 : 3);
   if (!rng.pct(spot.lv < 12 ? 15 : 40)) m.item = null;
   return { ...m, m: round(s.m * k), kg: round(s.kg * k ** 3), at: spot.id };

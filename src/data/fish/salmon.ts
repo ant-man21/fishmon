@@ -24,7 +24,7 @@ export const salmon: Entry[] = [
     dex: 'Some stay in the river all their lives. Others swim to the sea, turn silver and come home as steelhead.',
     base: [63, 66, 60, 76, 65, 75], abil: ['tide-surge', 'slipstream'],
     learn: 'fin-tap@1 tide-slap@1 jet-spit@5 quick-dart@9 riptide@13 leap-strike@16 bubble-nest@20 wave-ram@24 silver-scatter@29 rogue-wave@34 updraft@40',
-    hook: { at: 'trout', cover: 'rocks open', bait: 'fly spinner worm corn jerk', time: 'dawn day dusk', where: 'Pacific rivers, stocked worldwide', tip: 'Match your fly to the insects on the water. Stocked fish even take corn.' },
+    hook: { at: 'trout', cover: 'rocks open', bait: 'fly spinner worm corn crank jerk', time: 'dawn day dusk', where: 'Pacific rivers, stocked worldwide', tip: 'Match your fly to the insects on the water. Stocked fish even take corn.' },
     art: {
       scale: 0.7, px: 78, back: '#4a7a64', side: '#c4ccc4', belly: '#f0f0ea', split: [0.42, -0.45], shine: 0.7,
       top: S(0.025, 0.07, 0.11, 0.14, 0.115, 0.07, 0.05), bot: S(0.03, 0.07, 0.105, 0.13, 0.11, 0.065, 0.045), wid: S(0.025, 0.06, 0.08, 0.085, 0.065, 0.035, 0.018),
@@ -40,7 +40,7 @@ export const salmon: Entry[] = [
     base: [88, 106, 86, 84, 76, 82], abil: ['tide-surge', 'hard-head'],
     learn: 'fin-tap@1 tide-slap@1 jet-spit@5 quick-dart@9 riptide@13 leap-strike@16 bubble-nest@20 wave-ram@24 scale-bash@28 chrome-rush@34 upstream-surge@39 rogue-wave@44 plate-slam@50',
     extra: 'mirror-scale slingjaw breach harden-scales updraft',
-    hook: { at: 'trout', cover: 'open', bait: 'spinner fly cut', time: 'dawn dusk', where: 'North Pacific and its rivers', tip: 'It stops eating on the way upriver, but still snaps at lures that annoy it.' },
+    hook: { at: 'trout', cover: 'open', bait: 'spinner fly cut crank', time: 'dawn dusk', where: 'North Pacific and its rivers', tip: 'It stops eating on the way upriver, but still snaps at lures that annoy it.' },
     art: {
       scale: 0.8, px: 94, back: '#2f5a6c', side: '#c0ccd6', belly: '#f2f4f4', split: [0.38, -0.4], shine: 0.9,
       top: S(0.022, 0.07, 0.12, 0.155, 0.13, 0.075, 0.05), bot: S(0.035, 0.08, 0.12, 0.15, 0.125, 0.07, 0.045), wid: S(0.03, 0.07, 0.095, 0.1, 0.075, 0.04, 0.02),

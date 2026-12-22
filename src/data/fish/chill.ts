@@ -9,7 +9,7 @@ export const chill: Entry[] = [
     dex: 'Fresh from the sea it is bright silver. Weeks later the males are deep red with a hooked jaw, and after spawning they all die.',
     base: [72, 82, 62, 66, 62, 88], abil: ['tide-surge', 'burst-swimmer'],
     learn: 'tide-slap quick-nip jet-spit fin-nip upstream-surge vacuum-maw riptide slingjaw feeding-frenzy rogue-wave',
-    hook: { at: 'trout lake', cover: 'open', bait: 'spinner fly cut', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
+    hook: { at: 'trout lake', cover: 'open', bait: 'spinner fly cut jig', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
     art: {
       px: 82, back: '#4c6048', side: '#c84038', belly: '#d89088', split: [0.55, -0.55], shine: 0.5, scale: 0.7, ...body('trout', 0.135, 0.08, 0.125),
       pats: [spots('#28342c', 22, 0.22, { v0: 0.4, from: 0.15, seed: 4 }), zone('#4c6048', 0, 0.2, { v0: -0.2, lean: -0.3 })],
@@ -65,7 +65,7 @@ export const chill: Entry[] = [
     dex: 'The only big hunter in the whitefish family. Alaskans call it the tarpon of the north, and some swim over 1,000 km up a river.',
     base: [84, 90, 66, 64, 66, 84], abil: ['ice-blood', 'burst-swimmer'],
     learn: 'cold-snap quick-nip numbing-cold fin-nip ice-fin vacuum-maw antifreeze slingjaw floe-crash feeding-frenzy',
-    hook: { at: 'ice', cover: 'open', bait: 'jig spinner minnow cut', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
+    hook: { at: 'ice', cover: 'open', bait: 'jig spinner minnow cut fly', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
     art: {
       px: 88, back: '#3c5460', side: '#c0d0d4', belly: '#f8f8f8', split: [0.5, -0.5], shine: 1, scale: 1.3,
       top: S(0.018, 0.05, 0.085, 0.115, 0.1, 0.06, 0.042), bot: S(0.04, 0.07, 0.095, 0.11, 0.095, 0.055, 0.038), wid: S(0.03, 0.055, 0.075, 0.08, 0.06, 0.033, 0.016),

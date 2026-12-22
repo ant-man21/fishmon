@@ -11,7 +11,7 @@ export const shore: Entry[] = [
     dex: 'It has no close relatives but the suckerfish. It shadows rays, sharks and turtles for scraps, and is often mistaken for a shark.',
     base: [90, 98, 74, 58, 66, 88], abil: ['steadfast', 'slipstream'],
     learn: 'tail-smack leap-strike hook-shake lip-lock air-glide gill-flare hammer-pin breach counter-thrash dive-bomb ramming-speed',
-    hook: { at: 'pier flats', cover: 'wood open', bait: 'minnow crab jig squid', time: 'day dawn', where: 'Warm coasts of the Atlantic and Indo-Pacific', tip: 'Look for a brown shape behind a big ray, and cast a jig just ahead of it. It fights again on deck.' },
+    hook: { at: 'pier flats', cover: 'wood open', bait: 'minnow crab jig swim squid', time: 'day dawn', where: 'Warm coasts of the Atlantic and Indo-Pacific', tip: 'Look for a brown shape behind a big ray, and cast a jig just ahead of it. It fights again on deck.' },
     art: {
       skin: 'smooth', px: 92, back: '#3c342c', side: '#74645c', belly: '#f0ece4', split: [0.35, -0.35], shine: 0.4, pitch: 3,
       top: S(0.018, 0.05, 0.07, 0.085, 0.075, 0.045, 0.03), bot: S(0.026, 0.05, 0.075, 0.09, 0.075, 0.042, 0.028), wid: S(0.065, 0.09, 0.09, 0.08, 0.055, 0.03, 0.015),
@@ -69,7 +69,7 @@ export const shore: Entry[] = [
     dex: 'Anglers call it blackfish. It cracks mussels with teeth like a person\'s, sleeps wedged in the rocks, and dozes most of the winter.',
     base: [80, 72, 82, 46, 64, 40], abil: ['hard-head', 'thick-slime'],
     learn: 'pebble-flick cold-snap rockfall numbing-cold coral-crunch reef-wall ice-fin mucus-cocoon antifreeze atoll-crash floe-crash',
-    hook: { at: 'pier kelp', cover: 'rocks wood', bait: 'crab shrimp', time: 'day dawn', where: 'Rocky coast, Nova Scotia to South Carolina', tip: 'Drop half a green crab right into the rocks. When it taps, pull hard at once or it wedges itself in.' },
+    hook: { at: 'pier kelp', cover: 'rocks wood', bait: 'crab shrimp jig', time: 'day dawn', where: 'Rocky coast, Nova Scotia to South Carolina', tip: 'Drop half a green crab right into the rocks. When it taps, pull hard at once or it wedges itself in.' },
     art: {
       px: 78, back: '#2c2c2c', side: '#54504c', belly: '#a8a498', split: [0.45, -0.6], shine: 0.25, scale: 0.7,
       top: S(0.045, 0.135, 0.17, 0.17, 0.145, 0.105, 0.08), bot: S(0.05, 0.115, 0.15, 0.155, 0.135, 0.095, 0.07), wid: S(0.04, 0.085, 0.1, 0.09, 0.07, 0.042, 0.022),
@@ -179,7 +179,7 @@ export const shore: Entry[] = [
     dex: 'Seven long spines rise like a rooster\'s comb when it hunts. It chases baitfish so close to the beach that it grounds itself.',
     base: [82, 102, 68, 62, 62, 98], abil: ['firegill', 'pack-hunter'],
     learn: 'quick-nip ember-spit hot-blood-rush fin-nip throat-flare feeding-frenzy scald-tackle vacuum-maw heat-current slingjaw sear',
-    hook: { at: 'flats', cover: 'open', bait: 'minnow topwater swim', time: 'dawn dusk day', where: 'Pacific beaches from Mexico to Peru', tip: 'Run along the sand and cast ahead of the comb. It turns away at the last second, so speed up.', rare: 2 },
+    hook: { at: 'flats', cover: 'open', bait: 'minnow topwater swim fly', time: 'dawn dusk day', where: 'Pacific beaches from Mexico to Peru', tip: 'Run along the sand and cast ahead of the comb. It turns away at the last second, so speed up.', rare: 2 },
     art: {
       px: 90, back: '#4c6c84', side: '#c8d8dc', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, scale: 0.6,
       top: S(0.03, 0.1, 0.14, 0.14, 0.105, 0.05, 0.03), bot: S(0.03, 0.085, 0.13, 0.14, 0.1, 0.045, 0.027), wid: S(0.03, 0.065, 0.08, 0.075, 0.055, 0.028, 0.014),

@@ -68,8 +68,8 @@ export const PEOPLE: Record<string, Walk[]> = {
 };
 const stands = new Set(Object.values(PEOPLE).flat().map((p) => `${p.x},${p.y}`));
 export const taken = (x: number, y: number): boolean => stands.has(`${x},${y}`);
-/** Where bait turns up: tall grass that rustles, and the edge of the cornfield. */
-export const FINDS: Record<string, [number, number][]> = { cricket: [[23, 30], [10, 36], [18, 37]], corn: [[21, 11], [24, 11], [18, 11]] };
+/** Where bait turns up: tall grass that rustles, the edge of the cornfield, and damp ground by the pond. */
+export const FINDS: Record<string, [number, number][]> = { cricket: [[23, 30], [10, 36], [18, 37]], corn: [[21, 11], [24, 11], [18, 11]], worm: [[9, 21], [24, 25], [9, 28]] };
 
 /** Beyond the edge the woods go on. */
 export const tile = (x: number, y: number): string => ROWS[y]?.[x] ?? 'T';

@@ -1,9 +1,9 @@
 // The tackle box, in two steps: what goes on the line, then how it is rigged.
 // The second step only asks what fits: a hook for bait and soft lures, a size
 // for lures, a wire leader for anything with a line.
-import { TACKLE, TACKLE_BY, HOOKS, SIZES, SPOTS, WIRE, type HookId, type Size, type Tackle } from '../data/tackle.ts';
+import { TACKLE, TACKLE_BY, HOOKS, SHELVES, SIZES, SPOTS, WIRE, shelfOf, type HookId, type Shelf, type Size, type Tackle } from '../data/tackle.ts';
 import { chum } from '../battle/bag.ts';
-import { bestBait, chummed, count, fits, here, hookOf, hooksFor, isOpen, keen, sizeOf, stays, takes, timeAt, waysOf, wired, type Angler } from '../battle/fishing.ts';
+import { bestBait, chummed, count, fits, here, hookOf, hooksFor, keen, sizeOf, stays, takes, timeAt, waysOf, wired, type Angler } from '../battle/fishing.ts';
 import { placeOf } from '../data/places.ts';
 import { sfx } from '../audio.ts';
 import { TINY, wrap } from '../gfx/font.ts';
@@ -15,12 +15,7 @@ import { ShopScene } from './shop.ts';
 import { WaterScene } from './water.ts';
 import { Scroll, area, pageBg } from './widgets.ts';
 
-type Kind = Tackle['kind'];
-const TABS: { kind: Kind; name: string; about: string }[] = [
-  { kind: 'BAIT', name: 'BAIT', about: 'Easy: cast and wait. Every bite uses one up.' },
-  { kind: 'LURE', name: 'LURES', about: 'You make it move, and draw bigger fish. Gone if the line breaks.' },
-  { kind: 'GEAR', name: 'NO LINE', about: 'Nothing to rig, and it never runs out.' },
-];
+const TABS = Object.keys(SHELVES) as Shelf[];
 const cap = (s: string): string => s.toUpperCase();
 
 export class TackleScene implements Scene {
@@ -29,11 +24,11 @@ export class TackleScene implements Scene {
   private t = 0;
   private a: Angler = loadAngler();
   private sc = new Scroll();
-  private kind: Kind;
+  private kind: Shelf;
   /** the second step: what is being rigged, and how. Nothing changes until it is used */
   private pick: Tackle | null = null;
   private rig: { hook: HookId; size: Size; wire: boolean } = { hook: 'plain', size: 1, wire: false };
-  constructor(kind?: Kind) { this.kind = kind ?? TACKLE_BY[this.a.bait].kind; }
+  constructor(kind?: Shelf) { this.kind = kind ?? shelfOf(this.a.bait); }
 
   private open(k: Tackle): void {
     const { a } = this, h = a.hook ?? 'plain';
@@ -63,17 +58,17 @@ export class TackleScene implements Scene {
 
   /** Step one: bait, lure or net. */
   private choosing(): void {
-    const { a } = this, land = view.land, r = area(land ? 480 : 320), best = bestBait(a), on = TACKLE_BY[a.bait], hk = hookOf(a), foot = 26, tw = Math.floor((r.w - 8) / 3);
+    const { a } = this, land = view.land, r = area(land ? 480 : 320), best = bestBait(a), on = TACKLE_BY[a.bait], hk = hookOf(a), foot = 26, tw = Math.floor((r.w - 9) / 4);
     const rigged = [on.kind === 'LURE' ? SIZES[sizeOf(a)].name : '', on.kind === 'GEAR' ? '' : !hooksFor(on.id).length ? 'its own hooks' : `${hk} hook`, wired(a) ? 'wire' : ''].filter(Boolean).join(', ');
     // what is on the line now
     const top: Rect = { x: r.x, y: r.y, w: r.w, h: 28 }, change = on.kind !== 'GEAR';
     panel(top, '#c87838'); tackleIcon(on.id, top.x + 8, top.y + 8, sizeOf(a)); label(on.name, top.x + 28, top.y + 6, INK); tiny(`ON YOUR LINE${rigged ? `: ${cap(rigged)}` : ''}`, top.x + 28, top.y + 17, '#a05820');
     if (change && button('rig', { x: top.x + top.w - 50, y: top.y + 5, w: 44, h: 18 }, hooksFor(on.id).length ? 'HOOK' : 'SIZE', { tiny: true, col: '#d8703c' })) this.open(on);
-    TABS.forEach((k, i) => { if (button(`tab-${k.kind}`, { x: r.x + i * (tw + 4), y: r.y + 32, w: tw, h: 19 }, k.name, { tiny: true, col: this.kind === k.kind ? '#d8703c' : '#48688c' })) { this.kind = k.kind; this.sc.y = 0; } });
-    const other = TACKLE_BY[best].kind !== this.kind, note = wrap(cap(`${TABS.find((k) => k.kind === this.kind)!.about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 55 + note.length * 8;
+    TABS.forEach((k, i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y + 32, w: tw, h: 19 }, SHELVES[k].name, { tiny: true, col: this.kind === k ? '#d8703c' : '#48688c' })) { this.kind = k; this.sc.y = 0; } });
+    const other = shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 55 + note.length * 8;
     note.forEach((s, i) => tiny(s, r.x + 4, r.y + 55 + i * 8, '#ffffff', { shadow: '#183858' }));
     const q: Rect = { x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 - foot - 3 }, cols = land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 31;
-    const rank = (id: string): number => (count(a, id) > 0 ? 0 : a.tackle.includes(id) ? 1 : 2), list = TACKLE.filter((k) => k.kind === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
+    const rank = (id: string): number => (count(a, id) > 0 ? 0 : a.tackle.includes(id) ? 1 : 2), list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
     clipped(q, () => {
       list.forEach((k, i) => {
         const own = a.tackle.includes(k.id), n = count(a, k.id), has = n > 0, c: Rect = { x: q.x + (i % cols) * (w + 4), y: q.y - Math.round(this.sc.y) + Math.floor(i / cols) * (h + 3), w, h }, b = has ? hot(`bait-${k.id}`, c, q) : null, [all, now] = own ? this.takers(k, a.size ?? 1) : [0, 0], from = SPOTS.find((s) => s.gift.includes(k.id));
@@ -81,8 +76,8 @@ export class TackleScene implements Scene {
         if (!has) g.globalAlpha = 0.5; tackleIcon(k.id, c.x + 8, c.y + h / 2 - 7); g.globalAlpha = 1;
         label(k.name, c.x + 29, c.y + 6, INK);
         if (has && k.id === best) { const bx = c.x + 34 + width(k.name); box({ x: bx, y: c.y + 5, w: 41, h: 9 }, '#d8703c', INK, { round: 1 }); tiny('BEST NOW', bx + 21, c.y + 7, '#ffffff', { align: 'center' }); }
-        if (own) tiny(n > 1e6 ? 'NEVER RUNS OUT' : has ? `${n} LEFT` : 'NONE LEFT', c.x + w - 7, c.y + 7, !has ? '#a03828' : n < 4 && k.kind === 'BAIT' ? '#c05028' : DIM, { align: 'right' });
-        tiny(own && !has ? (k.kind === 'BAIT' ? 'GATHER SOME, OR BUY IT IN THE SHOP' : 'BUY A NEW ONE IN THE SHOP') : own ? (all ? `${all === 1 ? '1 KIND HERE TAKES' : `${all} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : 'NOTHING HERE TAKES IT') : `BEAT ${cap(from?.rival ?? '')}${from && isOpen(a, from.id) && !land ? ` AT ${cap(from.name)}` : ''} TO GET IT`, c.x + 29, c.y + 19, has && now ? '#2c7c58' : '#a05038');
+        if (own) tiny(n > 1e6 ? 'NEVER RUNS OUT' : has ? `${n} LEFT` : 'NONE LEFT', c.x + w - 7, c.y + 7, !has ? '#a03828' : n < 4 && k.kind !== 'GEAR' && this.kind !== 'LURE' ? '#c05028' : DIM, { align: 'right' });
+        tiny(own && !has ? (k.kind === 'BAIT' ? 'GATHER SOME, OR BUY IT IN THE SHOP' : 'THE SHOP SELLS IT') : own ? (all ? `${all === 1 ? '1 KIND HERE TAKES' : `${all} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : 'NOTHING HERE TAKES IT') : k.kind === 'GEAR' ? `BEAT ${cap(from?.rival ?? '')} TO GET IT` : `IN THE SHOP ONCE YOU BEAT ${cap(from?.rival ?? '')}`, c.x + 29, c.y + 19, has && now ? '#2c7c58' : '#a05038');
         if (b?.focus) outline(c);
         if (b?.hit) this.open(k);
       });
@@ -90,7 +85,7 @@ export class TackleScene implements Scene {
     this.sc.run(q, Math.ceil(list.length / cols) * (h + 3));
     // the shop, and chum for the water
     const half = Math.floor((r.w - 4) / 2), fy = r.y + r.h - foot, tubs = count(a, 'chum'), out = chummed(a), left = out ? Math.ceil((a.chum!.until - a.clock) / 60) : 0;
-    if (button('shop', { x: r.x, y: fy, w: half, h: foot }, 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new TackleScene(this.kind)), this.kind === 'LURE' ? 'lures' : 'bait'));
+    if (button('shop', { x: r.x, y: fy, w: half, h: foot }, 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new TackleScene(this.kind)), this.kind === 'LURE' ? 'lures' : this.kind === 'PLASTIC' ? 'plastics' : 'bait'));
     if (button('chum', { x: r.x + half + 4, y: fy, w: r.w - half - 4, h: foot }, out ? 'CHUM IS OUT' : 'THROW CHUM', { tiny: true, col: out ? '#7890a4' : '#b0586c', off: out || !tubs, sub: out ? `${left} HOUR${left > 1 ? 'S' : ''} LEFT` : tubs ? `${tubs} IN THE BOAT` : 'MAKE IT FROM BIG FISH' })) { chum(a); saveAngler(a); sfx('splash'); go(new WaterScene('In goes the bucket. For three hours far more fish come close, big hunters first.')); }
   }
 

@@ -16,9 +16,23 @@ import { area, pageBg } from './widgets.ts';
 
 const WET = ['minnow', 'shrimp', 'squid', 'crab'];
 const HOW: Record<string, string> = {
-  cricket: 'Crickets! They sit still, then jump. Tap them!', corn: 'Pick the ripe cobs. Tap them!', minnow: 'Minnows in the shallows, and they are quick. Tap them!',
+  worm: 'Worms! Tap them before they slip back. A tap that misses scares them down.', cricket: 'Crickets! They sit still, then jump. Tap them!', corn: 'Pick the ripe cobs. Tap them!', minnow: 'Minnows in the shallows, and they are quick. Tap them!',
   shrimp: 'Shrimp flick away when you come close. Tap them!', squid: 'Squid come to your lamp. Tap them!', crab: 'Crabs run sideways. Tap them!',
 };
+/** A night crawler half out of its hole: `up` from 0 to 1, or pulled out and rising once it is `got`. */
+function crawler(x: number, y: number, up: number, got: number, t: number): void {
+  g.fillStyle = 'rgba(20,14,16,0.55)'; g.fillRect(x - 5, y + 3, 10, 3); g.fillRect(x - 3, y + 2, 6, 5); // the hole, with a rim of loose earth
+  g.fillStyle = 'rgba(214,170,120,0.5)'; g.fillRect(x - 7, y + 4, 2, 2); g.fillRect(x + 5, y + 5, 3, 1); g.fillRect(x - 2, y + 7, 4, 1);
+  if (got) { g.save(); g.translate(x, y - 4 - got * 50); g.globalAlpha = 1 - got * 2.6; g.scale(1 + got * 2, 1 + got * 2); tackleIcon('worm', -6, -6); g.restore(); return; }
+  const n = Math.round(13 * up);
+  for (let i = 0; i < n; i++) { // from the hole upwards, leaning and feeling about
+    const k = i / 13, dx = Math.round(Math.sin(t * 3 + k * 3.4) * 5 * k), band = i === 7 || i === 8, tip = i > n - 3;
+    g.fillStyle = INK; g.fillRect(x + dx - 2, y + 3 - i, 5, 1);
+    g.fillStyle = band ? '#e8a898' : tip ? '#a05058' : '#c87868'; g.fillRect(x + dx - 1, y + 3 - i, 3, 1);
+    g.fillStyle = band ? '#f8c8b8' : '#e09c88'; g.fillRect(x + dx - 1, y + 3 - i, 1, 1);
+    if (i === n - 1) { g.fillStyle = INK; g.fillRect(x + dx - 1, y + 2 - i, 3, 1); }
+  }
+}
 export class GatherScene implements Scene {
   music = 'calm';
   private t = 0;
@@ -44,9 +58,9 @@ export class GatherScene implements Scene {
     else if (!this.done) {
       hunt.step(dt);
       if (pressed(f)) { const p = pressAt(); if (p) { const x = (p.x - f.x - 2) / w, y = (p.y - f.y - 2) / h, hit = hunt.tap(x, y, w, h); this.marks.push({ x, y, t: 0, hit }); sfx(hit ? 'tick' : wet ? 'bubble' : 'type'); } }
-      if (hunt.over) { this.done = 0.01; gathered(a, hunt.worth); saveAngler(a); sfx(hunt.caught ? 'level' : 'shrink'); }
+      if (hunt.over) { this.done = 0.01; gathered(a, id, hunt.worth); saveAngler(a); sfx(hunt.caught ? 'level' : 'shrink'); }
     } else this.done += dt;
-    if (!this.bg || this.bg.width !== w || this.bg.height !== h) this.bg = clearing(id === 'corn' ? 'corn' : wet ? 'shallows' : 'meadow', w, h, time);
+    if (!this.bg || this.bg.width !== w || this.bg.height !== h) this.bg = clearing(id === 'corn' ? 'corn' : id === 'worm' ? 'soil' : wet ? 'shallows' : 'meadow', w, h, time);
     box(f, '#1c4c40', INK);
     clipped({ x: f.x + 2, y: f.y + 2, w, h }, () => {
       g.save(); g.translate(f.x + 2, f.y + 2); g.drawImage(this.bg!, 0, 0);
@@ -54,6 +68,7 @@ export class GatherScene implements Scene {
       if (time === 'night') { const l = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.55); l.addColorStop(0, 'rgba(255,240,170,0.34)'); l.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); } // your lamp
       for (const c of [...hunt.critters].sort((p, q) => p.y - q.y)) {
         if (c.got > 0.35) continue;
+        if (id === 'worm') { crawler(Math.round(c.x * w), Math.round(c.y * h), c.hid ? 0 : Math.min(1, c.rest * 5), c.got, this.t + c.ph); continue; }
         const move = c.rest <= 0 && !c.got, x = Math.round(c.x * w), y = Math.round(c.y * h), jump = move && id === 'cricket' ? Math.sin(Math.max(0, Math.min(1, c.ph / 0.45)) * 3.1416) * 12 : 0, wig = move || id === 'corn' ? 0 : Math.round(Math.sin(this.t * 9 + c.x * 20)) * 0.6;
         g.fillStyle = wet ? 'rgba(20,60,110,0.35)' : 'rgba(16,40,40,0.3)'; g.fillRect(x - 6, y + 5, 12, 3);
         g.save(); g.translate(x, y - jump - c.got * 50 + wig); if (c.got) { g.globalAlpha = 1 - c.got * 2.6; g.scale(1 + c.got * 2, 1 + c.got * 2); } else if (c.vx > 0) g.scale(-1, 1);
@@ -74,6 +89,6 @@ export class GatherScene implements Scene {
       tiny(`${count(a, id)} IN YOUR BAG NOW`, bx + bw / 2, y1 + 2, '#ffffff', { align: 'center', shadow: INK });
       if (button('done', { x: bx, y: y1 + 12, w: bw, h: 24 }, 'Back to the water', { col: '#d8703c', off: this.done < 0.3 })) this.leave(hunt.caught ? `${hunt.worth} more in the bag. That took half an hour.` : 'Better luck next time.');
     }
-    if (back) { if (!this.done) { gathered(a, hunt.worth); saveAngler(a); } this.leave(hunt.caught ? `${hunt.worth} more in the bag.` : 'You went back to the water.'); }
+    if (back) { if (!this.done) { gathered(a, id, hunt.worth); saveAngler(a); } this.leave(hunt.caught ? `${hunt.worth} more in the bag.` : 'You went back to the water.'); }
   }
 }

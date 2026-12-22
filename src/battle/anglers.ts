@@ -3,7 +3,7 @@
 // Easier than the rival, worth coins and a tip. No drawing here.
 import { SPOT_BY, TACKLE_BY } from '../data/tackle.ts';
 import type { Species } from '../data/species.ts';
-import { add, pack, today } from './bag.ts';
+import { pack, today } from './bag.ts';
 import { beatRival, here, order, rarity, type Angler } from './fishing.ts';
 import { bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
@@ -55,7 +55,7 @@ export function duels(a: Angler, spot: string): Duel[] {
     }
     const lv = Math.max(2, base + n - (i ? 0 : 1));
     team.sort((x, y) => bst(x) - bst(y)); // the best one comes last
-    return { n, name: p.name, look: p.look, hi: p.hi, lost: p.lost, team: team.map((f) => randomMon(f, lv, rng, { extras: false, items: i >= 6 && n === PER_DAY - 1 })), level: i < 6 ? 0 : 1, coins: Math.round((14 + i * 2.5) * (1 + n * 0.3)), done: beaten(a, spot, n) };
+    return { n, name: p.name, look: p.look, hi: p.hi, lost: p.lost, team: team.map((f) => randomMon(f, lv, rng, { extras: false, items: i >= 6 && n === PER_DAY - 1 })), level: i < 6 ? 0 : 1, coins: Math.round((7 + i * 0.4) * (1 + n * 0.3)), done: beaten(a, spot, n) };
   });
 }
 const beaten = (a: Angler, spot: string, n: number): boolean => a.duels?.day === today(a) && a.duels.won.includes(`${spot}-${n}`);
@@ -71,12 +71,13 @@ export function collect(a: Angler, spot: string, s: Stake): void {
   a.coins = (a.coins ?? 0) + s.coins;
 }
 /** Coins for beating a rival: a real prize the first time. */
-const prize = (a: Angler, spot: string): number => { const i = order(spot); return a.beat[spot] ? 30 + i * 4 : 100 + i * 15; };
-/** Beating a rival: the way to the next spot, new tackle with some bait to start with, and coins. */
+const prize = (a: Angler, spot: string): number => { const i = order(spot); return a.beat[spot] ? 15 + i : 50 + i * 3; };
+/** Beating a rival: the way to the next spot, new tackle on the shelf of the shop, and coins to buy some with. */
 export function winRival(a: Angler, spot: string): ReturnType<typeof beatRival> & { coins: number } {
   const coins = prize(a, spot), won = beatRival(a, spot);
   a.coins = (a.coins ?? 0) + coins;
-  pack(a); for (const k of won.gift) if (TACKLE_BY[k].kind === 'BAIT') add(a, k, 15); // pack counts out new lures
+  for (const k of won.gift) if (TACKLE_BY[k].kind !== 'GEAR') (a.stock ??= {})[k] ??= 0; // a mask is given, the rest is for sale now
+  pack(a);
   return { ...won, coins };
 }
 /** How many are still waiting today, over all open waters given. */

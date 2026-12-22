@@ -24,7 +24,7 @@ export const kelpbed: Entry[] = [
     dex: 'Its name is Spanish for big head. Males guard nests of eggs that look like caviar, but those eggs are poisonous to people.',
     base: [88, 82, 78, 52, 68, 34], abil: ['ambusher', 'toxic-skin'],
     learn: 'weed-whip spine-jab tangle frond-flurry toxic-mucus weedbed-ambush venom-spines kelp-curtain necrotize kelp-cutter red-tide',
-    hook: { at: 'kelp', cover: 'rocks', bait: 'crab squid shrimp jig', time: 'day dawn dusk', where: 'Rocky shores, Alaska to Baja California', tip: 'Lower a small crab into a crack in shallow rocks. It inhales the bait and sits down again.' },
+    hook: { at: 'kelp', cover: 'rocks', bait: 'crab squid shrimp jig swim', time: 'day dawn dusk', where: 'Rocky shores, Alaska to Baja California', tip: 'Lower a small crab into a crack in shallow rocks. It inhales the bait and sits down again.' },
     art: {
       skin: 'smooth', px: 84, back: '#5c3c2c', side: '#8c6048', belly: '#c8b8a0', split: [0.4, -0.55], shine: 0.25, pitch: 7, ...body('head', 0.13, 0.13, 0.115),
       pats: [blotch('#3c2820', 8, 0.45, { v0: -0.7, seed: 2 }), blotch('#a8b098', 13, 0.25, { v0: -0.6, seed: 9 })],
@@ -56,7 +56,7 @@ export const kelpbed: Entry[] = [
     dex: 'It can live well past 100 years on the same few rocks, and is slow to have young. Fishers must often let it go.',
     base: [94, 78, 82, 66, 76, 32], abil: ['steadfast', 'searing-spines'],
     learn: 'relic-nip ember-spit serpent-coil throat-flare fossil-force scald-tackle ancestral-pulse heat-current black-smoker primeval-rage',
-    hook: { at: 'kelp deep', cover: 'rocks deep', bait: 'jig squid cut', time: 'day dusk', where: 'Deep rocky reefs, Alaska to Baja California', tip: 'Carry a weighted clip that takes it back down. Coming up fast blows its swim bladder up like a balloon.', rare: 2 },
+    hook: { at: 'kelp deep', cover: 'rocks deep', bait: 'jig squid cut swim', time: 'day dusk', where: 'Deep rocky reefs, Alaska to Baja California', tip: 'Carry a weighted clip that takes it back down. Coming up fast blows its swim bladder up like a balloon.', rare: 2 },
     art: {
       px: 80, back: '#d8481c', side: '#f07028', belly: '#fcb888', split: [0.45, -0.55], shine: 0.35, scale: 0.8, pitch: 3,
       top: S(0.03, 0.105, 0.155, 0.165, 0.13, 0.075, 0.052), bot: S(0.055, 0.115, 0.15, 0.155, 0.12, 0.065, 0.045), wid: S(0.045, 0.09, 0.1, 0.095, 0.065, 0.036, 0.018),

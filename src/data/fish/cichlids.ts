@@ -24,7 +24,7 @@ export const cichlids: Entry[] = [
     dex: 'The ringed spot by its tail looks like an eye. It may fool fin-nipping piranhas into biting the wrong end.',
     base: [68, 72, 64, 74, 64, 62], abil: ['firegill', 'steadfast'],
     learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 sonic-grunt@39 vent-eruption@46',
-    hook: { at: 'jungle', cover: 'wood', bait: 'minnow worm cricket', time: 'day', where: 'Amazon basin, and now Florida canals', tip: 'It was let loose in south Florida, where anglers catch it on worms and small baits.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'minnow worm cricket spinner', time: 'day', where: 'Amazon basin, and now Florida canals', tip: 'It was let loose in south Florida, where anglers catch it on worms and small baits.' },
     art: {
       px: 74, back: '#2c2e30', side: '#383a38', belly: '#5a4a34', split: [0.55, -0.55], shine: 0.2,
       top: S(0.04, 0.125, 0.2, 0.235, 0.21, 0.13, 0.08), bot: S(0.045, 0.115, 0.17, 0.2, 0.18, 0.115, 0.075), wid: S(0.035, 0.08, 0.105, 0.105, 0.08, 0.045, 0.02),
@@ -40,7 +40,7 @@ export const cichlids: Entry[] = [
     base: [84, 106, 76, 86, 75, 97], apex: true, abil: ['firegill', 'blood-frenzy'],
     learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 ramming-speed@40 hot-blood-rush@47 vent-eruption@54',
     extra: 'slingjaw wave-ram stalk weedbed-ambush',
-    hook: { at: 'jungle', cover: 'wood rocks', bait: 'topwater crank minnow jig fluke swim', time: 'dawn day', where: 'Orinoco and Negro river basins', tip: 'It hunts by sight in full daylight and smashes big topwater lures.' },
+    hook: { at: 'jungle', cover: 'wood rocks', bait: 'topwater minnow crank jerk jig swim fluke fly', time: 'dawn day', where: 'Orinoco and Negro river basins', tip: 'It hunts by sight in full daylight and smashes big topwater lures.' },
     art: {
       px: 90, back: '#5c7a30', side: '#d0b840', belly: '#f08830', split: [0.45, -0.45], shine: 0.4,
       top: S(0.035, 0.105, 0.195, 0.19, 0.155, 0.095, 0.06), bot: S(0.05, 0.1, 0.145, 0.165, 0.135, 0.08, 0.055), wid: S(0.04, 0.08, 0.105, 0.1, 0.075, 0.04, 0.02),
