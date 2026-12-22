@@ -3,6 +3,8 @@
 import { FISH } from '../data/dex.ts';
 import { MOVES } from '../data/moves.ts';
 import type { Species } from '../data/species.ts';
+import { STYLES } from '../data/styles.ts';
+import { challenger, lineUp, train } from './crew.ts';
 import { bst, learnset, restore, spec, type Mon } from './mon.ts';
 import { home } from './fishing.ts';
 import { Rng } from './rng.ts';
@@ -11,9 +13,9 @@ import { randomMon } from './teams.ts';
 export const START_LV = 13;
 /** A trade is offered after every win; the team grows by one at these wins, and otherwise a new fish takes an old one's place. */
 export const JOIN_AFTER = [1, 3, 6];
-export const foeLevel = (wins: number): number => Math.min(90, Math.round(10 + wins * 2));
+export const foeLevel = (wins: number): number => Math.min(90, Math.round(8 + wins * 1.8));
 export const foeCount = (wins: number): number => Math.min(6, 2 + Math.floor((wins + 1) / 3));
-export const foeSmarts = (wins: number): number => (wins < 6 ? 0 : wins < 15 ? 1 : 2);
+export const foeSmarts = (wins: number): number => (wins < 4 ? 0 : wins < 12 ? 1 : 2);
 export const roomFor = (team: Mon[], wins: number): boolean => team.length < 6 && team.length < 3 + JOIN_AFTER.filter((n) => wins >= n).length;
 
 /** The strongest fish you could meet at this level. */
@@ -40,17 +42,13 @@ export function offers(team: Mon[], seed: number, wins: number): Mon[] {
   return varied(rng.shuffle(FISH.filter((s) => meets(s, lv) && worthy(s, lv) && !have.has(s.id))), 3).map((s) => randomMon(s, lv, rng, { extras: false }));
 }
 
-export const NAMES = ['Angler Finn', 'Diver Coral', 'Captain Gil', 'Deckhand Kai', 'Old Salt Pete', 'Ranger Brook', 'Skipper Wade', 'Lure Maker Tess', 'Ice Fisher Nils', 'River Guide Ash', 'Bait Shop Bo', 'Marina', 'Dr. Reef', 'Tide Watcher Mo', 'Net Mender Isla', 'Harbor Master Sol'];
-export function foes(seed: number, wins: number): { name: string; team: Mon[]; arena: string } {
-  const rng = new Rng(seed ^ (wins * 104729 + 3)), lv = foeLevel(wins), n = foeCount(wins), boss = wins % 10 === 9, out: Species[] = [];
-  if (boss && lv >= 28) out.push(rng.pick(FISH.filter((s) => (lv >= 45 ? s.legend : bst(s) >= 480 && meets(s, lv + 12)))));
-  for (const s of rng.shuffle(FISH.filter((x) => meets(x, lv) && worthy(x, lv) && !x.legend))) {
-    if (out.length >= n) break;
-    if (!out.some((x) => x.id === s.id || x.types[0] === s.types[0])) out.push(s);
-  }
-  if (boss) out.push(out.shift()!); // the big one comes last
-  const team = out.map((s, i) => randomMon(s, lv + (i === out.length - 1 ? 1 : 0), rng, { extras: wins >= 8, items: wins >= 4 }));
-  return { name: boss ? `Champion ${rng.pick(NAMES).split(' ').at(-1)}` : rng.pick(NAMES), team, arena: home(spec(team[0])) };
+/** The next opponent: somebody with a style of their own, and every tenth time a champion with something huge. */
+export function foes(seed: number, wins: number): { name: string; team: Mon[]; arena: string; style: string; theme?: string; look: number } {
+  const rng = new Rng(seed ^ (wins * 104729 + 3)), lv = foeLevel(wins), n = foeCount(wins), boss = wins % 10 === 9;
+  const big = boss && lv >= 28 ? rng.pick(FISH.filter((s) => (lv >= 45 ? s.legend : bst(s) >= 480 && meets(s, lv + 12)))) : null, pool = FISH.filter((x) => meets(x, lv) && worthy(x, lv) && !x.legend && x !== big);
+  const { p, team } = challenger(pool, n - (big ? 1 : 0), rng), order = [...lineUp(team), ...(big ? [big] : [])]; // the big one comes last
+  const mons = train(order.map((s, i) => ({ s, lv: lv + (i === order.length - 1 ? 1 : 0) })), STYLES[p.style], rng, { extras: wins >= 8, items: wins >= 4, wary: wins >= 3 });
+  return { name: boss ? `Champion ${p.name.split(' ').at(-1)}` : p.name, team: mons, arena: home(spec(mons[0])), style: p.style, theme: p.theme, look: p.look };
 }
 
 /** Moves it should be offered after growing past level `from`. */

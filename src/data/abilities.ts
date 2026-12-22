@@ -50,6 +50,8 @@ export interface Ability {
   pack?: number;
   /** damage taken above half HP is multiplied by this */
   schooling?: number;
+  /** trades places with another of its kind: both strike on the way */
+  shoal?: boolean;
   /** foe's moves cost 2 PP */
   omen?: boolean;
   /** double Speed in the rain */
@@ -91,6 +93,7 @@ export const ABILITIES: Record<string, Ability> = {
   sunbasker: { name: 'Sunbasker', text: 'Heals a little every turn, more in the sun.', graze: 1 / 16 },
   'pack-hunter': { name: 'Pack Hunter', text: 'Hits 8% harder for each healthy teammate.', pack: 0.08 },
   schooling: { name: 'Schooling', text: 'Takes 25% less damage above half HP.', schooling: 0.75 },
+  shoalmate: { name: 'Shoalmate', text: 'When two Shoalmates swap, both strike on the way.', shoal: true },
   omen: { name: 'Omen', text: "The foe's moves use double PP.", omen: true },
   'ice-blood': { name: 'Ice Blood', text: 'Cannot freeze or burn. Takes half from FROST.', immune: ['frz', 'brn'], resist: 'FROST' },
   steadfast: { name: 'Steadfast', text: 'Never flinches or gets confused.', noFlinchOrConf: true },

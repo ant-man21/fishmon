@@ -55,6 +55,18 @@ export interface Move {
   counter?: boolean;
   /** shakes off traps, tangles and hazards */
   shake?: boolean;
+  /** wipes every stat change on both sides */
+  clear?: boolean;
+  /** the user swaps out and hands its stat changes to the next fish */
+  pass?: boolean;
+  /** for a few turns the target can only attack */
+  goad?: boolean;
+  /** extra power for every stage the target's stats are raised */
+  punish?: number;
+  /** extra power for every healthy teammate waiting */
+  mates?: number;
+  /** extra power for every healthy Shoalmate on the team, the user too */
+  crew?: number;
   /** physical moves touch the target unless this is set */
   ranged?: boolean;
   /** what it is based on */
@@ -78,6 +90,7 @@ group('TIDE', [
   ['Rogue Wave', 'S', 90, 100, 15, 'One wave twice as tall as the rest.'],
   ['Tidal Cannon', 'S', 110, 80, 5, 'All the pressure of the tide through one small gap.'],
   ['Downpour', '-', 0, 0, 5, 'Rain on the surface wakes the whole river.', { weather: 'rain' }],
+  ['Slack Tide', '-', 0, 0, 10, 'When the tide turns, the water stands still for a moment.', { clear: true }],
   ['Bubble Nest', '-', 0, 0, 10, 'Bettas blow a raft of bubbles to shelter their young.', { heal: 0.5 }],
 ]);
 group('KELP', [
@@ -176,6 +189,7 @@ group('REEF', [
   ['Coral Beam', 'S', 80, 100, 15, 'Living coral glows under blue light.'],
   ['Atoll Crash', 'P', 100, 80, 5, 'A ring of reef comes down.', { crit: true, ranged: true }],
   ['Urchin Field', '-', 0, 0, 15, 'Urchins cover the ground. Mind the landing.', { hazard: 'urchin' }],
+  ['Provoke', '-', 0, 100, 15, 'Damselfish charge at divers who swim too close to their garden.', { goad: true }],
   ['Anemone Shelter', '-', 0, 0, 10, 'Clownfish hide among stinging arms that never sting them.', { guard: true, pri: 4 }],
   ['Mucus Cocoon', '-', 0, 0, 10, 'Parrotfish sleep inside a bubble of their own slime.', { rest: true }],
   ['Reef Wall', '-', 0, 0, 20, 'A reef takes the force out of a storm.', { screen: 'P' }],
@@ -186,6 +200,7 @@ group('HUNTER', [
   ['Vacuum Maw', 'P', 75, 100, 10, 'A bass opens its mouth so fast that the water pulls prey inside.', { drain: 0.5 }],
   ['Slingjaw', 'P', 80, 100, 15, 'Jaws that shoot forward out of the face.', { sec: { ch: 20, foe: { def: -1 } } }],
   ['Death Roll', 'P', 65, 95, 10, 'Morays tie a knot in themselves and spin to tear food loose.', { trap: true }],
+  ['Show-Off Snap', 'P', 60, 100, 10, 'The brightest guppies win the most mates, and get eaten the most.', { punish: 20 }],
   ['Implosion Gulp', 'S', 80, 100, 15, 'The gulp is a small explosion, backwards.', { sec: { ch: 20, foe: { spd: -1 } } }],
   ['Feeding Frenzy', 'P', 120, 100, 5, 'One drop of blood and all sense is gone.', { self: { def: -1, spd: -1 } }],
   ['Blood Scent', '-', 0, 0, 15, 'Sharks can follow a trace of blood through the water.', { self: { atk: 2 } }],
@@ -199,6 +214,7 @@ group('BRAWL', [
   ['Hammer Pin', 'P', 85, 95, 10, 'Great hammerheads pin stingrays to the sand with their heads.', { flinch: 20 }],
   ['Sonic Grunt', 'S', 85, 95, 10, 'Drums and grunts are named for the noise they make.', { sec: { ch: 10, foe: { spd: -1 } } }],
   ['Ramming Speed', 'P', 120, 100, 5, 'No brakes.', { self: { def: -1, spd: -1 } }],
+  ['Chase Off', 'P', 60, 90, 10, 'A bass on its nest chases off everything that comes near.', { phaze: true, pri: -5 }],
   ['Counter Thrash', 'P', 0, 100, 15, 'Hold on to a big fish and find out.', { counter: true, pri: -5 }],
   ['Gill Flare', '-', 0, 0, 15, 'Bettas flare their gills to look twice the size.', { self: { atk: 1, def: 1 } }],
 ]);
@@ -228,10 +244,16 @@ group('SCHOOL', [
   ['Flash Turn', 'P', 65, 100, 20, 'A thousand fish turn as one.', { pivot: true }],
   ['Silver Scatter', 'S', 80, 100, 15, 'A burst of silver in every direction.', { sec: { ch: 15, foe: { acc: -1 } } }],
   ['School Rush', 'P', 85, 100, 15, 'All of them, all at once.', { ranged: true }],
+  ['All Together', 'P', 40, 100, 10, 'Jacks work as a team and drive small fish into a corner.', { mates: 15, ranged: true }],
+  ['Lead Change', '-', 0, 0, 10, 'Hungry fish swim at the front of a shoal and drop back once they have eaten.', { pass: true }],
   ['Bait Ball', '-', 0, 0, 15, 'Packed tight, there is no edge to bite.', { self: { def: 1, spd: 1 } }],
   ['Startle', '-', 0, 0, 15, 'One flinch and the whole shoal bolts.', { phaze: true, pri: -6 }],
   ['Cleaning Station', '-', 0, 0, 5, 'Cleaner wrasses run a clinic; big fish queue for it.', { cure: true }],
 ]);
+/** Moves no fish can learn. */
+export const HIDDEN = ['flop', 'shoal-strike'];
+/** What two Shoalmates do when they trade places. No fish has it among its moves. */
+group('SCHOOL', [['Shoal Strike', 'P', 10, 0, 1, 'A shoal strikes and turns, and the next ones are already there.', { crew: 10, ranged: true }]]);
 /** What a fish does when it has nothing left. */
 group(null, [['Flop', 'P', 50, 0, 1, 'Out of ideas.', { recoil: 0.25 }]]);
 
@@ -277,6 +299,12 @@ export function describe(m: Move): string {
   if (m.seed) t.push("Drains the foe's HP every turn.");
   if (m.rest) t.push('Sleeps for 2 turns and heals completely.');
   if (m.cure) t.push("Cures the whole team's status problems.");
+  if (m.mates) t.push(`${m.mates} more power for every healthy teammate.`);
+  if (m.crew) t.push(`${m.crew} more power for every healthy Shoalmate.`);
+  if (m.punish) t.push(`${m.punish} more power for every stage the foe has raised its stats.`);
+  if (m.clear) t.push('Clears all stat changes, on both sides.');
+  if (m.pass) t.push('Swaps out and hands its stat changes to the next fish.');
+  if (m.goad) t.push('For 3 turns the foe can only attack.');
   if (m.hex) t.push('Double power if the foe has a status problem.');
   if (m.counter) t.push('Returns double the physical damage just taken.');
   if (m.shake) t.push('Shakes off traps, tangles and hazards.');
@@ -291,10 +319,10 @@ export function brief(m: Move): string {
   if (m.counter) return 'Returns double the hurt';
   if (m.pow) {
     const p = m.pow * (m.hits ? 2.9 : 1), hit = p <= 45 ? 'Light hit' : p <= 72 ? 'Good hit' : p <= 95 ? 'Big hit' : 'Huge hit', x = m.sec, sure = x?.ch === 100;
-    const fx = m.ambush ? 'first if foe attacks' : m.charge ? 'takes 2 turns' : m.pri && m.pri > 0 ? 'goes first' : m.drain ? 'heals you' : m.trap ? 'traps' : m.pivot ? 'then swap' : m.phaze ? 'forces a swap' : m.hex ? 'x2 if foe is ill'
+    const fx = m.ambush ? 'first if foe attacks' : m.charge ? 'takes 2 turns' : m.pri && m.pri > 0 ? 'goes first' : m.drain ? 'heals you' : m.trap ? 'traps' : m.pivot ? 'then swap' : m.phaze ? 'forces a swap' : m.mates ? 'more with a full team' : m.punish ? 'more if foe is boosted' : m.hex ? 'x2 if foe is ill'
       : x ? (x.st ? `may ${ILL[x.st]}` : x.conf ? 'may confuse' : x.foe ? change(x.foe, 'foe', sure ? '' : 'may') : change(x.self!, 'your', sure ? '' : 'may')) : m.recoil ? 'hurts you too' : m.self ? change(m.self, 'your') : m.flinch ? 'may flinch' : m.crit ? 'often critical' : m.hits ? `${m.hits[0]}-${m.hits[1]} times` : m.pri && m.pri < 0 ? 'goes last' : m.shake ? 'shakes off traps' : m.acc === 0 ? 'never misses' : '';
     return fx ? `${hit}, ${fx}` : hit;
   }
-  const t = m.guard ? 'Blocks this turn' : m.rest ? 'Sleep 2 turns, full HP' : m.heal ? `Heals ${m.heal * 100}% HP` : m.st ? `Will ${ILL[m.st]} the foe` : m.conf ? 'Confuses the foe' : m.seed ? 'Drains HP every turn' : m.weather ? `Brings ${WEATHER_NAME[m.weather]}` : m.hazard ? `Trap: ${m.hazard === 'urchin' ? 'hurts' : 'poisons'} on entry` : m.screen ? `Halves ${m.screen === 'P' ? 'physical' : 'special'} hits` : m.phaze ? 'Forces the foe to swap' : m.cure ? 'Cures the whole team' : m.self ? change(m.self, 'your') : m.foe ? change(m.foe, 'foe') : m.shake ? 'Shakes off traps' : describe(m);
+  const t = m.clear ? 'Clears all stat changes' : m.pass ? 'Swap, pass on boosts' : m.goad ? 'Foe can only attack' : m.guard ? 'Blocks this turn' : m.rest ? 'Sleep 2 turns, full HP' : m.heal ? `Heals ${m.heal * 100}% HP` : m.st ? `Will ${ILL[m.st]} the foe` : m.conf ? 'Confuses the foe' : m.seed ? 'Drains HP every turn' : m.weather ? `Brings ${WEATHER_NAME[m.weather]}` : m.hazard ? `Trap: ${m.hazard === 'urchin' ? 'hurts' : 'poisons'} on entry` : m.screen ? `Halves ${m.screen === 'P' ? 'physical' : 'special'} hits` : m.phaze ? 'Forces the foe to swap' : m.cure ? 'Cures the whole team' : m.self ? change(m.self, 'your') : m.foe ? change(m.foe, 'foe') : m.shake ? 'Shakes off traps' : describe(m);
   return t[0].toUpperCase() + t.slice(1);
 }

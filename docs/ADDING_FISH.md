@@ -36,8 +36,8 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 | `apex` | `true` for a top predator of its own water: a bonus on top of its size |
 | `edge` | `[points, 'reason']` when something real makes it stronger or weaker than its size, such as venom. The Fishdex shows the reason |
 | `hook` | How it is caught. See below |
-| `abil` | One or two ids from `src/data/abilities.ts`. Random teams pick one |
-| `learn` | Moves in the order it learns them, spread evenly over the levels. `move@level` fixes a level. Needs an attack of each of its types |
+| `abil` | One to three ids from `src/data/abilities.ts`. Random teams pick one. Give `shoalmate` to every fish that really swims in schools or shoals: two of them strike together when they trade places. Only schoolers train it, and you can catch fish that have it |
+| `learn` | Moves in the order it learns them, spread evenly over the levels. `move@level` fixes a level. Needs an attack of each of its types. What it learns also decides who brings it: somebody's style looks for certain moves, types and abilities (`src/data/styles.ts`) |
 | `extra` | Moves it can only have on random teams |
 | `legend` | Rarer, and at most one on a random team |
 
@@ -74,6 +74,10 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 - `spine`: bends the body. Eels and seahorses need it.
 
 Tips: use clean, strong colours, because the renderer adds its own shading. Exaggerate the one feature people know the fish by. Check the 32 pixel icon as well as the big sprite.
+
+## Who battles with it
+
+Nothing to fill in, but look at `THEMES` in `src/data/people.ts`: some people only love one kind of fish, found by its id (`.../catfish|bullhead/`). If the new fish belongs to a kind and its id does not say so, add it there.
 
 ## New moves and abilities
 

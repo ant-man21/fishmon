@@ -7,8 +7,8 @@ export const coast: Entry[] = [
     id: 'pinfish', name: 'Pinfish', sci: 'Lagodon rhomboides', types: ['SCHOOL', 'REEF'], kind: 'Bait Thief',
     water: 'COAST', salt: 'BOTH', m: 0.4, kg: 1.5,
     dex: 'Named for the needle-sharp spines on its back. Its front teeth have little notches, perfect for stealing bait.',
-    base: [48, 54, 54, 48, 50, 62], abil: ['schooling', 'searing-spines'],
-    learn: 'fin-tap pebble-flick quick-dart quick-nip swarm spine-jab bait-ball flash-turn rockfall spiny-dorsal school-rush',
+    base: [48, 54, 54, 48, 50, 62], abil: ['schooling', 'searing-spines', 'shoalmate'],
+    learn: 'fin-tap pebble-flick quick-dart quick-nip provoke swarm spine-jab all-together bait-ball flash-turn rockfall spiny-dorsal school-rush',
     hook: { at: 'pier flats', cover: 'weeds wood', bait: 'shrimp squid worm', time: 'day', where: 'Atlantic and Gulf coasts of North America', tip: 'If something keeps cleaning your hook by a pier, it is this. Go smaller, or use it as bait.' },
     art: {
       px: 60, back: '#5c7848', side: '#b8c89c', belly: '#f0f0e0', split: [0.5, -0.5], shine: 0.7, ...body('disc', 0.2, 0.075, 0.17),
@@ -22,7 +22,7 @@ export const coast: Entry[] = [
     water: 'COAST', salt: 'BOTH', m: 0.55, kg: 2.6,
     dex: 'It drums on its own swim bladder like a bass drum. A spawning school can be heard through the hull of a boat.',
     base: [66, 64, 60, 62, 58, 58], abil: ['schooling', 'barbel-sense'],
-    learn: 'tail-smack mud-puff fin-tap whisker-sweep lip-lock sonic-grunt gill-flare bottom-burrow hook-shake mudslide',
+    learn: 'tail-smack mud-puff fin-tap whisker-sweep chase-off lip-lock sonic-grunt gill-flare bottom-burrow hook-shake mudslide',
     hook: { at: 'pier', cover: 'open', bait: 'shrimp squid worm', time: 'night dusk day', where: 'Atlantic and Gulf coasts of North America', tip: 'A two-hook bottom rig with a bit of shrimp. It starts croaking the moment you lift it out.' },
     art: {
       px: 68, back: '#7c7460', side: '#ccc4b0', belly: '#f4f0e4', split: [0.45, -0.5], shine: 0.7, ...body('drum', 0.155, 0.09, 0.115),
@@ -37,7 +37,7 @@ export const coast: Entry[] = [
     water: 'COAST', salt: 'BOTH', m: 0.43, kg: 2.2,
     dex: 'The male hums like a foghorn to call females to his nest, often an old can. It has flown on the Space Shuttle for balance research.',
     base: [76, 80, 74, 62, 66, 34], abil: ['ambusher', 'hard-head'],
-    learn: 'tail-smack spine-jab lip-lock sonic-grunt toxic-mucus gill-flare vacuum-maw hammer-pin venom-spines ramming-speed',
+    learn: 'tail-smack spine-jab lip-lock sonic-grunt chase-off toxic-mucus gill-flare vacuum-maw hammer-pin venom-spines ramming-speed',
     hook: { at: 'pier', cover: 'wood rocks', bait: 'squid shrimp crab', time: 'night dusk', where: 'East coast of the United States', tip: 'Drop bait beside old pilings and rocks. Unhook with pliers: strong jaws, venomous spines.' },
     art: {
       skin: 'smooth', px: 72, back: '#5c4c2c', side: '#8c7440', belly: '#c8b47c', split: [0.4, -0.6], shine: 0.2, pitch: 8,
@@ -53,7 +53,7 @@ export const coast: Entry[] = [
     water: 'COAST', salt: 'BOTH', m: 0.91, kg: 9.6,
     dex: 'Its teeth look eerily human: flat front teeth to scrape barnacles and rows of molars to crunch crabs.',
     base: [78, 84, 94, 50, 68, 50], abil: ['hard-head', 'searing-spines'],
-    learn: 'pebble-flick scale-bash quick-nip rockfall harden-scales spiny-dorsal plate-slam coral-crunch reef-wall atoll-crash',
+    learn: 'pebble-flick scale-bash quick-nip provoke rockfall harden-scales spiny-dorsal plate-slam coral-crunch reef-wall atoll-crash',
     hook: { at: 'pier flats', cover: 'wood rocks', bait: 'crab shrimp', time: 'day', where: 'Atlantic and Gulf coasts of North America', tip: 'Fiddler crab, straight down beside a barnacled piling. Set the hook before you feel the bite.' },
     art: {
       px: 74, back: '#707878', side: '#c8ccc8', belly: '#f0f0ec', split: [0.5, -0.6], shine: 0.5, scale: 1.2,
@@ -68,7 +68,7 @@ export const coast: Entry[] = [
     water: 'COAST', salt: 'BOTH', m: 1.55, kg: 45,
     dex: 'The black spot near its tail may fool predators into aiming for the wrong end. Males drum loudly to call females at dusk.',
     base: [90, 98, 80, 58, 70, 74], abil: ['steadfast', 'hard-head'],
-    learn: 'tide-slap tail-smack undertow lip-lock riptide hook-shake sonic-grunt wave-ram gill-flare ramming-speed rogue-wave',
+    learn: 'tide-slap tail-smack undertow lip-lock slack-tide riptide hook-shake sonic-grunt wave-ram gill-flare ramming-speed rogue-wave',
     hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp swim cut topwater spinner jig fluke', time: 'dawn dusk', where: 'Atlantic and Gulf coasts, Massachusetts to Mexico', tip: 'Look for tails waving above shallow grass as it noses for crabs. Land the bait softly.' },
     art: {
       px: 86, back: '#985030', side: '#d89060', belly: '#f8ece0', split: [0.45, -0.5], shine: 0.7, scale: 1.2, ...body('bass', 0.135, 0.095, 0.125),
@@ -82,7 +82,7 @@ export const coast: Entry[] = [
     water: 'COAST', salt: 'BOTH', m: 1, kg: 7.9,
     dex: 'Not a trout but a drum. It lurks over seagrass, and its mouth is so soft that hooks tear free, so anglers call it papermouth.',
     base: [74, 80, 60, 74, 64, 82], abil: ['weedbound', 'ambusher'],
-    learn: 'tide-slap weed-whip jet-spit quick-nip root-drain undertow riptide weedbed-ambush tangle wave-ram kelp-cutter',
+    learn: 'tide-slap weed-whip jet-spit quick-nip slack-tide root-drain undertow riptide weedbed-ambush tangle wave-ram kelp-cutter',
     hook: { at: 'flats', cover: 'weeds', bait: 'shrimp swim topwater minnow jig fluke jerk', time: 'dawn dusk night', where: 'Southeast USA and the Gulf of Mexico', tip: 'Shrimp under a popping cork over grass beds. Work a topwater slowly at first light.' },
     art: {
       px: 80, back: '#5c6c64', side: '#b8c4bc', belly: '#f8f8f4', split: [0.45, -0.5], shine: 0.8, scale: 0.7, ...body('trout', 0.12, 0.08, 0.115),
@@ -95,8 +95,8 @@ export const coast: Entry[] = [
     id: 'bluefish', name: 'Bluefish', sci: 'Pomatomus saltatrix', types: ['HUNTER', 'SCHOOL'], kind: 'Chopper',
     water: 'COAST', salt: 'SALT', m: 1.3, kg: 14.4,
     dex: 'Schools rip through smaller fish in a boiling frenzy called a blitz. Its teeth can take a fingertip.',
-    base: [72, 100, 60, 48, 56, 104], abil: ['blood-frenzy', 'pack-hunter'],
-    learn: 'quick-nip fin-tap fin-nip quick-dart swarm slingjaw blood-scent flash-turn school-rush death-roll feeding-frenzy',
+    base: [72, 100, 60, 48, 56, 104], abil: ['blood-frenzy', 'pack-hunter', 'shoalmate'],
+    learn: 'quick-nip fin-tap fin-nip quick-dart swarm slingjaw all-together blood-scent flash-turn school-rush death-roll feeding-frenzy',
     hook: { teeth: true, at: 'pier', cover: 'open rocks', bait: 'cut crank topwater jig spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
     art: {
       px: 80, back: '#3c6474', side: '#a8c0c4', belly: '#f4f8f4', split: [0.5, -0.5], shine: 0.8, scale: 0.6, ...body('trout', 0.135, 0.075, 0.13),
@@ -108,8 +108,8 @@ export const coast: Entry[] = [
     id: 'pacific-sardine', name: 'Pacific Sardine', sci: 'Sardinops sagax', types: ['SCHOOL', 'TIDE'], kind: 'Silver Swarm',
     water: 'OCEAN', salt: 'SALT', m: 0.4, kg: 0.49,
     dex: 'Millions swim as one glittering cloud that feeds whales, seabirds, tuna and people. It listens with ears linked to its swim bladder.',
-    base: [46, 50, 40, 62, 44, 84], abil: ['schooling', 'slipstream'],
-    learn: 'fin-tap tide-slap quick-dart swarm glimmer riptide bait-ball silver-scatter flash-turn school-rush wave-ram',
+    base: [46, 50, 40, 62, 44, 84], abil: ['schooling', 'slipstream', 'shoalmate'],
+    learn: 'fin-tap tide-slap quick-dart swarm glimmer lead-change riptide all-together bait-ball silver-scatter flash-turn school-rush wave-ram',
     hook: { at: 'kelp pier', cover: 'open', bait: 'jig net fly', time: 'dawn dusk day', where: 'Cool coasts of the Pacific and Indian Oceans', tip: 'Drop a string of tiny feathered hooks into the school. Everything you want to catch next eats them.' },
     art: {
       px: 62, back: '#2c5c70', side: '#a8c8cc', belly: '#f0f4f4', split: [0.45, -0.5], shine: 1, ...body('trout', 0.115, 0.065, 0.115),
@@ -122,8 +122,8 @@ export const coast: Entry[] = [
     id: 'bonefish', name: 'Bonefish', sci: 'Albula vulpes', types: ['GLIDE', 'SILT'], kind: 'Flats Ghost',
     water: 'COAST', salt: 'SALT', m: 1.04, kg: 10,
     dex: 'Its mirror scales make it nearly invisible over sand. In stale water it can gulp air into a lung-like swim bladder.',
-    base: [66, 74, 60, 64, 66, 118], abil: ['burst-swimmer', 'elusive'],
-    learn: 'leap-strike mud-puff fin-tap whisker-sweep wing-slap updraft bottom-burrow air-glide mirror-scale sail-slash mudslide',
+    base: [66, 74, 60, 64, 66, 118], abil: ['burst-swimmer', 'elusive', 'shoalmate'],
+    learn: 'leap-strike mud-puff fin-tap whisker-sweep wing-slap updraft all-together bottom-burrow air-glide mirror-scale sail-slash mudslide',
     hook: { at: 'flats', cover: 'open weeds', bait: 'fly shrimp crab jig', time: 'day dawn', where: 'Florida, the Bahamas and the Caribbean', tip: 'Wade slowly, look for shadows and tails, and lead it with a shrimp fly. Then hold on.' },
     art: {
       px: 78, back: '#6c8078', side: '#d0dcd8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, ...body('trout', 0.125, 0.08, 0.11),
@@ -136,7 +136,7 @@ export const coast: Entry[] = [
     id: 'permit', name: 'Permit', sci: 'Trachinotus falcatus', types: ['GLIDE', 'ARMOR'], kind: 'Black Sickle',
     water: 'COAST', salt: 'SALT', m: 1.22, kg: 36,
     dex: 'It crushes clams and crabs with plates in its throat. Its tall black fins slice the surface as it tips down to feed.',
-    base: [86, 90, 90, 56, 76, 92], abil: ['hard-head', 'elusive'],
+    base: [86, 90, 90, 56, 76, 92], abil: ['hard-head', 'elusive', 'shoalmate'],
     learn: 'leap-strike scale-bash wing-slap harden-scales updraft bullet-dart mirror-scale sail-slash chrome-rush plate-slam dive-bomb',
     hook: { at: 'flats', cover: 'open', bait: 'crab jig fly', time: 'day', where: 'Western Atlantic, Massachusetts to Brazil', tip: 'A live crab on a light hook, dropped in its path. On a fly it is the hardest prize on the flats.' },
     art: {
@@ -151,7 +151,7 @@ export const coast: Entry[] = [
     water: 'COAST', salt: 'BOTH', m: 1.4, kg: 24.3,
     dex: 'The black line down its side hears ripples in the dark. A razor edge on its gill cover saws through fishing line.',
     base: [80, 98, 76, 62, 70, 92], abil: ['ambusher', 'steadfast'],
-    learn: 'tide-slap scale-bash quick-nip riptide bill-slash undertow vacuum-maw wave-ram harden-scales chrome-rush upstream-surge',
+    learn: 'tide-slap scale-bash quick-nip riptide slack-tide bill-slash undertow vacuum-maw wave-ram harden-scales chrome-rush upstream-surge',
     hook: { at: 'flats', cover: 'wood', bait: 'minnow shrimp swim topwater jerk jig fluke', time: 'night dusk dawn', where: 'Florida to Brazil', tip: 'Fish mangrove edges and bridge lights on a moving tide. It needs warm water; cold snaps can kill it.' },
     art: {
       px: 84, back: '#6c6c40', side: '#d0ccac', belly: '#f8f8f0', split: [0.5, -0.5], shine: 0.8, scale: 0.8, line: false,
@@ -165,8 +165,8 @@ export const coast: Entry[] = [
     id: 'crevalle-jack', name: 'Crevalle Jack', sci: 'Caranx hippos', types: ['BRAWL', 'SCHOOL'], kind: 'Reef Bruiser',
     water: 'COAST', salt: 'BOTH', m: 1.24, kg: 32,
     dex: 'Packs herd mullet against sea walls and tear in from all sides. It grunts when caught and never seems to quit.',
-    base: [84, 104, 78, 48, 66, 100], abil: ['pack-hunter', 'steadfast'],
-    learn: 'tail-smack fin-tap lip-lock quick-dart swarm hook-shake flash-turn sonic-grunt counter-thrash school-rush ramming-speed',
+    base: [84, 104, 78, 48, 66, 100], abil: ['pack-hunter', 'steadfast', 'shoalmate'],
+    learn: 'tail-smack fin-tap lip-lock quick-dart swarm hook-shake all-together flash-turn sonic-grunt counter-thrash school-rush ramming-speed',
     hook: { at: 'flats pier', cover: 'open', bait: 'topwater minnow swim spinner jig', time: 'dawn day dusk', where: 'Both sides of the Atlantic', tip: 'Reel as fast as you can. A slow lure bores it, a fleeing one gets crushed.' },
     art: {
       px: 84, back: '#5c7848', side: '#c4c890', belly: '#f0e8b8', split: [0.5, -0.4], shine: 0.7, scale: 0.6,
@@ -181,7 +181,7 @@ export const coast: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 2, kg: 50,
     dex: 'It hangs still like a silver knife, then hits so fast that it slices fish clean in half. Shiny jewellery can draw a bite.',
     base: [74, 122, 62, 48, 58, 124], apex: true, abil: ['ambusher', 'burst-swimmer'],
-    learn: 'quick-nip leap-strike fin-nip startle stalk wing-slap slingjaw updraft sail-slash death-roll dive-bomb',
+    learn: 'quick-nip leap-strike fin-nip startle stalk wing-slap show-off-snap slingjaw updraft sail-slash death-roll dive-bomb',
     hook: { teeth: true, at: 'reef flats', cover: 'open rocks weeds', bait: 'spinner minnow crank topwater jerk swim', time: 'day dawn', where: 'Warm seas worldwide', tip: 'A long plastic tube lure reeled at full speed. Do not eat big ones: they can carry ciguatera.' },
     art: {
       px: 94, back: '#4c606c', side: '#c0ccd0', belly: '#f8f8f8', split: [0.45, -0.5], shine: 0.95, scale: 0.7, ...body('pike', 0.085, 0.06, 0.08),

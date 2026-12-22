@@ -8,7 +8,7 @@ export const cold: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 1.4, kg: 50,
     dex: 'Big ones turn into night hunters that eat other trout, frogs and even mice. No two have the same pattern of spots.',
     base: [74, 88, 66, 76, 70, 90], abil: ['elusive', 'tide-surge'],
-    learn: 'tide-slap quick-nip jet-spit riptide undertow startle slingjaw wave-ram stalk upstream-surge feeding-frenzy',
+    learn: 'tide-slap quick-nip jet-spit riptide undertow startle show-off-snap slingjaw wave-ram stalk upstream-surge feeding-frenzy',
     hook: { at: 'trout', cover: 'weeds rocks wood', bait: 'fly spinner minnow worm jerk crank swim', time: 'dusk night dawn', where: 'Europe and western Asia, stocked worldwide', tip: 'The wariest trout. Stay low, fish at dusk, and swing a big streamer for the giants.' },
     art: {
       scale: 0.7, px: 80, back: '#6c5428', side: '#c89c48', belly: '#f4e4b0', split: [0.45, -0.5], shine: 0.5, ...body('trout', 0.145, 0.085, 0.14),
@@ -36,7 +36,7 @@ export const cold: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 1.5, kg: 32.6,
     dex: 'The biggest char in the world. It grows slowly in icy depths and can live more than 60 years.',
     base: [96, 92, 76, 70, 78, 72], apex: true, abil: ['ice-blood', 'ambusher'],
-    learn: 'cold-snap quick-nip fin-nip numbing-cold undertow slingjaw antifreeze ice-fin stalk brinicle floe-crash',
+    learn: 'cold-snap quick-nip fin-nip numbing-cold undertow slingjaw show-off-snap antifreeze ice-fin stalk brinicle floe-crash',
     hook: { at: 'ice', cover: 'rocks open', bait: 'jig minnow swim spinner cut jerk', time: 'dawn day', where: 'Deep lakes of Canada and the northern USA', tip: 'In summer go very deep with a heavy spoon. In spring they cruise the shallows.' },
     art: {
       scale: 0.6, px: 86, back: '#4c5c4c', side: '#8c9880', belly: '#f0ece0', split: [0.45, -0.45], shine: 0.45, ...body('trout', 0.135, 0.09, 0.14),
@@ -49,8 +49,8 @@ export const cold: Entry[] = [
     id: 'arctic-grayling', name: 'Arctic Grayling', sci: 'Thymallus arcticus', types: ['FROST', 'GLIDE'], kind: 'Sail Dancer',
     water: 'RIVER', salt: 'FRESH', m: 0.76, kg: 3.8,
     dex: 'The male folds his huge spotted fin over the female as they spawn. Fresh from the water it is said to smell of thyme.',
-    base: [64, 60, 58, 78, 74, 94], abil: ['ice-blood', 'slipstream'],
-    learn: 'cold-snap leap-strike jet-spit numbing-cold wing-slap updraft hail-front air-glide brinicle sail-slash spray-gale',
+    base: [64, 60, 58, 78, 74, 94], abil: ['ice-blood', 'slipstream', 'shoalmate'],
+    learn: 'cold-snap leap-strike jet-spit numbing-cold wing-slap lead-change updraft hail-front air-glide brinicle sail-slash spray-gale',
     hook: { at: 'trout ice far', cover: 'open rocks', bait: 'fly spinner cricket', time: 'day dusk', where: 'Alaska, northern Canada and Siberia', tip: 'It rises to almost any small dry fly drifting down a clear northern river.' },
     art: {
       px: 76, back: '#505c74', side: '#98a0b4', belly: '#e8e4e4', split: [0.45, -0.5], shine: 0.7, ...body('trout', 0.14, 0.08, 0.125),
@@ -63,8 +63,8 @@ export const cold: Entry[] = [
     id: 'sockeye-salmon', name: 'Sockeye Salmon', sci: 'Oncorhynchus nerka', types: ['TIDE', 'BRAWL'], kind: 'Crimson Runner',
     water: 'RIVER', salt: 'BOTH', m: 0.84, kg: 7.7,
     dex: 'Silver at sea, it turns bright red with a green head to spawn. The red comes from the krill it ate, moved from flesh to skin.',
-    base: [78, 98, 72, 66, 66, 92], abil: ['tide-surge', 'steadfast'],
-    learn: 'tide-slap tail-smack fin-tap undertow lip-lock riptide hook-shake wave-ram gill-flare upstream-surge ramming-speed',
+    base: [78, 98, 72, 66, 66, 92], abil: ['tide-surge', 'steadfast', 'shoalmate'],
+    learn: 'tide-slap tail-smack fin-tap undertow lip-lock chase-off riptide hook-shake wave-ram gill-flare upstream-surge ramming-speed',
     hook: { at: 'trout', cover: 'open', bait: 'fly spinner', time: 'dawn day', where: 'North Pacific, Alaska to Japan', tip: 'It eats plankton and rarely bites. Drift a small fly along the bottom at the level of its mouth.' },
     art: {
       px: 82, back: '#c0281c', side: '#d83c28', belly: '#e87058', split: [0.45, -0.6], shine: 0.5,

@@ -11,7 +11,8 @@ import { bst, maxHp, spec, stats, xpFor, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
 
 export type Side = 0 | 1;
-export type Choice = { k: 'move'; i: number } | { k: 'switch'; i: number } | { k: 'quit' };
+/** `read`: the computer guessed what you would do, and says so */
+export type Choice = { k: 'move'; i: number; read?: boolean } | { k: 'switch'; i: number; read?: boolean } | { k: 'quit' };
 export type Answer = [Choice | null, Choice | null];
 
 export type Ev =
@@ -51,6 +52,11 @@ interface Vol {
   fresh: boolean;
   physTaken: number;
   moved: boolean;
+  /** turns left in which it can only attack */
+  goad: number;
+  /** the move it used last, and how many times in a row */
+  last: string;
+  run: number;
 }
 export interface SideState {
   name: string;
@@ -64,8 +70,10 @@ export interface SideState {
 }
 export interface Rules { seed: number; names?: [string, string]; xp?: boolean }
 
-const vol = (): Vol => ({ boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, conf: 0, seed: false, trap: 0, charge: null, guard: false, guardRun: 0, flinch: false, lock: null, fresh: true, physTaken: 0, moved: false });
-const FLOP = MOVES.flop;
+const vol = (): Vol => ({ boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, conf: 0, seed: false, trap: 0, charge: null, guard: false, guardRun: 0, flinch: false, lock: null, fresh: true, physTaken: 0, moved: false, goad: 0, last: '', run: 0 });
+const FLOP = MOVES.flop, STRIKE = MOVES['shoal-strike'];
+/** the most a move can gain from a boosted target */
+const PUNISH_MAX = 140;
 const stage = (n: number) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 const accStage = (n: number) => (n >= 0 ? (3 + n) / 3 : 3 / (3 - n));
 const IDX: Record<'atk' | 'def' | 'spa' | 'spd' | 'spe', number> = { atk: 1, def: 2, spa: 3, spd: 4, spe: 5 };
@@ -107,6 +115,12 @@ export class Battle {
   alive(s: Side): number[] { return this.sides[s].team.flatMap((m, i) => (m.hp > 0 ? [i] : [])); }
   bench(s: Side): number[] { return this.alive(s).filter((i) => i !== this.sides[s].active); }
   trapped(s: Side): boolean { return this.sides[s].v.trap > 0 || this.sides[s].v.charge !== null; }
+  /** Healthy fish on a side that fight as a shoal. */
+  crew(s: Side): number { return this.sides[s].team.filter((m) => m.hp > 0 && ABILITIES[m.abil].shoal).length; }
+  /** Would the fish in play and the one in slot `i` strike together if they traded places? */
+  duo(s: Side, i: number): boolean { const t = this.sides[s].team; return !!ABILITIES[this.mon(s).abil].shoal && !!ABILITIES[t[i].abil].shoal && t[i].hp > 0 && this.mon(s).hp > 0; }
+  /** How many stages a fish in play has gained. */
+  raised(s: Side): number { return Object.values(this.sides[s].v.boosts).reduce((a, n) => a + Math.max(0, n), 0); }
   speed(s: Side): number {
     const m = this.mon(s);
     let v = stats(m)[5] * stage(this.sides[s].v.boosts.spe);
@@ -119,7 +133,7 @@ export class Battle {
   usable(s: Side): number[] {
     const m = this.mon(s), v = this.sides[s].v;
     if (v.charge !== null) return [v.charge];
-    const ok = m.moves.flatMap((x, i) => (x.pp > 0 ? [i] : []));
+    const ok = m.moves.flatMap((x, i) => (x.pp > 0 && !(v.goad && MOVES[x.id].cat === '-') ? [i] : []));
     return v.lock !== null && ok.includes(v.lock) ? [v.lock] : v.lock !== null ? [] : ok;
   }
   /** Damage before the random roll. Pure: the AI uses it to think ahead. */
@@ -133,6 +147,9 @@ export class Battle {
     if (it?.choice === as) A *= 1.5;
     if (this.weather === 'silt' && !P && types.includes('SILT')) D *= 1.5;
     let pow = move.pow;
+    if (move.mates) pow += move.mates * this.bench(from).length;
+    if (move.crew) pow += move.crew * this.crew(from);
+    if (move.punish) pow = Math.min(PUNISH_MAX, pow + move.punish * Object.values(def.v.boosts).reduce((n, x) => n + Math.max(0, x), 0));
     if (move.hex && d.st) pow *= 2;
     if (ab.technician && pow <= ab.technician) pow *= 1.5;
     if (ab.pinch && move.type === ab.pinch && a.hp <= stats(a)[0] / 3) pow *= 1.5;
@@ -142,7 +159,7 @@ export class Battle {
     if (this.weather === 'rain') n *= move.type === 'TIDE' ? 1.5 : move.type === 'VENT' ? 0.5 : 1;
     if (this.weather === 'sun') n *= move.type === 'VENT' ? 1.5 : move.type === 'TIDE' ? 0.5 : 1;
     if (crit) n *= 1.5;
-    if (move.type && spec(a).types.includes(move.type)) n *= 1.5;
+    if (move === STRIKE || (move.type && spec(a).types.includes(move.type))) n *= 1.5;
     n *= eff;
     if (P && a.st === 'brn') n *= 0.5;
     if (!crit && this.sides[to][P ? 'wallP' : 'wallS'] > 0) n *= 0.5;
@@ -151,7 +168,7 @@ export class Battle {
     const top = stats(d)[0];
     if (db.calm && d.hp === top) n *= db.calm;
     if (db.schooling && d.hp > top / 2) n *= db.schooling;
-    if (it?.rage) n *= 1.3;
+    if (it?.rage && move !== STRIKE) n *= 1.3;
     if (it?.expert && eff > 1) n *= 1.2;
     return { dmg: Math.max(1, n), eff };
   }
@@ -197,7 +214,8 @@ export class Battle {
     for (const [n, a] of acts.entries()) {
       if (this.over !== null) return;
       if (this.mon(a.s) !== started[n] || this.mon(a.s).hp <= 0) continue; // knocked out or dragged away first
-      if (a.c.k === 'switch') yield* this.swap(a.s, a.c.i);
+      if (a.c.read) yield { t: 'msg', text: `${this.sides[a.s].name} saw that coming!` };
+      if (a.c.k === 'switch') yield* this.trade(a.s, a.c.i);
       else if (a.c.k === 'move') yield* this.act(a.s, a.c.i);
       this.sides[a.s].v.moved = true;
     }
@@ -235,12 +253,44 @@ export class Battle {
       yield* this.boost(f, e, false);
     }
   }
-  private *swap(s: Side, i: number): Generator<Ev, void, Answer> {
+  /** A swap that was chosen for the turn. Two Shoalmates strike as they trade places. */
+  private *trade(s: Side, i: number): Generator<Ev, void, Answer> {
+    const duo = this.duo(s, i);
+    if (duo) { yield* this.strike(s, 'strikes on the way out'); if (this.over !== null) return; }
+    yield* this.swap(s, i);
+    if (duo) yield* this.strike(s, 'joins in');
+  }
+  /** One half of a trade between Shoalmates. */
+  private *strike(s: Side, how: string): Generator<Ev, void, Answer> {
+    if (this.over !== null || this.mon(s).hp <= 0 || this.mon((1 - s) as Side).hp <= 0) return;
+    yield { t: 'msg', text: `${this.name(s)} ${how}!`, quick: true };
+    yield* this.perform(s, STRIKE);
+  }
+  /** `boosts`: stat changes the next fish takes over. */
+  private *swap(s: Side, i: number, boosts?: Vol['boosts']): Generator<Ev, void, Answer> {
     const m = this.mon(s), r = this.abil(s).regen;
     if (r && m.hp > 0) m.hp = Math.min(maxHp(m), m.hp + Math.floor(maxHp(m) * r));
     if (m.st === 'tox') m.stT = 0;
     yield { t: 'recall', side: s };
     yield* this.sendIn(s, i);
+    if (boosts) {
+      this.sides[s].v.boosts = { ...boosts };
+      const up = (Object.keys(boosts) as Stat[]).find((k) => boosts[k] > 0);
+      if (up) { yield { t: 'boost', side: s, stat: up, n: boosts[up] }; yield { t: 'msg', text: `${this.name(s)} took over the lead, boosts and all!` }; }
+    }
+    yield* this.entered(s);
+  }
+  /** Swap in the middle of a move: the player picks who comes in, and a Shoalmate strikes as it arrives. */
+  private *hop(s: Side, boosts?: Vol['boosts']): Generator<Ev, void, Answer> {
+    const who: [boolean, boolean] = [s === 0, s === 1], a = yield { t: 'ask', kind: 'switch', who }, c = a[s], b = this.bench(s), i = c?.k === 'switch' && b.includes(c.i) ? c.i : b[0], duo = this.duo(s, i);
+    yield* this.swap(s, i, boosts);
+    if (duo) yield* this.strike(s, 'joins in');
+  }
+  /** Force the fish in play out and pull in another. */
+  private *drag(s: Side): Generator<Ev, void, Answer> {
+    yield { t: 'recall', side: s };
+    yield* this.sendIn(s, this.rng.pick(this.bench(s)));
+    yield { t: 'msg', text: `${this.name(s)} was dragged out!` };
     yield* this.entered(s);
   }
   /** Ask for a new fish wherever one has fainted. */
@@ -325,6 +375,8 @@ export class Battle {
     return any;
   }
 
+  /** Types an attack cannot touch are safe from the same type's status moves too: no poison through plate, no shock through mud. */
+  shrugs(s: Side, move: Move): boolean { return move.cat === '-' && effectiveness(move.type, spec(this.mon(s)).types) === 0; }
   canInflict(s: Side, st: Status): boolean {
     const m = this.mon(s), ty = spec(m).types;
     if (m.st || m.hp <= 0 || this.abil(s).immune?.includes(st)) return false;
@@ -393,6 +445,8 @@ export class Battle {
     if (m.st === 'par' && this.rng.pct(25)) { v.charge = null; yield { t: 'fx', side: s, name: 'par' }; yield { t: 'msg', text: `${this.name(s)} is paralyzed! It can't move!` }; return; }
 
     const ok = this.usable(s), slot = ok.includes(i) ? i : ok[0], move = ok.length ? MOVES[m.moves[slot].id] : FLOP;
+    if (v.goad && slot !== i && m.moves[i]?.pp && MOVES[m.moves[i].id].cat === '-') yield { t: 'msg', text: `${this.name(s)} is too angry for ${MOVES[m.moves[i].id].name}!` };
+    v.run = v.last === move.id ? v.run + 1 : 1; v.last = move.id;
     const release = v.charge !== null;
     if (ok.length && !release) {
       m.moves[slot].pp = Math.max(0, m.moves[slot].pp - (this.abil(f).omen && this.mon(f).hp > 0 ? 2 : 1));
@@ -411,7 +465,7 @@ export class Battle {
 
   private *perform(s: Side, move: Move): Generator<Ev, void, Answer> {
     const f = (1 - s) as Side, m = this.mon(s), v = this.sides[s].v, foe = this.mon(f), fv = this.sides[f].v;
-    const targets = move.pow > 0 || move.counter || !!(move.st || move.conf || move.foe || move.seed || move.phaze);
+    const targets = move.pow > 0 || move.counter || !!(move.st || move.conf || move.foe || move.seed || move.phaze || move.goad);
     if (!move.guard) v.guardRun = 0;
     if (targets) {
       if (foe.hp <= 0) { yield { t: 'msg', text: 'But there was nothing to hit!' }; return; }
@@ -476,7 +530,7 @@ export class Battle {
       yield* this.lose(s, (move === FLOP ? maxHp(m) : total) * move.recoil, 'recoil'); // Flop costs a quarter of full HP, so no battle goes on for ever
       yield { t: 'msg', text: `${this.name(s)} was hurt by the impact!` };
     }
-    if (m.hp > 0 && this.item(s)?.rage) yield* this.lose(s, maxHp(m) / 10, 'rage');
+    if (m.hp > 0 && this.item(s)?.rage && move !== STRIKE) yield* this.lose(s, maxHp(m) / 10, 'rage');
     if (yield* this.fainted(s)) return;
     yield* this.snack(s);
     if (down && this.abil(s).frenzy && this.over === null) { yield { t: 'ability', side: s, name: this.abil(s).name }; yield* this.boost(s, { atk: 1 }, true); }
@@ -494,11 +548,8 @@ export class Battle {
       if (move.trap && !fv.trap) { fv.trap = this.rng.int(3, 5); yield { t: 'msg', text: `${this.name(f)} is trapped!` }; }
     }
     if (move.shake) yield* this.shake(s);
-    if (move.pivot && this.over === null && this.bench(s).length) {
-      const who: [boolean, boolean] = [s === 0, s === 1];
-      const a = yield { t: 'ask', kind: 'switch', who }, c = a[s], b = this.bench(s);
-      yield* this.swap(s, c?.k === 'switch' && b.includes(c.i) ? c.i : b[0]);
-    }
+    if (move.phaze && foe.hp > 0 && this.bench(f).length) yield* this.drag(f);
+    if (move.pivot && this.over === null && this.bench(s).length) yield* this.hop(s);
   }
   /** Side effects stay quiet when a stat is already at the floor. */
   private canDrop(s: Side, b: Boosts): boolean { return Object.keys(b).some((k) => this.sides[s].v.boosts[k as Stat] > -6); }
@@ -534,7 +585,7 @@ export class Battle {
     if (move.self) yield* this.boost(s, move.self, true);
     if (move.foe) yield* this.boost(f, move.foe, false);
     if (move.st) {
-      if (move.type === 'VENOM' && spec(this.mon(f)).types.includes('ARMOR')) yield { t: 'msg', text: `It doesn't affect ${this.name(f)}...` };
+      if (this.shrugs(f, move)) yield { t: 'msg', text: `It doesn't affect ${this.name(f)}...` };
       else yield* this.inflict(f, move.st, true);
     }
     if (move.conf) yield* this.confuse(f, true);
@@ -567,14 +618,14 @@ export class Battle {
       else { y.v.seed = true; yield { t: 'msg', text: `${this.name(f)} was tangled in weeds!` }; }
     }
     if (move.cure) { for (const q of x.team) if (q.hp > 0) { q.st = null; q.stT = 0; } yield { t: 'status', side: s, st: null }; yield { t: 'msg', text: 'The whole team was cleaned up!' }; }
-    if (move.phaze) {
-      const b = this.bench(f);
-      if (!b.length) { yield fail; return; }
-      yield { t: 'recall', side: f };
-      yield* this.sendIn(f, this.rng.pick(b));
-      yield { t: 'msg', text: `${this.name(f)} was dragged out!` };
-      yield* this.entered(f);
+    if (move.goad) { if (y.v.goad) yield fail; else { y.v.goad = 3; yield { t: 'msg', text: `${this.name(f)} is furious! It can only attack for now.` }; } }
+    if (move.clear) {
+      const any = this.sides.some((z) => Object.values(z.v.boosts).some((n) => n));
+      for (const z of this.sides) z.v.boosts = vol().boosts;
+      if (any) yield { t: 'msg', text: 'The water went still. All stat changes are gone!' }; else yield fail;
     }
+    if (move.phaze) { if (this.bench(f).length) yield* this.drag(f); else yield fail; }
+    if (move.pass) { if (this.bench(s).length) yield* this.hop(s, x.v.boosts); else yield fail; }
   }
 
   private *endOfTurn(): Generator<Ev, void, Answer> {
@@ -610,6 +661,7 @@ export class Battle {
         if (--x.v.trap === 0) yield { t: 'msg', text: `${this.name(s)} broke free!` };
         else { yield* this.lose(s, maxHp(m) / 12, 'trap'); yield { t: 'msg', text: `${this.name(s)} is held fast!` }; if (yield* this.fainted(s)) { if (this.over !== null) return; continue; } }
       }
+      if (x.v.goad && --x.v.goad === 0) yield { t: 'msg', text: `${this.name(s)} calmed down.` };
       yield* this.snack(s);
       if (ab.boostSpe && !x.v.fresh && x.v.boosts.spe < 6) { yield { t: 'ability', side: s, name: ab.name }; yield* this.boost(s, { spe: 1 }, true); }
     }

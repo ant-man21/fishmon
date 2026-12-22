@@ -7,8 +7,8 @@ export const open: Entry[] = [
     id: 'skipjack-tuna', name: 'Skipjack Tuna', sci: 'Katsuwonus pelamis', types: ['VENT', 'SCHOOL'], kind: 'Canned Lightning',
     water: 'OCEAN', salt: 'SALT', m: 1.1, kg: 34.5,
     dex: 'Its muscles run warmer than the sea, so it never slows down. More than half of all the tuna people catch is this one.',
-    base: [70, 82, 58, 58, 52, 110], abil: ['never-stops', 'schooling'],
-    learn: 'ember-spit fin-tap quick-dart hot-blood-rush swarm scald-tackle silver-scatter bait-ball heat-current school-rush sear',
+    base: [70, 82, 58, 58, 52, 110], abil: ['never-stops', 'schooling', 'shoalmate'],
+    learn: 'ember-spit fin-tap quick-dart hot-blood-rush swarm scald-tackle all-together silver-scatter bait-ball heat-current school-rush sear',
     hook: { at: 'blue', cover: 'open deep', bait: 'skirt jig minnow fly', time: 'day dawn dusk', where: 'Warm oceans around the world', tip: 'Run to where birds dive and drag small feathers past the school. When one bites, they all bite.' },
     art: {
       skin: 'smooth', px: 82, back: '#1c3c78', side: '#a8bcd0', belly: '#e8f0f4', split: [0.35, -0.5], shine: 0.95, ...body('tuna', 0.135, 0.1, 0.135),
@@ -22,7 +22,7 @@ export const open: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 4, kg: 206,
     dex: 'It rides currents around whole oceans on long wing-like fins. One tagged shark was caught again over 7,000 km away.',
     base: [88, 98, 64, 70, 68, 102], abil: ['never-stops', 'blood-frenzy'],
-    learn: 'quick-nip leap-strike blood-scent fin-nip air-glide wing-slap feeding-frenzy sail-slash updraft slingjaw dive-bomb death-roll',
+    learn: 'quick-nip leap-strike blood-scent fin-nip air-glide wing-slap show-off-snap feeding-frenzy sail-slash updraft slingjaw dive-bomb death-roll',
     hook: { teeth: true, at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk night', where: 'All oceans except the polar seas', tip: 'Hang a bag of mashed fish over the side and drift. Within the hour, a blue shape glides up the trail.' },
     art: {
       skin: 'smooth', px: 98, back: '#1c4c9c', side: '#3c78c8', belly: '#f8f8f8', split: [0.35, -0.2], shine: 0.5,
@@ -36,7 +36,7 @@ export const open: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 4, kg: 167.4,
     dex: 'Once among the most common big sharks of the open sea, now critically endangered: its large white-tipped fins ended up in soup.',
     base: [98, 110, 76, 58, 72, 78], apex: true, abil: ['blood-frenzy', 'never-stops'],
-    learn: 'quick-nip tide-slap blood-scent fin-nip jet-spit feeding-frenzy riptide vacuum-maw undertow death-roll rogue-wave',
+    learn: 'quick-nip tide-slap blood-scent fin-nip jet-spit feeding-frenzy show-off-snap riptide vacuum-maw undertow death-roll rogue-wave',
     hook: { teeth: true, at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk', where: 'Warm open oceans, far from land', tip: 'Often comes with small striped pilot fish in front. Protected in most places, so cut the line close.', rare: 3 },
     art: {
       px: 96, back: '#7c7060', side: '#a09480', belly: '#f8f4ec', split: [0.4, -0.2], shine: 0.35, pitch: 3,
@@ -50,7 +50,7 @@ export const open: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 12.3, kg: 16000,
     dex: 'The second largest fish. It swims with its mouth wide open, and strains up to 2,000 tonnes of water an hour for tiny plankton.',
     base: [158, 80, 102, 92, 104, 34], abil: ['filter-feeder', 'deep-calm'],
-    learn: 'tide-slap gloom-nip jet-spit marine-snow riptide phantom-drift undertow wave-ram crush-depth rogue-wave midnight-zone tidal-cannon',
+    learn: 'tide-slap gloom-nip jet-spit marine-snow riptide slack-tide phantom-drift undertow wave-ram crush-depth rogue-wave midnight-zone tidal-cannon',
     hook: { at: 'blue kelp', cover: 'open', bait: 'dive', time: 'day', where: 'Cool coasts of all oceans', tip: 'On calm summer days look for a tall fin off Scotland. It bites nothing, so slip in and swim along.', rare: 4 },
     art: {
       px: 100, back: '#4c4c48', side: '#747068', belly: '#a8a49c', split: [0.4, -0.45], shine: 0.2, pitch: 4,

@@ -8,8 +8,8 @@ export const amazon: Entry[] = [
     id: 'neon-tetra', name: 'Neon Tetra', sci: 'Paracheirodon innesi', types: ['SCHOOL', 'LUMEN'], kind: 'Tiny Neon',
     water: 'RIVER', salt: 'FRESH', m: 0.035, kg: 0.0003,
     dex: 'The blue stripe is not paint but stacked crystals that bounce light. It fades at night while the fish sleeps.',
-    base: [38, 34, 36, 62, 46, 86], abil: ['schooling'],
-    learn: 'fin-tap@1 glimmer@1 quick-dart@5 swarm@10 photophore-flash@15 bait-ball@19 silver-scatter@24 prism-beam@32 dazzle-display@38',
+    base: [38, 34, 36, 62, 46, 86], abil: ['schooling', 'shoalmate'],
+    learn: 'fin-tap@1 glimmer@1 quick-dart@5 swarm@10 lead-change@12 photophore-flash@15 bait-ball@19 silver-scatter@24 prism-beam@32 dazzle-display@38',
     hook: { at: 'jungle', cover: 'wood', bait: 'net', time: 'day', where: 'Blackwater streams of the upper Amazon', tip: 'Far too small for a hook. Collectors use fine nets.' },
     art: {
       px: 48, back: '#5a6a4c', side: '#c8d0c0', belly: '#ecece4', split: [0.55, -0.4], shine: 0.7,
@@ -23,8 +23,8 @@ export const amazon: Entry[] = [
     id: 'red-bellied-piranha', name: 'Red-bellied Piranha', sci: 'Pygocentrus nattereri', types: ['SCHOOL', 'HUNTER'], kind: 'Razor Shoal',
     water: 'RIVER', salt: 'FRESH', m: 0.5, kg: 3.9,
     dex: 'It barks. Piranhas make drumming and barking sounds at rivals, and shoal together for safety more than for hunting.',
-    base: [70, 121, 68, 50, 62, 109], edge: [60, 'Teeth that lock together like scissors, and friends who help.'], abil: ['pack-hunter', 'blood-frenzy'],
-    learn: 'fin-tap@1 fin-nip@1 quick-nip@5 swarm@10 startle@15 bait-ball@19 slingjaw@24 school-rush@30 blood-scent@36 death-roll@42 feeding-frenzy@50',
+    base: [70, 121, 68, 50, 62, 109], edge: [60, 'Teeth that lock together like scissors, and friends who help.'], abil: ['pack-hunter', 'blood-frenzy', 'shoalmate'],
+    learn: 'fin-tap@1 fin-nip@1 quick-nip@5 swarm@10 startle@15 bait-ball@19 all-together@21 slingjaw@24 school-rush@30 blood-scent@36 death-roll@42 feeding-frenzy@50',
     extra: 'tail-smack flash-turn spiny-dorsal',
     hook: { teeth: true, at: 'jungle', cover: 'open wood', bait: 'cut minnow spinner crank', time: 'dawn day dusk', where: 'Rivers of South America', tip: 'Use a wire leader. It bites straight through ordinary line.' },
     art: {

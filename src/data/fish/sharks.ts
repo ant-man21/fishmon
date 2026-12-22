@@ -69,7 +69,7 @@ export const sharks: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 17, kg: 34000,
     dex: 'The biggest fish alive, and it eats plankton. Its spots are as unique as a fingerprint; researchers match them with software made for mapping stars.',
     base: [162, 86, 96, 98, 106, 36], abil: ['filter-feeder', 'deep-calm'],
-    learn: 'tide-slap@1 glimmer@1 riptide@8 bait-ball@15 photophore-flash@22 undertow@28 starfield@34 bubble-nest@40 rogue-wave@46 prism-beam@52 tidal-cannon@58',
+    learn: 'tide-slap@1 glimmer@1 riptide@8 bait-ball@15 slack-tide@18 photophore-flash@22 undertow@28 starfield@34 bubble-nest@40 rogue-wave@46 prism-beam@52 tidal-cannon@58',
     extra: 'wave-ram seabed-slam dazzle-display downpour',
     hook: { at: 'blue reef', cover: 'deep open', bait: 'dive', time: 'day', where: 'Warm oceans worldwide', tip: 'Swim alongside and keep your distance. It only eats tiny things.' },
     art: {

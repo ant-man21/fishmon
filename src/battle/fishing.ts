@@ -4,7 +4,9 @@ import { FISH } from '../data/dex.ts';
 import type { Species, Water } from '../data/species.ts';
 import { COVER, placeOf, type Place, type Cover } from '../data/places.ts';
 import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, HOOKS, RODS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
+import { STYLES } from '../data/styles.ts';
 import type { Walk } from '../data/world.ts';
+import { train } from './crew.ts';
 import { DEX, bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
@@ -197,10 +199,11 @@ export function advice(a: Angler): string {
 }
 
 // ---- the catch ----
-/** `skill` is how well the lure was worked, 0 to 1: a lively lure draws bigger and stronger fish, and so does a large one. */
-export function land(s: Species, spot: Spot, rng: Rng, skill = 0, size: Size = 1): Caught {
-  const low = [0.24, 0.3, 0.42][size], k = low + ([0.84, 0.92, 0.96][size] - low) * rng.next() ** (1.7 - 0.8 * skill), lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7 + skill * 2)); // share of the record length: most are middling, a few are giants
-  const m = randomMon(s, lv, rng, { extras: false }), round = (v: number) => +v.toPrecision(v < 10 ? 2 : 3);
+/** `skill` is how well the lure was worked, 0 to 1: a lively lure draws bigger and stronger fish, and so does a large one.
+ *  `luck` decides its length: pass the same number again for the same fish. It is never longer than `most` metres. */
+export function land(s: Species, spot: Spot, rng: Rng, skill = 0, size: Size = 1, luck = rng.next(), most = Infinity): Caught {
+  const low = [0.24, 0.3, 0.42][size], k = Math.min(most / s.m, low + ([0.84, 0.92, 0.96][size] - low) * luck ** (1.7 - 0.8 * skill)), lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7 + skill * 2)); // share of the record length: most are middling, a few are giants
+  const m = randomMon(s, lv, rng, { extras: false, abil: rng.pick(s.abil) }), round = (v: number) => +v.toPrecision(v < 10 ? 2 : 3);
   if (!rng.pct(spot.lv < 12 ? 15 : 40)) m.item = null;
   return { ...m, m: round(s.m * k), kg: round(s.kg * k ** 3), at: spot.id };
 }
@@ -240,10 +243,10 @@ export class Fight {
 export const order = (spot: string): number => SPOTS.findIndex((s) => s.id === spot);
 export const isOpen = (a: Angler, spot: string): boolean => { const i = order(spot); return i === 0 || !!SPOTS[i].walk || !!a.beat[SPOTS[i - 1].id]; };
 /** The rival's own team, lead first and ace last. Beaten rivals come back with higher levels. */
-export function rivalTeam(a: Angler, spot: string): { team: Mon[]; level: number } {
+export function rivalTeam(a: Angler, spot: string): { team: Mon[]; level: number; style: string } {
   const s = SPOT_BY[spot], i = order(spot), won = a.beat[spot] ?? 0, rng = new Rng(977 + i * 7919 + won * 104729), ids = list(s.team);
   const avg = a.team.length ? Math.round(a.team.reduce((t, m) => t + m.lv, 0) / a.team.length) : 0, lv = won ? Math.max(s.lv + 1, Math.min(avg, s.lv + 20)) : s.lv + s.up; // set by scripts/ladder.ts: winnable after a few battles with the others there
-  return { team: ids.map((id, k) => randomMon(DEX[id], lv + (k === ids.length - 1 ? 2 : 0), rng, { extras: i >= 5, items: i >= 1 })), level: i < 1 ? 0 : i < 6 ? 1 : 2 };
+  return { team: train(ids.map((id, k) => ({ s: DEX[id], lv: lv + (k === ids.length - 1 ? 2 : 0) })), STYLES[s.style], rng, { extras: i >= 5, items: i >= 1, wary: i >= 1 }), level: i ? 2 : 1, style: s.style };
 }
 /** The tackle a player should have by now: an update may add some to a spot already won. */
 export const owned = (a: Angler): string[] => { const got = new Set([...a.tackle, ...FIRST_TACKLE, ...SPOTS.flatMap((s) => (a.beat[s.id] ? s.gift : []))]); return TACKLE.map((t) => t.id).filter((t) => got.has(t)); };

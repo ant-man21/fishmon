@@ -11,6 +11,8 @@ const STILL = 0.07, WARN = 0.35;
 const TOP_SPEED = 1.7;
 /** half the width of the hoop, and how far above the net a fish may be for a good scoop */
 export const HOOP = 0.13, ABOVE = 0.3;
+/** the longest fish that fits into the bag, in metres: of the big kinds only young ones */
+export const FITS = 0.5;
 /** seconds until the fish have had enough */
 const STAY = 32;
 export interface Prey { x: number; y: number; vx: number; vy: number; /** 1 faces left, -1 right */ face: number; /** 0 calm, 1 gone */ alarm: number; rest: number; to: [number, number]; state: 'swim' | 'flee' | 'gone' | 'caught'; /** seconds until it looks around, below 0 while it does */ look: number; /** seconds until it reacts to a scoop */ react: number; rarity: number; ph: number }

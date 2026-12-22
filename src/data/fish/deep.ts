@@ -41,7 +41,7 @@ export const deep: Entry[] = [
     water: 'DEEP', salt: 'SALT', m: 1.9, kg: 95,
     dex: 'Science knew it only from fossils and thought it had died out with the dinosaurs. In 1938 one turned up in a fishing net off South Africa.',
     base: [116, 106, 121, 95, 105, 52], edge: [100, 'Its kind has outlived the dinosaurs.'], abil: ['living-fossil', 'steadfast'],
-    learn: 'relic-nip@1 pebble-flick@1 mud-puff@8 harden-scales@15 fossil-force@22 rockfall@28 coral-crunch@34 serpent-coil@40 ancestral-pulse@46 atoll-crash@52 primeval-rage@58',
+    learn: 'relic-nip@1 pebble-flick@1 mud-puff@8 harden-scales@15 slack-tide@18 fossil-force@22 rockfall@28 coral-crunch@34 serpent-coil@40 ancestral-pulse@46 atoll-crash@52 primeval-rage@58',
     extra: 'seabed-slam lightless-lunge plate-slam mucus-cocoon',
     hook: { at: 'deep', cover: 'rocks', bait: 'dive', time: 'night', where: 'Comoros, East Africa and South Africa', tip: 'It rests in caves by day and drifts out to feed at night. Protected.' },
     art: {

@@ -77,6 +77,74 @@ test('two fish with no moves left still finish the battle', () => {
   play(b, Array.from({ length: 20 }, () => [M(), M()] as Answer));
   assert.ok(b.over !== null);
 });
+const shoal = { abil: 'shoalmate' };
+test('two Shoalmates both strike when they trade places, harder the more there are', () => {
+  const go = (o: Partial<Mon>, extra = 0) => {
+    const b = new Battle([mk('yellow-perch', ['fin-tap'], o), mk('white-bass', ['fin-tap'], o), ...Array.from({ length: extra }, () => mk('golden-shiner', ['fin-tap'], o))], [mk('ocean-sunfish', ['harden-scales'])], { seed: 4 });
+    const e = play(b, [[S(1), M()]]);
+    return { b, hits: e.filter((x) => x.t === 'hit' && x.side === 1).length, left: b.mon(1).hp };
+  };
+  assert.equal(go({ abil: 'steadfast' }).hits, 0);
+  assert.equal(go(shoal).hits, 2);
+  assert.equal(go(shoal).b.sides[0].active, 1);
+  assert.ok(go(shoal, 2).left < go(shoal).left);
+});
+test('an ABYSS fish does not feel a shoal, and urchins hurt it at every trade', () => {
+  const b = new Battle([mk('yellow-perch', ['fin-tap'], shoal), mk('white-bass', ['fin-tap'], shoal)], [mk('pelican-eel', ['urchin-field'])], { seed: 4 });
+  play(b, [[M(), M()], [S(1), M()], [S(0), M()]]);
+  assert.equal(b.mon(1).hp, maxHp(b.mon(1)));
+  assert.ok(b.sides[0].team.every((m) => m.hp < maxHp(m)));
+});
+test('Flash Turn brings in a Shoalmate that strikes too', () => {
+  const b = new Battle([mk('yellow-perch', ['flash-turn'], shoal), mk('white-bass', ['fin-tap'], shoal)], [mk('ocean-sunfish', ['harden-scales'])], { seed: 4 });
+  assert.equal(play(b, [[M(), M()]], [[S(1), null]]).filter((x) => x.t === 'hit' && x.side === 1).length, 2);
+});
+test('boosts can be wiped out, punished, passed on or forced out', () => {
+  const foe = () => mk('ocean-sunfish', ['harden-scales']);
+  let b = new Battle([mk('koi', ['slack-tide'])], [foe()], { seed: 2 });
+  play(b, [[M(), M()], [M(), M()]]); // the slow sunfish hardens after the first, the second wipes it out, then it hardens again
+  assert.equal(b.sides[1].v.boosts.def, 2);
+  b = new Battle([mk('northern-pike', ['show-off-snap'])], [foe()], { seed: 2 });
+  const plain = b.damage(0, MOVES['show-off-snap']).dmg; b.sides[1].v.boosts.spe = 2;
+  assert.ok(b.damage(0, MOVES['show-off-snap']).dmg > plain * 1.5);
+  b.sides[1].v.boosts.spe = 6; b.sides[1].v.boosts.atk = 6; const top = b.damage(0, MOVES['show-off-snap']).dmg;
+  assert.ok(top < plain * 2.5, 'but there is a limit');
+  b = new Battle([mk('koi', ['bait-ball', 'lead-change']), mk('goldfish', ['fin-tap'])], [foe()], { seed: 2 });
+  play(b, [[M(), M()], [M(1), M()]], [[S(1), null]]);
+  assert.equal(b.sides[0].active, 1);
+  assert.equal(b.sides[0].v.boosts.def, 1);
+  b = new Battle([mk('smallmouth-bass', ['chase-off'])], [foe(), foe()], { seed: 2 });
+  play(b, [[M(), M()]]);
+  assert.equal(b.sides[1].active, 1);
+  assert.equal(b.sides[1].v.boosts.def, 0);
+});
+test('a provoked fish can only attack, for three turns', () => {
+  const b = new Battle([mk('sailfish', ['provoke', 'updraft'])], [mk('ocean-sunfish', ['harden-scales', 'fin-tap'])], { seed: 2 });
+  const t = text(play(b, [[M(), M()]]));
+  assert.match(t, /too angry for Harden Scales/);
+  assert.deepEqual(b.usable(1), [1]);
+  assert.equal(b.sides[1].v.boosts.def, 0);
+  play(b, []);
+  const c = new Battle([mk('sailfish', ['provoke', 'updraft'])], [mk('ocean-sunfish', ['harden-scales', 'fin-tap'])], { seed: 2 });
+  assert.match(text(play(c, [[M(), M()], [M(1), M()], [M(1), M()], [M(1), M()]])), /calmed down[^]*used Harden Scales/);
+});
+test('mud swallows a shock and plate stops poison, also from status moves', () => {
+  for (const [a, mv, d] of [['electric-eel', 'numbing-field', 'wels-catfish'], ['red-lionfish', 'tetrodotoxin', 'alligator-gar']]) {
+    const b = new Battle([mk(a, [mv])], [mk(d, ['harden-scales'])], { seed: 3 });
+    play(b, [[M(), M()], [M(), M()]]);
+    assert.equal(b.mon(1).st, null, mv);
+  }
+});
+test('repeat one attack and somebody who watches brings in a fish that shrugs it off', () => {
+  let read = 0;
+  for (let i = 0; i < 20; i++) {
+    const b = new Battle([mk('electric-eel', ['shock-pulse'])], [mk('blue-marlin', ['tail-smack']), mk('wels-catfish', ['tail-smack'])], { seed: i });
+    b.sides[0].v.last = 'shock-pulse'; b.sides[0].v.run = 2;
+    const c = chooseAI(b, 1, 1, new Rng(i), 'reader');
+    if (c.k === 'switch' && c.i === 1 && c.read) read++;
+  }
+  assert.ok(read >= 10, `${read} of 20`);
+});
 test('two thousand random battles all finish with a winner and sane numbers', () => {
   const rng = new Rng(77);
   let turns = 0;

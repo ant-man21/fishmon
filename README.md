@@ -22,12 +22,14 @@ The address works once the repository is public and Pages is turned on: **Settin
 - **Work your lures**: bait is easy, you cast and wait. Lures are worked the way they really are: two pops and a pause for a jerkbait or fluke, a slow straight retrieve for a swimbait, hops along the bottom for a jig, a clean drift for a fly. Fish follow it in, and turn away if it looks wrong. Worked well, a lure passes more fish and draws bigger ones. Pick a size too: small lures get more bites, large ones fewer bites from better fish.
 - **Dip a net**: small fish need no hook. Steer the net below one slowly, stop when it looks around, and scoop.
 - **Battle at the water**: three anglers turn up at every water each day, with fish they caught there. Beat them for coins and a true tip on how to catch one of their fish.
+- **Everybody battles their own way**: 45 people with 17 styles. A schooler keeps trading fish so that both strike, a trapper holds yours in place, a show-off raises its stats first, an old hand notices when you repeat a move. Some only love one kind of fish. Their card says what they do and how to beat it.
 - **Rivals**: each water also has a rival with a hand-picked team, and they are tough. Train first, then beat them for coins, new tackle in the shop and the next water.
 - **A map to walk around on**: only a test for now. Tap where you want to go, walk up to the water and tap **Fish here**, battle the anglers, look for rustling grass.
 - **Size matters**: a fish's strength comes from its record weight, on a curve that flattens out for giants. Top predators and fish with a special trait (venom, spines, electricity) get more.
 - **16 types that come from fish life**: TIDE, KELP, VENT, VOLT, FROST, VENOM, ABYSS, LUMEN, ARMOR, SILT, REEF, HUNTER, BRAWL, GLIDE, ANCIENT and SCHOOL. Each beats some and loses to others; the Type chart page says why.
-- **More than 130 moves**, each a fantasy version of something fish really do. The Fishdex says what each is based on.
-- **Quick battle**: random teams of 1, 3 or 6 against an Easy, Normal or Hard rival. Levels even it out, so small fish have a chance.
+- **Fish at their real size**: a shiner is a flicker in the water, a marlin fills it.
+- **About 140 moves**, each a fantasy version of something fish really do. The Fishdex says what each is based on.
+- **Quick battle**: a random team of 1, 3 or 6 against somebody with a style of their own, Easy, Normal or Hard. Levels even it out, so small fish have a chance.
 - **Streak**: draft three fish and keep them battle after battle. They level up and learn moves, and you trade up to better fish along the way. The first loss ends it.
 - **Fishdex**: art from three sides, size next to a diver, facts, stats, weaknesses, moves, and how, where and when to catch it.
 - Statuses, abilities, held items, weather, two-turn moves, hazards, switching, critical hits and stat changes.

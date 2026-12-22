@@ -15,7 +15,7 @@ for (let n = 0; n < runs; n++) {
     const f = foes(seed, wins), from = team.map((m) => m.lv);
     (gap[wins] ??= []).push(team.reduce((t, m) => t + m.lv, 0) / team.length - foeLevel(wins));
     const b = new Battle(team, f.team, { seed: seed + wins, xp: true }), g = b.run();
-    for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, lv = s ? foeSmarts(wins) : smarts; return !e.who[s] ? null : e.kind === 'turn' ? chooseAI(b, s, lv, ai) : { k: 'switch', i: bestSwitch(b, s, ai, lv) }; }) as Answer) : g.next([null, null]);
+    for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, lv = s ? foeSmarts(wins) : smarts; return !e.who[s] ? null : e.kind === 'turn' ? chooseAI(b, s, lv, ai, s ? f.style : undefined) : { k: 'switch', i: bestSwitch(b, s, ai, lv) }; }) as Answer) : g.next([null, null]);
     if (b.over !== 0) break;
     wins++;
     rest(team);

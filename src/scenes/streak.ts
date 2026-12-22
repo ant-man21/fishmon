@@ -11,12 +11,12 @@ import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { grow } from './learn.ts';
 import { TitleScene } from './title.ts';
-import { Scroll, area, drawIcon, faceOff, monRow, pageBg, summary } from './widgets.ts';
+import { Scroll, area, drawIcon, faceOff, monRow, pageBg, styleTag, summary } from './widgets.ts';
 
 export function resumeStreak(b: BattleSave): void { go(new BattleScene(b, after), true); }
 function fight(s: Streak): void {
   const f = foes(s.seed, s.wins);
-  resumeStreak({ mode: 'streak', teams: [s.team, f.team], seed: (s.seed ^ (s.wins * 15485863)) >>> 0, level: foeSmarts(s.wins), arena: f.arena, foe: f.name, log: [] });
+  resumeStreak({ mode: 'streak', teams: [s.team, f.team], seed: (s.seed ^ (s.wins * 15485863)) >>> 0, level: foeSmarts(s.wins), arena: f.arena, foe: f.name, style: f.style, log: [] });
 }
 /** A battle is over: bank the result, then deal with anything that grew. */
 function after(o: Outcome): void {
@@ -87,7 +87,7 @@ export class StreakScene implements Scene {
     const top = r.y + 10 + n * (rh + 3);
     if (!land) faceOff({ x, y: top, w, h: y - 4 - top }, s.team[0].sp, f.team[0].sp, f.arena, this.t);
     panel({ x, y, w, h: foeH }, '#c0584c');
-    tiny(`NEXT: ${f.name}`, x + 7, y + 6, INK); if (!land) tiny(`LV ${f.team[0].lv}`, x + w - 7, y + 6, undefined, { align: 'right' });
+    tiny(land ? f.name : `NEXT: ${f.name}`, x + 7, y + 6, INK); styleTag(f.style, x + w - 5, y + 4, true);
     const st = Math.min(38, (w - 12) / f.team.length);
     f.team.forEach((m, i) => drawIcon(m.sp, x + 6 + i * st + (st - 32) / 2, y + 16, this.t + i));
     y += foeH + 4;

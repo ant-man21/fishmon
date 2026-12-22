@@ -8,7 +8,7 @@ export const predators: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 1.4, kg: 28,
     dex: 'All its fins are at the back, like the flights of an arrow. It can hit top speed from a dead stop.',
     base: [66, 86, 58, 46, 52, 78], apex: true, abil: ['ambusher'],
-    learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 weedbed-ambush@17 slingjaw@23 stalk@29 lightless-lunge@35 death-roll@41',
+    learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 show-off-snap@14 weedbed-ambush@17 slingjaw@23 stalk@29 lightless-lunge@35 death-roll@41',
     hook: { teeth: true, at: 'lake ice far', cover: 'weeds wood', bait: 'spinner minnow swim jerk crank topwater fluke', time: 'dawn day', where: 'Northern lakes of America, Europe and Asia', tip: 'Throw flashy lures along the weeds. It bites under the ice too.' },
     art: {
       px: 88, back: '#44582c', side: '#7a8c44', belly: '#ece8c8', split: [0.45, -0.55], shine: 0.4,
@@ -23,7 +23,7 @@ export const predators: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 1.8, kg: 31,
     dex: 'Anglers call the musky the fish of ten thousand casts. It will follow a lure right to the boat, look at you, and leave.',
     base: [90, 125, 76, 48, 70, 96], apex: true, abil: ['ambusher', 'elusive'],
-    learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 weedbed-ambush@17 slingjaw@23 stalk@29 lightless-lunge@33 hook-shake@38 death-roll@43 ramming-speed@49 feeding-frenzy@56',
+    learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 weedbed-ambush@17 slingjaw@23 show-off-snap@26 stalk@29 lightless-lunge@33 hook-shake@38 death-roll@43 ramming-speed@49 feeding-frenzy@56',
     extra: 'spiny-dorsal wave-ram kelp-cutter',
     hook: { teeth: true, at: 'lake', cover: 'weeds wood', bait: 'crank topwater swim jerk spinner minnow', time: 'dawn dusk', where: 'Great Lakes region and nearby rivers', tip: 'Known as the fish of ten thousand casts. Many strike right beside the boat.' },
     art: {

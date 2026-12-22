@@ -8,7 +8,7 @@ export const rivers: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 2, kg: 22.8,
     dex: 'Its eggs are poisonous to people and other animals. It drifts like a log, then swipes sideways with a snout full of needles.',
     base: [70, 92, 98, 46, 72, 74], abil: ['plated-scales', 'elusive'],
-    learn: 'scale-bash quick-nip bullet-dart harden-scales bill-slash slingjaw stalk chrome-rush death-roll plate-slam',
+    learn: 'scale-bash quick-nip bullet-dart harden-scales bill-slash show-off-snap slingjaw stalk chrome-rush death-roll plate-slam',
     hook: { teeth: true, at: 'river lake', cover: 'weeds open', bait: 'minnow cut spinner', time: 'day night', where: 'Eastern and central North America', tip: 'Hooks bounce off its bony beak. Some anglers use frayed rope, which tangles in its teeth.' },
     art: {
       skin: 'plated', scale: 1, px: 92, back: '#5c6440', side: '#8c9060', belly: '#eceacc', split: [0.4, -0.45], shine: 0.35,
@@ -23,7 +23,7 @@ export const rivers: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.2, kg: 40,
     dex: 'It roots through mud like a pig and turns clear lakes cloudy. Hated in America, prized in Europe, where big ones get names.',
     base: [94, 72, 74, 56, 70, 48], abil: ['barbel-sense', 'thick-slime'],
-    learn: 'mud-puff tail-smack whisker-sweep bait-ball bottom-burrow harden-scales mudslide wave-ram seabed-slam atoll-crash',
+    learn: 'mud-puff tail-smack whisker-sweep bait-ball slack-tide bottom-burrow harden-scales mudslide wave-ram seabed-slam atoll-crash',
     hook: { at: 'pond lake river far', cover: 'weeds open', bait: 'corn worm', time: 'dawn dusk', where: 'Europe and Asia, now nearly everywhere', tip: 'Scatter corn, then fish one kernel among it. European anglers use boiled baits on a hair rig.' },
     art: {
       scale: 1.9, px: 80, back: '#6c5c30', side: '#b8923c', belly: '#f0e0b0', split: [0.45, -0.5], shine: 0.5, ...body('drum', 0.18, 0.12, 0.165),
@@ -36,8 +36,8 @@ export const rivers: Entry[] = [
     id: 'silver-carp', name: 'Silver Carp', sci: 'Hypophthalmichthys molitrix', types: ['GLIDE', 'SCHOOL'], kind: 'Flying Menace',
     water: 'RIVER', salt: 'FRESH', m: 1.2, kg: 50,
     dex: 'The sound of a boat engine sends whole schools leaping two or three metres into the air. They have broken noses and knocked people overboard.',
-    base: [84, 78, 60, 60, 62, 88], abil: ['schooling', 'filter-feeder'],
-    learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft flash-turn silver-scatter breach school-rush dive-bomb',
+    base: [84, 78, 60, 60, 62, 88], abil: ['schooling', 'filter-feeder', 'shoalmate'],
+    learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft all-together flash-turn silver-scatter breach school-rush dive-bomb',
     hook: { at: 'river far', cover: 'open', bait: 'net corn', time: 'day', where: 'China; an invader in the Mississippi basin', tip: 'It filters plankton and ignores hooks. On the Illinois River people net them in mid-air.' },
     art: {
       scale: 0.6, px: 80, back: '#54645c', side: '#c4ccc8', belly: '#f6f6f0', split: [0.5, -0.5], shine: 0.9, ...body('drum', 0.155, 0.095, 0.17),
@@ -50,7 +50,7 @@ export const rivers: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.65, kg: 68,
     dex: 'The biggest catfish in North America. It holds in deep channels by day and moves into the fast current to feed at night.',
     base: [114, 88, 82, 74, 82, 62], abil: ['barbel-sense', 'thick-slime'],
-    learn: 'mud-puff tide-slap whisker-sweep riptide spine-jab bottom-burrow undertow mudslide wave-ram seabed-slam rogue-wave',
+    learn: 'mud-puff tide-slap whisker-sweep riptide slack-tide spine-jab bottom-burrow undertow mudslide wave-ram seabed-slam rogue-wave',
     hook: { at: 'river', cover: 'open wood', bait: 'cut minnow worm crank', time: 'night dusk dawn', where: 'Mississippi, Missouri and Ohio basins', tip: 'Anchor above a deep hole and drop fresh cut shad. Hold tight, some weigh as much as you.' },
     art: {
       skin: 'smooth', px: 88, back: '#4c6488', side: '#8ca4bc', belly: '#f2f4f0', split: [0.35, -0.3], shine: 0.5, pitch: 3, ...body('cat', 0.15, 0.13, 0.14),
@@ -64,7 +64,7 @@ export const rivers: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.55, kg: 56,
     dex: 'It rules one sunken log and drives out every rival. Unlike other catfish it wants its food alive.',
     base: [102, 104, 84, 52, 74, 66], apex: true, abil: ['ambusher', 'barbel-sense'],
-    learn: 'mud-puff tail-smack whisker-sweep lip-lock vacuum-maw bottom-burrow gill-flare hammer-pin mudslide seabed-slam ramming-speed',
+    learn: 'mud-puff tail-smack whisker-sweep lip-lock vacuum-maw chase-off bottom-burrow gill-flare hammer-pin mudslide seabed-slam ramming-speed',
     hook: { at: 'river', cover: 'wood', bait: 'minnow worm', time: 'night dusk', where: 'Mississippi basin and the Gulf states', tip: 'Live bait only, beside sunken timber, after dark. Some people catch them bare-handed.' },
     art: {
       skin: 'smooth', px: 86, back: '#5c4828', side: '#a08448', belly: '#ecdca8', split: [0.4, -0.45], shine: 0.35, pitch: 8,
@@ -80,7 +80,7 @@ export const rivers: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.95, kg: 24.7,
     dex: 'Males drum with muscles against the swim bladder. People carry its ear stones, big ivory-like otoliths, as lucky charms.',
     base: [82, 66, 72, 62, 64, 50], abil: ['steadfast', 'hard-head'],
-    learn: 'tail-smack mud-puff lip-lock hook-shake whisker-sweep sonic-grunt gill-flare bottom-burrow hammer-pin mudslide',
+    learn: 'tail-smack mud-puff lip-lock hook-shake slack-tide whisker-sweep sonic-grunt gill-flare bottom-burrow hammer-pin mudslide',
     hook: { at: 'river lake creek', cover: 'open rocks', bait: 'worm minnow jig crab crank', time: 'day dusk night', where: 'Central North America, Canada to Guatemala', tip: 'Fish the bottom with worms or crayfish. If your catch grunts at you, it is this one.' },
     art: {
       px: 76, back: '#5c6468', side: '#b0b8b8', belly: '#f4f4ec', split: [0.4, -0.45], shine: 0.7, scale: 1.2, ...body('drum', 0.19, 0.1, 0.125),
@@ -92,8 +92,8 @@ export const rivers: Entry[] = [
     id: 'striped-bass', name: 'Striped Bass', sci: 'Morone saxatilis', types: ['TIDE', 'SCHOOL'], kind: 'Striper',
     water: 'COAST', salt: 'BOTH', m: 2, kg: 57,
     dex: 'It lives in the sea and runs up rivers to spawn. Its eggs must drift in moving water for about two days or they sink and die.',
-    base: [90, 104, 74, 64, 72, 88], abil: ['pack-hunter', 'tide-surge'],
-    learn: 'tide-slap fin-tap quick-dart swarm riptide quick-nip flash-turn wave-ram bait-ball school-rush upstream-surge',
+    base: [90, 104, 74, 64, 72, 88], abil: ['pack-hunter', 'tide-surge', 'shoalmate'],
+    learn: 'tide-slap fin-tap quick-dart swarm riptide quick-nip all-together flash-turn wave-ram bait-ball school-rush upstream-surge',
     hook: { at: 'river pier', cover: 'open rocks wood', bait: 'minnow cut swim topwater jig crank fluke jerk', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
     art: {
       px: 86, back: '#4c5c50', side: '#ccd2ca', belly: '#f8f8f2', split: [0.5, -0.5], shine: 0.8, ...body('bass', 0.145, 0.09, 0.14),
@@ -107,7 +107,7 @@ export const rivers: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 1.5, kg: 7.3,
     dex: 'Every one is born in the Sargasso Sea and dies there. In between it may live decades in a river, and no one has ever seen them spawn.',
     base: [76, 70, 58, 68, 66, 74], abil: ['shed-slime', 'thick-slime'],
-    learn: 'gloom-nip mud-puff quick-nip whisker-sweep deep-grudge bottom-burrow serpent-coil lightless-lunge mudslide phantom-drift',
+    learn: 'gloom-nip mud-puff quick-nip whisker-sweep slack-tide deep-grudge bottom-burrow serpent-coil lightless-lunge mudslide phantom-drift',
     hook: { at: 'creek river pier', cover: 'wood rocks', bait: 'worm cut minnow', time: 'night', where: 'Atlantic coast, Greenland to Brazil', tip: 'Worms on the bottom at night. Grab it with a dry cloth; bare hands have no chance.' },
     art: {
       skin: 'smooth', px: 92, back: '#4c4c2c', side: '#7c7844', belly: '#e4dcac', split: [0.3, -0.35], shine: 0.5, pitch: 3,

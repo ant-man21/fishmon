@@ -8,7 +8,7 @@ export const lakes: Entry[] = [
     water: 'POND', salt: 'FRESH', m: 0.4, kg: 0.63,
     dex: 'It crushes snails with flat teeth in its throat. Where there are more snails, the local fish grow stronger jaws.',
     base: [50, 60, 58, 46, 54, 54], abil: ['weedbound', 'steadfast'],
-    learn: 'tail-smack weed-whip quick-nip frond-flurry lip-lock tangle spiny-dorsal gill-flare kelp-cutter hammer-pin',
+    learn: 'tail-smack weed-whip quick-nip frond-flurry chase-off lip-lock tangle spiny-dorsal gill-flare kelp-cutter hammer-pin',
     hook: { at: 'pond lake', cover: 'weeds open', bait: 'worm cricket jig', time: 'day dusk', where: 'Eastern North America, now also Europe', tip: 'Small hook, small worm, shallow water by a dock. Look for the red spot on the ear flap.' },
     art: {
       px: 60, back: '#5a7434', side: '#c8963c', belly: '#f08c28', split: [0.5, -0.35], shine: 0.4, ...body('disc', 0.26, 0.09, 0.23),
@@ -21,8 +21,8 @@ export const lakes: Entry[] = [
     id: 'black-crappie', name: 'Black Crappie', sci: 'Pomoxis nigromaculatus', types: ['KELP', 'SCHOOL'], kind: 'Paper Mouth',
     water: 'LAKE', salt: 'FRESH', m: 0.49, kg: 2.7,
     dex: 'Its lips are so thin that a hook tears free if you pull hard. Groups hang in sunken trees and feed in the dark, even past midnight.',
-    base: [62, 66, 58, 60, 62, 70], abil: ['schooling', 'weedbound'],
-    learn: 'fin-tap weed-whip quick-dart swarm root-drain tangle flash-turn bait-ball kelp-cutter school-rush silver-scatter',
+    base: [62, 66, 58, 60, 62, 70], abil: ['schooling', 'weedbound', 'shoalmate'],
+    learn: 'fin-tap weed-whip quick-dart swarm root-drain tangle all-together flash-turn bait-ball kelp-cutter school-rush silver-scatter',
     hook: { at: 'lake pond', cover: 'wood weeds', bait: 'minnow jig spinner worm swim', time: 'dawn dusk night', where: 'Eastern and central North America', tip: 'Drop a tiny jig or minnow into sunken brush. Lift gently: its mouth is like paper.' },
     art: {
       px: 68, back: '#48584c', side: '#b4c0b0', belly: '#eef0e6', split: [0.5, -0.5], shine: 0.6, ...body('disc', 0.22, 0.075, 0.2),
@@ -35,8 +35,8 @@ export const lakes: Entry[] = [
     id: 'yellow-perch', name: 'Yellow Perch', sci: 'Perca flavescens', types: ['SCHOOL'], kind: 'Tiger Stripe',
     water: 'LAKE', salt: 'FRESH', m: 0.5, kg: 1.9,
     dex: 'It sleeps on the bottom at night and schools by day. Its eggs come out in one long zigzag ribbon, draped over the weeds.',
-    base: [50, 60, 52, 48, 52, 66], abil: ['schooling', 'pack-hunter'],
-    learn: 'fin-tap quick-dart quick-nip swarm startle flash-turn spine-jab bait-ball school-rush spiny-dorsal',
+    base: [50, 60, 52, 48, 52, 66], abil: ['schooling', 'pack-hunter', 'shoalmate'],
+    learn: 'fin-tap quick-dart quick-nip swarm startle lead-change flash-turn all-together spine-jab bait-ball school-rush spiny-dorsal',
     hook: { at: 'lake pond', cover: 'weeds open', bait: 'worm minnow jig spinner swim', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
     art: {
       px: 68, back: '#5c6c28', side: '#d8b438', belly: '#f4f0dc', split: [0.5, -0.45], shine: 0.4, scale: 0.8, ...body('bass', 0.15, 0.085, 0.13),
@@ -50,7 +50,7 @@ export const lakes: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 1.07, kg: 11.3,
     dex: 'A mirror layer behind its eyes makes them glow in torchlight. It sees far better in the dark than the perch it hunts.',
     base: [76, 98, 70, 74, 72, 86], abil: ['ambusher', 'apex-stare'],
-    learn: 'quick-nip glimmer fin-nip photophore-flash slingjaw countershade stalk flash-fin death-roll dazzle-display feeding-frenzy',
+    learn: 'quick-nip glimmer fin-nip photophore-flash slingjaw countershade show-off-snap stalk flash-fin death-roll dazzle-display feeding-frenzy',
     hook: { at: 'lake', cover: 'rocks weeds open', bait: 'minnow jig swim crank worm jerk plastic', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
     art: {
       px: 80, back: '#5c5428', side: '#b09840', belly: '#f4f0e0', split: [0.45, -0.45], shine: 0.45, scale: 0.7, ...body('pike', 0.112, 0.08),
@@ -64,7 +64,7 @@ export const lakes: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 1.09, kg: 9.8,
     dex: 'Bowfins are the last of a family that swam beside dinosaurs. It breathes air, survives hot, stale swamps and guards its young like a dog.',
     base: [90, 96, 84, 58, 76, 62], edge: [20, 'Breathes air and never backs down.'], abil: ['living-fossil', 'steadfast'],
-    learn: 'relic-nip quick-nip fossil-force vacuum-maw startle serpent-coil slingjaw stalk ancestral-pulse death-roll primeval-rage',
+    learn: 'relic-nip quick-nip fossil-force vacuum-maw startle serpent-coil show-off-snap slingjaw stalk ancestral-pulse death-roll primeval-rage',
     hook: { at: 'lake river', cover: 'weeds wood', bait: 'cut minnow plastic swim spinner jig', time: 'dusk night dawn', where: 'Swamps of eastern North America', tip: 'Look in thick weeds and still backwater. It hits hard and never seems to tire.' },
     art: {
       px: 84, back: '#4c5430', side: '#7c7c44', belly: '#d8d4a8', split: [0.45, -0.5], shine: 0.35, scale: 1.4, ...body('cat', 0.112, 0.1),
@@ -77,8 +77,8 @@ export const lakes: Entry[] = [
     id: 'golden-shiner', name: 'Golden Shiner', sci: 'Notemigonus crysoleucas', types: ['SCHOOL'], kind: 'Bait Bucket',
     water: 'POND', salt: 'FRESH', m: 0.32, kg: 0.4,
     dex: 'A few informed fish can lead a whole school. Tests on golden shiners showed that most just copy a neighbour that seems to know.',
-    base: [42, 44, 40, 48, 44, 66], abil: ['schooling'],
-    learn: 'fin-tap quick-dart swarm startle glimmer flash-turn silver-scatter bait-ball cleaning-station school-rush',
+    base: [42, 44, 40, 48, 44, 66], abil: ['schooling', 'shoalmate'],
+    learn: 'fin-tap quick-dart swarm startle glimmer lead-change flash-turn all-together silver-scatter bait-ball cleaning-station school-rush',
     hook: { at: 'pond lake creek', cover: 'weeds open', bait: 'corn cricket worm net', time: 'day dawn', where: 'Eastern and central North America', tip: 'Tiny hook, tiny dough ball. Bass anglers catch these first, then use them as bait.' },
     art: {
       px: 54, back: '#8c7c34', side: '#e0c050', belly: '#f8f0c8', split: [0.5, -0.5], shine: 0.9, scale: 1.3, ...body('disc', 0.165, 0.06, 0.18),
@@ -90,8 +90,8 @@ export const lakes: Entry[] = [
     id: 'gizzard-shad', name: 'Gizzard Shad', sci: 'Dorosoma cepedianum', types: ['SCHOOL', 'SILT'], kind: 'Mud Sifter',
     water: 'LAKE', salt: 'BOTH', m: 0.57, kg: 2,
     dex: 'It has a gizzard like a chicken. It swallows sand along with its food, and the grit grinds everything up.',
-    base: [56, 44, 48, 56, 50, 56], abil: ['schooling', 'filter-feeder'],
-    learn: 'fin-tap mud-puff quick-dart swarm startle whisker-sweep silver-scatter bait-ball mudslide flash-turn',
+    base: [56, 44, 48, 56, 50, 56], abil: ['schooling', 'filter-feeder', 'shoalmate'],
+    learn: 'fin-tap mud-puff quick-dart swarm lead-change startle whisker-sweep silver-scatter bait-ball mudslide flash-turn',
     hook: { at: 'lake river', cover: 'open', bait: 'net worm', time: 'day night', where: 'Eastern and central North America', tip: 'It filters its food, so nets work better than hooks. Cut up, it is top catfish bait.' },
     art: {
       px: 62, back: '#4c6478', side: '#c4d0d4', belly: '#f4f4ee', split: [0.4, -0.5], shine: 0.9, scale: 0.9, ...body('disc', 0.17, 0.06, 0.185),
@@ -106,7 +106,7 @@ export const lakes: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.3, kg: 0.35,
     dex: 'In spring the male grows horns on his head and builds a long ridge of pebbles, carrying each one in his mouth.',
     base: [48, 54, 46, 44, 46, 60], abil: ['tide-surge', 'hard-head'],
-    learn: 'tide-slap fin-tap pebble-flick jet-spit quick-nip riptide undertow scale-bash wave-ram upstream-surge',
+    learn: 'tide-slap fin-tap pebble-flick jet-spit slack-tide quick-nip riptide undertow scale-bash wave-ram upstream-surge',
     hook: { at: 'creek', cover: 'open wood', bait: 'worm cricket fly spinner', time: 'day dawn dusk', where: 'Creeks of eastern North America', tip: 'It bites almost anything. For many people it is the first fish they ever catch in a creek.' },
     art: {
       px: 56, back: '#5c5c40', side: '#a8a488', belly: '#f0ecdc', split: [0.45, -0.45], shine: 0.5, ...body('trout', 0.125, 0.085, 0.12),

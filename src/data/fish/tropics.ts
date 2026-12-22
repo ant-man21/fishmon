@@ -23,7 +23,7 @@ export const tropics: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.2, kg: 16,
     dex: 'A catfish with tiger stripes and a flat shovel of a snout. At night it slides through flooded forest and feels for sleeping fish.',
     base: [82, 88, 66, 52, 60, 70], abil: ['barbel-sense', 'ambusher'],
-    learn: 'mud-puff quick-nip whisker-sweep stalk fin-nip bottom-burrow mudslide vacuum-maw seabed-slam death-roll',
+    learn: 'mud-puff quick-nip whisker-sweep stalk fin-nip show-off-snap bottom-burrow mudslide vacuum-maw seabed-slam death-roll',
     hook: { at: 'jungle', cover: 'wood open', bait: 'cut minnow worm jig', time: 'night dusk', where: 'Rivers of the Guianas, South America', tip: 'After dark, put cut fish where a creek drains out of the flooded forest. It patrols the edges.' },
     art: {
       skin: 'smooth', px: 90, back: '#4c5458', side: '#a0a49c', belly: '#f4f4f0', split: [0.35, -0.3], shine: 0.4, pitch: 4,
@@ -39,7 +39,7 @@ export const tropics: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.2, kg: 40,
     dex: 'It lies like a sunken log between river rocks, all jaw and fangs. A hooked one fights so hard that guides keep a club ready.',
     base: [90, 108, 84, 44, 62, 62], abil: ['ambusher', 'hard-head'],
-    learn: 'quick-nip tail-smack stalk fin-nip gill-flare hook-shake vacuum-maw slingjaw ramming-speed death-roll counter-thrash',
+    learn: 'quick-nip tail-smack stalk fin-nip gill-flare chase-off hook-shake vacuum-maw slingjaw ramming-speed death-roll counter-thrash',
     hook: { teeth: true, at: 'jungle', cover: 'rocks', bait: 'cut topwater minnow swim crank jerk spinner', time: 'dusk night dawn', where: 'Rocky jungle rivers, the Guianas and Brazil', tip: 'Slap a noisy lure beside rocks at dusk. The splash draws it in. Use wire, and mind the teeth.' },
     art: {
       px: 88, back: '#2c2820', side: '#5c5040', belly: '#b0a48c', split: [0.45, -0.55], shine: 0.35, scale: 1.7, pitch: 3,
@@ -68,7 +68,7 @@ export const tropics: Entry[] = [
     id: 'marbled-hatchetfish', name: 'Marbled Hatchetfish', sci: 'Carnegiella strigata', types: ['GLIDE'], kind: 'River Skipper',
     water: 'RIVER', salt: 'FRESH', m: 0.042, kg: 0.0014,
     dex: 'That deep chest is packed with muscle for its big side fins. When a hunter comes, it shoots off the surface like a skipped stone.',
-    base: [32, 34, 34, 40, 34, 72], abil: ['elusive', 'burst-swimmer'],
+    base: [32, 34, 34, 40, 34, 72], abil: ['elusive', 'burst-swimmer', 'shoalmate'],
     learn: 'leap-strike wing-slap air-glide updraft sail-slash spray-gale breach dive-bomb',
     hook: { at: 'jungle', cover: 'wood', bait: 'net', time: 'day dusk', where: 'Shady streams of the Amazon and the Guianas', tip: 'It hangs right under the surface film. Bring the net up from below, and be quick.' },
     art: {

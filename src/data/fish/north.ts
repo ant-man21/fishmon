@@ -7,8 +7,8 @@ export const north: Entry[] = [
     id: 'atlantic-cod', name: 'Atlantic Cod', sci: 'Gadus morhua', types: ['FROST', 'SCHOOL'], kind: 'The Old Staple',
     water: 'OCEAN', salt: 'SALT', m: 2, kg: 96,
     dex: 'It fed Europe and built towns across the ocean. Then the great Canadian schools were fished out, and they have barely come back.',
-    base: [98, 86, 72, 68, 74, 64], abil: ['schooling', 'ice-blood'],
-    learn: 'cold-snap fin-tap quick-nip numbing-cold swarm antifreeze vacuum-maw ice-fin bait-ball floe-crash school-rush',
+    base: [98, 86, 72, 68, 74, 64], abil: ['schooling', 'ice-blood', 'shoalmate'],
+    learn: 'cold-snap fin-tap quick-nip numbing-cold swarm lead-change antifreeze all-together vacuum-maw ice-fin bait-ball floe-crash school-rush',
     hook: { at: 'kelp ice', cover: 'rocks open', bait: 'cut squid swim jig', time: 'dawn dusk day', where: 'North Atlantic', tip: 'Drop a heavy metal jig to the bottom, wind up two turns, and lift. It eats almost anything.' },
     art: {
       px: 86, back: '#6c6440', side: '#a89c68', belly: '#f4f0e0', split: [0.4, -0.45], shine: 0.35, scale: 0.5, line: false, ...body('cod', 0.13, 0.1, 0.135),
@@ -23,7 +23,7 @@ export const north: Entry[] = [
     water: 'COAST', salt: 'SALT', m: 1.5, kg: 23.6,
     dex: 'It bites through sea urchins and wears out its teeth, then grows a new set every year. Its blood has its own antifreeze.',
     base: [90, 106, 96, 50, 80, 38], edge: [30, 'Jaws that crush shells whole, and antifreeze in its blood.'], abil: ['ice-blood', 'hard-head'],
-    learn: 'cold-snap tail-smack lip-lock numbing-cold antifreeze hammer-pin ice-fin gill-flare death-roll floe-crash ramming-speed',
+    learn: 'cold-snap tail-smack lip-lock numbing-cold antifreeze chase-off hammer-pin ice-fin gill-flare death-roll floe-crash ramming-speed',
     hook: { teeth: true, at: 'kelp', cover: 'rocks', bait: 'crab squid cut', time: 'day night', where: 'North Atlantic, Cape Cod to Norway', tip: 'Fish crab tight against boulders in deep cold water. Keep hands and boots away from that mouth.' },
     art: {
       skin: 'smooth', px: 90, back: '#505c6c', side: '#7c8898', belly: '#c4c8c8', split: [0.4, -0.6], shine: 0.3, pitch: 5,
@@ -38,7 +38,7 @@ export const north: Entry[] = [
     water: 'COAST', salt: 'SALT', m: 1.52, kg: 59,
     dex: 'It grabs fish nearly its own size and will not let go, even when an angler lifts both. Some have bright blue flesh, and nobody is sure why.',
     base: [88, 112, 82, 50, 70, 72], apex: true, abil: ['ambusher', 'steadfast'],
-    learn: 'quick-nip pebble-flick fin-nip rockfall vacuum-maw stalk slingjaw coral-crunch reef-wall death-roll atoll-crash',
+    learn: 'quick-nip pebble-flick fin-nip rockfall provoke vacuum-maw stalk show-off-snap slingjaw coral-crunch reef-wall death-roll atoll-crash',
     hook: { at: 'kelp', cover: 'rocks weeds', bait: 'jig minnow cut swim', time: 'day dawn', where: 'Pacific coast, Alaska to Baja California', tip: 'Bounce a big jig off rocky reefs. Reeling up a small fish? A lingcod may be hanging on to it.' },
     art: {
       px: 88, back: '#4c5444', side: '#8c8464', belly: '#d8d0b4', split: [0.45, -0.5], shine: 0.25, scale: 0.5,
@@ -68,7 +68,7 @@ export const north: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 1.2, kg: 22.6,
     dex: 'It is mostly mouth, and wiggles a rod on its head to fish for fish. It has even been found with seabirds in its stomach.',
     base: [104, 104, 82, 70, 72, 28], edge: [25, 'A mouth nearly as wide as its body.'], abil: ['lure-glow', 'ambusher'],
-    learn: 'gloom-nip quick-nip hypnotic-lure vacuum-maw lightless-lunge stalk slingjaw deep-grudge bottom-burrow crush-depth implosion-gulp',
+    learn: 'gloom-nip quick-nip hypnotic-lure vacuum-maw lightless-lunge stalk show-off-snap slingjaw deep-grudge bottom-burrow crush-depth implosion-gulp',
     hook: { at: 'kelp deep', cover: 'open deep', bait: 'cut squid minnow', time: 'day night', where: 'Atlantic coast of North America', tip: 'Usually a surprise on a cod rig. Its tail is sold as monkfish, the poor man\'s lobster.' },
     art: {
       skin: 'smooth', px: 90, pitch: 14, back: '#5c4830', side: '#80684a', belly: '#e0d4bc', split: [0.2, -0.35], shine: 0.15,

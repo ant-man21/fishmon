@@ -8,7 +8,7 @@ export const ponds: Entry[] = [
     water: 'POND', salt: 'FRESH', m: 0.31, kg: 0.96,
     dex: 'The first sunfish into a new pond and the last to leave. It copes with heat, mud and thin air, and its mouth is big for its family.',
     base: [54, 62, 52, 40, 48, 54], abil: ['weedbound', 'steadfast'],
-    learn: 'tail-smack weed-whip gill-flare lip-lock frond-flurry tangle hook-shake weedbed-ambush counter-thrash kelp-cutter',
+    learn: 'tail-smack weed-whip gill-flare lip-lock chase-off frond-flurry tangle hook-shake weedbed-ambush counter-thrash kelp-cutter',
     hook: { at: 'pond creek', cover: 'rocks weeds wood', bait: 'worm cricket spinner jig', time: 'day dawn dusk', where: 'Ponds and slow creeks, eastern North America', tip: 'Drop a worm beside rocks or the dam wall. It bites hard and often swallows the hook.' },
     art: {
       px: 60, back: '#3c5c48', side: '#5c8c60', belly: '#e0c860', split: [0.45, -0.5], shine: 0.4, ...body('bass', 0.175, 0.09, 0.165),
@@ -22,7 +22,7 @@ export const ponds: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.24, kg: 0.79,
     dex: 'Its long ear is a soft flap on the gill cover. Males sweep gravel nests clean and guard them side by side in noisy colonies.',
     base: [46, 48, 48, 64, 54, 54], abil: ['weedbound', 'elusive'],
-    learn: 'glimmer weed-whip dazzle-display flash-fin frond-flurry countershade starfield root-drain sun-soak bloom-burst',
+    learn: 'glimmer weed-whip dazzle-display provoke flash-fin frond-flurry countershade starfield root-drain sun-soak bloom-burst',
     hook: { at: 'creek river', cover: 'rocks open', bait: 'cricket worm fly spinner', time: 'day dusk', where: 'Clear streams, central and eastern United States', tip: 'Wade a clear creek in June and look for clean gravel circles. A small fly over one gets hit at once.' },
     art: {
       px: 58, back: '#486858', side: '#d87838', belly: '#f0702c', split: [0.55, -0.4], shine: 0.45, ...body('disc', 0.225, 0.085, 0.2),
@@ -36,7 +36,7 @@ export const ponds: Entry[] = [
     water: 'POND', salt: 'FRESH', m: 0.31, kg: 1.11,
     dex: 'It hides in stumps and swamp mud where other sunfish cannot breathe well. War paint on its cheeks gave it its name, some say.',
     base: [58, 62, 54, 42, 50, 42], abil: ['ambusher', 'elusive'],
-    learn: 'quick-nip mud-puff stalk fin-nip whisker-sweep bottom-burrow vacuum-maw mudslide slingjaw silt-storm',
+    learn: 'quick-nip mud-puff stalk fin-nip whisker-sweep show-off-snap bottom-burrow vacuum-maw mudslide slingjaw silt-storm',
     hook: { at: 'pond lake', cover: 'weeds wood', bait: 'worm cricket minnow jig spinner', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
     art: {
       px: 60, back: '#4c4030', side: '#8c7048', belly: '#d8b060', split: [0.45, -0.5], shine: 0.25, ...body('bass', 0.18, 0.095, 0.165),
@@ -50,7 +50,7 @@ export const ponds: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.43, kg: 1.36,
     dex: 'Anglers call it red-eye or goggle-eye. It changes colour quickly to match the rocks, from silver to almost black.',
     base: [60, 60, 58, 44, 52, 46], abil: ['ambusher', 'elusive'],
-    learn: 'pebble-flick quick-nip rockfall stalk fin-nip coral-crunch vacuum-maw reef-wall slingjaw',
+    learn: 'pebble-flick quick-nip rockfall provoke stalk show-off-snap fin-nip coral-crunch vacuum-maw reef-wall slingjaw',
     hook: { at: 'creek lake', cover: 'rocks wood', bait: 'worm minnow jig spinner crank plastic', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
     art: {
       px: 62, back: '#4c5038', side: '#98905c', belly: '#dcd8b0', split: [0.45, -0.5], shine: 0.35, ...body('bass', 0.18, 0.09, 0.165),
@@ -63,8 +63,8 @@ export const ponds: Entry[] = [
     id: 'white-bass', name: 'White Bass', sci: 'Morone chrysops', types: ['SCHOOL', 'HUNTER'], kind: 'Silver Pack',
     water: 'LAKE', salt: 'FRESH', m: 0.45, kg: 3.09,
     dex: 'Packs of them drive shad to the surface until the water boils. Each spring they crowd up rivers by the thousand to spawn.',
-    base: [60, 62, 50, 48, 50, 72], abil: ['pack-hunter', 'schooling'],
-    learn: 'fin-tap quick-nip quick-dart fin-nip swarm flash-turn vacuum-maw silver-scatter feeding-frenzy school-rush',
+    base: [60, 62, 50, 48, 50, 72], abil: ['pack-hunter', 'schooling', 'shoalmate'],
+    learn: 'fin-tap quick-nip quick-dart fin-nip swarm flash-turn all-together vacuum-maw silver-scatter feeding-frenzy school-rush',
     hook: { at: 'lake river', cover: 'open', bait: 'spinner jig minnow swim crank', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
     art: {
       px: 68, back: '#5c7080', side: '#d4dce0', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, ...body('bass', 0.155, 0.075, 0.13),
@@ -78,7 +78,7 @@ export const ponds: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 0.99, kg: 4.25,
     dex: 'The pike of weedy eastern ponds, wrapped in a pattern like gold chain. It hangs still for minutes, then strikes in a blink.',
     base: [58, 80, 52, 48, 50, 78], abil: ['ambusher', 'weedbound'],
-    learn: 'quick-nip weed-whip stalk fin-nip frond-flurry tangle weedbed-ambush slingjaw kelp-cutter death-roll',
+    learn: 'quick-nip weed-whip stalk fin-nip frond-flurry show-off-snap tangle weedbed-ambush slingjaw kelp-cutter death-roll',
     hook: { teeth: true, at: 'pond lake', cover: 'weeds', bait: 'minnow spinner swim jerk topwater crank fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
     art: {
       px: 84, back: '#3c5830', side: '#a0a848', belly: '#ecead0', split: [0.5, -0.5], shine: 0.45, scale: 0.7, ...body('pike', 0.085, 0.06),
@@ -92,7 +92,7 @@ export const ponds: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 0.11, kg: 0.016,
     dex: 'The red-bellied male builds a tunnel nest, sticks it together with glue from his kidneys, then dances to lead a female inside.',
     base: [36, 50, 60, 34, 46, 52], abil: ['thorn-coat', 'steadfast'],
-    learn: 'tail-smack scale-bash harden-scales spiny-dorsal bullet-dart gill-flare counter-thrash mirror-scale chrome-rush',
+    learn: 'tail-smack scale-bash harden-scales spiny-dorsal chase-off bullet-dart gill-flare counter-thrash mirror-scale chrome-rush',
     hook: { at: 'creek trout far', cover: 'weeds open', bait: 'net worm', time: 'day dawn', where: 'Fresh and coastal water, northern half of the world', tip: 'In spring, watch the shallows for a bright red belly. Lie still and he will go back to his nest.' },
     art: {
       skin: 'plated', px: 52, back: '#3c6068', side: '#98b0a8', belly: '#e84030', split: [0.4, -0.15], shine: 0.6,
@@ -107,7 +107,7 @@ export const ponds: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.15, kg: 0.04,
     dex: 'It has no swim bladder, so it sits on the bottom like a stone. The male hangs the eggs from a rock roof and fans them for weeks.',
     base: [48, 48, 52, 38, 44, 32], abil: ['elusive', 'ambusher'],
-    learn: 'mud-puff pebble-flick whisker-sweep rockfall bottom-burrow reef-wall coral-crunch mudslide silt-storm',
+    learn: 'mud-puff pebble-flick whisker-sweep provoke rockfall bottom-burrow reef-wall coral-crunch mudslide silt-storm',
     hook: { at: 'creek trout', cover: 'rocks', bait: 'net worm', time: 'dusk night day', where: 'Cold stony streams, North America', tip: 'Hold a net downstream, lift a flat stone, and see who shoots out. Put the stone back the same way.' },
     art: {
       skin: 'smooth', px: 54, back: '#5c4c34', side: '#94805c', belly: '#dcd0b4', split: [0.35, -0.5], shine: 0.2, pitch: 8, ...body('head', 0.1, 0.13, 0.095),
@@ -120,7 +120,7 @@ export const ponds: Entry[] = [
     id: 'western-mosquitofish', name: 'Mosquitofish', sci: 'Gambusia affinis', types: ['SCHOOL'], kind: 'Larva Eater',
     water: 'POND', salt: 'FRESH', m: 0.051, kg: 0.0014,
     dex: 'It was carried around the world to eat mosquito larvae. It ate native fish eggs instead, and is now a pest on most continents.',
-    base: [32, 36, 28, 34, 30, 50], abil: ['schooling', 'pack-hunter'],
+    base: [32, 36, 28, 34, 30, 50], abil: ['schooling', 'pack-hunter', 'shoalmate'],
     learn: 'fin-tap quick-dart swarm startle flash-turn silver-scatter bait-ball school-rush',
     hook: { at: 'pond', cover: 'weeds', bait: 'net', time: 'day dawn dusk', where: 'Warm ponds and ditches, now worldwide', tip: 'Scoop the warm shallows with a fine net. Never let them go anywhere else.' },
     art: {
@@ -151,7 +151,7 @@ export const ponds: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 1.23, kg: 31.9,
     dex: 'Scientists counted the rings in its ear stones and found one that was 127 years old. For decades people had thought it lived 26.',
     base: [112, 66, 78, 66, 82, 48], abil: ['living-fossil', 'filter-feeder'],
-    learn: 'relic-nip tide-slap jet-spit serpent-coil riptide fossil-force dragon-gate undertow ancestral-pulse wave-ram',
+    learn: 'relic-nip tide-slap jet-spit serpent-coil slack-tide riptide fossil-force dragon-gate undertow ancestral-pulse wave-ram',
     hook: { at: 'lake river', cover: 'weeds open', bait: 'corn worm', time: 'day dusk', where: 'Slow rivers and lakes, central North America', tip: 'It sieves plankton and rarely bites. A tiny dough ball on light line, fished with patience, can work.' },
     art: {
       px: 86, back: '#4c5450', side: '#8c9484', belly: '#d8d8c4', split: [0.45, -0.5], shine: 0.35, scale: 1.7,
@@ -180,7 +180,7 @@ export const ponds: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.18, kg: 0.06,
     dex: 'It pokes its pig-like snout under stones and flips them to eat what hides below. One river mussel clamps its head to hand over young.',
     base: [44, 52, 48, 36, 42, 56], abil: ['hard-head', 'schooling'],
-    learn: 'pebble-flick fin-tap quick-dart rockfall swarm flash-turn coral-crunch reef-wall school-rush',
+    learn: 'pebble-flick fin-tap quick-dart provoke rockfall swarm flash-turn coral-crunch reef-wall school-rush',
     hook: { at: 'creek lake', cover: 'rocks', bait: 'net worm', time: 'day dawn', where: 'Gravel streams and lakes, eastern North America', tip: 'Snorkel a clear riffle and look for small stones tumbling over. A gang of them will be right behind.' },
     art: {
       px: 62, back: '#8c7c48', side: '#d4c078', belly: '#f4ecd0', split: [0.5, -0.5], shine: 0.4, scale: 0.6, ...body('trout', 0.08, 0.065, 0.075),
@@ -193,8 +193,8 @@ export const ponds: Entry[] = [
     id: 'american-shad', name: 'American Shad', sci: 'Alosa sapidissima', types: ['SCHOOL', 'TIDE'], kind: 'River Runner',
     water: 'RIVER', salt: 'BOTH', m: 0.76, kg: 5.5,
     dex: 'It hears ultrasound, so it can flee from the clicks of hunting dolphins. It crosses the sea and comes back to its home river.',
-    base: [64, 56, 52, 62, 54, 84], abil: ['schooling', 'tide-surge'],
-    learn: 'fin-tap tide-slap quick-dart jet-spit swarm silver-scatter upstream-surge bait-ball riptide school-rush',
+    base: [64, 56, 52, 62, 54, 84], abil: ['schooling', 'tide-surge', 'shoalmate'],
+    learn: 'fin-tap tide-slap quick-dart jet-spit lead-change swarm silver-scatter upstream-surge bait-ball riptide school-rush',
     hook: { at: 'river pier', cover: 'open', bait: 'jig fly spinner', time: 'dawn dusk day', where: 'Atlantic coast and rivers, North America', tip: 'In spring swing a tiny bright dart through the current. Play it softly, because its mouth tears.' },
     art: {
       px: 74, back: '#3c6470', side: '#c8d8d8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, scale: 1.4, line: false, ...body('trout', 0.14, 0.06, 0.155),
@@ -208,7 +208,7 @@ export const ponds: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 2.74, kg: 125,
     dex: 'One was said to be 152 years old. A female may be past 20 before she lays her first eggs.',
     base: [126, 82, 104, 64, 90, 46], abil: ['plated-scales', 'barbel-sense'],
-    learn: 'relic-nip mud-puff whisker-sweep serpent-coil bottom-burrow fossil-force quake-omen mudslide primeval-rage seabed-slam',
+    learn: 'relic-nip mud-puff whisker-sweep serpent-coil slack-tide bottom-burrow fossil-force quake-omen mudslide primeval-rage seabed-slam',
     hook: { at: 'lake river', cover: 'open', bait: 'worm cut', time: 'night dusk day', where: 'Great Lakes, Hudson Bay and Mississippi rivers', tip: 'A gob of worms on the bottom of a deep hole. Keep it in the water and let it go: it is still rare.' },
     art: {
       skin: 'smooth', px: 98, back: '#4c4c3c', side: '#847c60', belly: '#ece4cc', split: [0.35, -0.35], shine: 0.3,

@@ -8,7 +8,7 @@ export const far: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 0.6, kg: 4.3,
     dex: 'Mothers carry eggs and young in their mouths. Egyptian tomb paintings show people raising it in ponds thousands of years ago.',
     base: [72, 58, 70, 54, 66, 48], abil: ['mouthbrooder', 'weedbound'],
-    learn: 'weed-whip tail-smack frond-flurry green-water tangle root-drain lip-lock sun-soak kelp-cutter bloom-burst',
+    learn: 'weed-whip tail-smack frond-flurry green-water chase-off tangle root-drain lip-lock sun-soak kelp-cutter bloom-burst',
     hook: { at: 'far', cover: 'weeds open', bait: 'corn worm', time: 'day', where: 'Africa, now farmed all over the warm world', tip: 'It grazes on algae. Try bread, dough balls or peas on a small hook.' },
     art: {
       px: 72, back: '#5c6458', side: '#a4a898', belly: '#ece4d8', split: [0.45, -0.5], shine: 0.5, scale: 1.2, ...body('disc', 0.215, 0.085, 0.19),
@@ -36,7 +36,7 @@ export const far: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.33, kg: 50,
     dex: 'Its 32 teeth fit into notches along its jaw like a steel trap. It hunts the wild rapids of the Congo, where few fish can hold still.',
     base: [84, 126, 74, 52, 64, 118], apex: true, abil: ['blood-frenzy', 'apex-stare'],
-    learn: 'quick-nip fin-nip tide-slap riptide startle slingjaw blood-scent wave-ram stalk death-roll feeding-frenzy',
+    learn: 'quick-nip fin-nip tide-slap riptide startle slingjaw show-off-snap blood-scent wave-ram stalk death-roll feeding-frenzy',
     hook: { teeth: true, at: 'far', cover: 'rocks open', bait: 'minnow cut crank', time: 'dawn dusk', where: 'Congo basin and Lake Tanganyika', tip: 'Steel wire and live bait in the eddies beside rapids. Most bites still end in a lost fish.' },
     art: {
       scale: 1.3, px: 92, back: '#4c5c60', side: '#c0c8c4', belly: '#f0f0e8', split: [0.45, -0.5], shine: 0.9,
@@ -51,7 +51,7 @@ export const far: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.3, kg: 20,
     dex: 'Both parents guard a swirling red ball of fry and will charge anything near it, swimmers included. It breathes air.',
     base: [88, 114, 76, 60, 70, 88], apex: true, abil: ['ambusher', 'steadfast'],
-    learn: 'quick-nip weed-whip fin-nip frond-flurry vacuum-maw stalk weedbed-ambush slingjaw kelp-curtain death-roll kelp-cutter',
+    learn: 'quick-nip weed-whip fin-nip frond-flurry vacuum-maw stalk show-off-snap weedbed-ambush slingjaw kelp-curtain death-roll kelp-cutter',
     hook: { at: 'far', cover: 'weeds', bait: 'topwater minnow spinner swim crank', time: 'dawn day', where: 'Southeast Asia', tip: 'Walk a frog across the weeds. Leave pairs with red fry alone, or the whole brood dies.' },
     art: {
       px: 88, back: '#2c3848', side: '#5c6c88', belly: '#dcdcd8', split: [0.35, -0.45], shine: 0.4, scale: 0.8, ...body('cat', 0.098, 0.095),
@@ -79,7 +79,7 @@ export const far: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 2, kg: 60,
     dex: 'Almost every one is born male and turns female later in life, so the really big ones are all mothers.',
     base: [94, 100, 76, 66, 74, 90], apex: true, abil: ['ambusher', 'tide-surge'],
-    learn: 'tide-slap quick-nip jet-spit vacuum-maw riptide leap-strike undertow slingjaw wave-ram breach upstream-surge',
+    learn: 'tide-slap quick-nip jet-spit vacuum-maw slack-tide riptide leap-strike undertow slingjaw wave-ram breach upstream-surge',
     hook: { at: 'far', cover: 'wood', bait: 'minnow crank swim topwater jerk fluke fly', time: 'dusk dawn night', where: 'India to northern Australia', tip: 'Cast tight to sunken logs as the tide runs out. Listen for the boof of a fish feeding.' },
     art: {
       px: 88, back: '#5c6c5c', side: '#c4ccc0', belly: '#f4f4ec', split: [0.5, -0.5], shine: 0.9, scale: 1.4,
@@ -93,7 +93,7 @@ export const far: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 0.3, kg: 0.45,
     dex: 'It knocks insects off leaves with a jet of water from its mouth, and allows for the way light bends at the surface.',
     base: [62, 56, 60, 96, 70, 76], edge: [60, 'Shoots down insects with a jet of water.'], abil: ['big-brain', 'tide-surge'],
-    learn: 'jet-spit weed-whip quick-dart root-drain riptide blank-stare green-water downpour tidal-cannon bloom-burst rogue-wave',
+    learn: 'jet-spit weed-whip quick-dart root-drain slack-tide riptide blank-stare green-water downpour tidal-cannon bloom-burst rogue-wave',
     hook: { at: 'far', cover: 'wood', bait: 'cricket fly', time: 'day', where: 'Mangroves from India to the Pacific islands', tip: 'Float a small dry fly under mangrove branches. It is used to dinner falling from above.' },
     art: {
       px: 70, back: '#70744c', side: '#d8dccc', belly: '#f4f4ec', split: [0.55, -0.5], shine: 0.8,

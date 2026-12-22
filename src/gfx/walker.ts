@@ -96,6 +96,10 @@ const DRESS: Record<string, string>[] = [COL,
   dress('#fca890 #ec7060 #c84850', '#fffcec', '#a0e4f0 #68c4e4', '#f8d050 #e0a038 #fcf0a0', '#28304c', '#b07850 #885838', '#287048 #1c4c40'),
   dress('#6cbc50 #40984c #287048', '#f8d050', '#f0d8a0 #d8b478', '#a87048 #744c3c #d09c60', '#744c3c', '#d89c70 #b07850', '#3484bc #28649c'),
   dress('#fffcec #f4e8cc #d8c4a4', '#e46c94', '#fca4bc #e46c94', '#a0a8b8 #707890 #d0d4d8', '#8c3048', '#8c5c40 #6c4430', '#8c3048 #682840'),
+  dress('#f8d050 #e0a038 #a87048', '#c84850', '#6cbc50 #40984c', '#fffcec #d8c4a4 #a8dc70', '#c84850', '#fcd0a8 #e09c70', '#3484bc #28649c'),
+  dress('#707890 #505870 #28304c', '#f8d050', '#ec7060 #c84850', '#744c3c #58382c #a87048', '#28304c', '#c88858 #a06840', '#a89484 #744c3c'),
+  dress('#ec7060 #c84850 #8c3048', '#fffcec', '#f8d050 #e0a038', '#28649c #1c4c78 #68c4e4', '#a87048', '#b07850 #885838', '#d8c4a4 #a89484'),
+  dress('#28649c #1c4c78 #28304c', '#fca4bc', '#fffcec #d8c4a4', '#8c3048 #682840 #e46c94', '#f0d8a0', '#fcd0a8 #e09c70', '#707890 #505870'),
 ];
 const cache = new Map<string, HTMLCanvasElement>();
 /** Sixteen by twenty-five pixels, feet at the bottom. `step` 0 stands, 1 to 4 is a walk. */

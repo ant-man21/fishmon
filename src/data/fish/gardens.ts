@@ -9,7 +9,7 @@ export const gardens: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 0.91, kg: 11,
     dex: 'It roots in the sand like a pig. Its skin can sense light, which may help it check its own colours as it blends in.',
     base: [78, 72, 72, 56, 64, 58], abil: ['elusive', 'mouthbrooder'],
-    learn: 'mud-puff pebble-flick whisker-sweep rockfall bottom-burrow coral-crunch mudslide reef-wall seabed-slam atoll-crash',
+    learn: 'mud-puff pebble-flick whisker-sweep provoke rockfall bottom-burrow coral-crunch mudslide reef-wall seabed-slam atoll-crash',
     hook: { at: 'reef', cover: 'open rocks', bait: 'shrimp crab jig', time: 'day dawn', where: 'Reefs from North Carolina to Brazil', tip: 'A live shrimp on light line, right on the sand beside a reef. Divers know it for its curiosity.' },
     art: {
       px: 78, back: '#c85038', side: '#e88868', belly: '#f8d8c8', split: [0.45, -0.5], shine: 0.35, scale: 1.2,
@@ -68,8 +68,8 @@ export const gardens: Entry[] = [
     id: 'bumphead-parrotfish', name: 'Bumphead Parrotfish', sci: 'Bolbometopon muricatum', types: ['REEF', 'BRAWL'], kind: 'Reef Ram',
     water: 'REEF', salt: 'SALT', m: 1.3, kg: 46,
     dex: 'Males ram heads with a crack you can hear underwater. One bites off about 5 tonnes of reef a year, and leaves it as white sand.',
-    base: [112, 96, 100, 42, 68, 54], abil: ['hard-head', 'thick-slime'],
-    learn: 'pebble-flick tail-smack gill-flare rockfall lip-lock coral-crunch reef-wall hammer-pin counter-thrash atoll-crash ramming-speed',
+    base: [112, 96, 100, 42, 68, 54], abil: ['hard-head', 'thick-slime', 'shoalmate'],
+    learn: 'pebble-flick tail-smack gill-flare rockfall lip-lock chase-off coral-crunch reef-wall hammer-pin counter-thrash atoll-crash ramming-speed',
     hook: { at: 'reef', cover: 'deep rocks', bait: 'dive', time: 'dawn day', where: 'Reefs from the Red Sea to Samoa', tip: 'At dawn, listen for crunching. The herd sleeps in caves and leaves together at first light.', rare: 3 },
     art: {
       px: 92, back: '#3c6c60', side: '#5c8c7c', belly: '#8cac98', split: [0.5, -0.55], shine: 0.25, scale: 2.4,
@@ -84,7 +84,7 @@ export const gardens: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 1, kg: 2,
     dex: 'It swims close behind a parrotfish so small prey do not see it coming. It also hangs head down among sea whips, like one of them.',
     base: [60, 76, 54, 62, 54, 62], abil: ['ambusher', 'elusive'],
-    learn: 'quick-nip glimmer stalk fin-nip countershade flash-fin vacuum-maw hypnotic-lure starfield slingjaw prism-beam',
+    learn: 'quick-nip glimmer stalk fin-nip countershade flash-fin show-off-snap vacuum-maw hypnotic-lure starfield slingjaw prism-beam',
     hook: { at: 'reef', cover: 'rocks', bait: 'minnow shrimp jig', time: 'day dusk dawn', where: 'Reefs from Florida to Brazil', tip: 'Look twice at anything long and straight between the sea whips. Drift a small minnow past it.' },
     art: {
       skin: 'smooth', px: 92, back: '#a05c34', side: '#c8804c', belly: '#e0b088', split: [0.45, -0.5], shine: 0.3, pitch: -5,
@@ -165,7 +165,7 @@ export const gardens: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 0.4, kg: 1.2,
     dex: 'The young wear white rings on dark blue, so adults do not see them as rivals. A grown one warns intruders with a loud knock.',
     base: [68, 62, 62, 76, 66, 58], abil: ['apex-stare', 'elusive'],
-    learn: 'glimmer tail-smack dazzle-display flash-fin sonic-grunt gill-flare starfield lip-lock counter-thrash prism-beam ramming-speed',
+    learn: 'glimmer tail-smack dazzle-display provoke flash-fin sonic-grunt gill-flare starfield lip-lock counter-thrash prism-beam ramming-speed',
     hook: { at: 'reef', cover: 'rocks deep', bait: 'dive shrimp', time: 'day dawn', where: 'Reefs from the Red Sea to Hawaii', tip: 'Hover beside a coral cave and wait. It owns the place, and will come out to tell you so.', rare: 2 },
     art: {
       px: 76, back: '#1c4ca8', side: '#2858c0', belly: '#203c80', split: [0.6, -0.6], shine: 0.25, line: false,

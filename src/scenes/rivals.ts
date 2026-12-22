@@ -17,7 +17,8 @@ import { MyFishScene, settle } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { WaterScene, came, waterside } from './water.ts';
-import { area, drawIcon, faceOff, pageBg } from './widgets.ts';
+import { area, drawIcon, faceOff, pageBg, styleCard, styleTag } from './widgets.ts';
+import { THEMES } from '../data/people.ts';
 
 const caught = (id: string): boolean => !!records[id]?.caught;
 /** Where the battle is fought: the place you stand at. */
@@ -45,24 +46,24 @@ export class FoesScene implements Scene {
     const b = off ? { hit: false, held: false, focus: false } : hot(id, r);
     panel(r, off ? '#98a4b0' : col, b.held ? '#dce8ec' : off ? '#c8d0d0' : undefined); draw(b);
     const x0 = r.x + (id === 'rival' ? 7 : 41), st = Math.min(35, (r.x + r.w - 6 - x0) / team.length);
-    team.forEach((m, i) => { if (off) g.globalAlpha = 0.5; drawIcon(m.sp, x0 + i * st + (st - 32) / 2, r.y + 22, off ? 0 : this.t + i); g.globalAlpha = 1; tiny(`LV${m.lv}`, x0 + (i + 0.5) * st, r.y + 48, off ? DIM : INK, { align: 'center' }); });
+    team.forEach((m, i) => { if (off) g.globalAlpha = 0.5; drawIcon(m.sp, x0 + i * st + (st - 32) / 2, r.y + 29, off ? 0 : this.t + i); g.globalAlpha = 1; tiny(`LV${m.lv}`, x0 + (i + 0.5) * st, r.y + 55, off ? DIM : INK, { align: 'center' }); });
     if (b.focus) outline(r);
     return b.hit;
   }
   frame(dt: number): void {
     this.t += dt;
-    const { s, a } = this, land = view.land, r = area(land ? 480 : 320), cols = land ? 2 : 1, w = Math.floor((r.w - (cols - 1) * 4) / cols), h = 58, next = SPOTS[order(s.id) + 1];
+    const { s, a } = this, land = view.land, r = area(land ? 480 : 320), cols = land ? 2 : 1, w = Math.floor((r.w - (cols - 1) * 4) / cols), h = 65, next = SPOTS[order(s.id) + 1];
     pageBg(this.t, '#d88058', '#5c2850');
     const back = header('Who wants to battle?', '#a83c50');
     tiny(land ? 'EVERY DAY OTHERS TURN UP, WITH FISH THEY CAUGHT HERE' : 'NEW ANGLERS EVERY DAY, WITH FISH FROM HERE', r.x + 2, r.y + 1, '#ffffff');
     const at = (i: number): Rect => ({ x: r.x + (i % cols) * (w + 4), y: r.y + 11 + Math.floor(i / cols) * (h + 4), w, h }), q = at(0), won = !!a.beat[s.id];
     if (this.card('rival', q, '#c84848', this.boss.team, () => {
-      label(s.rival, q.x + 8, q.y + 8, INK); box({ x: q.x + 14 + width(s.rival), y: q.y + 7, w: 27, h: 9 }, '#c84848', INK, { round: 1 }); tiny('RIVAL', q.x + 14 + width(s.rival) + 13.5, q.y + 9, '#ffffff', { align: 'center' });
+      label(s.rival, q.x + 8, q.y + 8, INK); box({ x: q.x + 14 + width(s.rival), y: q.y + 7, w: 27, h: 9 }, '#c84848', INK, { round: 1 }); tiny('RIVAL', q.x + 14 + width(s.rival) + 13.5, q.y + 9, '#ffffff', { align: 'center' }); styleTag(s.style, q.x + 8, q.y + 19);
       tiny(won ? 'BEATEN' : next && !isOpen(a, next.id) ? `OPENS ${next.name.toUpperCase()}` : 'TOUGH', q.x + w - 8, q.y + 9, won ? '#2c7c58' : '#b83828', { align: 'right' });
     })) go(new FoeScene(s, -1));
     for (const d of this.list) {
       const c = at(d.n + 1);
-      if (this.card(`duel-${d.n}`, c, '#e09848', d.team, () => { portrait(d.look, c.x + 6, c.y + 11, this.t + d.n * 1.7); label(d.name, c.x + 42, c.y + 8, d.done ? DIM : INK); if (d.done) tiny('BEATEN TODAY', c.x + w - 8, c.y + 9, '#2c7c58', { align: 'right' }); else coins(d.coins, c.x + w - 32, c.y + 5); }, d.done)) go(new FoeScene(s, d.n));
+      if (this.card(`duel-${d.n}`, c, '#e09848', d.team, () => { portrait(d.look, c.x + 6, c.y + 15, this.t + d.n * 1.7); const k = styleTag(d.style, c.x + 42, c.y + 19); if (d.theme) tiny(THEMES[d.theme].name, c.x + 47 + k, c.y + 21, DIM); label(d.name, c.x + 42, c.y + 8, d.done ? DIM : INK); if (d.done) tiny('BEATEN TODAY', c.x + w - 8, c.y + 9, '#2c7c58', { align: 'right' }); else coins(d.coins, c.x + w - 32, c.y + 5); }, d.done)) go(new FoeScene(s, d.n));
     }
     if (back) go(waterside());
   }
@@ -88,7 +89,7 @@ export class FoeScene implements Scene {
   private a = loadAngler();
   private s: Spot;
   private n: number;
-  private r: { team: Mon[]; level: number };
+  private r: { team: Mon[]; level: number; style: string };
   private d: Duel | null;
   constructor(s: Spot, n: number) { this.s = s; this.n = n; this.d = n < 0 ? null : duels(this.a, s.id)[n]; this.r = this.d ?? rivalTeam(this.a, s.id); for (const m of this.r.team) icon(m.sp); }
   frame(dt: number): void {
@@ -100,6 +101,7 @@ export class FoeScene implements Scene {
     let y = r.y;
     const px = d ? 34 : 0, l = wrap(say, W - 16 - px), ph = Math.max(d ? 42 : 0, 13 + l.length * 10);
     panel({ x: r.x, y, w: W, h: ph }, '#c0584c'); if (d) portrait(d.look, r.x + 4, y + 3, this.t); l.forEach((q, i) => label(q, r.x + 8 + px, y + 8 + i * 10, INK)); y += ph + 4;
+    if (!land) y += styleCard(this.r.style, d?.theme, r.x, y, W) + 4;
     const team = (t: string, list: Mon[], col: string) => {
       panel({ x: r.x, y, w: W, h: 50 }, col);
       tiny(t, r.x + 7, y + 6, INK);
@@ -111,12 +113,12 @@ export class FoeScene implements Scene {
     team(`${name.toUpperCase()} BRINGS`, foe, '#c0584c');
     team('YOUR TEAM', a.team, '#4a90b8');
     if (d || (!won && s.gift.length)) { panel({ x: r.x, y, w: W, h: 26 }); const gear = TACKLE_BY[s.gift[0]]?.kind === 'GEAR'; tiny(d || gear ? 'PRIZE' : 'SHOP GETS', r.x + 7, y + 10, '#b06820'); if (d) { tackleIcon('coin', r.x + 34, y + 6); label(`${d.coins} coins and a tip`, r.x + 51, y + 9, INK); } else { let x = r.x + (gear ? 34 : 50); for (const k of s.gift) { tackleIcon(k, x, y + 6); label(TACKLE_BY[k].name, x + 17, y + 9, INK); x += 27 + width(TACKLE_BY[k].name); } } y += 30; }
-    const x = land ? r.x + W + 6 : r.x, top = land ? r.y : y, arena = arenaOf(a, s);
+    const x = land ? r.x + W + 6 : r.x, top = land ? r.y + styleCard(this.r.style, d?.theme, x, r.y, r.w - W - 6) + 4 : y, arena = arenaOf(a, s);
     if (a.team.length) faceOff({ x, y: top, w: land ? r.w - W - 6 : r.w, h: r.y + r.h - top }, a.team[0].sp, foe[0].sp, arena, this.t);
     const by = r.y + r.h + 4, bw = Math.floor((r.w - 4) * 0.36), avg = a.team.length ? a.team.reduce((n, m) => n + m.lv, 0) / a.team.length : 0, few = a.team.length < foe.length || avg < foe[0].lv - (d ? 3 : 1);
     if (button('team', { x: r.x, y: by, w: bw, h: 30 }, 'MY FISH', { tiny: true, col: '#48a068' })) go(new MyFishScene(() => go(new FoeScene(s, this.n))));
     if (button('fight', { x: r.x + bw + 4, y: by, w: r.w - bw - 4, h: 30 }, 'Battle!', { col: a.team.length ? '#d8503c' : '#98a4b0', off: !a.team.length || !!d?.done, sub: !a.team.length ? 'CATCH SOMETHING FIRST' : d?.done ? 'BEATEN TODAY' : few ? (d ? 'TOUGH! CATCH MORE FIRST?' : 'TOUGH! TRAIN ON THE OTHERS FIRST?') : undefined }))
-      resumeRival({ mode: d ? 'angler' : 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena, foe: name, log: [], spot: s.id, ...(d && { stake: stake(a, s.id, d.n, caught) }) });
+      resumeRival({ mode: d ? 'angler' : 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena, foe: name, style: this.r.style, log: [], spot: s.id, ...(d && { stake: stake(a, s.id, d.n, caught) }) });
     if (back) go(came.direct ? waterside() : new FoesScene(s));
   }
 }

@@ -8,7 +8,7 @@ export const distant: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.8, kg: 113.5,
     dex: 'In a Ngarrindjeri story, a giant cod called Ponde carved the bends of the Murray River with its tail. It eats whatever fits.',
     base: [116, 102, 88, 56, 78, 52], apex: true, abil: ['apex-stare', 'ambusher'],
-    learn: 'tail-smack quick-nip sonic-grunt fin-nip gill-flare stalk lip-lock vacuum-maw hammer-pin implosion-gulp ramming-speed',
+    learn: 'tail-smack quick-nip sonic-grunt fin-nip gill-flare chase-off stalk lip-lock vacuum-maw hammer-pin implosion-gulp ramming-speed',
     hook: { at: 'far', cover: 'wood', bait: 'crank topwater swim spinner jerk worm', time: 'night dusk dawn', where: 'Murray-Darling rivers, Australia', tip: 'At night, crawl a big lure across the surface past sunken trees. Big ones are let go to breed.', rare: 3 },
     art: {
       px: 94, back: '#4c5c34', side: '#98a058', belly: '#f0ecc8', split: [0.45, -0.5], shine: 0.3, scale: 0.6, pitch: 3,
@@ -37,7 +37,7 @@ export const distant: Entry[] = [
     id: 'zebra-danio', name: 'Zebra Danio', sci: 'Danio rerio', types: ['SCHOOL', 'LUMEN'], kind: 'Lab Star',
     water: 'RIVER', salt: 'FRESH', m: 0.046, kg: 0.001,
     dex: 'Its eggs are clear as glass, so scientists watch it grow cell by cell. It can even regrow a damaged piece of its own heart.',
-    base: [42, 34, 34, 40, 42, 66], abil: ['schooling', 'elusive'],
+    base: [42, 34, 34, 40, 42, 66], abil: ['schooling', 'elusive', 'shoalmate'],
     learn: 'fin-tap glimmer quick-dart swarm flash-fin flash-turn silver-scatter starfield bait-ball school-rush',
     hook: { at: 'far', cover: 'weeds open', bait: 'net', time: 'day dawn', where: 'Slow streams and rice fields, India and Bangladesh', tip: 'Dip a fine net at the edge of a flooded rice field. The whole school turns as one.' },
     art: {
@@ -52,7 +52,7 @@ export const distant: Entry[] = [
     id: 'clown-loach', name: 'Clown Loach', sci: 'Chromobotia macracanthus', types: ['LUMEN', 'SILT'], kind: 'Clicking Clown',
     water: 'RIVER', salt: 'FRESH', m: 0.305, kg: 0.47,
     dex: 'It clicks when it is happy or cross, and flips out a sharp spine below each eye when grabbed. It often naps on its side.',
-    base: [58, 52, 54, 54, 54, 54], abil: ['thorn-coat', 'barbel-sense'],
+    base: [58, 52, 54, 54, 54, 54], abil: ['thorn-coat', 'barbel-sense', 'shoalmate'],
     learn: 'glimmer mud-puff whisker-sweep flash-fin bottom-burrow dazzle-display mudslide starfield silt-storm prism-beam',
     hook: { at: 'far', cover: 'open weeds', bait: 'net worm', time: 'night dusk', where: 'Rivers of Sumatra and Borneo', tip: 'Fishers sink bundles of hollow bamboo and lift them at dawn. The loaches are asleep inside.' },
     art: {
@@ -69,7 +69,7 @@ export const distant: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 2.75, kg: 54,
     dex: 'Its scales can grow as big as your palm. Himalayan anglers call it the tiger of the river, and dams now block its way to spawn.',
     base: [96, 94, 92, 58, 70, 88], abil: ['plated-scales', 'slipstream'],
-    learn: 'tide-slap scale-bash jet-spit harden-scales bullet-dart upstream-surge riptide chrome-rush wave-ram plate-slam',
+    learn: 'tide-slap scale-bash jet-spit harden-scales slack-tide bullet-dart upstream-surge riptide chrome-rush wave-ram plate-slam',
     hook: { at: 'far', cover: 'rocks', bait: 'spinner crank minnow fly', time: 'dawn dusk', where: 'Himalayan rivers, Pakistan to Myanmar', tip: 'Throw a spoon where a cold side stream joins the main river. The first run will empty your reel.' },
     art: {
       px: 92, back: '#5c5830', side: '#d8a840', belly: '#f4e4b0', split: [0.5, -0.5], shine: 0.8, scale: 2.6,
@@ -111,7 +111,7 @@ export const distant: Entry[] = [
     water: 'LAKE', salt: 'BOTH', m: 0.2, kg: 0.15,
     dex: 'It lives in Kenyan hot springs warmer than a bath and as harsh as soap, and eats the algae there. Few animals could survive a day.',
     base: [54, 46, 52, 68, 64, 54], abil: ['firegill', 'mouthbrooder'],
-    learn: 'ember-spit weed-whip throat-flare frond-flurry scald-tackle sun-soak heat-current sear green-water black-smoker',
+    learn: 'ember-spit weed-whip throat-flare provoke frond-flurry scald-tackle sun-soak heat-current sear green-water black-smoker',
     hook: { at: 'far', cover: 'open', bait: 'net', time: 'day dusk', where: 'Hot soda springs of Lake Magadi, Kenya', tip: 'Follow the green algae along the edge of a steaming spring, net in hand. Test the water first.', rare: 3 },
     art: {
       px: 58, back: '#5c6c60', side: '#a8b8a0', belly: '#f0e0b0', split: [0.45, -0.45], shine: 0.5, scale: 1.2, ...body('disc', 0.165, 0.08, 0.145),
@@ -124,7 +124,7 @@ export const distant: Entry[] = [
     id: 'upside-down-catfish', name: 'Upside-down Catfish', sci: 'Synodontis nigriventris', types: ['ABYSS', 'SCHOOL'], kind: 'Topsy-turvy',
     water: 'RIVER', salt: 'FRESH', m: 0.096, kg: 0.01,
     dex: 'It swims on its back to feed under leaves at the surface. Its belly is darker than its back, the reverse of nearly all fish.',
-    base: [42, 38, 46, 46, 46, 48], abil: ['deep-calm', 'schooling'],
+    base: [42, 38, 46, 46, 46, 48], abil: ['deep-calm', 'schooling', 'shoalmate'],
     learn: 'gloom-nip fin-tap blank-stare quick-dart lightless-lunge swarm phantom-drift flash-turn deep-grudge school-rush',
     hook: { at: 'far', cover: 'wood', bait: 'net worm', time: 'night dusk', where: 'Forest rivers of the Congo basin', tip: 'Shine a light under floating logs at night. Yes, it is meant to be that way up.' },
     // drawn the way it swims: what looks like its back is its belly
@@ -157,7 +157,7 @@ export const distant: Entry[] = [
     water: 'LAKE', salt: 'FRESH', m: 0.33, kg: 0.5,
     dex: 'Found only in Lake Tanganyika, deep down the rocks. The hump grows with age, and a mother carries her young in her mouth for weeks.',
     base: [72, 58, 66, 52, 62, 38], abil: ['mouthbrooder', 'deep-calm'],
-    learn: 'gloom-nip pebble-flick lightless-lunge rockfall phantom-drift reef-wall coral-crunch crush-depth deep-grudge atoll-crash',
+    learn: 'gloom-nip pebble-flick lightless-lunge provoke rockfall phantom-drift reef-wall coral-crunch crush-depth deep-grudge atoll-crash',
     hook: { at: 'far', cover: 'rocks', bait: 'net dive', time: 'dawn dusk day', where: 'Rocky slopes of Lake Tanganyika', tip: 'Dive 30 m or more along the boulders at dawn. That is when it creeps up on sleeping sardines.' },
     art: {
       px: 72, back: '#8098b8', side: '#c8d8e8', belly: '#eef4f8', split: [0.5, -0.5], shine: 0.4, scale: 1,
@@ -218,7 +218,7 @@ export const distant: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 2, kg: 105,
     dex: 'The largest of the trout and salmon family. In Mongolia it eats ducks and ground squirrels that try to swim across its pool.',
     base: [98, 108, 74, 58, 70, 88], apex: true, abil: ['ice-blood', 'pack-hunter'],
-    learn: 'cold-snap quick-nip stalk numbing-cold fin-nip ice-fin vacuum-maw floe-crash slingjaw polar-gale death-roll',
+    learn: 'cold-snap quick-nip stalk numbing-cold fin-nip ice-fin show-off-snap vacuum-maw floe-crash slingjaw polar-gale death-roll',
     hook: { at: 'far', cover: 'rocks open', bait: 'topwater fly spinner', time: 'dawn dusk', where: 'Cold rivers of Mongolia and Siberia', tip: 'Skate a mouse as long as your hand across the tail of a pool at first light. Then stay calm.', rare: 3 },
     art: {
       px: 96, back: '#4c4c40', side: '#a08870', belly: '#e8dcc8', split: [0.45, -0.5], shine: 0.45, scale: 0.6,
@@ -249,7 +249,7 @@ export const distant: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.22, kg: 20,
     dex: 'Its skin is one big battery that gives shocks of over 300 volts. Egyptians carved it on tomb walls more than 4,000 years ago.',
     base: [96, 60, 74, 106, 76, 34], abil: ['electrogenic', 'live-wire'],
-    learn: 'static-nip tail-smack taser-tail sonic-grunt shock-pulse numbing-field hook-shake volt-slip counter-thrash 860-volt-jolt',
+    learn: 'static-nip tail-smack taser-tail sonic-grunt chase-off shock-pulse numbing-field hook-shake volt-slip counter-thrash 860-volt-jolt',
     hook: { at: 'far', cover: 'wood rocks', bait: 'cut worm minnow', time: 'night dusk', where: 'The Nile and rivers of tropical Africa', tip: 'Fish cut bait among roots at night. Wear rubber gloves, and do not touch a wet line.' },
     art: {
       skin: 'smooth', px: 80, back: '#7c6c68', side: '#b09890', belly: '#f0d0c0', split: [0.35, -0.35], shine: 0.45, pitch: 4,

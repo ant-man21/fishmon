@@ -1,21 +1,32 @@
 // How hard are the anglers and the rivals? Plays every spot with fish caught
 // there; the computer plays both sides. Set `up` in data/tackle.ts so that the
 // rival is about even after three anglers: node scripts/ladder.ts [runs] [spots]
+// With `spam` in front the player only boosts and repeats its biggest move, and
+// should do clearly worse: node scripts/ladder.ts spam [runs] [spots]
 import { chooseAI, bestSwitch } from '../src/battle/ai.ts';
 import { duels } from '../src/battle/anglers.ts';
-import { Battle, type Answer } from '../src/battle/engine.ts';
+import { Battle, type Answer, type Choice } from '../src/battle/engine.ts';
 import { bestBait, cast, land, newAngler, rigged, rivalTeam, timeAt, type Caught } from '../src/battle/fishing.ts';
 import { pack } from '../src/battle/bag.ts';
-import { DEX, bst, type Mon } from '../src/battle/mon.ts';
+import { DEX, bst, maxHp, type Mon } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { rest } from '../src/battle/streak.ts';
+import { MOVES } from '../src/data/moves.ts';
 import { PLACES } from '../src/data/places.ts';
 import { SPOTS, TACKLE_BY } from '../src/data/tackle.ts';
+import { effectiveness } from '../src/data/types.ts';
 
-const runs = +(process.argv[2] ?? 40), only = process.argv.slice(3), pct = (l: boolean[]) => `${Math.round((l.filter(Boolean).length / Math.max(1, l.length)) * 100)}%`.padStart(5);
-function battle(team: Mon[], foe: Mon[], lv: number, seed: number): boolean {
+const args = process.argv.slice(2), spams = args[0] === 'spam'; if (spams) args.shift();
+const runs = +(args[0] ?? 40), only = args.slice(1), pct = (l: boolean[]) => `${Math.round((l.filter(Boolean).length / Math.max(1, l.length)) * 100)}%`.padStart(5);
+/** Raises its stats while healthy, then the biggest move over and over. Sees what is super effective, never swaps by choice. */
+function spam(b: Battle): Choice {
+  const m = b.mon(0), v = b.sides[0].v, ok = b.usable(0), mv = (i: number) => MOVES[m.moves[i].id], hit = (i: number) => mv(i).pow * (mv(i).hits ? 2.9 : 1) * (mv(i).type && DEX[m.sp].types.includes(mv(i).type!) ? 1.5 : 1) * effectiveness(mv(i).type, DEX[b.mon(1).sp].types);
+  const up = m.hp / maxHp(m) > 0.55 ? ok.find((i) => { const x = mv(i).self; return mv(i).cat === '-' && x && ((x.atk && v.boosts.atk < 2) || (x.spa && v.boosts.spa < 2)); }) : undefined;
+  return { k: 'move', i: up ?? [...ok].sort((x, y) => hit(y) - hit(x))[0] ?? 0 };
+}
+function battle(team: Mon[], foe: Mon[], lv: number, style: string, seed: number): boolean {
   const ai = new Rng(seed), b = new Battle(team, foe, { seed, xp: true }), g = b.run();
-  for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, k = s ? lv : 1; return !e.who[s] ? null : e.kind === 'turn' ? chooseAI(b, s, k, ai) : { k: 'switch', i: bestSwitch(b, s, ai, k) }; }) as Answer) : g.next();
+  for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, k = s ? lv : 1; return !e.who[s] ? null : spams && !s ? (e.kind === 'turn' ? spam(b) : { k: 'switch', i: b.bench(0)[0] }) : e.kind === 'turn' ? chooseAI(b, s, k, ai, s ? style : undefined) : { k: 'switch', i: bestSwitch(b, s, ai, k) }; }) as Answer) : g.next();
   return b.over === 0;
 }
 /** The tank after `n` casts at a spot, moving between its places. In the last two waters every second player has the best rod. */
@@ -37,9 +48,9 @@ SPOTS.forEach((s, i) => {
     const old = i ? tank(i - 1, 14, rng).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng, i > 11 && k % 2 > 0), ...old], Math.min(6, 4 + i));
     if (!team.length) continue;
     a.team = team; const r = rivalTeam({ ...a, team: [] }, s.id); foe += r.team.reduce((t, m) => t + m.lv, 0) / r.team.length / runs;
-    const mean = () => a.team.reduce((t, m) => t + m.lv, 0) / a.team.length / runs, fight = (j: number) => { lv[j] += mean(); const copy = structuredClone(a.team); riv[j].push(battle(copy, structuredClone(r.team), r.level, k * 31 + j)); };
+    const mean = () => a.team.reduce((t, m) => t + m.lv, 0) / a.team.length / runs, fight = (j: number) => { lv[j] += mean(); const copy = structuredClone(a.team); riv[j].push(battle(copy, structuredClone(r.team), r.level, r.style, k * 31 + j)); };
     fight(0);
-    for (let d = 0; d < 2; d++) { for (const q of duels({ ...a, clock: a.clock + d * 1440 }, s.id)) { won[q.n].push(battle(a.team, q.team, q.level, k * 17 + q.n + d * 5)); rest(a.team); } fight(d + 1); }
+    for (let d = 0; d < 2; d++) { for (const q of duels({ ...a, clock: a.clock + d * 1440 }, s.id)) { won[q.n].push(battle(a.team, q.team, q.level, q.style, k * 17 + q.n + d * 5)); rest(a.team); } fight(d + 1); }
   }
   console.log(`${s.id.padEnd(8)} ${won.map(pct).join(' ')}     ${pct(riv[0])}      ${pct(riv[1])}          ${pct(riv[2])}     ${lv.map((x) => x.toFixed(1)).join(' ')} / ${foe.toFixed(1)}`);
 });

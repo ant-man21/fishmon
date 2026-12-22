@@ -98,7 +98,7 @@ export const jungle: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 1.17, kg: 17.8,
     dex: 'Its two lower fangs are so long that it has holes in its upper jaw to hold them when it shuts its mouth.',
     base: [70, 112, 62, 60, 62, 112], edge: [30, 'Two lower fangs so long they need holes in its skull.'], abil: ['ambusher', 'blood-frenzy'],
-    learn: 'quick-nip tide-slap fin-nip riptide undertow slingjaw stalk wave-ram death-roll upstream-surge feeding-frenzy',
+    learn: 'quick-nip tide-slap fin-nip riptide undertow slingjaw show-off-snap stalk wave-ram death-roll upstream-surge feeding-frenzy',
     hook: { teeth: true, at: 'jungle', cover: 'rocks', bait: 'minnow crank jerk spinner', time: 'dawn dusk', where: 'Fast rivers of the Amazon and Orinoco', tip: 'Cast big plugs into white water below rapids. Those fangs make most hook-ups slip.' },
     art: {
       scale: 0.5, px: 84, back: '#5c6c74', side: '#c4ced0', belly: '#e8eeec', split: [0.5, -0.6], shine: 0.95, pitch: -3,
@@ -149,7 +149,7 @@ export const jungle: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 3, kg: 200,
     dex: 'Its layered scales stop piranha teeth cold. It must gulp air every ten minutes or so, with a cough you can hear across the lake.',
     base: [122, 108, 98, 66, 82, 74], apex: true, abil: ['plated-scales', 'mouthbrooder'],
-    learn: 'scale-bash tide-slap vacuum-maw harden-scales undertow riptide chrome-rush wave-ram mirror-scale plate-slam upstream-surge',
+    learn: 'scale-bash tide-slap vacuum-maw harden-scales slack-tide undertow riptide chrome-rush wave-ram mirror-scale plate-slam upstream-surge',
     hook: { at: 'jungle', cover: 'open wood', bait: 'minnow cut fly', time: 'dawn day', where: 'Floodplain lakes of the Amazon', tip: 'Watch for it to roll and breathe, then cast ahead of it. Protected in many places.' },
     art: {
       scale: 2, px: 98, back: '#4c5444', side: '#7c846c', belly: '#c8b8a0', split: [0.45, -0.6], shine: 0.45,

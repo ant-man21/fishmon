@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { ABILITIES } from '../src/data/abilities.ts';
-import { MOVES, describe } from '../src/data/moves.ts';
+import { HIDDEN, MOVES, describe } from '../src/data/moves.ts';
 import { TRIANGLES, WHY, TYPES, eff1 } from '../src/data/types.ts';
 import { DEX, bst, extraMoves, learnset } from '../src/battle/mon.ts';
 import { fairLevel } from '../src/battle/teams.ts';
@@ -28,7 +28,8 @@ test('fish data is complete', () => {
 test('every type and move is used, and every move has effect text', () => {
   for (const t of TYPES) assert.ok(FISH.some((f) => f.types.includes(t)), t);
   const used = new Set(FISH.flatMap((f) => [...learnset(f).map((x) => x[1]), ...extraMoves(f)]));
-  assert.deepEqual(Object.keys(MOVES).filter((id) => id !== 'flop' && !used.has(id)), []);
+  assert.deepEqual(Object.keys(MOVES).filter((id) => !HIDDEN.includes(id) && !used.has(id)), []);
+  assert.ok(HIDDEN.every((id) => MOVES[id] && !used.has(id)));
   const abil = new Set(FISH.flatMap((f) => f.abil));
   assert.deepEqual(Object.keys(ABILITIES).filter((a) => !abil.has(a)), []);
   for (const m of Object.values(MOVES)) assert.ok(describe(m).length > 5, m.id);

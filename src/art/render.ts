@@ -536,7 +536,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     ps[o] = l < 0.14 ? 1 : l < 0.44 ? 2 : l < 0.86 ? 3 : l < 1.05 - shine * 0.05 ? 4 : shine > 0.15 ? 5 : 4;
   }
   // drop specks: bits of a thin fin that lost touch with the fish
-  const mark = new Uint8Array(N);
+  const mark = new Uint8Array(N), blobs: number[][] = [];
   for (let o = 0; o < N; o++) {
     if (!pc[o] || mark[o]) continue;
     const blob = [o];
@@ -548,8 +548,10 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
         if (X >= 0 && Y >= 0 && X < W && Y < H && pc[q] && !mark[q]) { mark[q] = 1; blob.push(q); }
       }
     }
-    if (blob.length < 24) for (const q of blob) pc[q] = 0;
+    blobs.push(blob);
   }
+  const main = Math.max(0, ...blobs.map((b) => b.length)); // a very small fish is a speck itself
+  for (const b of blobs) if (b.length < Math.min(24, main)) for (const q of b) pc[q] = 0;
   // a line where one part passes in front of another
   const sh = new Int8Array(ps);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {

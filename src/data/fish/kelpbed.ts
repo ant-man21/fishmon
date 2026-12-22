@@ -7,8 +7,8 @@ export const kelpbed: Entry[] = [
     id: 'leopard-shark', name: 'Leopard Shark', sci: 'Triakis semifasciata', types: ['SCHOOL', 'VOLT'], kind: 'Saddled Cruiser',
     water: 'COAST', salt: 'SALT', m: 1.98, kg: 18.4,
     dex: 'Every summer hundreds of females gather in knee-deep water near San Diego. The warm shallows help their babies grow.',
-    base: [78, 72, 66, 62, 66, 76], abil: ['ampullae', 'schooling'],
-    learn: 'fin-tap static-nip electrosense quick-dart taser-tail swarm shock-pulse volt-slip numbing-field school-rush 860-volt-jolt',
+    base: [78, 72, 66, 62, 66, 76], abil: ['ampullae', 'schooling', 'shoalmate'],
+    learn: 'fin-tap static-nip electrosense quick-dart taser-tail lead-change swarm shock-pulse volt-slip numbing-field school-rush 860-volt-jolt',
     hook: { at: 'kelp pier', cover: 'open weeds', bait: 'squid cut shrimp crab', time: 'dusk night day', where: 'Bays and beaches, Oregon to Baja California', tip: 'Squid on the bottom, just past the breaking waves. It is gentle, so return the favour.' },
     art: {
       skin: 'smooth', px: 92, back: '#847c70', side: '#b0a898', belly: '#f4f0e8', split: [0.4, -0.3], shine: 0.3, pitch: 3,
@@ -38,7 +38,7 @@ export const kelpbed: Entry[] = [
     water: 'COAST', salt: 'SALT', m: 2.4, kg: 18.4,
     dex: 'Not an eel and not a wolf. A pair may share one den for life, cracking urchins and crabs. Some learn to know their divers.',
     base: [96, 90, 78, 46, 68, 50], abil: ['hard-head', 'steadfast'],
-    learn: 'pebble-flick tail-smack rockfall lip-lock coral-crunch gill-flare hook-shake urchin-field reef-wall atoll-crash counter-thrash',
+    learn: 'pebble-flick tail-smack rockfall lip-lock coral-crunch chase-off gill-flare hook-shake urchin-field reef-wall atoll-crash counter-thrash',
     hook: { teeth: true, at: 'kelp', cover: 'rocks', bait: 'dive crab squid', time: 'day dusk', where: 'North Pacific rocks, Japan to California', tip: 'Shine a torch into a deep crack and look for a wrinkled face. Offer an urchin with a slow hand.' },
     art: {
       skin: 'smooth', px: 98, back: '#747c84', side: '#949ca0', belly: '#b0b4b4', split: [0.35, -0.5], shine: 0.25, pitch: 3,
@@ -71,7 +71,7 @@ export const kelpbed: Entry[] = [
     water: 'COAST', salt: 'SALT', m: 0.91, kg: 16,
     dex: 'Every one starts life as a pink female. The biggest later turn into black-headed males. By eating urchins, they save the kelp.',
     base: [84, 80, 78, 52, 64, 52], abil: ['hard-head', 'weedbound'],
-    learn: 'weed-whip pebble-flick frond-flurry rockfall kelp-curtain coral-crunch reef-wall kelp-cutter urchin-field atoll-crash',
+    learn: 'weed-whip pebble-flick frond-flurry provoke rockfall kelp-curtain coral-crunch reef-wall kelp-cutter urchin-field atoll-crash',
     hook: { at: 'kelp', cover: 'weeds rocks', bait: 'crab shrimp squid', time: 'day dawn', where: 'Kelp forests of southern California and Baja', tip: 'Fish a whole shrimp or crab on the rocks under the kelp by day. It goes to bed at sunset.' },
     art: {
       px: 82, back: '#e05848', side: '#e86c58', belly: '#f0a090', split: [0.5, -0.6], shine: 0.35, scale: 1.4,
@@ -100,7 +100,7 @@ export const kelpbed: Entry[] = [
     id: 'grunion', name: 'California Grunion', sci: 'Leuresthes tenuis', types: ['TIDE', 'SCHOOL'], kind: 'Moonlight Surfer',
     water: 'COAST', salt: 'SALT', m: 0.19, kg: 0.043,
     dex: 'On nights after a full or new moon it rides a wave up the beach. The female digs in, tail first, and lays her eggs in the sand.',
-    base: [42, 44, 38, 52, 44, 66], abil: ['schooling', 'tide-surge'],
+    base: [42, 44, 38, 52, 44, 66], abil: ['schooling', 'tide-surge', 'shoalmate'],
     learn: 'tide-slap fin-tap quick-dart jet-spit swarm silver-scatter riptide flash-turn undertow school-rush wave-ram',
     hook: { at: 'kelp', cover: 'open', bait: 'net', time: 'night', where: 'Beaches of southern California and Baja', tip: 'Spring and summer nights, just after high tide at full moon. The rule is bare hands only.' },
     art: {
@@ -115,7 +115,7 @@ export const kelpbed: Entry[] = [
     water: 'COAST', salt: 'SALT', m: 0.3, kg: 0.17,
     dex: 'It guards an empty shell or bottle. Rivals press their huge open mouths together, and the smaller mouth backs down.',
     base: [54, 70, 50, 50, 46, 48], edge: [40, 'Its mouth opens wider than its body, and it attacks anything.'], abil: ['steadfast', 'ambusher'],
-    learn: 'tail-smack ember-spit gill-flare lip-lock throat-flare hot-blood-rush hook-shake scald-tackle counter-thrash sear ramming-speed',
+    learn: 'tail-smack ember-spit gill-flare lip-lock throat-flare chase-off hot-blood-rush hook-shake scald-tackle counter-thrash sear ramming-speed',
     hook: { at: 'kelp', cover: 'open rocks', bait: 'dive shrimp net', time: 'day dusk', where: 'Sandy sea floor, San Francisco to Baja', tip: 'Look for a face in an old bottle. Hold up a mirror and stand back: it cannot let that pass.', rare: 2 },
     art: {
       skin: 'smooth', px: 72, back: '#5c4438', side: '#8c6c54', belly: '#b89c80', split: [0.4, -0.5], shine: 0.25, pitch: 6,

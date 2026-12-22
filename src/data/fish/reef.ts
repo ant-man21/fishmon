@@ -8,7 +8,7 @@ export const reef: Entry[] = [
     water: 'POND', salt: 'FRESH', m: 0.065, kg: 0.003,
     dex: 'The Siamese fighting fish. Fathers blow a raft of bubbles, tuck the eggs inside and catch any that fall out. It can breathe air.',
     base: [66, 118, 70, 52, 72, 110], edge: [70, 'Fights any rival it sees, for hours if it must.'], abil: ['steadfast', 'blood-frenzy'],
-    learn: 'tail-smack@1 fin-tap@1 quick-dart@6 gill-flare@11 lip-lock@16 bubble-nest@22 spiny-dorsal@28 flash-fin@34 counter-thrash@40 ramming-speed@47',
+    learn: 'tail-smack@1 fin-tap@1 quick-dart@6 gill-flare@11 chase-off@13 lip-lock@16 bubble-nest@22 spiny-dorsal@28 flash-fin@34 counter-thrash@40 ramming-speed@47',
     extra: 'sail-slash scald-tackle slingjaw kelp-cutter',
     hook: { at: 'far', cover: 'weeds', bait: 'net cricket', time: 'dawn day', where: 'Rice fields and ponds of Thailand', tip: 'It breathes air, so look in still, shallow water full of plants.' },
     art: {
@@ -24,7 +24,7 @@ export const reef: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 0.11, kg: 0.05,
     dex: 'Every clownfish hatches male. The biggest in the anemone is the female, and when she dies the next in line changes sex and takes over.',
     base: [52, 50, 52, 50, 56, 60], edge: [75, 'Lives inside a stinging anemone that guards it.'], abil: ['toxin-eater'],
-    learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 lip-lock@15 coral-beam@20 rockfall@25 spiny-dorsal@31',
+    learn: 'pebble-flick@1 fin-tap@1 provoke@3 quick-dart@6 anemone-shelter@10 lip-lock@15 coral-beam@20 rockfall@25 spiny-dorsal@31',
     hook: { at: 'reef', cover: 'rocks', bait: 'net', time: 'day', where: 'Eastern Indian Ocean and western Pacific', tip: 'Find the anemone and you find the fish.' },
     art: {
       px: 56, back: '#e86818', side: '#f88828', belly: '#fca848', split: [0.6, -0.5], shine: 0.4,
@@ -39,7 +39,7 @@ export const reef: Entry[] = [
     water: 'COAST', salt: 'SALT', m: 0.36, kg: 1.2,
     dex: "California's state marine fish. The male grooms a patch of red algae for a nest and will charge at divers many times his size.",
     base: [82, 110, 80, 58, 76, 84], edge: [50, 'Chases off anything near its nest, divers too.'], abil: ['steadfast', 'toxin-eater'],
-    learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 lip-lock@15 gill-flare@19 coral-crunch@25 spiny-dorsal@31 rockfall@36 atoll-crash@43 ramming-speed@50',
+    learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 provoke@12 lip-lock@15 chase-off@17 gill-flare@19 coral-crunch@25 spiny-dorsal@31 rockfall@36 atoll-crash@43 ramming-speed@50',
     extra: 'scald-tackle kelp-cutter sonic-grunt',
     hook: { rare: 3, at: 'kelp', cover: 'rocks weeds', bait: 'dive', time: 'day', where: 'Southern California and Baja California', tip: 'California\'s state marine fish. Taking one is illegal, so look but don\'t hook.' },
     art: {
@@ -55,7 +55,7 @@ export const reef: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 0.17, kg: 0.1,
     dex: 'Its genome is one of the smallest of any animal with a backbone, about an eighth the size of yours.',
     base: [50, 46, 60, 54, 52, 40], edge: [100, 'Puffs up and carries a poison that keeps hunters away.'], abil: ['toxic-skin'],
-    learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 coral-crunch@27 toxic-shallows@32',
+    learn: 'spine-jab@1 jet-spit@1 provoke@4 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 coral-crunch@27 toxic-shallows@32',
     hook: { teeth: true, at: 'far', cover: 'wood weeds', bait: 'net shrimp', time: 'day', where: 'River mouths of South and Southeast Asia', tip: 'It loves snails. Its beak never stops growing, so it needs hard food.' },
     art: {
       skin: 'smooth', px: 54, back: '#7cb828', side: '#a8d038', belly: '#f8f8f0', split: [0.35, -0.1], shine: 0.4,
@@ -86,7 +86,7 @@ export const reef: Entry[] = [
     id: 'cleaner-wrasse', name: 'Cleaner Wrasse', sci: 'Labroides dimidiatus', types: ['REEF', 'SCHOOL'], kind: 'Reef Doctor',
     water: 'REEF', salt: 'SALT', m: 0.14, kg: 0.03,
     dex: 'Big fish line up to have it pick off their parasites. It is one of very few animals to pass the mirror test for recognising itself.',
-    base: [48, 46, 48, 58, 68, 80], edge: [100, 'Swims into the mouths of sharks and comes out unharmed.'], abil: ['shed-slime'],
+    base: [48, 46, 48, 58, 68, 80], edge: [100, 'Swims into the mouths of sharks and comes out unharmed.'], abil: ['shed-slime', 'shoalmate'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@5 cleaning-station@10 swarm@15 coral-beam@20 flash-turn@25 bait-ball@30 silver-scatter@35',
     hook: { at: 'reef', cover: 'rocks', bait: 'net dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Look for big fish waiting in line to be cleaned.' },
     art: {

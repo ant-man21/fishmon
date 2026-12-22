@@ -9,6 +9,7 @@ export const STYLE: Record<string, string> = {
   'black-smoker': 'erupt', 'vent-eruption': 'erupt', brinicle: 'spear', 'bloom-burst': 'burst', 'seabed-slam': 'quake', 'quake-omen': 'quake', 'atoll-crash': 'fall', rockfall: 'fall', 'floe-crash': 'fall', 'pebble-flick': 'stream',
   'shock-pulse': 'bolt', '860-volt-jolt': 'bolt', 'volt-slip': 'bolt', 'numbing-field': 'bolt',
   'crush-depth': 'dark', 'midnight-zone': 'dark', 'deep-grudge': 'dark', 'blank-stare': 'dark', glimmer: 'stars', starfield: 'stars', 'photophore-flash': 'flash', 'prism-beam': 'beam', 'coral-beam': 'beam', 'mirror-scale': 'beam', 'hypnotic-lure': 'lure', 'silver-scatter': 'stars',
+  'show-off-snap': 'bite', 'all-together': 'swarm', provoke: 'roar',
   swarm: 'swarm', 'school-rush': 'swarm', 'spore-cloud': 'cloud', tetrodotoxin: 'cloud', sear: 'erupt', tangle: 'cloud', 'fan-display': 'roar', 'numbing-cold': 'gust',
   'bubble-nest': 'heal', 'marine-snow': 'heal', 'sun-soak': 'heal', 'mucus-cocoon': 'heal', 'cleaning-station': 'heal',
 };

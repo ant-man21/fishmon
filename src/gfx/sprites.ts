@@ -1,6 +1,7 @@
 // Fish sprites as canvases. A worker draws them so the game never stutters;
 // ask for one with fish(), and until it is ready you get null (or frame 0).
 import type { Sprite, View } from '../art/render.ts';
+import { DETAIL, SWIMS, lengthPx, stepPx } from '../art/size.ts';
 import { DEX } from '../battle/mon.ts';
 
 export const FRAMES = 8;
@@ -15,7 +16,8 @@ let queue: Job[] = [];
 let sent: Job[] = [];
 const urgent = (j: Job) => (bank.get(j.key)?.at ?? 0) - (j.view === 'icon' ? 5 : j.frame ? 20 : 0);
 
-export interface Job { key: string; id: string; view: View; frame: number; gape: number }
+export interface Job { key: string; id: string; view: View; frame: number; gape: number; /** its length in pixels, where that is not up to the view */ px?: number }
+export const jobOpts = (j: Job) => ({ view: j.view, phase: j.frame / FRAMES, gape: j.gape, ...(j.px && { px: j.px, w: j.px + 8, h: j.px + 8 }) });
 function toCanvas(s: Sprite): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = s.w; c.height = s.h;
@@ -39,7 +41,7 @@ async function slow(j: Job): Promise<void> { // no worker: draw here, a few per 
   const { renderFish } = await import('../art/render.ts');
   const step = () => {
     const x = failed.shift();
-    if (x) done(x.key, renderFish(DEX[x.id].art, { view: x.view, phase: x.frame / FRAMES, gape: x.gape }));
+    if (x) done(x.key, renderFish(DEX[x.id].art, jobOpts(x)));
     if (failed.length) setTimeout(step, 0);
   };
   step();
@@ -54,14 +56,14 @@ function hand(j: Job): void {
   }
   worker.postMessage(j);
 }
-const keyOf = (id: string, view: View, frame: number, gape: number) => `${id}|${view}|${frame}|${gape}`;
+const keyOf = (id: string, view: View, frame: number, gape: number, px = 0) => `${id}|${view}${px || ''}|${frame}|${gape}`;
 
-function get(id: string, view: View, frame: number, gape = 0): HTMLCanvasElement | null {
-  const key = keyOf(id, view, frame, gape), s = bank.get(key);
+function get(id: string, view: View, frame: number, gape = 0, px?: number): HTMLCanvasElement | null {
+  const key = keyOf(id, view, frame, gape, px), s = bank.get(key);
   if (s) { if (!s.c) s.at = performance.now(); return s.c; }
   bank.set(key, { c: null, at: performance.now() });
   waiting++;
-  queue.push({ key, id, view, frame, gape });
+  queue.push({ key, id, view, frame, gape, px });
   pump();
   return null;
 }
@@ -72,6 +74,13 @@ export function fish(id: string, view: View, t = 0, gape = 0): HTMLCanvasElement
   return get(id, view, f) ?? get(id, view, 0);
 }
 export const icon = (id: string): HTMLCanvasElement | null => get(id, 'icon', 0);
+const lastSeen = new Map<string, HTMLCanvasElement>();
+/** A fish in the water, as long as `m` metres makes it. Until that is drawn you get the size it was last, or nothing. */
+export function swimming(id: string, m: number, t = 0): HTMLCanvasElement | null {
+  const px = stepPx(lengthPx(m)), view: View = px < DETAIL ? 'icon' : 'side', f = px < SWIMS ? 0 : Math.floor((((t % 1) + 1) % 1) * FRAMES) % FRAMES, c = get(id, view, f, 0, px) ?? get(id, view, 0, 0, px);
+  if (c) lastSeen.set(id, c);
+  return c ?? lastSeen.get(id) ?? null;
+}
 /** Queue everything one fish needs in battle. */
 export function warm(id: string, view: 'front' | 'back'): void {
   for (let f = 0; f < FRAMES; f++) get(id, view, f);
@@ -83,6 +92,7 @@ export const ready = (id: string, view: View): boolean => !!get(id, view, 0);
 /** Let go of big frames that are no longer needed, to keep memory low on phones. */
 export function trim(keep: Set<string>): void {
   for (const [k, v] of bank) if (v.c && !k.includes('|icon|') && !keep.has(k.split('|')[0])) bank.delete(k);
+  lastSeen.clear();
 }
 
 const sil = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>();

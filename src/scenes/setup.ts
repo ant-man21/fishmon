@@ -1,9 +1,11 @@
 // Quick battle: roll two random teams, look them over, choose who leads, go.
 import { randomMon, randomTeam, fairLevel } from '../battle/teams.ts';
+import { challenger, lineUp, train } from '../battle/crew.ts';
+import type { Person } from '../data/people.ts';
+import { STYLES } from '../data/styles.ts';
 import { FISH } from '../data/dex.ts';
 import { DEX, spec, type Mon } from '../battle/mon.ts';
 import { home } from '../battle/fishing.ts';
-import { NAMES } from '../battle/streak.ts';
 import { Rng } from '../battle/rng.ts';
 import { icon } from '../gfx/sprites.ts';
 import { INK, box, button, g, header, hot, label, outline, panel, tiny, view } from '../gfx/ui.ts';
@@ -12,7 +14,7 @@ import { sfx } from '../audio.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { TitleScene } from './title.ts';
-import { Scroll, area, drawIcon, faceOff, monRow, pageBg, summary } from './widgets.ts';
+import { Scroll, area, drawIcon, faceOff, monRow, pageBg, styleTag, summary } from './widgets.ts';
 
 const seed = () => Math.floor(Math.random() * 2 ** 31);
 export const LEVELS = ['EASY', 'NORMAL', 'HARD'];
@@ -25,10 +27,16 @@ export class SetupScene implements Scene {
   private t = 0;
   private rng = new Rng(seed());
   private teams: [Mon[], Mon[]];
-  private foe: string;
+  private foe!: Person;
   private look: Mon | null = null;
   private sc = new Scroll();
-  constructor() { this.teams = [this.roll(), this.roll()]; this.foe = this.rng.pick(NAMES); }
+  constructor() { this.teams = [this.roll(), this.meet()]; }
+  /** Somebody new, with a team that suits them. */
+  private meet(): Mon[] {
+    const { p, team } = challenger(FISH, settings.size, this.rng, (s) => (s.legend ? 0.3 : 1)), t = train(lineUp(team).map((s) => ({ s, lv: fairLevel(s) })), STYLES[p.style], this.rng, { wary: settings.size > 2 });
+    this.foe = p; t.forEach((m) => icon(m.sp));
+    return t;
+  }
   private roll(): Mon[] { const t = randomTeam(settings.size, this.rng); t.forEach((m) => icon(m.sp)); return t; }
   private reroll(i: number): void {
     const t = this.teams[0], s = this.rng.pick(FISH.filter((f) => !t.some((m) => m.sp === f.id)));
@@ -67,13 +75,13 @@ export class SetupScene implements Scene {
       opts.forEach((o, i) => { if (button(`${name}-${o}`, { x: x + i * (bw + 2), y: yy + 7, w: bw, h: 17 }, o, { tiny: true, col: i === cur ? '#d8703c' : '#5c7c98' }) && i !== cur) { set(i); saveSettings(); } });
     };
     const sizes = [1, 3, 6], w1 = land ? ow : Math.round(ow * 0.38);
-    pickRow('FISH EACH', sizes.map(String), sizes.indexOf(settings.size), ox, w1, y, (i) => { settings.size = sizes[i]; this.teams = [this.roll(), this.roll()]; });
+    pickRow('FISH EACH', sizes.map(String), sizes.indexOf(settings.size), ox, w1, y, (i) => { settings.size = sizes[i]; this.teams = [this.roll(), this.meet()]; });
     pickRow('RIVAL', LEVELS, settings.level, land ? ox : ox + w1 + 6, land ? ow : ow - w1 - 6, land ? y + 28 : y, (i) => { settings.level = i; });
     y = land ? y + 58 : full.y + full.h - foeH - goH - 4;
     const top = land ? y + foeH + 4 : listTop + 8 + n * (rh + 3) + 1;
     faceOff({ x: ox, y: top, w: ow, h: (land ? full.y + full.h - goH : y) - 4 - top }, mine[0].sp, this.teams[1][0].sp, home(DEX[this.teams[1][0].sp]), this.t);
     panel({ x: ox, y, w: ow, h: foeH }, '#c0584c');
-    tiny(`${this.foe} BRINGS`, ox + 7, y + 6);
+    tiny(land ? this.foe.name : `${this.foe.name} BRINGS`, ox + 7, y + 6); styleTag(this.foe.style, ox + ow - 5, y + 4, true);
     const step = Math.min(38, (ow - 14) / this.teams[1].length);
     this.teams[1].forEach((m, i) => {
       const q = { x: Math.round(ox + 6 + i * step), y: y + 14, w: Math.round(step), h: 27 }, h = hot(`foe-${i}`, q);
@@ -83,8 +91,8 @@ export class SetupScene implements Scene {
     });
     y = land ? full.y + full.h - goH : y + foeH + 4;
     const rw = Math.round(ow * 0.34);
-    if (button('reroll', { x: ox, y, w: rw, h: goH }, 'NEW TEAMS', { tiny: true, col: '#5878c0' })) { this.teams = [this.roll(), this.roll()]; this.foe = this.rng.pick(NAMES); sfx('splash'); }
-    if (button('battle', { x: ox + rw + 4, y, w: ow - rw - 4, h: goH }, 'BATTLE!', { col: '#d8503c' })) start({ mode: 'quick', teams: this.teams, seed: seed(), level: settings.level, arena: home(DEX[this.teams[1][0].sp]), foe: this.foe, log: [] });
+    if (button('reroll', { x: ox, y, w: rw, h: goH }, 'NEW TEAMS', { tiny: true, col: '#5878c0' })) { this.teams = [this.roll(), this.meet()]; sfx('splash'); }
+    if (button('battle', { x: ox + rw + 4, y, w: ow - rw - 4, h: goH }, 'BATTLE!', { col: '#d8503c' })) start({ mode: 'quick', teams: this.teams, seed: seed(), level: settings.level, arena: home(DEX[this.teams[1][0].sp]), foe: this.foe.name, style: this.foe.style, log: [] });
   }
 }
 function start(b: BattleSave): void { go(new BattleScene(b, (o) => go(new ResultScene(b, o))), true); }

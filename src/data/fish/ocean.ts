@@ -7,7 +7,7 @@ export const ocean: Entry[] = [
     id: 'atlantic-flyingfish', name: 'Flyingfish', sci: 'Cheilopogon melanurus', types: ['GLIDE', 'TIDE'], kind: 'Wavetop',
     water: 'OCEAN', salt: 'SALT', m: 0.32, kg: 0.3,
     dex: 'It bursts out of the sea at speed, spreads its fins and glides. The longest flight ever filmed lasted 45 seconds.',
-    base: [66, 96, 60, 72, 64, 124], edge: [60, 'Leaves the water and glides away from hunters.'], abil: ['burst-swimmer', 'slipstream'],
+    base: [66, 96, 60, 72, 64, 124], edge: [60, 'Leaves the water and glides away from hunters.'], abil: ['burst-swimmer', 'slipstream', 'shoalmate'],
     learn: 'leap-strike@1 tide-slap@1 quick-dart@6 wing-slap@12 updraft@18 air-glide@23 wave-ram@28 flash-turn@33 dive-bomb@39 breach@45',
     extra: 'sail-slash upstream-surge spray-gale rogue-wave',
     hook: { at: 'blue', cover: 'open weeds', bait: 'net', time: 'night', where: 'Warm Atlantic', tip: 'Boats hang a lamp over the side at night and scoop up what comes.' },
@@ -40,8 +40,8 @@ export const ocean: Entry[] = [
     id: 'atlantic-mackerel', name: 'Atlantic Mackerel', sci: 'Scomber scombrus', types: ['SCHOOL', 'TIDE'], kind: 'Tiger Stripe',
     water: 'OCEAN', salt: 'SALT', m: 0.6, kg: 3.4,
     dex: 'It has no swim bladder, so if it stops swimming it sinks. It never stops.',
-    base: [50, 62, 48, 46, 46, 92], abil: ['never-stops', 'schooling'],
-    learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 flash-turn@21 school-rush@26 upstream-surge@33 bait-ball@38',
+    base: [50, 62, 48, 46, 46, 92], abil: ['never-stops', 'schooling', 'shoalmate'],
+    learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 all-together@18 flash-turn@21 school-rush@26 upstream-surge@33 bait-ball@38',
     hook: { at: 'pier kelp', cover: 'open', bait: 'jig spinner fly cut', time: 'dawn day', where: 'North Atlantic', tip: 'Drop a string of feathered hooks into a school and catch several at once.' },
     art: {
       skin: 'smooth', px: 72, back: '#207870', side: '#a8c8cc', belly: '#f2f6f6', split: [0.22, -0.4], shine: 0.9,
@@ -55,8 +55,8 @@ export const ocean: Entry[] = [
     id: 'bluefin-tuna', name: 'Bluefin Tuna', sci: 'Thunnus thynnus', types: ['TIDE', 'VENT'], kind: 'Hot-Blooded',
     water: 'OCEAN', salt: 'SALT', m: 3.3, kg: 684,
     dex: 'It keeps its muscles far warmer than the sea around it. That heat is what lets it cross an ocean at speed.',
-    base: [90, 121, 80, 58, 74, 112], edge: [20, 'Warm-blooded muscle that never stops.'], abil: ['never-stops', 'hard-head'],
-    learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 flash-turn@21 bullet-dart@25 scald-tackle@30 upstream-surge@36 hot-blood-rush@43 stalk@50',
+    base: [90, 121, 80, 58, 74, 112], edge: [20, 'Warm-blooded muscle that never stops.'], abil: ['never-stops', 'hard-head', 'shoalmate'],
+    learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 flash-turn@21 all-together@23 bullet-dart@25 scald-tackle@30 upstream-surge@36 hot-blood-rush@43 stalk@50',
     extra: 'wave-ram chrome-rush ramming-speed breach',
     hook: { at: 'blue', cover: 'open deep', bait: 'minnow skirt topwater fluke jig cut', time: 'dawn day', where: 'Atlantic and Mediterranean', tip: 'Live bait and very heavy gear. A giant can fight for hours.' },
     art: {
@@ -106,7 +106,7 @@ export const ocean: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 2.5, kg: 29,
     dex: 'Its skin is really dark; yellow slime over it makes the green. A second set of jaws shoots up from its throat to drag food down.',
     base: [86, 116, 80, 60, 72, 78], edge: [30, 'A second set of jaws waits in its throat.'], abil: ['thick-slime', 'ambusher'],
-    learn: 'fin-nip@1 pebble-flick@1 quick-nip@7 toxic-mucus@13 startle@18 rockfall@23 slingjaw@28 death-roll@34 coral-crunch@39 blood-scent@45 feeding-frenzy@52',
+    learn: 'fin-nip@1 pebble-flick@1 quick-nip@7 toxic-mucus@13 startle@18 rockfall@23 show-off-snap@25 slingjaw@28 death-roll@34 coral-crunch@39 blood-scent@45 feeding-frenzy@52',
     extra: 'lightless-lunge serpent-coil atoll-crash seabed-slam',
     hook: { teeth: true, at: 'reef', cover: 'rocks', bait: 'cut squid shrimp', time: 'night', where: 'Western Atlantic', tip: 'It hunts by smell in the dark. Keep your fingers out of holes in the reef.' },
     art: {
@@ -123,7 +123,7 @@ export const ocean: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 3.3, kg: 2300,
     dex: 'It lies on its side at the surface to warm up in the sun. A female can carry 300 million eggs, the most of any animal with a backbone.',
     base: [150, 58, 86, 82, 110, 22], edge: [-55, 'A giant that mostly drifts and eats jelly.'], abil: ['sunbasker', 'thick-slime'],
-    learn: 'scale-bash@1 glimmer@1 startle@8 harden-scales@14 photophore-flash@19 heat-current@24 mucus-cocoon@29 mirror-scale@34 prism-beam@40 starfield@45 plate-slam@50',
+    learn: 'scale-bash@1 glimmer@1 startle@8 harden-scales@14 slack-tide@16 photophore-flash@19 heat-current@24 mucus-cocoon@29 mirror-scale@34 prism-beam@40 starfield@45 plate-slam@50',
     extra: 'rogue-wave dazzle-display reef-wall sun-soak',
     hook: { at: 'blue', cover: 'open', bait: 'dive', time: 'day', where: 'Warm and mild oceans worldwide', tip: 'After a cold, deep dive it lies on its side at the surface to warm up.' },
     art: {

@@ -17,12 +17,16 @@ export interface Spot {
   lv: number;
   /** the angler to beat before the next spot opens */
   rival: string;
+  /** how they battle: an id in styles.ts */
+  style: string;
   /** their fish: the first one leads, the last one is the ace */
   team: string;
   /** the rod its rare fish ask for, as a number in RODS */
   rod: number;
   /** how far the rival's levels are above the fish here, from scripts/ladder.ts */
   up: number;
+  /** the same for the anglers: the first of the day is this many levels above the fish here, the others a little more */
+  day: number;
   /** new tackle for beating them: the shop sells it from then on (a dive mask is given) */
   gift: string[];
   /** open from the start, because anyone can walk there */
@@ -30,20 +34,20 @@ export interface Spot {
 }
 /** In the order they open. */
 export const SPOTS: Spot[] = [
-  { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', team: 'largemouth-bass black-crappie northern-pike', rod: 2, up: 1, gift: ['jerk', 'fluke'] },
-  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 5, gift: ['minnow', 'swim'], walk: true },
-  { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', team: 'smallmouth-bass walleye largemouth-bass muskellunge', rod: 2, up: 4, gift: ['crank', 'topwater'] },
-  { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', team: 'bluefish oyster-toadfish red-drum striped-bass', rod: 3, up: 7, gift: ['shrimp', 'squid'] },
-  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', team: 'rainbow-trout arctic-grayling brown-trout chinook-salmon', rod: 3, up: 7, gift: ['fly', 'jig'] },
-  { id: 'river', name: 'Muddy River', about: 'Slow, deep and home to giants', water: 'RIVER', lv: 24, rival: 'Catfish Earl', team: 'channel-catfish alligator-gar blue-catfish flathead-catfish', rod: 3, up: 5, gift: ['cut'] },
-  { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', team: 'bonefish permit common-snook tarpon', rod: 4, up: 3, gift: ['crab'] },
-  { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', rod: 4, up: 1, gift: ['dive'] },
-  { id: 'reef', name: 'Coral Reef', about: 'Bright colours, sharp spines', water: 'REEF', lv: 36, rival: 'Dr. Reef', team: 'red-lionfish porcupinefish green-moray giant-trevally goliath-grouper', rod: 4, up: 0, gift: [] },
-  { id: 'far', name: 'Far Rivers', about: 'Africa, Asia, Europe and Australia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', rod: 5, up: -2, gift: [] },
-  { id: 'kelp', name: 'Cold Coast', about: 'Kelp, rocks and rough weather', water: 'COAST', lv: 44, rival: 'Captain Gil', team: 'atlantic-wolffish goosefish atlantic-cod lingcod pacific-halibut', rod: 5, up: 1, gift: ['glow'] },
-  { id: 'ice', name: 'Polar Ice', about: 'Both ends of the Earth', water: 'POLAR', lv: 48, rival: 'Ice Fisher Nils', team: 'burbot lake-trout blackfin-icefish atlantic-cod patagonian-toothfish greenland-shark', rod: 5, up: -5, gift: [] },
-  { id: 'blue', name: 'Blue Water', about: 'Miles from land, nothing small', water: 'OCEAN', lv: 53, rival: 'Skipper Wade', team: 'mahi-mahi wahoo sailfish yellowfin-tuna bluefin-tuna blue-marlin', rod: 5, up: -3, gift: ['skirt'] },
-  { id: 'deep', name: 'The Deep', about: 'No light, no bottom, no manners', water: 'DEEP', lv: 58, rival: 'Old Salt Pete', team: 'humpback-anglerfish goblin-shark swordfish great-hammerhead oarfish great-white', rod: 5, up: -7, gift: [] },
+  { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', style: 'ambusher', team: 'largemouth-bass black-crappie northern-pike', rod: 2, up: 1, day: -1, gift: ['jerk', 'fluke'] },
+  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', style: 'trapper', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 4, day: 3, gift: ['minnow', 'swim'], walk: true },
+  { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', style: 'showoff', team: 'smallmouth-bass white-bass walleye largemouth-bass muskellunge', rod: 2, up: 3, day: 1, gift: ['crank', 'topwater'] },
+  { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', style: 'trickster', team: 'bluefish oyster-toadfish summer-flounder red-drum striped-bass', rod: 3, up: 7, day: 3, gift: ['shrimp', 'squid'] },
+  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', style: 'rain', team: 'rainbow-trout arctic-grayling cutthroat-trout brown-trout chinook-salmon', rod: 3, up: 10, day: 4, gift: ['fly', 'jig'] },
+  { id: 'river', name: 'Muddy River', about: 'Slow, deep and home to giants', water: 'RIVER', lv: 24, rival: 'Catfish Earl', style: 'mud', team: 'channel-catfish bowfin alligator-gar blue-catfish flathead-catfish', rod: 3, up: 4, day: 3, gift: ['cut'] },
+  { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', style: 'racer', team: 'bonefish permit great-barracuda common-snook tarpon', rod: 4, up: 4, day: -1, gift: ['crab'] },
+  { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', style: 'heat', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', rod: 4, up: 2, day: 0, gift: ['dive'] },
+  { id: 'reef', name: 'Coral Reef', about: 'Bright colours, sharp spines', water: 'REEF', lv: 36, rival: 'Dr. Reef', style: 'spiker', team: 'red-lionfish porcupinefish green-moray giant-trevally goliath-grouper', rod: 4, up: 0, day: 0, gift: [] },
+  { id: 'far', name: 'Far Rivers', about: 'Africa, Asia, Europe and Australia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', style: 'bruiser', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', rod: 5, up: -1, day: 1, gift: [] },
+  { id: 'kelp', name: 'Cold Coast', about: 'Kelp, rocks and rough weather', water: 'COAST', lv: 44, rival: 'Captain Gil', style: 'wall', team: 'atlantic-wolffish goosefish atlantic-cod lingcod pacific-halibut', rod: 5, up: 1, day: 1, gift: ['glow'] },
+  { id: 'ice', name: 'Polar Ice', about: 'Both ends of the Earth', water: 'POLAR', lv: 48, rival: 'Ice Fisher Nils', style: 'hail', team: 'burbot lake-trout blackfin-icefish atlantic-cod patagonian-toothfish greenland-shark', rod: 5, up: -2, day: 1, gift: [] },
+  { id: 'blue', name: 'Blue Water', about: 'Miles from land, nothing small', water: 'OCEAN', lv: 53, rival: 'Skipper Wade', style: 'schooler', team: 'mahi-mahi wahoo sailfish yellowfin-tuna bluefin-tuna blue-marlin', rod: 5, up: -6, day: -6, gift: ['skirt'] },
+  { id: 'deep', name: 'The Deep', about: 'No light, no bottom, no manners', water: 'DEEP', lv: 58, rival: 'Old Salt Pete', style: 'reader', team: 'humpback-anglerfish goblin-shark swordfish great-hammerhead oarfish great-white', rod: 5, up: -8, day: 1, gift: [] },
 ];
 
 /** How a lure is worked. The bar on screen runs from 0 to 1, and the lure looks alive between `lo` and `hi`. */

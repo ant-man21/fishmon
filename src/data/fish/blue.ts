@@ -11,8 +11,8 @@ export const blue: Entry[] = [
     id: 'mahi-mahi', name: 'Mahi-mahi', sci: 'Coryphaena hippurus', types: ['LUMEN', 'GLIDE'], kind: 'Colour Shifter',
     water: 'OCEAN', salt: 'SALT', m: 2.1, kg: 40,
     dex: 'It flashes gold, green and blue when excited and fades within minutes of dying. It can spawn at four months old and rarely lives past five years.',
-    base: [78, 90, 62, 92, 66, 116], abil: ['burst-swimmer', 'schooling'],
-    learn: 'glimmer leap-strike quick-dart photophore-flash wing-slap updraft flash-fin starfield sail-slash prism-beam breach',
+    base: [78, 90, 62, 92, 66, 116], abil: ['burst-swimmer', 'schooling', 'shoalmate'],
+    learn: 'glimmer leap-strike quick-dart photophore-flash wing-slap updraft all-together flash-fin starfield sail-slash prism-beam breach',
     hook: { at: 'blue', cover: 'weeds open', bait: 'skirt minnow squid topwater jig', time: 'day dawn', where: 'Warm oceans worldwide', tip: 'Find anything that floats: weed, a log, a crate. Keep one hooked fish in the water and the school stays.' },
     art: {
       px: 90, back: '#1c8c78', side: '#e0c838', belly: '#f8e870', split: [0.45, -0.4], shine: 0.7, scale: 0.4,
@@ -27,7 +27,7 @@ export const blue: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 2.5, kg: 83,
     dex: 'A hooked wahoo was once clocked at 77 km an hour. Its teeth close like scissors and snip smaller fish cleanly in half.',
     base: [72, 114, 62, 50, 58, 132], abil: ['burst-swimmer', 'ambusher'],
-    learn: 'leap-strike quick-nip fin-nip wing-slap updraft bullet-dart slingjaw sail-slash stalk death-roll dive-bomb',
+    learn: 'leap-strike quick-nip fin-nip wing-slap updraft bullet-dart show-off-snap slingjaw sail-slash stalk death-roll dive-bomb',
     hook: { teeth: true, at: 'blue', cover: 'open weeds deep', bait: 'skirt cut minnow crank jig', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
     art: {
       skin: 'smooth', px: 96, back: '#205078', side: '#88b0c0', belly: '#e8f0f0', split: [0.45, -0.5], shine: 0.9, ...body('pike', 0.082, 0.062),
@@ -40,8 +40,8 @@ export const blue: Entry[] = [
     id: 'yellowfin-tuna', name: 'Yellowfin Tuna', sci: 'Thunnus albacares', types: ['GLIDE', 'SCHOOL'], kind: 'Golden Sickle',
     water: 'OCEAN', salt: 'SALT', m: 2.4, kg: 200,
     dex: 'Called ahi in Hawaii. Big ones often travel under pods of dolphins, and no one is quite sure what either side gets out of it.',
-    base: [92, 106, 76, 58, 68, 124], abil: ['never-stops', 'schooling'],
-    learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft bullet-dart flash-turn sail-slash school-rush breach',
+    base: [92, 106, 76, 58, 68, 124], abil: ['never-stops', 'schooling', 'shoalmate'],
+    learn: 'leap-strike fin-tap quick-dart wing-slap swarm lead-change updraft all-together bullet-dart flash-turn sail-slash school-rush breach',
     hook: { at: 'blue', cover: 'open deep', bait: 'minnow squid skirt topwater jig', time: 'dawn day dusk', where: 'Warm oceans worldwide', tip: 'Toss live sardines to bring the school up, then drift one with no weight at all.' },
     art: {
       px: 92, back: '#203c70', side: '#a8b8c0', belly: '#f0f0ec', split: [0.4, -0.5], shine: 0.9, scale: 0.4, ...body('tuna', 0.145, 0.115),
@@ -54,8 +54,8 @@ export const blue: Entry[] = [
     id: 'giant-trevally', name: 'Giant Trevally', sci: 'Caranx ignobilis', types: ['BRAWL', 'GLIDE'], kind: 'Reef Gangster',
     water: 'REEF', salt: 'BOTH', m: 1.7, kg: 80,
     dex: 'At one atoll in the Seychelles it leaps out of the water and snatches birds in mid-air, judging their speed as it swims below.',
-    base: [96, 122, 86, 48, 72, 104], apex: true, abil: ['steadfast', 'ambusher'],
-    learn: 'tail-smack leap-strike lip-lock wing-slap updraft hook-shake hammer-pin gill-flare ramming-speed breach dive-bomb',
+    base: [96, 122, 86, 48, 72, 104], apex: true, abil: ['steadfast', 'ambusher', 'shoalmate'],
+    learn: 'tail-smack leap-strike lip-lock wing-slap updraft chase-off hook-shake all-together hammer-pin gill-flare ramming-speed breach dive-bomb',
     hook: { at: 'reef blue', cover: 'deep open', bait: 'topwater minnow jig fly', time: 'dawn dusk', where: 'Indian and Pacific Oceans', tip: 'Rip a big popper across the reef edge with the drag locked down, and hang on.' },
     art: {
       px: 92, back: '#58646c', side: '#b0bcc0', belly: '#e8ecec', split: [0.5, -0.5], shine: 0.75, scale: 0.6,
@@ -114,7 +114,7 @@ export const blue: Entry[] = [
     water: 'OCEAN', salt: 'SALT', m: 5.7, kg: 348,
     dex: 'Its tail is as long as the rest of it. It cracks it over its head like a whip and stuns several fish with one blow.',
     base: [86, 118, 72, 60, 72, 114], edge: [20, 'Its tail is a whip as long as the rest of it.'], abil: ['sandpaper-skin', 'slipstream'],
-    learn: 'tail-smack leap-strike wing-slap startle updraft counter-thrash sail-slash hammer-pin breach ramming-speed dive-bomb',
+    learn: 'tail-smack leap-strike wing-slap startle updraft chase-off counter-thrash sail-slash hammer-pin breach ramming-speed dive-bomb',
     hook: { teeth: true, at: 'blue', cover: 'open deep', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
     art: {
       skin: 'smooth', px: 100, back: '#3c3c58', side: '#6c6c88', belly: '#f0f0f0', split: [0.3, -0.2], shine: 0.45,

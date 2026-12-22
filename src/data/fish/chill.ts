@@ -8,7 +8,7 @@ export const chill: Entry[] = [
     water: 'RIVER', salt: 'BOTH', m: 1.08, kg: 15.2,
     dex: 'Fresh from the sea it is bright silver. Weeks later the males are deep red with a hooked jaw, and after spawning they all die.',
     base: [72, 82, 62, 66, 62, 88], abil: ['tide-surge', 'burst-swimmer'],
-    learn: 'tide-slap quick-nip jet-spit fin-nip upstream-surge vacuum-maw riptide slingjaw feeding-frenzy rogue-wave',
+    learn: 'tide-slap quick-nip jet-spit fin-nip upstream-surge show-off-snap vacuum-maw riptide slingjaw feeding-frenzy rogue-wave',
     hook: { at: 'trout lake', cover: 'open', bait: 'spinner fly cut jig', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
     art: {
       px: 82, back: '#4c6048', side: '#c84038', belly: '#d89088', split: [0.55, -0.55], shine: 0.5, scale: 0.7, ...body('trout', 0.135, 0.08, 0.125),
@@ -49,8 +49,8 @@ export const chill: Entry[] = [
     id: 'lake-whitefish', name: 'Lake Whitefish', sci: 'Coregonus clupeaformis', types: ['FROST', 'SCHOOL'], kind: 'Ice Silver',
     water: 'LAKE', salt: 'FRESH', m: 1, kg: 19,
     dex: 'It cruises the cold floor of big northern lakes and picks up snails with a small soft mouth. Some live 50 years.',
-    base: [86, 58, 66, 66, 72, 66], edge: [-20, 'A tiny mouth without teeth.'], abil: ['schooling', 'ice-blood'],
-    learn: 'cold-snap fin-tap quick-dart numbing-cold swarm antifreeze ice-fin silver-scatter bait-ball brinicle school-rush',
+    base: [86, 58, 66, 66, 72, 66], edge: [-20, 'A tiny mouth without teeth.'], abil: ['schooling', 'ice-blood', 'shoalmate'],
+    learn: 'cold-snap fin-tap quick-dart numbing-cold swarm lead-change antifreeze ice-fin silver-scatter bait-ball brinicle school-rush',
     hook: { at: 'ice lake', cover: 'open', bait: 'jig worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
     art: {
       px: 78, back: '#4c5c54', side: '#c0ccc8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.95, scale: 1.2,
@@ -64,7 +64,7 @@ export const chill: Entry[] = [
     water: 'POLAR', salt: 'BOTH', m: 1.5, kg: 40,
     dex: 'The only big hunter in the whitefish family. Alaskans call it the tarpon of the north, and some swim over 1,000 km up a river.',
     base: [84, 90, 66, 64, 66, 84], abil: ['ice-blood', 'burst-swimmer'],
-    learn: 'cold-snap quick-nip numbing-cold fin-nip ice-fin vacuum-maw antifreeze slingjaw floe-crash feeding-frenzy',
+    learn: 'cold-snap quick-nip numbing-cold fin-nip ice-fin show-off-snap vacuum-maw antifreeze slingjaw floe-crash feeding-frenzy',
     hook: { at: 'ice', cover: 'open', bait: 'jig spinner minnow cut fly', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
     art: {
       px: 88, back: '#3c5460', side: '#c0d0d4', belly: '#f8f8f8', split: [0.5, -0.5], shine: 1, scale: 1.3,
@@ -77,8 +77,8 @@ export const chill: Entry[] = [
     id: 'rainbow-smelt', name: 'Rainbow Smelt', sci: 'Osmerus mordax', types: ['SCHOOL', 'FROST'], kind: 'Cucumber',
     water: 'LAKE', salt: 'BOTH', m: 0.36, kg: 0.31,
     dex: 'Fresh ones smell just like cucumber. On spring nights they rush up streams, and whole towns turn out with nets.',
-    base: [44, 48, 40, 52, 46, 72], abil: ['schooling', 'ice-blood'],
-    learn: 'fin-tap cold-snap quick-dart swarm numbing-cold flash-turn silver-scatter ice-fin bait-ball school-rush',
+    base: [44, 48, 40, 52, 46, 72], abil: ['schooling', 'ice-blood', 'shoalmate'],
+    learn: 'fin-tap cold-snap quick-dart swarm lead-change numbing-cold flash-turn silver-scatter ice-fin bait-ball school-rush',
     hook: { at: 'ice pier lake', cover: 'open', bait: 'net worm minnow jig', time: 'night dusk', where: 'North Atlantic coast, Great Lakes, Arctic rivers', tip: 'Fish from a heated ice shack at night with tiny bits of worm, just under a bright lamp.' },
     art: {
       px: 64, back: '#5c7460', side: '#c4d4d8', belly: '#f8f8f8', split: [0.5, -0.4], shine: 1, line: false, ...body('trout', 0.085, 0.055, 0.085),
@@ -92,7 +92,7 @@ export const chill: Entry[] = [
     water: 'POLAR', salt: 'SALT', m: 0.28, kg: 0.26,
     dex: 'It lives in Antarctic water at -1.9 degrees, colder than ice in a glass. Antifreeze in its blood stops crystals from growing.',
     base: [58, 46, 58, 60, 66, 34], abil: ['ice-blood', 'steadfast'],
-    learn: 'cold-snap pebble-flick numbing-cold antifreeze rockfall ice-fin reef-wall brinicle coral-crunch hail-front polar-gale',
+    learn: 'cold-snap pebble-flick numbing-cold provoke antifreeze rockfall ice-fin reef-wall brinicle coral-crunch hail-front polar-gale',
     hook: { at: 'ice', cover: 'rocks', bait: 'shrimp cut jig', time: 'day night', where: 'Sea floor all around Antarctica', tip: 'Scientists drill a hole through 2 m of sea ice and lower a tiny hook to the bottom. It bites well.' },
     art: {
       px: 62, back: '#4c6048', side: '#8c9c74', belly: '#e0e4cc', split: [0.4, -0.5], shine: 0.35, pitch: 4,
@@ -107,7 +107,7 @@ export const chill: Entry[] = [
     water: 'POLAR', salt: 'BOTH', m: 0.6, kg: 2.6,
     dex: 'Four spongy bone knobs grow on its head. Lakes cut off when the glaciers melted still hold some, often without the horns.',
     base: [72, 66, 78, 52, 68, 34], abil: ['hard-head', 'ice-blood'],
-    learn: 'cold-snap scale-bash harden-scales numbing-cold bullet-dart ice-fin antifreeze mirror-scale brinicle plate-slam',
+    learn: 'cold-snap scale-bash harden-scales numbing-cold chase-off bullet-dart ice-fin antifreeze mirror-scale brinicle plate-slam',
     hook: { at: 'ice', cover: 'open rocks', bait: 'cut shrimp jig', time: 'day night', where: 'Arctic coasts, the Baltic Sea and northern lakes', tip: 'Keep your bait still on the mud near a river mouth. It will not chase, but it will not refuse.' },
     art: {
       skin: 'smooth', px: 74, back: '#4c4c44', side: '#807c68', belly: '#d8d4c0', split: [0.35, -0.5], shine: 0.2, pitch: 7, ...body('head', 0.105, 0.14, 0.1),
@@ -121,8 +121,8 @@ export const chill: Entry[] = [
     id: 'alaska-pollock', name: 'Alaska Pollock', sci: 'Gadus chalcogrammus', types: ['SCHOOL', 'FROST'], kind: 'Fish Stick',
     water: 'OCEAN', salt: 'SALT', m: 0.91, kg: 3.85,
     dex: 'If you have eaten a fish stick or imitation crab, you have probably eaten this. It is one of the biggest catches on Earth.',
-    base: [66, 58, 56, 62, 60, 68], abil: ['schooling', 'ice-blood'],
-    learn: 'fin-tap cold-snap quick-dart swarm numbing-cold silver-scatter ice-fin flash-turn bait-ball brinicle school-rush',
+    base: [66, 58, 56, 62, 60, 68], abil: ['schooling', 'ice-blood', 'shoalmate'],
+    learn: 'fin-tap cold-snap quick-dart swarm numbing-cold lead-change silver-scatter ice-fin flash-turn bait-ball brinicle school-rush',
     hook: { at: 'ice kelp', cover: 'open', bait: 'jig cut shrimp', time: 'day dusk night', where: 'North Pacific, from Alaska to Korea', tip: 'Drop a string of small lures to mid-water. The schools rise at night and sink at dawn.' },
     art: {
       px: 76, back: '#5c6440', side: '#b8bc9c', belly: '#f4f4ec', split: [0.45, -0.4], shine: 0.6, scale: 0.6, line: false, ...body('cod', 0.105, 0.075, 0.105),
@@ -135,8 +135,8 @@ export const chill: Entry[] = [
     id: 'atlantic-herring', name: 'Atlantic Herring', sci: 'Clupea harengus', types: ['SCHOOL', 'GLIDE'], kind: 'Billion Strong',
     water: 'OCEAN', salt: 'SALT', m: 0.45, kg: 1.05,
     dex: 'A single school can hold hundreds of millions. At night they let bubbles out of their rear ends, and may keep in touch by the sound.',
-    base: [48, 44, 42, 60, 46, 78], abil: ['schooling', 'filter-feeder'],
-    learn: 'fin-tap leap-strike quick-dart swarm air-glide silver-scatter flash-turn updraft bait-ball spray-gale school-rush',
+    base: [48, 44, 42, 60, 46, 78], abil: ['schooling', 'filter-feeder', 'shoalmate'],
+    learn: 'fin-tap leap-strike quick-dart swarm air-glide silver-scatter all-together flash-turn updraft bait-ball spray-gale school-rush',
     hook: { at: 'kelp pier', cover: 'open', bait: 'jig net', time: 'dawn dusk night', where: 'Both sides of the North Atlantic', tip: 'Jig a string of bare gold hooks beside a harbour wall. In a good run every hook has a fish.' },
     art: {
       px: 66, back: '#2c5080', side: '#c0d0dc', belly: '#f8fcfc', split: [0.5, -0.45], shine: 1, scale: 1.4, line: false, ...body('trout', 0.11, 0.055, 0.12),

@@ -2,6 +2,7 @@
 // event at a time, and collects the player's choices.
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
+import { STYLES } from '../data/styles.ts';
 import { MOVES, STAT_NAME, WEATHER_NAME, brief, type Move, type Stat } from '../data/moves.ts';
 import { TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bestSwitch, chooseAI } from '../battle/ai.ts';
@@ -188,7 +189,7 @@ export class BattleScene implements Scene {
   }
 
   private *ask(e: Ev & { t: 'ask' }): Anim<Answer> {
-    const b = this.b, foe: Choice | null = !e.who[1] ? null : e.kind === 'turn' ? chooseAI(b, 1, this.save.level, this.ai) : { k: 'switch', i: bestSwitch(b, 1, this.ai, this.save.level) };
+    const b = this.b, foe: Choice | null = !e.who[1] ? null : e.kind === 'turn' ? chooseAI(b, 1, this.save.level, this.ai, this.save.style) : { k: 'switch', i: bestSwitch(b, 1, this.ai, this.save.level) };
     if (!e.who[0]) return [null, foe];
     this.pick = null;
     if (e.kind === 'turn' && b.sides[0].v.charge !== null) return [{ k: 'move', i: b.sides[0].v.charge }, foe]; // already committed
@@ -257,7 +258,7 @@ export class BattleScene implements Scene {
   private drawBox(s: Side): void {
     const m = this.b.mon(s), x = this.shown[s], st = this.stage, land = view.land;
     if (x.on <= 0) return;
-    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = 112, h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
+    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = Math.max(112, width(sp.name) + 34), h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
     const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - 34)) : st.h - h - (land ? 5 : 14);
     box({ x: bx + 1, y: by + 2, w, h }, 'rgba(20,28,60,0.35)', 'rgba(20,28,60,0.35)');
     box({ x: bx, y: by, w, h }, '#f8f8e8', INK, { lo: '#d0d4b8' });
@@ -298,7 +299,7 @@ export class BattleScene implements Scene {
     const m = this.b.mon(0), ok = this.asking === 'turn' ? this.b.usable(0) : [], gap = 3;
     const bw = land ? r.w : (r.w - gap) / 2, bh = land ? (r.h - 28 - gap * 3) / 4 : (r.h - gap) / 2 - 1;
     if (this.asking === 'turn' && !ok.length) {
-      if (button('flop', { x: r.x, y: r.y, w: r.w, h: bh }, 'Flop', { col: '#80889c', sub: 'No PP left in any move it can use' })) this.pick = { k: 'move', i: 0 };
+      if (button('flop', { x: r.x, y: r.y, w: r.w, h: bh }, 'Flop', { col: '#80889c', sub: 'It has no move it can use' })) this.pick = { k: 'move', i: 0 };
       return;
     }
     m.moves.forEach((v, i) => {
@@ -351,7 +352,7 @@ export class BattleScene implements Scene {
       }
       const rh = Math.min(40, (r.h - 24) / side.team.length - 4);
       side.team.forEach((m, i) => {
-        const hit = monRow(`mon-${i}`, { x: r.x, y: Math.round(r.y + i * (rh + 4)), w: r.w, h: Math.floor(rh) }, m, { t: this.t + i, act: can(i) ? 'GO IN' : i === side.active ? 'IN PLAY' : m.hp <= 0 ? 'OUT' : 'HELD', actOff: !can(i), on: i === side.active });
+        const hit = monRow(`mon-${i}`, { x: r.x, y: Math.round(r.y + i * (rh + 4)), w: r.w, h: Math.floor(rh) }, m, { t: this.t + i, act: can(i) ? (b.duo(0, i) && !forced ? 'STRIKE' : 'GO IN') : i === side.active ? 'IN PLAY' : m.hp <= 0 ? 'OUT' : 'HELD', actOff: !can(i), on: i === side.active });
         if (hit === 'act') this.pick = { k: 'switch', i };
         if (hit === 'row') { this.look = m; this.scroll.y = 0; }
       });
@@ -374,9 +375,11 @@ export class BattleScene implements Scene {
     const weak = (Object.keys(TYPE_INFO) as (keyof typeof TYPE_INFO)[]).map((t) => [t, effectiveness(t, sp.types)] as const);
     const bo = (Object.entries(d.v.boosts) as [Stat, number][]).filter(([, n]) => n).map(([k, n]) => `${STAT_NAME[k]} ${n > 0 ? '+' : ''}${n}`);
     rows.push(['STATS', bo.join(', ') || 'No changes']);
+    const style = s && this.save.style ? STYLES[this.save.style] : null;
+    if (style) rows.push(['STYLE', `${style.about} ${style.tip}`]);
     if (!s) rows.push(['ABILITY', `${ab.name}: ${ab.text}`]);
     if (!s && m.item) rows.push(['ITEM', `${ITEMS[m.item].name}: ${ITEMS[m.item].text}`]);
-    const field = [d.urchin && `Urchins x${d.urchin}`, d.toxin && 'Poisoned floor', d.wallP && `Reef Wall (${d.wallP})`, d.wallS && `Kelp Curtain (${d.wallS})`, d.v.seed && 'Tangled', d.v.trap && 'Trapped', d.v.conf && 'Confused'].filter(Boolean).join(', ');
+    const field = [d.urchin && `Urchins x${d.urchin}`, d.toxin && 'Poisoned floor', d.wallP && `Reef Wall (${d.wallP})`, d.wallS && `Kelp Curtain (${d.wallS})`, d.v.seed && 'Tangled', d.v.trap && 'Trapped', d.v.conf && 'Confused', d.v.goad && 'Can only attack'].filter(Boolean).join(', ');
     if (field) rows.push(['FIELD', field]);
     const spe = b.speed(0) - b.speed(1);
     if (!s) rows.push(['SPEED', spe > 0 ? 'You are faster right now' : spe < 0 ? 'The foe is faster right now' : 'You are equally fast']);

@@ -24,7 +24,7 @@ export const trench: Entry[] = [
     water: 'DEEP', salt: 'SALT', m: 0.56, kg: 1,
     dex: 'It clamps on, spins and cuts out a round plug of flesh. Whales, tuna and even rubber parts of submarines have shown the marks.',
     base: [52, 88, 44, 82, 52, 70], edge: [70, 'It bites holes in whales, great whites and submarines.'], abil: ['lure-glow', 'blood-frenzy'],
-    learn: 'glimmer quick-nip hypnotic-lure fin-nip photophore-flash countershade feeding-frenzy vacuum-maw starfield death-roll prism-beam',
+    learn: 'glimmer quick-nip hypnotic-lure fin-nip photophore-flash countershade show-off-snap feeding-frenzy vacuum-maw starfield death-roll prism-beam',
     hook: { teeth: true, at: 'deep blue', cover: 'open', bait: 'squid glow cut', time: 'night', where: 'Warm oceans, 2-3 km down by day', tip: 'It rises to the surface at night. Reel in a tuna with a neat round hole, and you know who was here.', rare: 2 },
     art: {
       skin: 'smooth', px: 70, back: '#5c4838', side: '#7c6450', belly: '#78f0b0', split: [0.4, -0.5], shine: 0.35, pitch: 3,
@@ -39,7 +39,7 @@ export const trench: Entry[] = [
     water: 'DEEP', salt: 'SALT', m: 5.5, kg: 1215,
     dex: 'Unknown until 1976, when one got tangled in a Navy ship\'s sea anchor off Hawaii. It follows clouds of krill up and down each day.',
     base: [144, 66, 92, 98, 98, 30], abil: ['filter-feeder', 'deep-calm'],
-    learn: 'glimmer tide-slap hypnotic-lure jet-spit flash-fin riptide starfield undertow wave-ram dazzle-display prism-beam rogue-wave',
+    learn: 'glimmer tide-slap hypnotic-lure jet-spit flash-fin slack-tide riptide starfield undertow wave-ram dazzle-display prism-beam rogue-wave',
     hook: { at: 'deep', cover: 'open', bait: 'dive', time: 'night dusk', where: 'Warm deep seas, often seen near Taiwan', tip: 'Only about 300 have ever been recorded. Watch the krill layer rise on the sonar at dusk, and hope.', rare: 4 },
     art: {
       skin: 'smooth', px: 98, back: '#3c3c48', side: '#64606c', belly: '#e0dce0', split: [0.4, -0.35], shine: 0.2, pitch: 4,
@@ -83,7 +83,7 @@ export const trench: Entry[] = [
     water: 'DEEP', salt: 'SALT', m: 0.25, kg: 0.13,
     dex: 'Its stomach stretches like a balloon to hold fish over twice its length and ten times its weight. Sometimes the meal is too much.',
     base: [66, 76, 50, 44, 48, 44], edge: [50, 'It can swallow a fish ten times its own weight.'], abil: ['ambusher', 'steadfast'],
-    learn: 'gloom-nip tail-smack lightless-lunge gill-flare vacuum-maw lip-lock phantom-drift implosion-gulp crush-depth counter-thrash deep-grudge',
+    learn: 'gloom-nip tail-smack lightless-lunge gill-flare vacuum-maw lip-lock show-off-snap phantom-drift implosion-gulp crush-depth counter-thrash deep-grudge',
     hook: { at: 'deep', cover: 'open', bait: 'net cut', time: 'night day', where: 'Atlantic and other warm oceans, 700 m and deeper', tip: 'Most are found floating at the surface, with a meal that went bad inside them. A live one is luck.', rare: 2 },
     art: {
       skin: 'smooth', px: 74, back: '#24202c', side: '#38303c', belly: '#8c7c84', split: [0.35, -0.35], shine: 0.35,
@@ -127,8 +127,8 @@ export const trench: Entry[] = [
     id: 'orange-roughy', name: 'Orange Roughy', sci: 'Hoplostethus atlanticus', types: ['ANCIENT', 'SCHOOL'], kind: 'Slow Ember',
     water: 'DEEP', salt: 'SALT', m: 0.75, kg: 7,
     dex: 'It takes about 30 years to grow up and can live past 140. Trawlers emptied its underwater mountains before anyone knew that.',
-    base: [82, 60, 80, 62, 80, 34], abil: ['schooling', 'steadfast'],
-    learn: 'relic-nip fin-tap quick-dart serpent-coil swarm fossil-force bait-ball ancestral-pulse flash-turn school-rush primeval-rage',
+    base: [82, 60, 80, 62, 80, 34], abil: ['schooling', 'steadfast', 'shoalmate'],
+    learn: 'relic-nip fin-tap quick-dart serpent-coil swarm lead-change fossil-force bait-ball ancestral-pulse flash-turn school-rush primeval-rage',
     hook: { at: 'deep', cover: 'rocks deep', bait: 'net squid jig', time: 'day night', where: 'Deep seamounts, mostly New Zealand and Namibia', tip: 'Lower squid on to an underwater mountain 1 km down, where they gather to spawn in winter.', rare: 2 },
     art: {
       px: 72, back: '#d84028', side: '#f07048', belly: '#f89870', split: [0.5, -0.5], shine: 0.4, scale: 0.7,

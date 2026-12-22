@@ -7,8 +7,8 @@ export const carp: Entry[] = [
     id: 'goldfish', name: 'Goldfish', sci: 'Carassius auratus', types: ['SCHOOL'], kind: 'Fishbowl',
     water: 'POND', salt: 'FRESH', m: 0.48, kg: 1.6,
     dex: 'The three-second memory is a myth: goldfish can be trained and remember it for months. Given room, they grow far bigger than any bowl.',
-    base: [50, 54, 48, 44, 52, 66], edge: [-110, 'Bred for bright colours, not for battle.'], abil: ['steadfast'],
-    learn: 'fin-tap@1 tide-slap@4 quick-dart@7 startle@11 swarm@15 riptide@20 flash-turn@25 school-rush@31',
+    base: [50, 54, 48, 44, 52, 66], edge: [-110, 'Bred for bright colours, not for battle.'], abil: ['steadfast', 'shoalmate'],
+    learn: 'fin-tap@1 tide-slap@4 quick-dart@7 startle@11 all-together@13 swarm@15 riptide@20 flash-turn@25 school-rush@31',
     hook: { at: 'pond far', cover: 'weeds open', bait: 'corn net worm', time: 'day', where: 'East Asia, and ponds everywhere', tip: 'Pets let loose grow big and push out native fish. Never release one.' },
     art: {
       scale: 1.5, px: 56, back: '#f07820', side: '#f89830', belly: '#fcd888', split: [0.5, -0.45], shine: 0.6,
@@ -22,8 +22,8 @@ export const carp: Entry[] = [
     id: 'koi', name: 'Koi', sci: 'Cyprinus rubrofuscus', types: ['SCHOOL', 'TIDE'], kind: 'Living Jewel',
     water: 'POND', salt: 'FRESH', m: 0.9, kg: 12,
     dex: 'Rice farmers in Niigata, Japan, bred these colours out of plain food carp in the 1800s. A prize koi has sold for over a million dollars.',
-    base: [76, 70, 70, 66, 74, 66], edge: [-110, 'Bred for its colours: bright, tame and easy to spot.'], abil: ['steadfast', 'shed-slime'],
-    learn: 'fin-tap@1 tide-slap@4 quick-dart@7 startle@11 swarm@15 riptide@18 flash-turn@23 wave-ram@28 school-rush@33 bait-ball@37 upstream-surge@43',
+    base: [76, 70, 70, 66, 74, 66], edge: [-110, 'Bred for its colours: bright, tame and easy to spot.'], abil: ['steadfast', 'shed-slime', 'shoalmate'],
+    learn: 'fin-tap@1 tide-slap@4 quick-dart@7 startle@11 swarm@15 slack-tide@15 lead-change@16 riptide@18 flash-turn@23 wave-ram@28 school-rush@33 bait-ball@37 upstream-surge@43',
     hook: { rare: 3, at: 'far pond', cover: 'weeds open', bait: 'corn worm', time: 'day', where: 'Bred in Japan from the Amur carp', tip: 'It takes floating bread. Nearly all koi belong to someone, so ask first.' },
     art: {
       scale: 1.7, px: 78, back: '#f4eee4', side: '#f8f4ec', belly: '#fcfaf4', split: [0.5, -0.45], shine: 0.5,

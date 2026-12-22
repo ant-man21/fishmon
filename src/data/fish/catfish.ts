@@ -40,7 +40,7 @@ export const catfish: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 2.7, kg: 130,
     dex: 'In the river Tarn in France, wels catfish have learned to lunge onto the bank and drag pigeons into the water.',
     base: [125, 112, 86, 60, 80, 48], apex: true, abil: ['barbel-sense', 'blood-frenzy'],
-    learn: 'tail-smack@1 mud-puff@1 fin-nip@7 whisker-sweep@12 startle@17 bottom-burrow@20 fan-display@25 slingjaw@30 seabed-slam@36 death-roll@42 mucus-cocoon@48 feeding-frenzy@55',
+    learn: 'tail-smack@1 mud-puff@1 fin-nip@7 whisker-sweep@12 startle@17 bottom-burrow@20 show-off-snap@22 fan-display@25 slingjaw@30 seabed-slam@36 death-roll@42 mucus-cocoon@48 feeding-frenzy@55',
     extra: 'venom-spines undertow vacuum-maw stalk',
     hook: { at: 'far', cover: 'wood open', bait: 'cut minnow worm swim', time: 'night dusk', where: 'Eastern Europe to Central Asia', tip: 'Some anglers slap the water with a wooden clonk. The sound brings it up.' },
     art: {

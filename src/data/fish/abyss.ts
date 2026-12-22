@@ -7,7 +7,7 @@ export const abyss: Entry[] = [
     id: 'polar-cod', name: 'Polar Cod', sci: 'Boreogadus saida', types: ['FROST'], kind: 'Ice Crawler',
     water: 'POLAR', salt: 'SALT', m: 0.4, kg: 0.53,
     dex: 'It hides in cracks in the sea ice, kept liquid by antifreeze in its blood. Seals, whales and seabirds all depend on it.',
-    base: [54, 50, 46, 60, 56, 64], edge: [35, 'Antifreeze in its blood.'], abil: ['ice-blood', 'schooling'],
+    base: [54, 50, 46, 60, 56, 64], edge: [35, 'Antifreeze in its blood.'], abil: ['ice-blood', 'schooling', 'shoalmate'],
     learn: 'cold-snap fin-tap quick-dart antifreeze numbing-cold startle ice-fin hail-front brinicle bait-ball polar-gale',
     hook: { at: 'ice', cover: 'open', bait: 'shrimp glow jig', where: 'Arctic Ocean, further north than any other fish', tip: 'Small hooks close under the ice edge. A bit of light brings them in.' },
     art: {
@@ -83,7 +83,7 @@ export const abyss: Entry[] = [
     water: 'DEEP', salt: 'SALT', m: 0.18, kg: 0.12,
     dex: 'For its size it has the largest teeth of any fish in the sea. Two pockets beside its brain keep the fangs from stabbing it.',
     base: [66, 116, 82, 60, 66, 56], edge: [120, 'For its size, no ocean fish has bigger teeth.'], abil: ['blood-frenzy', 'plated-scales'],
-    learn: 'gloom-nip quick-nip fin-nip lightless-lunge phantom-drift slingjaw deep-grudge stalk crush-depth death-roll implosion-gulp',
+    learn: 'gloom-nip quick-nip fin-nip lightless-lunge phantom-drift slingjaw show-off-snap deep-grudge stalk crush-depth death-roll implosion-gulp',
     hook: { at: 'deep', cover: 'open', bait: 'glow squid', where: 'Deep water worldwide, down to 5 km', tip: 'Smaller than your hand. Scientists meet it with deep-sea robots, not rods.' },
     art: {
       px: 68, back: '#3c2c2c', side: '#5c4440', belly: '#6c504c', split: [0.5, -0.7], shine: 0.2, scale: 0.8, line: false,

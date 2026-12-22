@@ -7,8 +7,8 @@ export const coral: Entry[] = [
     id: 'red-snapper', name: 'Red Snapper', sci: 'Lutjanus campechanus', types: ['REEF', 'VENT'], kind: 'Ruby Reefer',
     water: 'REEF', salt: 'SALT', m: 1, kg: 22.8,
     dex: 'It can live more than 50 years. So many cheaper fish are sold under its name that scientists use DNA tests to catch the fakes.',
-    base: [80, 92, 78, 66, 68, 78], abil: ['firegill', 'schooling'],
-    learn: 'pebble-flick ember-spit quick-nip rockfall throat-flare heat-current scald-tackle coral-crunch hot-blood-rush black-smoker atoll-crash',
+    base: [80, 92, 78, 66, 68, 78], abil: ['firegill', 'schooling', 'shoalmate'],
+    learn: 'pebble-flick ember-spit quick-nip provoke rockfall throat-flare heat-current scald-tackle coral-crunch hot-blood-rush black-smoker atoll-crash',
     hook: { at: 'reef', cover: 'deep rocks', bait: 'squid cut minnow jig', time: 'day dawn', where: 'Gulf of Mexico and southeast USA', tip: 'Drop bait to wrecks and reefs 30 m or more down. Use a descending tool to let deep ones go.' },
     art: {
       px: 80, back: '#c83c34', side: '#e87060', belly: '#f8d8cc', split: [0.45, -0.5], shine: 0.6, scale: 1.2, ...body('drum', 0.18, 0.09, 0.14),
@@ -21,7 +21,7 @@ export const coral: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 2.5, kg: 455,
     dex: 'It warns divers with a boom from its swim bladder that you can feel in your chest. Nearly fished out, it is slowly coming back.',
     base: [136, 108, 100, 60, 84, 36], apex: true, abil: ['apex-stare', 'steadfast'],
-    learn: 'pebble-flick tail-smack vacuum-maw rockfall sonic-grunt gill-flare coral-crunch reef-wall hammer-pin implosion-gulp atoll-crash',
+    learn: 'pebble-flick tail-smack vacuum-maw rockfall sonic-grunt chase-off gill-flare coral-crunch reef-wall hammer-pin implosion-gulp atoll-crash',
     hook: { at: 'reef', cover: 'rocks deep', bait: 'dive crab minnow', time: 'day', where: 'Florida to Brazil, and West Africa', tip: 'Divers find it under wrecks. Where fishing is allowed, a huge crab bait and rope-like line.' },
     art: {
       px: 98, back: '#6c5c38', side: '#a08c58', belly: '#d0c090', split: [0.45, -0.6], shine: 0.25, scale: 0.6,
@@ -36,7 +36,7 @@ export const coral: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 0.45, kg: 1.6,
     dex: 'Named for the blue-ringed crown on its forehead. It eats almost nothing but sponges, which most fish find disgusting.',
     base: [76, 60, 74, 88, 84, 70], abil: ['toxin-eater', 'elusive'],
-    learn: 'glimmer pebble-flick photophore-flash rockfall countershade anemone-shelter starfield reef-wall dazzle-display prism-beam coral-beam',
+    learn: 'glimmer pebble-flick photophore-flash provoke rockfall countershade anemone-shelter starfield reef-wall dazzle-display prism-beam coral-beam',
     hook: { at: 'reef', cover: 'rocks', bait: 'dive net', time: 'day', where: 'Florida, Caribbean to Brazil', tip: 'Seldom takes a hook. Divers see pairs gliding among sea fans and sponges.' },
     art: {
       px: 74, back: '#3878b0', side: '#4c9cb8', belly: '#e8c840', split: [0.6, -0.65], shine: 0.4, scale: 1.4, ...body('disc', 0.27, 0.07, 0.25),
@@ -49,8 +49,8 @@ export const coral: Entry[] = [
     id: 'blue-tang', name: 'Regal Blue Tang', sci: 'Paracanthurus hepatus', types: ['REEF', 'SCHOOL'], kind: 'Forgetful Star',
     water: 'REEF', salt: 'SALT', m: 0.31, kg: 0.6,
     dex: 'A star of the movies. When scared it wedges itself into coral and flicks out a sharp spine beside its tail.',
-    base: [56, 58, 60, 66, 66, 84], edge: [40, 'Carries a sharp blade on each side of its tail.'], abil: ['schooling', 'elusive'],
-    learn: 'pebble-flick fin-tap spine-jab quick-dart rockfall swarm startle anemone-shelter flash-turn coral-beam silver-scatter',
+    base: [56, 58, 60, 66, 66, 84], edge: [40, 'Carries a sharp blade on each side of its tail.'], abil: ['schooling', 'elusive', 'shoalmate'],
+    learn: 'pebble-flick fin-tap spine-jab quick-dart provoke rockfall lead-change swarm startle anemone-shelter flash-turn coral-beam silver-scatter',
     hook: { at: 'reef', cover: 'rocks', bait: 'net dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Look for small groups above branching coral in strong current.' },
     art: {
       px: 68, back: '#2048c0', side: '#2860e0', belly: '#3870e8', split: [0.6, -0.7], shine: 0.35, scale: 0.4, line: false, ...body('disc', 0.22, 0.07, 0.21),
@@ -79,7 +79,7 @@ export const coral: Entry[] = [
     water: 'REEF', salt: 'SALT', m: 0.5, kg: 2.4,
     dex: 'It locks its back spine upright to jam itself into a crack. A second, smaller spine works like a trigger to unlock it.',
     base: [74, 94, 88, 50, 64, 64], edge: [60, 'Jaws that crack sea urchins, and a spine that locks it in the rocks.'], abil: ['hard-head', 'steadfast'],
-    learn: 'pebble-flick tail-smack quick-nip rockfall lip-lock spiny-dorsal gill-flare coral-crunch hammer-pin urchin-field ramming-speed',
+    learn: 'pebble-flick tail-smack quick-nip rockfall provoke lip-lock chase-off spiny-dorsal gill-flare coral-crunch hammer-pin urchin-field ramming-speed',
     hook: { at: 'reef', cover: 'deep rocks', bait: 'crab squid shrimp', time: 'day', where: 'East Africa to Samoa', tip: 'Shrimp or squid near drop-offs, on a small strong hook. Those teeth crush urchins and thin wire.' },
     art: {
       px: 72, back: '#1c1c28', side: '#24242c', belly: '#24242c', split: [0.6, -0.6], shine: 0.4, scale: 0.8, line: false, ...body('disc', 0.225, 0.085, 0.21),
@@ -153,7 +153,7 @@ export const coral: Entry[] = [
     id: 'spotted-eagle-ray', name: 'Spotted Eagle Ray', sci: 'Aetobatus narinari', types: ['GLIDE', 'REEF'], kind: 'Star Cloak',
     water: 'REEF', salt: 'SALT', m: 2.3, kg: 230,
     dex: 'It leaps clear of the water, digs with a snout like a duck bill and cracks clams with flat tooth plates. Every spot pattern is unique.',
-    base: [94, 86, 80, 88, 86, 96], abil: ['slipstream', 'ampullae'],
+    base: [94, 86, 80, 88, 86, 96], abil: ['slipstream', 'ampullae', 'shoalmate'],
     learn: 'wing-slap pebble-flick leap-strike updraft rockfall air-glide venom-spines sail-slash coral-beam spray-gale breach',
     hook: { at: 'reef flats', cover: 'open deep', bait: 'dive', time: 'day', where: 'Warm Atlantic and Caribbean', tip: 'Watch deep channels beside sand flats, where groups fly past on the tide. Protected in Florida.' },
     art: ray({ back: '#28344c', hump: '#202a40', belly: '#f0f4f4', edge: '#3c4c68', disc: [0.03, 0.14, 0.42, 0.6, 0.34, 0.03], px: 98, tailH: 0.05, snout: 0.034, pats: [spots('#e4ecf0', 11, 0.24, { v0: 0.1, from: 0.2, to: 0.55, seed: 3 })], finSpots: { col: '#e4ecf0', n: 11, r: 0.24 }, eye: '#a0b8d0' }),

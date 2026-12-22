@@ -8,7 +8,7 @@ export const cichlids: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.17, kg: 0.1,
     dex: 'When a rival comes close it drops its jaw and puffs out a bright red throat. Most of the time that ends the argument.',
     base: [43, 49, 43, 62, 50, 60], abil: ['firegill'],
-    learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@18 scald-tackle@23 sear@27 black-smoker@33',
+    learn: 'tail-smack@1 ember-spit@1 quick-nip@6 provoke@8 throat-flare@10 gill-flare@14 lip-lock@18 scald-tackle@23 sear@27 black-smoker@33',
     hook: { at: 'jungle', cover: 'wood rocks', bait: 'net worm', time: 'day', where: 'Mexico, Belize and Guatemala', tip: 'Look for parents flaring red throats at anything that comes near their fry.' },
     art: {
       px: 58, back: '#5a7088', side: '#8aa0a8', belly: '#e8402c', split: [0.45, -0.18], shine: 0.35,
@@ -23,7 +23,7 @@ export const cichlids: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.46, kg: 1.6,
     dex: 'The ringed spot by its tail looks like an eye. It may fool fin-nipping piranhas into biting the wrong end.',
     base: [68, 72, 64, 74, 64, 62], abil: ['firegill', 'steadfast'],
-    learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 sonic-grunt@39 vent-eruption@46',
+    learn: 'tail-smack@1 ember-spit@1 quick-nip@6 provoke@8 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 sonic-grunt@39 vent-eruption@46',
     hook: { at: 'jungle', cover: 'wood', bait: 'minnow worm cricket spinner', time: 'day', where: 'Amazon basin, and now Florida canals', tip: 'It was let loose in south Florida, where anglers catch it on worms and small baits.' },
     art: {
       px: 74, back: '#2c2e30', side: '#383a38', belly: '#5a4a34', split: [0.55, -0.55], shine: 0.2,
@@ -38,7 +38,7 @@ export const cichlids: Entry[] = [
     water: 'RIVER', salt: 'FRESH', m: 0.99, kg: 13,
     dex: 'Not a bass at all but the biggest cichlid in the Americas. Nesting males grow a hump on the forehead and attack anything that comes near.',
     base: [84, 106, 76, 86, 75, 97], apex: true, abil: ['firegill', 'blood-frenzy'],
-    learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 ramming-speed@40 hot-blood-rush@47 vent-eruption@54',
+    learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 chase-off@15 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 ramming-speed@40 hot-blood-rush@47 vent-eruption@54',
     extra: 'slingjaw wave-ram stalk weedbed-ambush',
     hook: { at: 'jungle', cover: 'wood rocks', bait: 'topwater minnow crank jerk jig swim fluke fly', time: 'dawn day', where: 'Orinoco and Negro river basins', tip: 'It hunts by sight in full daylight and smashes big topwater lures.' },
     art: {
