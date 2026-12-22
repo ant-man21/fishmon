@@ -42,7 +42,7 @@ export const catfish: Entry[] = [
     base: [125, 112, 86, 60, 80, 48], apex: true, abil: ['barbel-sense', 'blood-frenzy'],
     learn: 'tail-smack@1 mud-puff@1 fin-nip@7 whisker-sweep@12 startle@17 bottom-burrow@20 fan-display@25 slingjaw@30 seabed-slam@36 death-roll@42 mucus-cocoon@48 feeding-frenzy@55',
     extra: 'venom-spines undertow vacuum-maw stalk',
-    hook: { at: 'far', bait: 'cut minnow worm', time: 'night dusk', where: 'Eastern Europe to Central Asia', tip: 'Some anglers slap the water with a wooden clonk. The sound brings it up.' },
+    hook: { at: 'far', bait: 'cut minnow worm swim', time: 'night dusk', where: 'Eastern Europe to Central Asia', tip: 'Some anglers slap the water with a wooden clonk. The sound brings it up.' },
     art: {
       skin: 'smooth', px: 98, back: '#2e3a2c', side: '#566048', belly: '#d8d4b0', split: [0.35, -0.4], shine: 0.35, pitch: 5,
       top: S(0.03, 0.06, 0.085, 0.09, 0.07, 0.05, 0.025), bot: S(0.04, 0.075, 0.1, 0.1, 0.065, 0.045, 0.025), wid: S(0.085, 0.115, 0.115, 0.085, 0.055, 0.032, 0.012),

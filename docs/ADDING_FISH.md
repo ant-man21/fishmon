@@ -50,7 +50,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 | Field | Meaning |
 |---|---|
 | `at` | Spot ids from `SPOTS` in `src/data/tackle.ts`, separated by spaces |
-| `bait` | Tackle ids, best first. Use `net` for fish too small for a hook and `dive` for those that should not be caught |
+| `bait` | Tackle ids, best first (`src/data/tackle.ts`). Natural baits just wait; lures are worked by the player, so list a lure only if people really catch this fish on it. Use `net` for fish too small for a hook and `dive` for those that should not be caught |
 | `time` | `dawn day dusk night`, only those when it feeds. Leave out for any time |
 | `where` | Where it lives in the real world |
 | `tip` | One true tip from anglers or divers |

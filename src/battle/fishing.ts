@@ -84,8 +84,9 @@ export function advice(a: Angler): string {
 }
 
 // ---- the catch ----
-export function land(s: Species, spot: Spot, rng: Rng): Caught {
-  const k = 0.3 + 0.62 * rng.next() ** 1.7, lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7)); // share of the record length: most are middling, a few are giants
+/** `skill` is how well the lure was worked, 0 to 1: a lively lure draws bigger fish. */
+export function land(s: Species, spot: Spot, rng: Rng, skill = 0): Caught {
+  const k = 0.3 + 0.62 * rng.next() ** (1.7 - 0.8 * skill), lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7)); // share of the record length: most are middling, a few are giants
   const m = randomMon(s, lv, rng, { extras: false }), round = (v: number) => +v.toPrecision(v < 10 ? 2 : 3);
   if (!rng.pct(spot.lv < 12 ? 15 : 40)) m.item = null;
   return { ...m, m: round(s.m * k), kg: round(s.kg * k ** 3), at: spot.id };
@@ -103,7 +104,7 @@ export class Fight {
   private left: number;
   private p: number;
   private rng: Rng;
-  constructor(p: number, rng: Rng) { this.p = p; this.rng = rng; this.left = 0.7 + rng.next() * 0.8; }
+  constructor(p: number, rng: Rng, line = 1) { this.p = p; this.rng = rng; this.line = line; this.left = 0.7 + rng.next() * 0.8; }
   step(dt: number, hold: boolean): 'on' | 'in' | 'snap' | 'slack' {
     const { p, rng } = this;
     if ((this.left -= dt) <= 0) {
@@ -128,6 +129,8 @@ export function rivalTeam(a: Angler, spot: string): { team: Mon[]; level: number
   const avg = a.team.length ? Math.round(a.team.reduce((t, m) => t + m.lv, 0) / a.team.length) : 0, lv = won ? Math.max(s.lv + 1, Math.min(avg, s.lv + 20)) : s.lv - (i === 0 ? 1 : i > 8 ? 3 : 0); // the first and the last few are tough enough by their fish
   return { team: ids.map((id, k) => randomMon(DEX[id], lv + (k === ids.length - 1 ? 2 : 0), rng, { extras: i >= 7, items: i >= 3 })), level: i < 3 ? 0 : i < 9 ? 1 : 2 };
 }
+/** The tackle a player should have by now: an update may add some to a spot already won. */
+export const owned = (a: Angler): string[] => { const got = new Set([...a.tackle, ...FIRST_TACKLE, ...SPOTS.flatMap((s) => (a.beat[s.id] ? s.gift : []))]); return TACKLE.map((t) => t.id).filter((t) => got.has(t)); };
 /** Beating a rival opens the next spot. Returns the new tackle and the new spot, if any. */
 export function beatRival(a: Angler, spot: string): { gift: string[]; next: Spot | null } {
   const first = !a.beat[spot], s = SPOT_BY[spot], gift = first ? s.gift.filter((g) => !a.tackle.includes(g)) : [];

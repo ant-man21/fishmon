@@ -37,7 +37,7 @@ export const lakes: Entry[] = [
     dex: 'It sleeps on the bottom at night and schools by day. Its eggs come out in one long zigzag ribbon, draped over the weeds.',
     base: [50, 60, 52, 48, 52, 66], abil: ['schooling', 'pack-hunter'],
     learn: 'fin-tap quick-dart quick-nip swarm startle flash-turn spine-jab bait-ball school-rush spiny-dorsal',
-    hook: { at: 'lake pond', bait: 'worm minnow jig', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
+    hook: { at: 'lake pond', bait: 'worm minnow jig spinner', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
     art: {
       px: 68, back: '#5c6c28', side: '#d8b438', belly: '#f4f0dc', split: [0.5, -0.45], shine: 0.4, scale: 0.8, ...body('bass', 0.15, 0.085, 0.13),
       pats: [bars('#4c5c24', 7, 0.24, 0.98, 0.5, { v0: -0.4, taper: 0.7 })],
@@ -51,7 +51,7 @@ export const lakes: Entry[] = [
     dex: 'A mirror layer behind its eyes makes them glow in torchlight. It sees far better in the dark than the perch it hunts.',
     base: [76, 98, 70, 74, 72, 86], abil: ['ambusher', 'apex-stare'],
     learn: 'quick-nip glimmer fin-nip photophore-flash slingjaw countershade stalk flash-fin death-roll dazzle-display feeding-frenzy',
-    hook: { at: 'lake', bait: 'minnow jig worm crank', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
+    hook: { at: 'lake', bait: 'minnow jig worm crank jerk swim', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
     art: {
       px: 80, back: '#5c5428', side: '#b09840', belly: '#f4f0e0', split: [0.45, -0.45], shine: 0.45, scale: 0.7, ...body('pike', 0.112, 0.08),
       pats: [blotch('#5c4c24', 13, 0.42, { v0: -0.1, from: 0.2, seed: 6 }), spots('#dcc060', 26, 0.2, { v0: -0.4, from: 0.2, seed: 2 })],

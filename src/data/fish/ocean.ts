@@ -27,7 +27,7 @@ export const ocean: Entry[] = [
     base: [86, 95, 100, 56, 80, 44], abil: ['elusive', 'ambusher'],
     learn: 'mud-puff@1 tide-slap@1 quick-nip@7 whisker-sweep@13 countershade@18 bottom-burrow@23 wave-ram@28 slingjaw@33 seabed-slam@39 bubble-nest@45',
     extra: 'startle weedbed-ambush harden-scales rockfall silt-storm',
-    hook: { at: 'pier', bait: 'minnow squid jig', time: 'day', where: 'East coast of North America', tip: 'Drift a minnow and a squid strip over sand, and wait before you set the hook.' },
+    hook: { at: 'pier', bait: 'minnow squid jig swim', time: 'day', where: 'East coast of North America', tip: 'Drift a minnow and a squid strip over sand, and wait before you set the hook.' },
     art: {
       px: 88, back: '#8a7448', side: '#a08a58', belly: '#a08a58', split: [2, -2], shine: 0.15, roll: -52, pitch: 4, yaw: -4,
       top: S(0.03, 0.12, 0.2, 0.25, 0.21, 0.11, 0.055), bot: S(0.035, 0.12, 0.2, 0.25, 0.21, 0.11, 0.05), wid: S(0.015, 0.03, 0.04, 0.042, 0.035, 0.02, 0.012),

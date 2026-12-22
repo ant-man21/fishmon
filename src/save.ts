@@ -1,12 +1,12 @@
 // Everything kept on the phone: settings, Fishdex records, your fishing, the
 // streak and a battle in progress. Plain JSON in localStorage, under one key each.
 import type { Answer } from './battle/engine.ts';
-import { newAngler, type Angler, type Grew } from './battle/fishing.ts';
+import { newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
 import { DEX, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
 import { MOVES } from './data/moves.ts';
-import { SPOT_BY, TACKLE_BY } from './data/tackle.ts';
+import { SPOT_BY } from './data/tackle.ts';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -64,7 +64,7 @@ export const saveStreak = (s: Streak | null): void => store('streak', s);
 /** Fishing progress. Fish or tackle that no longer exist are left out. */
 export function loadAngler(): Angler {
   const a = load<Angler>('angler', newAngler()), ok = (m: Mon) => known([m]);
-  a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = a.tackle.filter((t) => TACKLE_BY[t]);
+  a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   if (!a.tackle.includes(a.bait)) a.bait = a.tackle[0];
   return a;

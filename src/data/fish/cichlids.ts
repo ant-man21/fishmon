@@ -40,7 +40,7 @@ export const cichlids: Entry[] = [
     base: [84, 106, 76, 86, 75, 97], apex: true, abil: ['firegill', 'blood-frenzy'],
     learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 ramming-speed@40 hot-blood-rush@47 vent-eruption@54',
     extra: 'slingjaw wave-ram stalk weedbed-ambush',
-    hook: { at: 'jungle', bait: 'topwater crank minnow jig', time: 'dawn day', where: 'Orinoco and Negro river basins', tip: 'It hunts by sight in full daylight and smashes big topwater lures.' },
+    hook: { at: 'jungle', bait: 'topwater crank minnow jig fluke swim', time: 'dawn day', where: 'Orinoco and Negro river basins', tip: 'It hunts by sight in full daylight and smashes big topwater lures.' },
     art: {
       px: 90, back: '#5c7a30', side: '#d0b840', belly: '#f08830', split: [0.45, -0.45], shine: 0.4,
       top: S(0.035, 0.105, 0.195, 0.19, 0.155, 0.095, 0.06), bot: S(0.05, 0.1, 0.145, 0.165, 0.135, 0.08, 0.055), wid: S(0.04, 0.08, 0.105, 0.1, 0.075, 0.04, 0.02),

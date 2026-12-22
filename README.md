@@ -14,7 +14,8 @@ The address works once the repository is public and Pages is turned on: **Settin
 ## What is in it
 
 - **150 real species** from ponds, rivers, reefs, open ocean, the deep sea and polar water. All pixel art is generated from data.
-- **Go fishing**: 14 spots from Farm Pond to The Deep, 18 baits, lures and other gear, and a clock. Every fish has its own places, favourite baits and feeding times, taken from how people really catch it. Strike when the float goes under, reel while it rests, let go when it runs. Fish too small or too rare to hook are netted or met on a dive.
+- **Go fishing**: 14 spots from Farm Pond to The Deep, 21 baits, lures and other gear, and a clock. Every fish has its own places, favourite baits and feeding times, taken from how people really catch it. Strike when the float goes under, reel while it rests, let go when it runs. Fish too small or too rare to hook are netted or met on a dive.
+- **Work your lures**: bait is easy, you cast and wait. Lures are worked the way they really are: two pops and a pause for a jerkbait or fluke, a slow straight retrieve for a swimbait, hops along the bottom for a jig, a clean drift for a fly. Fish follow it in, and turn away if it looks wrong. Worked well, a lure passes more fish and draws bigger ones.
 - **Rivals**: each spot has an angler with a hand-picked team. Beat them for new tackle and the next spot.
 - **Size matters**: a fish's strength comes from its record weight, on a curve that flattens out for giants. Top predators and fish with a special trait (venom, spines, electricity) get more.
 - **16 types that come from fish life**: TIDE, KELP, VENT, VOLT, FROST, VENOM, ABYSS, LUMEN, ARMOR, SILT, REEF, HUNTER, BRAWL, GLIDE, ANCIENT and SCHOOL. Each beats some and loses to others; the Type chart page says why.

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { FIRST_TACKLE, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES } from '../src/data/tackle.ts';
-import { Fight, advice, beatRival, bestBait, cast, clockText, here, isOpen, land, newAngler, odds, power, rivalTeam, timeAt, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Fight, advice, beatRival, bestBait, cast, clockText, here, isOpen, land, newAngler, odds, owned, power, rivalTeam, timeAt, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
 
@@ -72,4 +73,41 @@ test('rivals bring their own teams and come back stronger', () => {
   a.team = [{ ...land(DEX.bluegill, SPOTS[0], new Rng(1)), lv: 20 }];
   a.beat.pond = 1;
   assert.ok(rivalTeam(a, 'pond').team[0].lv >= 20);
+});
+
+/** Works a lure until something bites or it is back at the rod. `play` says what the hand does: [holding, just tapped]. */
+function work(id: string, fish: number, seed: number, play: (w: Work, t: number, last: number) => [boolean, boolean]): { end: string; w: Work } {
+  const w = new Work(TACKLE_BY[id].action!, fish, new Rng(seed));
+  let last = -9;
+  for (let i = 1; i < 60 * 40; i++) { const t = i / 60, [hold, tap] = play(w, t, t - last); if (tap) last = t; const end = w.step(1 / 60, hold, tap); if (end !== 'on') return { end, w }; }
+  return { end: 'never', w };
+}
+const well = (w: Work, _t: number, since: number): [boolean, boolean] => { const d = w.cue.do, tap = d === 'tap' && since > 0.25; return [d === 'hold' || tap, tap]; };
+const LURES = TACKLE.filter((t) => t.action);
+test('bait just waits, and every lure says how it is worked', () => {
+  assert.ok(TACKLE.every((t) => !!t.action === (t.kind === 'LURE')));
+  assert.ok(FIRST_TACKLE.some((t) => TACKLE_BY[t].action), 'there is a lure to learn on from the start');
+  for (const { id, action: a } of LURES) assert.ok(a!.how.length > 10 && a!.how.length <= 60 && a!.lo < a!.hi && a!.hi < 1, id);
+});
+test('a lure worked the right way brings a strike, before it is back at the rod', () => {
+  for (const { id } of LURES) for (const fish of [1, 2, 3, 4]) for (let seed = 1; seed < 40; seed++) {
+    const { end, w } = work(id, fish, seed, well);
+    assert.ok(end === 'bite' && w.quality > 0.9 && w.out > 0, `${id}, rarity ${fish}, seed ${seed}: ${end} ${w.quality.toFixed(2)}`);
+  }
+});
+test('the wrong way brings nothing: jerkbaits want pops with pauses, swimbaits a straight retrieve', () => {
+  const idle = (): [boolean, boolean] => [false, false], hold = (_: Work, t: number): [boolean, boolean] => [true, t < 0.02], mash = (_: Work, _t: number, since: number): [boolean, boolean] => [since < 0.08, since > 0.18], pops = (_: Work, _t: number, since: number): [boolean, boolean] => { const tap = since > 1.2; return [tap, tap]; };
+  for (const { id } of LURES) for (const [name, play] of Object.entries({ idle, hold, mash })) { const { end, w } = work(id, 1, 5, play); assert.equal(end, 'in', `${id}: ${name}`); assert.ok(name === 'idle' || w.advice, `${id}: no advice after ${name}`); }
+  for (const id of ['swim', 'spinner', 'crank', 'jerk', 'fluke']) assert.equal(work(id, 1, 5, pops).end, 'in', `${id}: single pops`);
+  assert.equal(work('topwater', 1, 5, pops).end, 'bite', 'single pops are right for a frog');
+});
+test('a lively lure passes more fish, and draws bigger ones', () => {
+  const looks = (play: typeof well): number => { let n = 0; work('jerk', 0, 1, (w, t, s) => { if (w.look()) n++; return play(w, t, s); }); return n; };
+  assert.equal(looks(well), 2);
+  assert.equal(looks((_, __, since) => [since < 0.08, since > 0.18]), 0);
+  const mean = (skill: number): number => { const rng = new Rng(4); let n = 0; for (let i = 0; i < 400; i++) n += land(DEX['largemouth-bass'], SPOTS[0], rng, skill).m; return n / 400; };
+  assert.ok(mean(1) > mean(0) * 1.08, `${mean(1)} against ${mean(0)}`);
+});
+test('an update hands over tackle from spots already won', () => {
+  assert.deepEqual(owned({ ...newAngler(), tackle: ['worm', 'gone'], beat: { pond: 1 } }).sort(), [...new Set([...FIRST_TACKLE, ...SPOTS[0].gift])].sort());
 });

@@ -24,11 +24,11 @@ export interface Spot {
 }
 /** In the order they open. */
 export const SPOTS: Spot[] = [
-  { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', team: 'largemouth-bass black-crappie northern-pike', gift: ['spinner'] },
+  { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', team: 'largemouth-bass black-crappie northern-pike', gift: ['jerk', 'fluke'] },
   { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', team: 'sea-lamprey american-eel smallmouth-bass', gift: ['minnow', 'plastic'] },
   { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', team: 'smallmouth-bass walleye largemouth-bass muskellunge', gift: ['crank', 'topwater'] },
   { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', team: 'bluefish oyster-toadfish red-drum striped-bass', gift: ['shrimp', 'squid'] },
-  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', team: 'rainbow-trout arctic-grayling brown-trout chinook-salmon', gift: ['fly'] },
+  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', team: 'rainbow-trout arctic-grayling brown-trout chinook-salmon', gift: ['fly', 'swim'] },
   { id: 'river', name: 'Muddy River', about: 'Slow, deep and home to giants', water: 'RIVER', lv: 24, rival: 'Catfish Earl', team: 'channel-catfish alligator-gar blue-catfish flathead-catfish', gift: ['cut'] },
   { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', team: 'bonefish permit common-snook tarpon', gift: ['crab', 'jig'] },
   { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', gift: ['dive'] },
@@ -40,7 +40,21 @@ export const SPOTS: Spot[] = [
   { id: 'deep', name: 'The Deep', about: 'No light, no bottom, no manners', water: 'DEEP', lv: 58, rival: 'Old Salt Pete', team: 'humpback-anglerfish goblin-shark swordfish great-hammerhead oarfish great-white', gift: [] },
 ];
 
-export interface Tackle { id: string; name: string; kind: 'BAIT' | 'LURE' | 'GEAR'; col: string; about: string }
+/** How a lure is worked. The bar on screen runs from 0 to 1, and the lure looks alive between `lo` and `hi`. */
+export interface Action {
+  /** steady: speed of the retrieve. pop: `n` pops, then the length of the pause. hop: how high it is lifted off the bottom. drift: how much the current pulls on the line */
+  style: 'steady' | 'pop' | 'hop' | 'drift';
+  lo: number;
+  hi: number;
+  n?: number;
+  /** what to do, in one line */
+  how: string;
+  /** where it runs, 0 at the surface to 1 at the bottom */
+  deep: number;
+  /** seconds to let the fish take it before striking */
+  hold?: number;
+}
+export interface Tackle { id: string; name: string; kind: 'BAIT' | 'LURE' | 'GEAR'; col: string; about: string; /** none: it just waits */ action?: Action }
 export const TACKLE: Tackle[] = [
   { id: 'worm', name: 'Nightcrawler', kind: 'BAIT', col: '#c87868', about: 'Nearly everything in fresh water eats worms.' },
   { id: 'cricket', name: 'Cricket', kind: 'BAIT', col: '#8c6c3c', about: 'For small mouths that watch the surface.' },
@@ -50,19 +64,22 @@ export const TACKLE: Tackle[] = [
   { id: 'squid', name: 'Squid Strip', kind: 'BAIT', col: '#e0c8d8', about: 'Tough and smelly. Stays on the hook deep down.' },
   { id: 'cut', name: 'Cut Bait', kind: 'BAIT', col: '#b85060', about: 'Chunks of oily fish for noses in the dark.' },
   { id: 'crab', name: 'Crab', kind: 'BAIT', col: '#d8783c', about: 'For jaws that crush shells.' },
-  { id: 'spinner', name: 'Spinner', kind: 'LURE', col: '#d8dce4', about: 'A flashing blade that thumps in the water.' },
-  { id: 'crank', name: 'Crankbait', kind: 'LURE', col: '#e85038', about: 'Dives and wobbles like a scared baitfish.' },
-  { id: 'plastic', name: 'Plastic Worm', kind: 'LURE', col: '#7848a0', about: 'Slow and wiggly. A bass classic.' },
-  { id: 'topwater', name: 'Topwater Frog', kind: 'LURE', col: '#58a838', about: 'Splashes on top. Watch for the explosion.' },
-  { id: 'fly', name: 'Fly', kind: 'LURE', col: '#c89850', about: 'Feathers tied to look like an insect.' },
-  { id: 'jig', name: 'Jig', kind: 'LURE', col: '#f0f0f0', about: 'A weighted hook that hops along the bottom.' },
-  { id: 'skirt', name: 'Trolling Skirt', kind: 'LURE', col: '#e850a8', about: 'Pulled fast behind a boat, far offshore.' },
-  { id: 'glow', name: 'Glow Jig', kind: 'LURE', col: '#70f0c8', about: 'The only light where the sun never reaches.' },
+  { id: 'spinner', name: 'Spinner', kind: 'LURE', col: '#d8dce4', about: 'A flashing blade that thumps in the water.', action: { style: 'steady', lo: 0.4, hi: 0.74, deep: 0.35, how: 'Reel it straight back at an even speed.' } },
+  { id: 'crank', name: 'Crankbait', kind: 'LURE', col: '#e85038', about: 'Dives and wobbles like a scared baitfish.', action: { style: 'steady', lo: 0.5, hi: 0.82, deep: 0.6, how: 'Reel briskly and keep it digging.' } },
+  { id: 'swim', name: 'Swimbait', kind: 'LURE', col: '#6898c8', about: 'A soft fish with a paddle tail that kicks by itself.', action: { style: 'steady', lo: 0.28, hi: 0.58, deep: 0.5, how: 'Slow and straight. Just keep it swimming.' } },
+  { id: 'jerk', name: 'Jerkbait', kind: 'LURE', col: '#e8a030', about: 'A slim hard minnow that darts, then hangs there.', action: { style: 'pop', n: 2, lo: 0.36, hi: 0.76, deep: 0.35, how: 'Pop, pop, pause. They hit it on the pause.' } },
+  { id: 'fluke', name: 'Fluke', kind: 'LURE', col: '#c8d8c0', about: 'A soft minnow that glides down like a dying baitfish.', action: { style: 'pop', n: 2, lo: 0.44, hi: 0.86, deep: 0.3, how: 'Pop, pop, then let it glide a good while.' } },
+  { id: 'plastic', name: 'Plastic Worm', kind: 'LURE', col: '#7848a0', about: 'Slow and wiggly. A bass classic.', action: { style: 'hop', lo: 0.2, hi: 0.5, deep: 0.8, how: 'Small lifts, then let it sink. They bite on the fall.' } },
+  { id: 'topwater', name: 'Topwater Frog', kind: 'LURE', col: '#58a838', about: 'Splashes on top. Watch for the explosion.', action: { style: 'pop', n: 1, lo: 0.4, hi: 0.82, deep: 0, hold: 0.5, how: 'Pop it, wait for the rings to fade, pop again.' } },
+  { id: 'fly', name: 'Fly', kind: 'LURE', col: '#c89850', about: 'Feathers tied to look like an insect.', action: { style: 'drift', lo: 0.5, hi: 0.86, deep: 0.02, how: 'Let it drift. Mend the line before it drags.' } },
+  { id: 'jig', name: 'Jig', kind: 'LURE', col: '#f0f0f0', about: 'A weighted hook that hops along the bottom.', action: { style: 'hop', lo: 0.42, hi: 0.72, deep: 0.8, how: 'Lift it off the bottom and let it drop.' } },
+  { id: 'skirt', name: 'Trolling Skirt', kind: 'LURE', col: '#e850a8', about: 'Pulled fast behind a boat, far offshore.', action: { style: 'steady', lo: 0.62, hi: 0.93, deep: 0.08, how: 'Pull it fast, right behind the boat.' } },
+  { id: 'glow', name: 'Glow Jig', kind: 'LURE', col: '#70f0c8', about: 'The only light where the sun never reaches.', action: { style: 'hop', lo: 0.5, hi: 0.82, deep: 0.8, how: 'Big slow lifts in the dark, then let it sink.' } },
   { id: 'net', name: 'Dip Net', kind: 'GEAR', col: '#5890c0', about: 'For fish too small for any hook.' },
   { id: 'dive', name: 'Dive Mask', kind: 'GEAR', col: '#3868a8', about: 'No hook. Swim beside rare giants and win their trust.' },
 ];
 /** What everyone starts with. */
-export const FIRST_TACKLE = ['worm', 'cricket', 'corn', 'net'];
+export const FIRST_TACKLE = ['worm', 'cricket', 'corn', 'spinner', 'net'];
 export const TACKLE_BY: Record<string, Tackle> = Object.fromEntries(TACKLE.map((t) => [t.id, t]));
 export const SPOT_BY: Record<string, Spot> = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
 

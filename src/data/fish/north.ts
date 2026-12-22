@@ -9,7 +9,7 @@ export const north: Entry[] = [
     dex: 'It fed Europe and built towns across the ocean. Then the great Canadian schools were fished out, and they have barely come back.',
     base: [98, 86, 72, 68, 74, 64], abil: ['schooling', 'ice-blood'],
     learn: 'cold-snap fin-tap quick-nip numbing-cold swarm antifreeze vacuum-maw ice-fin bait-ball floe-crash school-rush',
-    hook: { at: 'kelp ice', bait: 'cut squid jig', time: 'dawn dusk day', where: 'North Atlantic', tip: 'Drop a heavy metal jig to the bottom, wind up two turns, and lift. It eats almost anything.' },
+    hook: { at: 'kelp ice', bait: 'cut squid jig swim', time: 'dawn dusk day', where: 'North Atlantic', tip: 'Drop a heavy metal jig to the bottom, wind up two turns, and lift. It eats almost anything.' },
     art: {
       px: 86, back: '#6c6440', side: '#a89c68', belly: '#f4f0e0', split: [0.4, -0.45], shine: 0.35, scale: 0.5, line: false, ...body('cod', 0.13, 0.1, 0.135),
       pats: [spots('#6c5830', 24, 0.24, { v0: -0.4, seed: 4 }), stripe('#ece4c0', 0.15, 0.09, { from: 0.24, wob: 0.06 })],
@@ -39,7 +39,7 @@ export const north: Entry[] = [
     dex: 'It grabs fish nearly its own size and will not let go, even when an angler lifts both. Some have bright blue flesh, and nobody is sure why.',
     base: [88, 112, 82, 50, 70, 72], apex: true, abil: ['ambusher', 'steadfast'],
     learn: 'quick-nip pebble-flick fin-nip rockfall vacuum-maw stalk slingjaw coral-crunch reef-wall death-roll atoll-crash',
-    hook: { at: 'kelp', bait: 'jig minnow cut', time: 'day dawn', where: 'Pacific coast, Alaska to Baja California', tip: 'Bounce a big jig off rocky reefs. Reeling up a small fish? A lingcod may be hanging on to it.' },
+    hook: { at: 'kelp', bait: 'jig minnow cut swim', time: 'day dawn', where: 'Pacific coast, Alaska to Baja California', tip: 'Bounce a big jig off rocky reefs. Reeling up a small fish? A lingcod may be hanging on to it.' },
     art: {
       px: 88, back: '#4c5444', side: '#8c8464', belly: '#d8d0b4', split: [0.45, -0.5], shine: 0.25, scale: 0.5,
       top: S(0.02, 0.055, 0.09, 0.11, 0.085, 0.055, 0.036), bot: S(0.055, 0.085, 0.1, 0.105, 0.08, 0.05, 0.036), wid: S(0.055, 0.095, 0.105, 0.09, 0.06, 0.034, 0.016),
@@ -55,7 +55,7 @@ export const north: Entry[] = [
     dex: 'Anglers call big ones barn doors. It starts life upright with an eye on each side, then the left eye moves over to join the right.',
     base: [118, 102, 100, 54, 80, 58], abil: ['elusive', 'steadfast'],
     learn: 'mud-puff cold-snap whisker-sweep numbing-cold vacuum-maw bottom-burrow ice-fin mudslide slingjaw floe-crash seabed-slam',
-    hook: { at: 'kelp', bait: 'cut squid jig', time: 'day', where: 'North Pacific, California to Japan', tip: 'Anchor on a sandy hump, drop salmon heads or herring to the bottom, and wait for the tide.' },
+    hook: { at: 'kelp', bait: 'cut squid jig swim', time: 'day', where: 'North Pacific, California to Japan', tip: 'Anchor on a sandy hump, drop salmon heads or herring to the bottom, and wait for the tide.' },
     art: {
       px: 98, back: '#5c5440', side: '#6c6248', belly: '#6c6248', split: [2, -2], shine: 0.1, scale: 0.4, roll: -50, pitch: 4, yaw: -4, ...body('flat', 0.215, 0.05),
       pats: [blotch('#4c4434', 11, 0.45, { seed: 3 }), spots('#94886a', 13, 0.2, { seed: 9 })],

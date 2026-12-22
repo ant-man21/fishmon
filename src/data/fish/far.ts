@@ -52,7 +52,7 @@ export const far: Entry[] = [
     dex: 'Both parents guard a swirling red ball of fry and will charge anything near it, swimmers included. It breathes air.',
     base: [88, 114, 76, 60, 70, 88], apex: true, abil: ['ambusher', 'steadfast'],
     learn: 'quick-nip weed-whip fin-nip frond-flurry vacuum-maw stalk weedbed-ambush slingjaw kelp-curtain death-roll kelp-cutter',
-    hook: { at: 'far', bait: 'topwater minnow spinner', time: 'dawn day', where: 'Southeast Asia', tip: 'Walk a frog across the weeds. Leave pairs with red fry alone, or the whole brood dies.' },
+    hook: { at: 'far', bait: 'topwater minnow spinner swim', time: 'dawn day', where: 'Southeast Asia', tip: 'Walk a frog across the weeds. Leave pairs with red fry alone, or the whole brood dies.' },
     art: {
       px: 88, back: '#2c3848', side: '#5c6c88', belly: '#dcdcd8', split: [0.35, -0.45], shine: 0.4, scale: 0.8, ...body('cat', 0.098, 0.095),
       pats: [stripe('#1c2430', -0.12, 0.34, { from: 0.1, wob: 0.12, freq: 6 }), spots('#8c9cb4', 17, 0.2, { v0: 0.1, seed: 4 })],
@@ -80,7 +80,7 @@ export const far: Entry[] = [
     dex: 'Almost every one is born male and turns female later in life, so the really big ones are all mothers.',
     base: [94, 100, 76, 66, 74, 90], apex: true, abil: ['ambusher', 'tide-surge'],
     learn: 'tide-slap quick-nip jet-spit vacuum-maw riptide leap-strike undertow slingjaw wave-ram breach upstream-surge',
-    hook: { at: 'far', bait: 'minnow crank topwater', time: 'dusk dawn night', where: 'India to northern Australia', tip: 'Cast tight to sunken logs as the tide runs out. Listen for the boof of a fish feeding.' },
+    hook: { at: 'far', bait: 'minnow crank topwater jerk swim', time: 'dusk dawn night', where: 'India to northern Australia', tip: 'Cast tight to sunken logs as the tide runs out. Listen for the boof of a fish feeding.' },
     art: {
       px: 88, back: '#5c6c5c', side: '#c4ccc0', belly: '#f4f4ec', split: [0.5, -0.5], shine: 0.9, scale: 1.4,
       top: S(0.02, 0.05, 0.105, 0.175, 0.145, 0.085, 0.055), bot: S(0.05, 0.09, 0.11, 0.125, 0.11, 0.07, 0.048), wid: S(0.035, 0.065, 0.085, 0.09, 0.065, 0.034, 0.018),

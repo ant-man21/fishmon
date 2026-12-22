@@ -114,7 +114,7 @@ export const jungle: Entry[] = [
     dex: 'Not related to salmon or to the ocean dorado. Packs drive baitfish against the bank, and it leaps the moment it feels a hook.',
     base: [80, 114, 70, 60, 66, 112], apex: true, abil: ['pack-hunter', 'burst-swimmer'],
     learn: 'leap-strike quick-nip fin-nip wing-slap updraft slingjaw sail-slash stalk breach death-roll dive-bomb',
-    hook: { at: 'jungle', bait: 'minnow fly crank topwater', time: 'dawn day', where: 'Parana, Paraguay and Uruguay rivers', tip: 'Fast water, big streamer flies and a wire leader. Set the hook hard into that bony jaw.' },
+    hook: { at: 'jungle', bait: 'minnow fly crank topwater fluke', time: 'dawn day', where: 'Parana, Paraguay and Uruguay rivers', tip: 'Fast water, big streamer flies and a wire leader. Set the hook hard into that bony jaw.' },
     art: {
       px: 86, back: '#9c7420', side: '#f0b828', belly: '#f8e088', split: [0.5, -0.5], shine: 0.95, ...body('drum', 0.15, 0.09, 0.145),
       pats: [stripe('#a8781c', 0.36, 0.06, { from: 0.26 }), stripe('#a8781c', 0.12, 0.06, { from: 0.26 }), stripe('#a8781c', -0.12, 0.06, { from: 0.26 }), stripe('#a8781c', -0.36, 0.06, { from: 0.28 })],
