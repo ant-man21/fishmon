@@ -13,7 +13,7 @@ export const blue: Entry[] = [
     dex: 'It flashes gold, green and blue when excited and fades within minutes of dying. It can spawn at four months old and rarely lives past five years.',
     base: [78, 90, 62, 92, 66, 116], abil: ['burst-swimmer', 'schooling'],
     learn: 'glimmer leap-strike quick-dart photophore-flash wing-slap updraft flash-fin starfield sail-slash prism-beam breach',
-    hook: { at: 'blue', bait: 'skirt minnow squid', time: 'day dawn', where: 'Warm oceans worldwide', tip: 'Find anything that floats: weed, a log, a crate. Keep one hooked fish in the water and the school stays.' },
+    hook: { at: 'blue', cover: 'weeds open', bait: 'skirt minnow squid', time: 'day dawn', where: 'Warm oceans worldwide', tip: 'Find anything that floats: weed, a log, a crate. Keep one hooked fish in the water and the school stays.' },
     art: {
       px: 90, back: '#1c8c78', side: '#e0c838', belly: '#f8e870', split: [0.45, -0.4], shine: 0.7, scale: 0.4,
       top: S(0.1, 0.17, 0.165, 0.14, 0.105, 0.06, 0.028), bot: S(0.05, 0.085, 0.1, 0.1, 0.08, 0.048, 0.025), wid: S(0.04, 0.06, 0.07, 0.065, 0.048, 0.026, 0.014),
@@ -28,7 +28,7 @@ export const blue: Entry[] = [
     dex: 'A hooked wahoo was once clocked at 77 km an hour. Its teeth close like scissors and snip smaller fish cleanly in half.',
     base: [72, 114, 62, 50, 58, 132], abil: ['burst-swimmer', 'ambusher'],
     learn: 'leap-strike quick-nip fin-nip wing-slap updraft bullet-dart slingjaw sail-slash stalk death-roll dive-bomb',
-    hook: { at: 'blue', bait: 'skirt cut minnow', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
+    hook: { at: 'blue', cover: 'open weeds deep', bait: 'skirt cut minnow', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
     art: {
       skin: 'smooth', px: 96, back: '#205078', side: '#88b0c0', belly: '#e8f0f0', split: [0.45, -0.5], shine: 0.9, ...body('pike', 0.082, 0.062),
       pats: [bars('#285c90', 16, 0.2, 0.96, 0.42, { v0: -0.6, wob: 0.3 })],
@@ -42,7 +42,7 @@ export const blue: Entry[] = [
     dex: 'Called ahi in Hawaii. Big ones often travel under pods of dolphins, and no one is quite sure what either side gets out of it.',
     base: [92, 106, 76, 58, 68, 124], abil: ['never-stops', 'schooling'],
     learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft bullet-dart flash-turn sail-slash school-rush breach',
-    hook: { at: 'blue', bait: 'minnow squid skirt', time: 'dawn day dusk', where: 'Warm oceans worldwide', tip: 'Toss live sardines to bring the school up, then drift one with no weight at all.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'minnow squid skirt', time: 'dawn day dusk', where: 'Warm oceans worldwide', tip: 'Toss live sardines to bring the school up, then drift one with no weight at all.' },
     art: {
       px: 92, back: '#203c70', side: '#a8b8c0', belly: '#f0f0ec', split: [0.4, -0.5], shine: 0.9, scale: 0.4, ...body('tuna', 0.145, 0.115),
       pats: [stripe('#e8c838', 0.32, 0.12, { from: 0.06 })],
@@ -56,7 +56,7 @@ export const blue: Entry[] = [
     dex: 'At one atoll in the Seychelles it leaps out of the water and snatches birds in mid-air, judging their speed as it swims below.',
     base: [96, 122, 86, 48, 72, 104], apex: true, abil: ['steadfast', 'ambusher'],
     learn: 'tail-smack leap-strike lip-lock wing-slap updraft hook-shake hammer-pin gill-flare ramming-speed breach dive-bomb',
-    hook: { at: 'reef blue', bait: 'topwater minnow jig', time: 'dawn dusk', where: 'Indian and Pacific Oceans', tip: 'Rip a big popper across the reef edge with the drag locked down, and hang on.' },
+    hook: { at: 'reef blue', cover: 'deep open', bait: 'topwater minnow jig', time: 'dawn dusk', where: 'Indian and Pacific Oceans', tip: 'Rip a big popper across the reef edge with the drag locked down, and hang on.' },
     art: {
       px: 92, back: '#58646c', side: '#b0bcc0', belly: '#e8ecec', split: [0.5, -0.5], shine: 0.75, scale: 0.6,
       top: S(0.05, 0.13, 0.185, 0.2, 0.15, 0.06, 0.024), bot: S(0.045, 0.085, 0.12, 0.15, 0.12, 0.05, 0.024), wid: S(0.045, 0.08, 0.105, 0.105, 0.07, 0.032, 0.022),
@@ -71,7 +71,7 @@ export const blue: Entry[] = [
     dex: 'The first fish found to be warm all over, heart included. It heats its blood by flapping its fins, which makes it sharp in the cold deep.',
     base: [108, 78, 86, 110, 92, 84], edge: [30, 'The only fish known to keep its whole body warm.'], abil: ['firegill', 'never-stops'],
     learn: 'ember-spit glimmer throat-flare photophore-flash heat-current scald-tackle starfield hot-blood-rush vent-eruption prism-beam black-smoker',
-    hook: { at: 'blue', bait: 'squid minnow', time: 'day', where: 'Mild and warm oceans', tip: 'Never targeted, always a surprise. It takes squid set deep for tuna and swordfish.' },
+    hook: { at: 'blue', cover: 'deep open', bait: 'squid minnow', time: 'day', where: 'Mild and warm oceans', tip: 'Never targeted, always a surprise. It takes squid set deep for tuna and swordfish.' },
     art: {
       skin: 'smooth', px: 84, back: '#405c90', side: '#c87070', belly: '#e08878', split: [0.5, -0.6], shine: 0.6, ...body('disc', 0.32, 0.09, 0.3),
       pats: [spots('#f0f0f4', 13, 0.26, { seed: 4 })],
@@ -85,7 +85,7 @@ export const blue: Entry[] = [
     dex: 'A special muscle heats its eyes and brain, so it can track fast squid in cold, dark water. Adults have no teeth and no scales.',
     base: [98, 124, 88, 62, 72, 108], apex: true, abil: ['firegill', 'burst-swimmer'],
     learn: 'scale-bash ember-spit bill-slash bullet-dart throat-flare crush-depth scald-tackle chrome-rush sail-slash hot-blood-rush plate-slam',
-    hook: { at: 'blue deep', bait: 'squid cut glow', time: 'night', where: 'All but the coldest oceans', tip: 'Drift squid with a light stick at night, or sink one half a kilometre down by day.' },
+    hook: { at: 'blue deep', cover: 'open deep', bait: 'squid cut glow', time: 'night', where: 'All but the coldest oceans', tip: 'Drift squid with a light stick at night, or sink one half a kilometre down by day.' },
     art: {
       skin: 'smooth', px: 100, back: '#3c3848', side: '#706878', belly: '#c8c0c0', split: [0.35, -0.5], shine: 0.6, ...body('tuna', 0.115, 0.1),
       fins: [top(0.2, 0.36, [0.22, 0.12, 0.04], '#484454', { sweep: 1 }), top(0.88, 0.92, [0.03, 0.02], '#484454'), bot(0.58, 0.68, [0.12, 0.06, 0.02], '#585064', { sweep: 0.9 }), tail(0.5, [0.24, 0.06, 0.24], '#403c4c', { rays: 6 }), pec(0.25, -0.75, 0.17, '#585064', { rays: 3, fan: 0.1, lift: -0.5 })],
@@ -99,7 +99,7 @@ export const blue: Entry[] = [
     dex: 'The giant of fishing stories. Females grow up to four times heavier than males, so every record marlin is a female.',
     base: [108, 128, 80, 62, 72, 114], apex: true, abil: ['burst-swimmer', 'apex-stare'],
     learn: 'leap-strike tide-slap bill-slash wing-slap riptide updraft sail-slash wave-ram breach rogue-wave dive-bomb',
-    hook: { at: 'blue', bait: 'skirt minnow cut', time: 'day', where: 'Warm Atlantic', tip: 'Troll skirted lures along the edge of the blue water and look for a bill behind the splash. Then let it go.' },
+    hook: { at: 'blue', cover: 'open', bait: 'skirt minnow cut', time: 'day', where: 'Warm Atlantic', tip: 'Troll skirted lures along the edge of the blue water and look for a bill behind the splash. Then let it go.' },
     art: {
       skin: 'smooth', px: 100, back: '#1c3c88', side: '#5c88c0', belly: '#f0f4f4', split: [0.3, -0.35], shine: 0.7,
       top: S(0.02, 0.075, 0.125, 0.13, 0.09, 0.045, 0.02), bot: S(0.02, 0.06, 0.1, 0.12, 0.085, 0.04, 0.018), wid: S(0.02, 0.055, 0.08, 0.08, 0.055, 0.026, 0.014),
@@ -115,7 +115,7 @@ export const blue: Entry[] = [
     dex: 'Its tail is as long as the rest of it. It cracks it over its head like a whip and stuns several fish with one blow.',
     base: [86, 118, 72, 60, 72, 114], edge: [20, 'Its tail is a whip as long as the rest of it.'], abil: ['sandpaper-skin', 'slipstream'],
     learn: 'tail-smack leap-strike wing-slap startle updraft counter-thrash sail-slash hammer-pin breach ramming-speed dive-bomb',
-    hook: { at: 'blue', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
     art: {
       skin: 'smooth', px: 100, back: '#3c3c58', side: '#6c6c88', belly: '#f0f0f0', split: [0.3, -0.2], shine: 0.45,
       top: S(0.025, 0.085, 0.125, 0.135, 0.095, 0.05, 0.028), bot: S(0.025, 0.08, 0.12, 0.13, 0.085, 0.045, 0.026), wid: S(0.03, 0.08, 0.1, 0.1, 0.065, 0.032, 0.018),
@@ -129,7 +129,7 @@ export const blue: Entry[] = [
     dex: 'The fastest shark alive. It runs warm like a tuna, eats swordfish, and leaps high into the air when hooked.',
     base: [82, 128, 70, 52, 62, 136], apex: true, abil: ['never-stops', 'blood-frenzy'],
     learn: 'quick-nip leap-strike fin-nip wing-slap slingjaw blood-scent updraft sail-slash death-roll breach feeding-frenzy',
-    hook: { at: 'blue', bait: 'cut minnow', time: 'day dawn', where: 'Mild and warm oceans worldwide', tip: 'Endangered, and off limits in many waters. Anglers tag and release it with heavy wire and circle hooks.' },
+    hook: { at: 'blue', cover: 'open', bait: 'cut minnow', time: 'day dawn', where: 'Mild and warm oceans worldwide', tip: 'Endangered, and off limits in many waters. Anglers tag and release it with heavy wire and circle hooks.' },
     art: {
       skin: 'smooth', px: 98, back: '#24448c', side: '#4c74b8', belly: '#f8f8f8', split: [0.25, -0.12], shine: 0.6,
       top: S(0.008, 0.055, 0.1, 0.12, 0.085, 0.042, 0.022), bot: S(0.008, 0.055, 0.1, 0.12, 0.08, 0.038, 0.02), wid: S(0.012, 0.06, 0.09, 0.095, 0.06, 0.03, 0.026),
@@ -143,7 +143,7 @@ export const blue: Entry[] = [
     dex: 'It will try anything: turtles, licence plates, tyres. Its saw-edged teeth cut right through a sea turtle\'s shell.',
     base: [116, 124, 86, 54, 78, 80], apex: true, abil: ['apex-stare', 'sandpaper-skin'],
     learn: 'quick-nip scale-bash fin-nip tide-slap slingjaw blood-scent bullet-dart death-roll chrome-rush implosion-gulp feeding-frenzy',
-    hook: { at: 'blue reef', bait: 'cut dive', time: 'night dusk', where: 'Warm coasts worldwide', tip: 'It hunts close to shore after dark. Most countries that allow fishing for it ask for release.' },
+    hook: { at: 'blue reef', cover: 'deep open', bait: 'cut dive', time: 'night dusk', where: 'Warm coasts worldwide', tip: 'It hunts close to shore after dark. Most countries that allow fishing for it ask for release.' },
     art: {
       skin: 'smooth', px: 100, back: '#586058', side: '#8c948c', belly: '#f4f4ec', split: [0.35, -0.15], shine: 0.35,
       top: S(0.045, 0.085, 0.11, 0.125, 0.09, 0.048, 0.024), bot: S(0.03, 0.075, 0.11, 0.125, 0.085, 0.04, 0.022), wid: S(0.07, 0.11, 0.12, 0.115, 0.07, 0.034, 0.016),

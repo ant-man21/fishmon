@@ -226,7 +226,7 @@ export class WaterScene implements Scene {
   private draw(W: number, H: number, top: number, left: number, dt: number): void {
     const { t, a, spot, way, fx, was, phase } = this, time = timeAt(a.clock), all = here(spot.id), f = this.fight, s = this.s, work = this.work, on = phase !== 'idle';
     g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
-    const p = shoreBack(spot, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' ? 0.6 : 0), { surf } = p, deep = H - surf, hand = seat(p).hand, seen = !!s && !!records[s.id]?.caught;
+    const p = shoreBack(spot.id, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' ? 0.6 : 0), { surf } = p, deep = H - surf, hand = seat(p).hand, seen = !!s && !!records[s.id]?.caught;
     fx.surf = surf; fx.step(dt); if (phase !== was.phase) was.trail = 0; else if (this.nib > 0) was.trail = Math.min(was.trail, 0.2);
     const big = !!s && (rarity(s) >= 3 || s.m > 1.4), heft = !s ? 1 : Math.max(1, Math.min(4, 1.5 + Math.log10(s.kg + 0.1) * 0.9));
     const swim = (id: string, x: number, y: number, z: boolean, face: number, haze: number, al: number, ph: number, turn = 0): number => {

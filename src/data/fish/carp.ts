@@ -9,7 +9,7 @@ export const carp: Entry[] = [
     dex: 'The three-second memory is a myth: goldfish can be trained and remember it for months. Given room, they grow far bigger than any bowl.',
     base: [50, 54, 48, 44, 52, 66], edge: [-110, 'Bred for bright colours, not for battle.'], abil: ['steadfast'],
     learn: 'fin-tap@1 tide-slap@4 quick-dart@7 startle@11 swarm@15 riptide@20 flash-turn@25 school-rush@31',
-    hook: { at: 'pond far', bait: 'corn net worm', time: 'day', where: 'East Asia, and ponds everywhere', tip: 'Pets let loose grow big and push out native fish. Never release one.' },
+    hook: { at: 'pond far', cover: 'weeds open', bait: 'corn net worm', time: 'day', where: 'East Asia, and ponds everywhere', tip: 'Pets let loose grow big and push out native fish. Never release one.' },
     art: {
       scale: 1.5, px: 56, back: '#f07820', side: '#f89830', belly: '#fcd888', split: [0.5, -0.45], shine: 0.6,
       top: S(0.04, 0.13, 0.21, 0.25, 0.18, 0.09, 0.055), bot: S(0.04, 0.12, 0.19, 0.225, 0.17, 0.08, 0.05), wid: S(0.03, 0.09, 0.13, 0.14, 0.09, 0.04, 0.018),
@@ -24,7 +24,7 @@ export const carp: Entry[] = [
     dex: 'Rice farmers in Niigata, Japan, bred these colours out of plain food carp in the 1800s. A prize koi has sold for over a million dollars.',
     base: [76, 70, 70, 66, 74, 66], edge: [-110, 'Bred for its colours: bright, tame and easy to spot.'], abil: ['steadfast', 'shed-slime'],
     learn: 'fin-tap@1 tide-slap@4 quick-dart@7 startle@11 swarm@15 riptide@18 flash-turn@23 wave-ram@28 school-rush@33 bait-ball@37 upstream-surge@43',
-    hook: { rare: 3, at: 'far pond', bait: 'corn worm', time: 'day', where: 'Bred in Japan from the Amur carp', tip: 'It takes floating bread. Nearly all koi belong to someone, so ask first.' },
+    hook: { rare: 3, at: 'far pond', cover: 'weeds open', bait: 'corn worm', time: 'day', where: 'Bred in Japan from the Amur carp', tip: 'It takes floating bread. Nearly all koi belong to someone, so ask first.' },
     art: {
       scale: 1.7, px: 78, back: '#f4eee4', side: '#f8f4ec', belly: '#fcfaf4', split: [0.5, -0.45], shine: 0.5,
       top: S(0.03, 0.08, 0.13, 0.155, 0.125, 0.08, 0.055), bot: S(0.03, 0.08, 0.125, 0.145, 0.12, 0.075, 0.05), wid: S(0.035, 0.085, 0.115, 0.115, 0.085, 0.045, 0.02),
@@ -41,7 +41,7 @@ export const carp: Entry[] = [
     base: [87, 115, 88, 84, 78, 92], edge: [55, 'The dragon fish: armoured scales and teeth on its tongue.'], abil: ['mouthbrooder', 'plated-scales'],
     learn: 'fin-tap@1 relic-nip@4 quick-dart@7 leap-strike@15 riptide@18 flash-turn@23 wing-slap@28 serpent-coil@36 sail-slash@41 dragon-gate@46 primeval-rage@52',
     extra: 'plate-slam chrome-rush breach upstream-surge fossil-force',
-    hook: { rare: 4, at: 'far', bait: 'dive', time: 'dusk night', where: 'Southeast Asia', tip: 'Endangered. International law bans trade in wild ones.' },
+    hook: { rare: 4, at: 'far', cover: 'wood weeds', bait: 'dive', time: 'dusk night', where: 'Southeast Asia', tip: 'Endangered. International law bans trade in wild ones.' },
     art: {
       scale: 2.2, px: 94, back: '#8c2c28', side: '#e05030', belly: '#f8b850', split: [0.6, -0.5], shine: 0.9,
       top: S(0.02, 0.05, 0.085, 0.115, 0.115, 0.085, 0.05), bot: S(0.035, 0.09, 0.125, 0.14, 0.13, 0.085, 0.045), wid: S(0.025, 0.055, 0.07, 0.07, 0.055, 0.032, 0.015),

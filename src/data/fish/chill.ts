@@ -9,7 +9,7 @@ export const chill: Entry[] = [
     dex: 'Fresh from the sea it is bright silver. Weeks later the males are deep red with a hooked jaw, and after spawning they all die.',
     base: [72, 82, 62, 66, 62, 88], abil: ['tide-surge', 'burst-swimmer'],
     learn: 'tide-slap quick-nip jet-spit fin-nip upstream-surge vacuum-maw riptide slingjaw feeding-frenzy rogue-wave',
-    hook: { at: 'trout lake', bait: 'spinner fly cut', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
+    hook: { at: 'trout lake', cover: 'open', bait: 'spinner fly cut', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
     art: {
       px: 82, back: '#4c6048', side: '#c84038', belly: '#d89088', split: [0.55, -0.55], shine: 0.5, scale: 0.7, ...body('trout', 0.135, 0.08, 0.125),
       pats: [spots('#28342c', 22, 0.22, { v0: 0.4, from: 0.15, seed: 4 }), zone('#4c6048', 0, 0.2, { v0: -0.2, lean: -0.3 })],
@@ -23,7 +23,7 @@ export const chill: Entry[] = [
     dex: 'No freshwater fish lives further north. In autumn it turns fire red under a dark back, and some live 40 years beneath the ice.',
     base: [74, 72, 64, 82, 72, 74], abil: ['ice-blood', 'slipstream'],
     learn: 'cold-snap glimmer numbing-cold flash-fin ice-fin dazzle-display antifreeze brinicle starfield floe-crash prism-beam',
-    hook: { at: 'ice trout', bait: 'spinner fly jig jerk', time: 'day dawn dusk', where: 'Arctic coasts and cold lakes, all around the pole', tip: 'Drift a pink fly or spinner where a river meets the sea. When one bites, its whole school is there.' },
+    hook: { at: 'ice trout', cover: 'open rocks', bait: 'spinner fly jig jerk', time: 'day dawn dusk', where: 'Arctic coasts and cold lakes, all around the pole', tip: 'Drift a pink fly or spinner where a river meets the sea. When one bites, its whole school is there.' },
     art: {
       px: 82, back: '#3c5448', side: '#e0643c', belly: '#f04c28', split: [0.5, -0.35], shine: 0.5, scale: 0.6, ...body('trout', 0.13, 0.08, 0.125),
       pats: [spots('#f8c8b0', 20, 0.24, { v0: -0.2, v1: 0.7, from: 0.22, seed: 7 })],
@@ -37,7 +37,7 @@ export const chill: Entry[] = [
     dex: 'It comes from a few creeks more than 2,000 m up in the Sierra Nevada, and is the state freshwater fish of California.',
     base: [54, 58, 52, 84, 66, 78], abil: ['slipstream', 'sunbasker'],
     learn: 'glimmer tide-slap flash-fin jet-spit dazzle-display starfield upstream-surge sun-soak prism-beam riptide',
-    hook: { at: 'trout', bait: 'fly cricket worm', time: 'day dawn', where: 'High creeks and lakes, Sierra Nevada, California', tip: 'Hike high, kneel well back from the bank, and drop a small dry fly in the tiny plunge pools.', rare: 3 },
+    hook: { at: 'trout', cover: 'weeds open', bait: 'fly cricket worm', time: 'day dawn', where: 'High creeks and lakes, Sierra Nevada, California', tip: 'Hike high, kneel well back from the bank, and drop a small dry fly in the tiny plunge pools.', rare: 3 },
     art: {
       px: 74, back: '#8c8438', side: '#f0c038', belly: '#f05c28', split: [0.5, -0.45], shine: 0.7, scale: 0.6, ...body('trout', 0.135, 0.08, 0.125),
       pats: [stripe('#e03c2c', 0.03, 0.24, { from: 0.1, wob: 0.05 }), spots('#746c30', 8, 0.32, { v0: -0.15, v1: 0.2, from: 0.24, to: 0.95, seed: 2 }), spots('#28281c', 26, 0.26, { v0: 0.2, from: 0.62, seed: 5 })],
@@ -51,7 +51,7 @@ export const chill: Entry[] = [
     dex: 'It cruises the cold floor of big northern lakes and picks up snails with a small soft mouth. Some live 50 years.',
     base: [86, 58, 66, 66, 72, 66], edge: [-20, 'A tiny mouth without teeth.'], abil: ['schooling', 'ice-blood'],
     learn: 'cold-snap fin-tap quick-dart numbing-cold swarm antifreeze ice-fin silver-scatter bait-ball brinicle school-rush',
-    hook: { at: 'ice lake', bait: 'jig worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
+    hook: { at: 'ice lake', cover: 'open', bait: 'jig worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
     art: {
       px: 78, back: '#4c5c54', side: '#c0ccc8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.95, scale: 1.2,
       top: S(0.03, 0.06, 0.105, 0.145, 0.12, 0.065, 0.045), bot: S(0.022, 0.05, 0.095, 0.125, 0.105, 0.06, 0.04), wid: S(0.03, 0.055, 0.075, 0.08, 0.06, 0.032, 0.016),
@@ -65,7 +65,7 @@ export const chill: Entry[] = [
     dex: 'The only big hunter in the whitefish family. Alaskans call it the tarpon of the north, and some swim over 1,000 km up a river.',
     base: [84, 90, 66, 64, 66, 84], abil: ['ice-blood', 'burst-swimmer'],
     learn: 'cold-snap quick-nip numbing-cold fin-nip ice-fin vacuum-maw antifreeze slingjaw floe-crash feeding-frenzy',
-    hook: { at: 'ice', bait: 'jig spinner minnow cut', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
+    hook: { at: 'ice', cover: 'open', bait: 'jig spinner minnow cut', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
     art: {
       px: 88, back: '#3c5460', side: '#c0d0d4', belly: '#f8f8f8', split: [0.5, -0.5], shine: 1, scale: 1.3,
       top: S(0.018, 0.05, 0.085, 0.115, 0.1, 0.06, 0.042), bot: S(0.04, 0.07, 0.095, 0.11, 0.095, 0.055, 0.038), wid: S(0.03, 0.055, 0.075, 0.08, 0.06, 0.033, 0.016),
@@ -79,7 +79,7 @@ export const chill: Entry[] = [
     dex: 'Fresh ones smell just like cucumber. On spring nights they rush up streams, and whole towns turn out with nets.',
     base: [44, 48, 40, 52, 46, 72], abil: ['schooling', 'ice-blood'],
     learn: 'fin-tap cold-snap quick-dart swarm numbing-cold flash-turn silver-scatter ice-fin bait-ball school-rush',
-    hook: { at: 'ice pier lake', bait: 'net worm minnow jig', time: 'night dusk', where: 'North Atlantic coast, Great Lakes, Arctic rivers', tip: 'Fish from a heated ice shack at night with tiny bits of worm, just under a bright lamp.' },
+    hook: { at: 'ice pier lake', cover: 'open', bait: 'net worm minnow jig', time: 'night dusk', where: 'North Atlantic coast, Great Lakes, Arctic rivers', tip: 'Fish from a heated ice shack at night with tiny bits of worm, just under a bright lamp.' },
     art: {
       px: 64, back: '#5c7460', side: '#c4d4d8', belly: '#f8f8f8', split: [0.5, -0.4], shine: 1, line: false, ...body('trout', 0.085, 0.055, 0.085),
       pats: [stripe('#c8a8e0', 0.2, 0.12, { from: 0.2 }), stripe('#88d8d0', 0, 0.1, { from: 0.2 })],
@@ -93,7 +93,7 @@ export const chill: Entry[] = [
     dex: 'It lives in Antarctic water at -1.9 degrees, colder than ice in a glass. Antifreeze in its blood stops crystals from growing.',
     base: [58, 46, 58, 60, 66, 34], abil: ['ice-blood', 'steadfast'],
     learn: 'cold-snap pebble-flick numbing-cold antifreeze rockfall ice-fin reef-wall brinicle coral-crunch hail-front polar-gale',
-    hook: { at: 'ice', bait: 'shrimp cut jig', time: 'day night', where: 'Sea floor all around Antarctica', tip: 'Scientists drill a hole through 2 m of sea ice and lower a tiny hook to the bottom. It bites well.' },
+    hook: { at: 'ice', cover: 'rocks', bait: 'shrimp cut jig', time: 'day night', where: 'Sea floor all around Antarctica', tip: 'Scientists drill a hole through 2 m of sea ice and lower a tiny hook to the bottom. It bites well.' },
     art: {
       px: 62, back: '#4c6048', side: '#8c9c74', belly: '#e0e4cc', split: [0.4, -0.5], shine: 0.35, pitch: 4,
       top: S(0.03, 0.09, 0.115, 0.105, 0.08, 0.05, 0.035), bot: S(0.04, 0.09, 0.11, 0.1, 0.07, 0.042, 0.03), wid: S(0.06, 0.11, 0.115, 0.08, 0.05, 0.028, 0.015),
@@ -108,7 +108,7 @@ export const chill: Entry[] = [
     dex: 'Four spongy bone knobs grow on its head. Lakes cut off when the glaciers melted still hold some, often without the horns.',
     base: [72, 66, 78, 52, 68, 34], abil: ['hard-head', 'ice-blood'],
     learn: 'cold-snap scale-bash harden-scales numbing-cold bullet-dart ice-fin antifreeze mirror-scale brinicle plate-slam',
-    hook: { at: 'ice', bait: 'cut shrimp jig', time: 'day night', where: 'Arctic coasts, the Baltic Sea and northern lakes', tip: 'Keep your bait still on the mud near a river mouth. It will not chase, but it will not refuse.' },
+    hook: { at: 'ice', cover: 'open rocks', bait: 'cut shrimp jig', time: 'day night', where: 'Arctic coasts, the Baltic Sea and northern lakes', tip: 'Keep your bait still on the mud near a river mouth. It will not chase, but it will not refuse.' },
     art: {
       skin: 'smooth', px: 74, back: '#4c4c44', side: '#807c68', belly: '#d8d4c0', split: [0.35, -0.5], shine: 0.2, pitch: 7, ...body('head', 0.105, 0.14, 0.1),
       pats: [bars('#34342e', 4, 0.32, 0.96, 0.4, { v0: -0.3, wob: 0.5 }), spots('#b0ac94', 22, 0.2, { v0: -0.2, v1: 0.4, from: 0.3, seed: 3 })],
@@ -123,7 +123,7 @@ export const chill: Entry[] = [
     dex: 'If you have eaten a fish stick or imitation crab, you have probably eaten this. It is one of the biggest catches on Earth.',
     base: [66, 58, 56, 62, 60, 68], abil: ['schooling', 'ice-blood'],
     learn: 'fin-tap cold-snap quick-dart swarm numbing-cold silver-scatter ice-fin flash-turn bait-ball brinicle school-rush',
-    hook: { at: 'ice kelp', bait: 'jig cut shrimp', time: 'day dusk night', where: 'North Pacific, from Alaska to Korea', tip: 'Drop a string of small lures to mid-water. The schools rise at night and sink at dawn.' },
+    hook: { at: 'ice kelp', cover: 'open', bait: 'jig cut shrimp', time: 'day dusk night', where: 'North Pacific, from Alaska to Korea', tip: 'Drop a string of small lures to mid-water. The schools rise at night and sink at dawn.' },
     art: {
       px: 76, back: '#5c6440', side: '#b8bc9c', belly: '#f4f4ec', split: [0.45, -0.4], shine: 0.6, scale: 0.6, line: false, ...body('cod', 0.105, 0.075, 0.105),
       pats: [blotch('#6c7048', 14, 0.45, { v0: 0, seed: 5 })],
@@ -137,7 +137,7 @@ export const chill: Entry[] = [
     dex: 'A single school can hold hundreds of millions. At night they let bubbles out of their rear ends, and may keep in touch by the sound.',
     base: [48, 44, 42, 60, 46, 78], abil: ['schooling', 'filter-feeder'],
     learn: 'fin-tap leap-strike quick-dart swarm air-glide silver-scatter flash-turn updraft bait-ball spray-gale school-rush',
-    hook: { at: 'kelp pier', bait: 'jig net', time: 'dawn dusk night', where: 'Both sides of the North Atlantic', tip: 'Jig a string of bare gold hooks beside a harbour wall. In a good run every hook has a fish.' },
+    hook: { at: 'kelp pier', cover: 'open', bait: 'jig net', time: 'dawn dusk night', where: 'Both sides of the North Atlantic', tip: 'Jig a string of bare gold hooks beside a harbour wall. In a good run every hook has a fish.' },
     art: {
       px: 66, back: '#2c5080', side: '#c0d0dc', belly: '#f8fcfc', split: [0.5, -0.45], shine: 1, scale: 1.4, line: false, ...body('trout', 0.11, 0.055, 0.12),
       pats: [stripe('#58a8b0', 0.42, 0.1, { from: 0.2 })],

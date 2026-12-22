@@ -10,7 +10,7 @@ export const reef: Entry[] = [
     base: [66, 118, 70, 52, 72, 110], edge: [70, 'Fights any rival it sees, for hours if it must.'], abil: ['steadfast', 'blood-frenzy'],
     learn: 'tail-smack@1 fin-tap@1 quick-dart@6 gill-flare@11 lip-lock@16 bubble-nest@22 spiny-dorsal@28 flash-fin@34 counter-thrash@40 ramming-speed@47',
     extra: 'sail-slash scald-tackle slingjaw kelp-cutter',
-    hook: { at: 'far', bait: 'net cricket', time: 'dawn day', where: 'Rice fields and ponds of Thailand', tip: 'It breathes air, so look in still, shallow water full of plants.' },
+    hook: { at: 'far', cover: 'weeds', bait: 'net cricket', time: 'dawn day', where: 'Rice fields and ponds of Thailand', tip: 'It breathes air, so look in still, shallow water full of plants.' },
     art: {
       px: 76, back: '#28388c', side: '#3858d0', belly: '#4878e8', split: [0.4, -0.5], shine: 0.8,
       top: S(0.03, 0.075, 0.105, 0.115, 0.1, 0.075, 0.06), bot: S(0.03, 0.075, 0.115, 0.125, 0.11, 0.08, 0.06), wid: S(0.025, 0.055, 0.07, 0.07, 0.05, 0.03, 0.015),
@@ -25,7 +25,7 @@ export const reef: Entry[] = [
     dex: 'Every clownfish hatches male. The biggest in the anemone is the female, and when she dies the next in line changes sex and takes over.',
     base: [52, 50, 52, 50, 56, 60], edge: [75, 'Lives inside a stinging anemone that guards it.'], abil: ['toxin-eater'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 lip-lock@15 coral-beam@20 rockfall@25 spiny-dorsal@31',
-    hook: { at: 'reef', bait: 'net', time: 'day', where: 'Eastern Indian Ocean and western Pacific', tip: 'Find the anemone and you find the fish.' },
+    hook: { at: 'reef', cover: 'rocks', bait: 'net', time: 'day', where: 'Eastern Indian Ocean and western Pacific', tip: 'Find the anemone and you find the fish.' },
     art: {
       px: 56, back: '#e86818', side: '#f88828', belly: '#fca848', split: [0.6, -0.5], shine: 0.4,
       top: S(0.035, 0.115, 0.17, 0.195, 0.17, 0.1, 0.07), bot: S(0.035, 0.11, 0.165, 0.19, 0.16, 0.095, 0.065), wid: S(0.03, 0.075, 0.095, 0.095, 0.07, 0.04, 0.02),
@@ -41,7 +41,7 @@ export const reef: Entry[] = [
     base: [82, 110, 80, 58, 76, 84], edge: [50, 'Chases off anything near its nest, divers too.'], abil: ['steadfast', 'toxin-eater'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 lip-lock@15 gill-flare@19 coral-crunch@25 spiny-dorsal@31 rockfall@36 atoll-crash@43 ramming-speed@50',
     extra: 'scald-tackle kelp-cutter sonic-grunt',
-    hook: { rare: 3, at: 'kelp', bait: 'dive', time: 'day', where: 'Southern California and Baja California', tip: 'California\'s state marine fish. Taking one is illegal, so look but don\'t hook.' },
+    hook: { rare: 3, at: 'kelp', cover: 'rocks weeds', bait: 'dive', time: 'day', where: 'Southern California and Baja California', tip: 'California\'s state marine fish. Taking one is illegal, so look but don\'t hook.' },
     art: {
       px: 74, back: '#f07818', side: '#fc9020', belly: '#fcb040', split: [0.55, -0.55], shine: 0.35,
       top: S(0.03, 0.125, 0.22, 0.25, 0.2, 0.105, 0.065), bot: S(0.035, 0.11, 0.18, 0.21, 0.175, 0.1, 0.06), wid: S(0.03, 0.08, 0.105, 0.105, 0.075, 0.04, 0.018),
@@ -56,7 +56,7 @@ export const reef: Entry[] = [
     dex: 'Its genome is one of the smallest of any animal with a backbone, about an eighth the size of yours.',
     base: [50, 46, 60, 54, 52, 40], edge: [100, 'Puffs up and carries a poison that keeps hunters away.'], abil: ['toxic-skin'],
     learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 coral-crunch@27 toxic-shallows@32',
-    hook: { at: 'far', bait: 'net shrimp', time: 'day', where: 'River mouths of South and Southeast Asia', tip: 'It loves snails. Its beak never stops growing, so it needs hard food.' },
+    hook: { at: 'far', cover: 'wood weeds', bait: 'net shrimp', time: 'day', where: 'River mouths of South and Southeast Asia', tip: 'It loves snails. Its beak never stops growing, so it needs hard food.' },
     art: {
       skin: 'smooth', px: 54, back: '#7cb828', side: '#a8d038', belly: '#f8f8f0', split: [0.35, -0.1], shine: 0.4,
       top: S(0.045, 0.12, 0.185, 0.205, 0.16, 0.085, 0.05), bot: S(0.045, 0.115, 0.205, 0.24, 0.175, 0.08, 0.045), wid: S(0.045, 0.12, 0.185, 0.2, 0.14, 0.06, 0.02),
@@ -72,7 +72,7 @@ export const reef: Entry[] = [
     base: [86, 76, 126, 74, 90, 38], edge: [140, 'Swells into a ball of spines, full of poison. Even sharks think twice.'], abil: ['thorn-coat', 'toxic-skin'],
     learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 venom-spines@27 toxic-shallows@32 plate-slam@37 counter-thrash@43 mucus-cocoon@48',
     extra: 'coral-crunch chrome-rush red-tide',
-    hook: { at: 'reef', bait: 'crab shrimp squid', time: 'night', where: 'Warm seas worldwide', tip: 'It comes out at night to crush crabs, snails and urchins.' },
+    hook: { at: 'reef', cover: 'rocks open', bait: 'crab shrimp squid', time: 'night', where: 'Warm seas worldwide', tip: 'It comes out at night to crush crabs, snails and urchins.' },
     art: {
       skin: 'smooth', px: 72, back: '#8c7850', side: '#c0aa74', belly: '#f8f4e4', split: [0.35, -0.2], shine: 0.35,
       top: S(0.06, 0.16, 0.255, 0.29, 0.24, 0.11, 0.05), bot: S(0.06, 0.16, 0.29, 0.34, 0.27, 0.11, 0.045), wid: S(0.07, 0.17, 0.27, 0.3, 0.24, 0.09, 0.025),
@@ -88,7 +88,7 @@ export const reef: Entry[] = [
     dex: 'Big fish line up to have it pick off their parasites. It is one of very few animals to pass the mirror test for recognising itself.',
     base: [48, 46, 48, 58, 68, 80], edge: [100, 'Swims into the mouths of sharks and comes out unharmed.'], abil: ['shed-slime'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@5 cleaning-station@10 swarm@15 coral-beam@20 flash-turn@25 bait-ball@30 silver-scatter@35',
-    hook: { at: 'reef', bait: 'net dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Look for big fish waiting in line to be cleaned.' },
+    hook: { at: 'reef', cover: 'rocks', bait: 'net dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Look for big fish waiting in line to be cleaned.' },
     art: {
       px: 66, back: '#48a8f0', side: '#70c4f8', belly: '#f4f8fc', split: [0.5, -0.45], shine: 0.5,
       top: S(0.018, 0.055, 0.08, 0.09, 0.08, 0.065, 0.05), bot: S(0.018, 0.055, 0.08, 0.09, 0.08, 0.065, 0.05), wid: S(0.018, 0.045, 0.06, 0.06, 0.045, 0.03, 0.015),
@@ -104,7 +104,7 @@ export const reef: Entry[] = [
     base: [120, 106, 94, 62, 90, 45], abil: ['toxin-eater', 'hard-head'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@5 cleaning-station@10 swarm@15 urchin-field@20 coral-crunch@28 venom-spines@33 mucus-cocoon@38 wave-ram@43 atoll-crash@49',
     extra: 'seabed-slam reef-wall toxic-shallows plate-slam',
-    hook: { rare: 4, at: 'reef', bait: 'dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Endangered. Curious ones swim right up to divers.' },
+    hook: { rare: 4, at: 'reef', cover: 'deep rocks', bait: 'dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Endangered. Curious ones swim right up to divers.' },
     art: {
       px: 94, back: '#1f8c88', side: '#34b0a0', belly: '#7cd0a8', split: [0.5, -0.5], shine: 0.4,
       top: [[0, 0.035], [0.07, 0.11], [0.15, 0.225], [0.24, 0.245], [0.4, 0.215], [0.6, 0.18], [0.8, 0.12], [1, 0.08]], bot: S(0.05, 0.1, 0.145, 0.175, 0.155, 0.11, 0.075), wid: S(0.04, 0.085, 0.115, 0.11, 0.08, 0.045, 0.02),
@@ -119,7 +119,7 @@ export const reef: Entry[] = [
     dex: 'The father carries the eggs in a pouch and gives birth. It holds on to seagrass with its tail because it is a very poor swimmer.',
     base: [47, 42, 62, 60, 56, 44], edge: [40, 'Wears rings of bony armour.'], abil: ['elusive'],
     learn: 'weed-whip@1 jet-spit@1 tangle@7 countershade@12 root-drain@17 bubble-nest@22 green-water@27 kelp-curtain@32',
-    hook: { at: 'flats', bait: 'net', time: 'day', where: 'Western Atlantic coasts', tip: 'It holds on to seagrass with its tail and hopes you miss it.' },
+    hook: { at: 'flats', cover: 'weeds', bait: 'net', time: 'day', where: 'Western Atlantic coasts', tip: 'It holds on to seagrass with its tail and hopes you miss it.' },
     art: {
       skin: 'smooth', px: 80, back: '#c08828', side: '#e0b048', belly: '#f4dc98', split: [0.35, -0.35], shine: 0.35, yaw: -4,
       spine: [[-0.24, 0.62], [-0.1, 0.69], [0.02, 0.72], [0.09, 0.66], [0.08, 0.55], [0.03, 0.42], [0.03, 0.26], [0.09, 0.1], [0.1, -0.06], [0.03, -0.18], [-0.07, -0.2], [-0.11, -0.13], [-0.06, -0.08]],
@@ -139,7 +139,7 @@ export const reef: Entry[] = [
     base: [76, 58, 92, 112, 102, 66], edge: [60, 'Looks so much like seaweed that hunters pass it by.'], abil: ['elusive', 'shed-slime'],
     learn: 'weed-whip@1 jet-spit@1 tangle@7 countershade@12 root-drain@17 bubble-nest@22 green-water@26 kelp-curtain@31 ancestral-pulse@36 dazzle-display@42 bloom-burst@48',
     extra: 'spore-cloud fossil-force prism-beam',
-    hook: { rare: 3, at: 'kelp', bait: 'dive', time: 'day', where: 'Southern Australia only', tip: 'Fully protected. Divers look for the piece of weed that swims.' },
+    hook: { rare: 3, at: 'kelp', cover: 'weeds', bait: 'dive', time: 'day', where: 'Southern Australia only', tip: 'Fully protected. Divers look for the piece of weed that swims.' },
     art: {
       skin: 'smooth', px: 92, back: '#a8882c', side: '#d8b848', belly: '#ece0a0', split: [0.4, -0.35], shine: 0.35,
       spine: [[-0.52, 0.24], [-0.38, 0.27], [-0.27, 0.27], [-0.2, 0.17], [-0.1, 0.06], [0.04, 0.1], [0.18, 0.06], [0.32, -0.02], [0.46, 0.0], [0.58, 0.08]],
@@ -164,7 +164,7 @@ export const reef: Entry[] = [
     base: [66, 50, 70, 116, 86, 94], edge: [90, 'Covered in foul, toxic slime that hunters spit out.'], abil: ['toxic-skin', 'big-brain'],
     learn: 'glimmer@1 spine-jab@1 toxic-mucus@8 countershade@13 photophore-flash@18 fan-display@23 necrotize@28 prism-beam@34 dazzle-display@40 red-tide@46',
     extra: 'coral-beam starfield hypnotic-lure ember-spit',
-    hook: { rare: 3, at: 'reef', bait: 'net', time: 'dusk', where: 'Western Pacific reefs', tip: 'Pairs rise out of the coral rubble to court just after sunset.' },
+    hook: { rare: 3, at: 'reef', cover: 'rocks', bait: 'net', time: 'dusk', where: 'Western Pacific reefs', tip: 'Pairs rise out of the coral rubble to court just after sunset.' },
     art: {
       skin: 'smooth', px: 66, back: '#1c60d8', side: '#2878e8', belly: '#38b0e0', split: [0.5, -0.5], shine: 0.3, pitch: 6,
       top: S(0.035, 0.095, 0.13, 0.13, 0.105, 0.08, 0.055), bot: S(0.035, 0.09, 0.115, 0.115, 0.1, 0.075, 0.05), wid: S(0.05, 0.11, 0.125, 0.105, 0.08, 0.05, 0.02),
@@ -180,7 +180,7 @@ export const reef: Entry[] = [
     base: [76, 78, 82, 112, 82, 64], edge: [130, 'Eighteen venomous spines. Hardly anything dares to eat it.'], abil: ['searing-spines', 'apex-stare'],
     learn: 'spine-jab@1 ember-spit@1 fan-display@8 toxic-mucus@14 sear@19 throat-flare@24 venom-spines@29 black-smoker@35 red-tide@41 vent-eruption@48',
     extra: 'necrotize scald-tackle implosion-gulp toxic-shallows',
-    hook: { at: 'reef', bait: 'dive minnow net', time: 'dawn dusk', where: 'Indo-Pacific, now invading the Atlantic', tip: 'It seldom takes a hook. In the Atlantic, divers spear it to protect reefs.' },
+    hook: { at: 'reef', cover: 'rocks deep', bait: 'dive minnow net', time: 'dawn dusk', where: 'Indo-Pacific, now invading the Atlantic', tip: 'It seldom takes a hook. In the Atlantic, divers spear it to protect reefs.' },
     art: {
       px: 84, back: '#a83028', side: '#d84c38', belly: '#f4d8c0', split: [0.5, -0.5], shine: 0.3,
       top: S(0.035, 0.095, 0.145, 0.15, 0.125, 0.08, 0.055), bot: S(0.04, 0.1, 0.135, 0.14, 0.115, 0.075, 0.05), wid: S(0.04, 0.085, 0.105, 0.09, 0.065, 0.035, 0.018),

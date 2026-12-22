@@ -10,7 +10,7 @@ export const gardens: Entry[] = [
     dex: 'It roots in the sand like a pig. Its skin can sense light, which may help it check its own colours as it blends in.',
     base: [78, 72, 72, 56, 64, 58], abil: ['elusive', 'mouthbrooder'],
     learn: 'mud-puff pebble-flick whisker-sweep rockfall bottom-burrow coral-crunch mudslide reef-wall seabed-slam atoll-crash',
-    hook: { at: 'reef', bait: 'shrimp crab', time: 'day dawn', where: 'Reefs from North Carolina to Brazil', tip: 'A live shrimp on light line, right on the sand beside a reef. Divers know it for its curiosity.' },
+    hook: { at: 'reef', cover: 'open rocks', bait: 'shrimp crab', time: 'day dawn', where: 'Reefs from North Carolina to Brazil', tip: 'A live shrimp on light line, right on the sand beside a reef. Divers know it for its curiosity.' },
     art: {
       px: 78, back: '#c85038', side: '#e88868', belly: '#f8d8c8', split: [0.45, -0.5], shine: 0.35, scale: 1.2,
       top: S(0.018, 0.085, 0.185, 0.215, 0.165, 0.09, 0.06), bot: S(0.028, 0.07, 0.125, 0.155, 0.13, 0.075, 0.052), wid: S(0.02, 0.055, 0.08, 0.08, 0.06, 0.035, 0.017),
@@ -25,7 +25,7 @@ export const gardens: Entry[] = [
     dex: 'It hides between the needles of long-spined sea urchins. The father holds the eggs in his mouth and does not eat for weeks.',
     base: [44, 36, 42, 54, 52, 42], abil: ['mouthbrooder', 'schooling'],
     learn: 'glimmer fin-tap quick-dart flash-fin swarm hypnotic-lure flash-turn starfield silver-scatter school-rush prism-beam',
-    hook: { at: 'reef', bait: 'net dive', time: 'day dusk', where: 'Banggai Islands, Indonesia', tip: 'Look for black needles in shallow seagrass, then for the stripes between them. Endangered: just look.', rare: 3 },
+    hook: { at: 'reef', cover: 'open rocks', bait: 'net dive', time: 'day dusk', where: 'Banggai Islands, Indonesia', tip: 'Look for black needles in shallow seagrass, then for the stripes between them. Endangered: just look.', rare: 3 },
     art: {
       px: 52, back: '#a0a0a8', side: '#dce0e4', belly: '#f0f0f0', split: [0.5, -0.5], shine: 0.8, line: false,
       top: S(0.04, 0.13, 0.18, 0.175, 0.12, 0.065, 0.05), bot: S(0.05, 0.13, 0.17, 0.165, 0.11, 0.06, 0.045), wid: S(0.03, 0.065, 0.075, 0.07, 0.045, 0.025, 0.013),
@@ -40,7 +40,7 @@ export const gardens: Entry[] = [
     dex: 'Its long beak plucks worms out of cracks like tweezers. A false eye near the tail makes hunters strike at the wrong end.',
     base: [48, 50, 48, 58, 50, 64], abil: ['elusive', 'slipstream'],
     learn: 'pebble-flick glimmer anemone-shelter rockfall flash-fin dazzle-display coral-crunch starfield coral-beam prism-beam',
-    hook: { at: 'reef', bait: 'dive net shrimp', time: 'day', where: 'Coral reefs, Andaman Sea to Australia', tip: 'Usually in a pair, poking along a reef wall. Tiny bait, tiny hook, and patience.' },
+    hook: { at: 'reef', cover: 'rocks', bait: 'dive net shrimp', time: 'day', where: 'Coral reefs, Andaman Sea to Australia', tip: 'Usually in a pair, poking along a reef wall. Tiny bait, tiny hook, and patience.' },
     art: {
       px: 64, back: '#e8e8e8', side: '#f8f8f4', belly: '#fcfcfc', split: [0.5, -0.5], shine: 0.35, scale: 0.7,
       top: [[0, 0.012], [0.1, 0.02], [0.18, 0.05], [0.28, 0.17], [0.42, 0.245], [0.6, 0.25], [0.78, 0.16], [0.9, 0.065], [1, 0.05]], bot: [[0, 0.012], [0.1, 0.022], [0.18, 0.06], [0.28, 0.145], [0.42, 0.215], [0.6, 0.225], [0.78, 0.15], [0.9, 0.06], [1, 0.046]], wid: S(0.01, 0.025, 0.055, 0.06, 0.045, 0.025, 0.013),
@@ -55,7 +55,7 @@ export const gardens: Entry[] = [
     dex: 'Schools of them graze Hawaiian reefs like yellow snow, and clean algae off sea turtles. The white spike by the tail is a blade.',
     base: [52, 56, 48, 54, 48, 66], abil: ['weedbound', 'schooling'],
     learn: 'weed-whip glimmer frond-flurry flash-fin tangle dazzle-display root-drain sun-soak starfield kelp-cutter prism-beam',
-    hook: { at: 'reef', bait: 'net dive', time: 'day', where: 'Hawaii and other north Pacific islands', tip: 'Follow a green turtle to its cleaning spot and look for the brightest yellow on the reef.' },
+    hook: { at: 'reef', cover: 'rocks', bait: 'net dive', time: 'day', where: 'Hawaii and other north Pacific islands', tip: 'Follow a green turtle to its cleaning spot and look for the brightest yellow on the reef.' },
     art: {
       px: 62, back: '#f0c010', side: '#fce030', belly: '#fcec70', split: [0.5, -0.5], shine: 0.25, scale: 0.4, line: false,
       top: S(0.022, 0.13, 0.215, 0.235, 0.18, 0.085, 0.05), bot: S(0.022, 0.095, 0.19, 0.215, 0.165, 0.08, 0.046), wid: S(0.02, 0.05, 0.06, 0.058, 0.042, 0.024, 0.012),
@@ -70,7 +70,7 @@ export const gardens: Entry[] = [
     dex: 'Males ram heads with a crack you can hear underwater. One bites off about 5 tonnes of reef a year, and leaves it as white sand.',
     base: [112, 96, 100, 42, 68, 54], abil: ['hard-head', 'thick-slime'],
     learn: 'pebble-flick tail-smack gill-flare rockfall lip-lock coral-crunch reef-wall hammer-pin counter-thrash atoll-crash ramming-speed',
-    hook: { at: 'reef', bait: 'dive', time: 'dawn day', where: 'Reefs from the Red Sea to Samoa', tip: 'At dawn, listen for crunching. The herd sleeps in caves and leaves together at first light.', rare: 3 },
+    hook: { at: 'reef', cover: 'deep rocks', bait: 'dive', time: 'dawn day', where: 'Reefs from the Red Sea to Samoa', tip: 'At dawn, listen for crunching. The herd sleeps in caves and leaves together at first light.', rare: 3 },
     art: {
       px: 92, back: '#3c6c60', side: '#5c8c7c', belly: '#8cac98', split: [0.5, -0.55], shine: 0.25, scale: 2.4,
       top: [[0, 0.09], [0.05, 0.2], [0.12, 0.245], [0.2, 0.2], [0.32, 0.18], [0.5, 0.185], [0.7, 0.145], [0.88, 0.085], [1, 0.07]], bot: S(0.075, 0.13, 0.16, 0.175, 0.145, 0.08, 0.06), wid: S(0.06, 0.1, 0.105, 0.1, 0.075, 0.042, 0.02),
@@ -85,7 +85,7 @@ export const gardens: Entry[] = [
     dex: 'It swims close behind a parrotfish so small prey do not see it coming. It also hangs head down among sea whips, like one of them.',
     base: [60, 76, 54, 62, 54, 62], abil: ['ambusher', 'elusive'],
     learn: 'quick-nip glimmer stalk fin-nip countershade flash-fin vacuum-maw hypnotic-lure starfield slingjaw prism-beam',
-    hook: { at: 'reef', bait: 'minnow shrimp jig', time: 'day dusk dawn', where: 'Reefs from Florida to Brazil', tip: 'Look twice at anything long and straight between the sea whips. Drift a small minnow past it.' },
+    hook: { at: 'reef', cover: 'rocks', bait: 'minnow shrimp jig', time: 'day dusk dawn', where: 'Reefs from Florida to Brazil', tip: 'Look twice at anything long and straight between the sea whips. Drift a small minnow past it.' },
     art: {
       skin: 'smooth', px: 92, back: '#a05c34', side: '#c8804c', belly: '#e0b088', split: [0.45, -0.5], shine: 0.3, pitch: -5,
       top: [[0, 0.018], [0.05, 0.022], [0.18, 0.026], [0.26, 0.04], [0.4, 0.05], [0.65, 0.052], [0.84, 0.046], [0.94, 0.026], [1, 0.022]], bot: [[0, 0.03], [0.05, 0.032], [0.18, 0.03], [0.26, 0.04], [0.4, 0.05], [0.65, 0.052], [0.84, 0.044], [0.94, 0.026], [1, 0.022]], wid: S(0.016, 0.022, 0.035, 0.036, 0.034, 0.028, 0.012),
@@ -101,7 +101,7 @@ export const gardens: Entry[] = [
     dex: 'It hangs head down beside a feather star, spiky and see-through, and is nearly impossible to spot. She carries the eggs, not he.',
     base: [44, 34, 46, 58, 58, 36], abil: ['elusive', 'weedbound'],
     learn: 'weed-whip tangle kelp-curtain frond-flurry spore-cloud root-drain bloom-burst green-water kelp-cutter',
-    hook: { at: 'reef', bait: 'dive', time: 'day', where: 'Reefs of the Indian and western Pacific Oceans', tip: 'Ask a dive guide, then stare at one feather star until part of it looks back at you.', rare: 4 },
+    hook: { at: 'reef', cover: 'rocks', bait: 'dive', time: 'day', where: 'Reefs of the Indian and western Pacific Oceans', tip: 'Ask a dive guide, then stare at one feather star until part of it looks back at you.', rare: 4 },
     art: {
       skin: 'smooth', px: 74, back: '#3c2028', side: '#c03840', belly: '#f0b048', split: [0.4, -0.4], shine: 0.25, pitch: -24,
       top: [[0, 0.022], [0.06, 0.018], [0.24, 0.022], [0.3, 0.05], [0.38, 0.045], [0.5, 0.085], [0.62, 0.05], [0.76, 0.075], [0.86, 0.03], [1, 0.02]], bot: [[0, 0.024], [0.06, 0.018], [0.24, 0.022], [0.3, 0.045], [0.38, 0.045], [0.5, 0.08], [0.62, 0.045], [0.76, 0.07], [0.86, 0.03], [1, 0.02]], wid: S(0.014, 0.016, 0.03, 0.036, 0.028, 0.022, 0.012),
@@ -117,7 +117,7 @@ export const gardens: Entry[] = [
     dex: 'Each one starts black, turns blue as a male, and late in life turns yellow and female. It is often seen with its mouth open to breathe.',
     base: [54, 58, 44, 64, 50, 66], abil: ['elusive', 'ambusher'],
     learn: 'glimmer mud-puff hypnotic-lure flash-fin bottom-burrow whisker-sweep starfield mudslide dazzle-display silt-storm prism-beam',
-    hook: { at: 'reef', bait: 'dive', time: 'day dusk', where: 'Reefs from East Africa to Polynesia', tip: 'Look for a blue head swaying from a hole in the sand. It uses the same hole for years.', rare: 2 },
+    hook: { at: 'reef', cover: 'open rocks', bait: 'dive', time: 'day dusk', where: 'Reefs from East Africa to Polynesia', tip: 'Look for a blue head swaying from a hole in the sand. It uses the same hole for years.', rare: 2 },
     art: {
       skin: 'smooth', px: 98, back: '#1848d0', side: '#2c6cf0', belly: '#4c8cf8', split: [0.4, -0.5], shine: 0.35, pitch: 3,
       spine: [[0, 0.2], [0.08, 0.21], [0.18, 0.1], [0.3, -0.08], [0.42, -0.1], [0.54, 0.04], [0.66, 0.12], [0.78, 0.0], [0.9, -0.1], [1, -0.04]],
@@ -134,7 +134,7 @@ export const gardens: Entry[] = [
     dex: 'A shark that looks like a rug with a beard. It waves its tail tip like a small fish, and bites what comes to look.',
     base: [98, 104, 92, 62, 72, 28], abil: ['ambusher', 'ampullae'],
     learn: 'pebble-flick static-nip electrosense rockfall taser-tail anemone-shelter coral-crunch shock-pulse numbing-field reef-wall atoll-crash',
-    hook: { at: 'reef', bait: 'cut squid dive', time: 'night dusk', where: 'Reefs of New Guinea and northern Australia', tip: 'Fish cut bait under coral shelves at night. By day, check every rug before you put a hand down.', rare: 2 },
+    hook: { at: 'reef', cover: 'rocks', bait: 'cut squid dive', time: 'night dusk', where: 'Reefs of New Guinea and northern Australia', tip: 'Fish cut bait under coral shelves at night. By day, check every rug before you put a hand down.', rare: 2 },
     art: {
       skin: 'smooth', px: 94, back: '#8c7448', side: '#a89060', belly: '#e8dcc0', split: [0.1, -0.6], shine: 0.15, pitch: 16, yaw: 6,
       top: S(0.045, 0.07, 0.075, 0.07, 0.055, 0.036, 0.022), bot: S(0.04, 0.05, 0.055, 0.05, 0.04, 0.03, 0.018), wid: S(0.15, 0.19, 0.17, 0.11, 0.07, 0.036, 0.015),
@@ -150,7 +150,7 @@ export const gardens: Entry[] = [
     dex: 'When the tide leaves it in a pool, it walks to the next one on its fins. It can last an hour with almost no oxygen.',
     base: [68, 58, 62, 60, 66, 56], abil: ['steadfast', 'ampullae'],
     learn: 'tide-slap static-nip electrosense jet-spit taser-tail undertow riptide shock-pulse volt-slip numbing-field wave-ram',
-    hook: { at: 'reef flats', bait: 'crab shrimp worm cut', time: 'night dusk', where: 'Shallow reefs, Great Barrier Reef and New Guinea', tip: 'Walk the reef flat at low tide after dark with a lamp. It will walk past your boots.' },
+    hook: { at: 'reef flats', cover: 'open rocks', bait: 'crab shrimp worm cut', time: 'night dusk', where: 'Shallow reefs, Great Barrier Reef and New Guinea', tip: 'Walk the reef flat at low tide after dark with a lamp. It will walk past your boots.' },
     art: {
       skin: 'smooth', px: 84, back: '#a88858', side: '#d0b488', belly: '#f4ead4', split: [0.35, -0.45], shine: 0.25, pitch: 5,
       spine: [[0, 0.03], [0.25, 0.02], [0.5, -0.02], [0.75, 0], [1, 0.05]],
@@ -166,7 +166,7 @@ export const gardens: Entry[] = [
     dex: 'The young wear white rings on dark blue, so adults do not see them as rivals. A grown one warns intruders with a loud knock.',
     base: [68, 62, 62, 76, 66, 58], abil: ['apex-stare', 'elusive'],
     learn: 'glimmer tail-smack dazzle-display flash-fin sonic-grunt gill-flare starfield lip-lock counter-thrash prism-beam ramming-speed',
-    hook: { at: 'reef', bait: 'dive shrimp', time: 'day dawn', where: 'Reefs from the Red Sea to Hawaii', tip: 'Hover beside a coral cave and wait. It owns the place, and will come out to tell you so.', rare: 2 },
+    hook: { at: 'reef', cover: 'rocks deep', bait: 'dive shrimp', time: 'day dawn', where: 'Reefs from the Red Sea to Hawaii', tip: 'Hover beside a coral cave and wait. It owns the place, and will come out to tell you so.', rare: 2 },
     art: {
       px: 76, back: '#1c4ca8', side: '#2858c0', belly: '#203c80', split: [0.6, -0.6], shine: 0.25, line: false,
       top: S(0.05, 0.15, 0.215, 0.23, 0.185, 0.095, 0.065), bot: S(0.045, 0.13, 0.195, 0.215, 0.175, 0.09, 0.06), wid: S(0.03, 0.065, 0.08, 0.075, 0.055, 0.032, 0.016),
@@ -181,7 +181,7 @@ export const gardens: Entry[] = [
     dex: 'Hundreds stand in the sand like grass and sway with the current, picking food out of it. Come too near and the lawn sinks.',
     base: [48, 38, 44, 44, 50, 52], abil: ['schooling', 'elusive'],
     learn: 'mud-puff fin-tap bottom-burrow quick-dart whisker-sweep swarm startle mudslide flash-turn school-rush silt-storm',
-    hook: { at: 'reef', bait: 'dive', time: 'day', where: 'Sandy slopes beside reefs, Indo-Pacific', tip: 'Lie on the sand and breathe slowly. Bubbles scare them, and heads take minutes to come back.' },
+    hook: { at: 'reef', cover: 'open', bait: 'dive', time: 'day', where: 'Sandy slopes beside reefs, Indo-Pacific', tip: 'Lie on the sand and breathe slowly. Bubbles scare them, and heads take minutes to come back.' },
     art: {
       skin: 'smooth', px: 74, back: '#d8d4c4', side: '#f0ece0', belly: '#fcfcf4', split: [0.4, -0.5], shine: 0.3,
       spine: [[-0.16, 0.4], [-0.06, 0.45], [0.03, 0.42], [0.07, 0.32], [0.04, 0.16], [0.0, 0.0], [0.02, -0.16], [0.07, -0.32], [0.06, -0.5]],
@@ -197,7 +197,7 @@ export const gardens: Entry[] = [
     dex: 'The electric blue spots are a warning: there are two venomous spines on its tail. It comes in with the tide to dig for crabs.',
     base: [66, 60, 58, 78, 66, 66], abil: ['toxic-skin', 'ampullae'],
     learn: 'spine-jab glimmer toxic-mucus dazzle-display venom-spines flash-fin fan-display starfield red-tide necrotize prism-beam',
-    hook: { at: 'reef flats', bait: 'shrimp crab worm', time: 'day dawn dusk', where: 'Reefs from the Red Sea to the Solomon Islands', tip: 'Fish the sand under coral ledges as the tide rises. Shuffle your feet, so it moves before you step on it.' },
+    hook: { at: 'reef flats', cover: 'open rocks', bait: 'shrimp crab worm', time: 'day dawn dusk', where: 'Reefs from the Red Sea to the Solomon Islands', tip: 'Fish the sand under coral ledges as the tide rises. Shuffle your feet, so it moves before you step on it.' },
     art: ray({ back: '#c89838', hump: '#b08030', belly: '#f8f4e0', edge: '#4878e8', disc: [0.16, 0.3, 0.37, 0.35, 0.22, 0.03], px: 78, tailH: 0.03, pats: [spots('#3c78f0', 13, 0.3, { v0: 0.1, to: 0.56, seed: 4 }), stripe('#3c78f0', 0.5, 0.35, { from: 0.62 })], finSpots: { col: '#3c78f0', n: 9, r: 0.3 }, eye: '#f8e060' }),
   },
 ];

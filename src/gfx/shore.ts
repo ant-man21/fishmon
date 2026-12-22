@@ -1,10 +1,11 @@
 // The fishing view in motion: clouds, waves, wildlife, weeds and light over the
 // scenery that scenery.ts paints, and the angler with rod, line and catch.
 // Also the little pictures of baits and lures.
-import { TACKLE_BY, type Size, type Spot, type Time } from '../data/tackle.ts';
+import { TACKLE_BY, type Size, type Time } from '../data/tackle.ts';
 import { mix } from '../art/color.ts';
 import { Pix, dither, graded, hash, stamp, type Grade } from './pix.ts';
-import { AIR, LIT_AIR, SEA, SUN, SWAY, paint, type Life, type Painted, type Plant, type Water } from './scenery.ts';
+import { AIR, LIT_AIR, SEA, SUN, SWAY, type Life, type Plant } from './nature.ts';
+import { paint, type Painted, type Water } from './scenery.ts';
 import { silhouette } from './sprites.ts';
 import { INK, clipped, g } from './ui.ts';
 
@@ -45,15 +46,15 @@ export function underwater(p: Water, t: number, scare = 0, shoals = true): void 
   if (shoals) look.life.forEach((l, i) => { if (l.kind === 'shoal' || l.kind === 'drift') life(p, l, i, t, scare); });
   if (!night && look.rays) for (let i = 0; i < 4; i++) { g.globalAlpha = Math.min(1, look.rays * (time === 'day' ? 0.85 : 0.6)) * (0.55 + 0.45 * Math.sin(t * 0.6 + i * 1.9)); g.drawImage(p.shaft, Math.round(w * (0.2 + i * 0.24) - 20 + Math.sin(t * 0.22 + i * 2) * 11), surf); } g.globalAlpha = 1;
   sway(p.plants, t);
-  if (p.id === 'deep') for (const [x, d] of [[0.36, 24], [0.42, 15], [0.82, 32], [0.89, 20]]) for (let i = 0; i < 6; i++) { const k = (t * 0.16 + i / 6 + x) % 1, z = 2 + Math.round(k * 5); g.globalAlpha = 0.42 * (1 - k); px(i % 2 ? '#5c6480' : '#444c68', x * w + Math.sin(k * 7 + i) * 4 * k - z / 2 + k * 7, bed - d - k * (bed - surf) * 0.55, z, z); } g.globalAlpha = 1;
-  for (let i = 0; i < 20; i++) { const down = p.id === 'deep' ? 1 : -1, k = (t * (0.016 + hash(i) * 0.024) + hash(i, 5)) % 1; g.globalAlpha = (0.2 + 0.45 * hash(i, 9)) * (p.id === 'deep' || night ? 0.6 + 0.4 * Math.sin(t * 2 + i) : 1); px(look.motes, hash(i, 30) * w + Math.sin(t * 0.6 + i) * 5, surf + (down > 0 ? k : 1 - k) * (h - surf), hash(i, 40) > 0.8 ? 2 : 1, hash(i, 40) > 0.8 ? 2 : 1); }
+  if (look.vents) for (const [x, d] of look.vents) for (let i = 0; i < 6; i++) { const k = (t * 0.16 + i / 6 + x) % 1, z = 2 + Math.round(k * 5); g.globalAlpha = 0.42 * (1 - k); px(i % 2 ? '#5c6480' : '#444c68', x * w + Math.sin(k * 7 + i) * 4 * k - z / 2 + k * 7, bed - d - k * (bed - surf) * 0.55, z, z); } g.globalAlpha = 1;
+  for (let i = 0; i < 20; i++) { const down = look.dark ? 1 : -1, k = (t * (0.016 + hash(i) * 0.024) + hash(i, 5)) % 1; g.globalAlpha = (0.2 + 0.45 * hash(i, 9)) * (look.dark || night ? 0.6 + 0.4 * Math.sin(t * 2 + i) : 1); px(look.motes, hash(i, 30) * w + Math.sin(t * 0.6 + i) * 5, surf + (down > 0 ? k : 1 - k) * (h - surf), hash(i, 40) > 0.8 ? 2 : 1, hash(i, 40) > 0.8 ? 2 : 1); }
   g.globalAlpha = 1;
   for (let v = 0; v < 2; v++) { const x = w * (0.33 + v * 0.36 + hash(v, p.id.length) * 0.12), k0 = t * 0.23 + v * 0.5; if (k0 % 1 < 0.75) for (let i = 0; i < 5; i++) { const k = (k0 % 1) / 0.75 - i * 0.07; if (k > 0) { g.globalAlpha = 0.7 * (1 - k * 0.6); px('#e8fcff', x + Math.sin(k * 14 + i) * 2.4, bed - k * (bed - surf - 4), i === 1 && k > 0.4 ? 2 : 1, i === 1 && k > 0.4 ? 2 : 1); } } } // air from the floor
   g.globalAlpha = 1;
 }
 /** Everything behind the fish. `scare` from 0 to 1 scatters the shoals. */
-export function shoreBack(s: Spot, time: Time, w: number, h: number, top: number, t: number, left: number, scare = 0): Painted {
-  const p = paint(s.id, time, w, h, top, left, surfaceAt(h, top)), { surf, hz, anchor: a, look } = p, night = time === 'night';
+export function shoreBack(id: string, time: Time, w: number, h: number, top: number, t: number, left: number, scare = 0): Painted {
+  const p = paint(id, time, w, h, top, left, surfaceAt(h, top)), { surf, hz, anchor: a, look } = p, night = time === 'night';
   g.drawImage(p.sky, 0, 0);
   if (night) for (let i = 0; i < 9; i++) if (Math.sin(t * 1.7 + i * 2.3) > 0.55) px('#ffffff', hash(i, 1) * w, hash(i, 2) * hz * 0.85);
   if (night && t % 13 < 0.5) { const k = (t % 13) / 0.5, x = w * (0.2 + hash(Math.floor(t / 13)) * 0.5); for (let i = 0; i < 9; i++) { g.globalAlpha = (1 - i / 9) * (1 - k * 0.6); px('#f0f8ff', x + k * 46 - i * 2, top + 7 + k * 15 - i * 0.65, 2); } g.globalAlpha = 1; }
@@ -62,8 +63,9 @@ export function shoreBack(s: Spot, time: Time, w: number, h: number, top: number
   if (a.train && t % 46 < 24) { const x = w + 30 - (t % 46) * 12, y = a.train[1]; for (let i = 0; i < 6; i++) { px(graded(i ? ['#b05848', '#4c7898', '#c09048'][i % 3] : '#484c5c', AIR[time]), x + i * 11, y - 6, 10, 6); px(night ? '#fce078' : graded('#d0dce4', AIR[time]), x + i * 11 + 2, y - 5, 6, 2); } }
   g.drawImage(p.far, 0, 0);
   if (a.mill) for (let i = 0; i < 8; i++) { const an = t * 1.1 + i * 0.785; for (let r = 1; r < 6; r++) px(graded(i % 2 ? '#d8dce4' : '#a4acb8', AIR[time]), a.mill[0] + Math.cos(an) * r, a.mill[1] + Math.sin(an) * r); }
+  if (a.wheel) { const [x, y] = a.wheel, c = (q: string) => graded(q, AIR[time]); for (let i = 0; i < 40; i++) { const an = i * 0.157; px(c('#6c4830'), x + Math.cos(an) * 9, y + Math.sin(an) * 9, 2, 2); } for (let i = 0; i < 8; i++) { const an = t * 0.7 + i * 0.785; for (let r = 1; r < 11; r++) px(c(r > 8 ? '#a87c50' : '#84603c'), x + Math.cos(an) * r, y + Math.sin(an) * r, r > 8 ? 2 : 1, r > 8 ? 2 : 1); } }
   if (a.smoke) for (let i = 0; i < 5; i++) { const k = (t * 0.22 + i / 5) % 1; g.globalAlpha = 0.5 * (1 - k); const z = 2 + Math.round(k * 3); px('#e8ecf0', a.smoke[0] + Math.sin(k * 5 + i) * 2 + k * 9, a.smoke[1] - k * 17, z, z); } g.globalAlpha = 1;
-  if (a.falls) { for (let i = 0; i < 9; i++) { const k = (t * 1.6 + hash(i)) % 1; px('#ffffff', a.falls[0] - 2 + hash(i, 2) * 4, a.falls[1] - 17 + k * 17, 1, 2); } g.globalAlpha = 0.5; for (let i = 0; i < 5; i++) px('#ffffff', a.falls[0] - 6 + ((i * 5 + t * 9) % 12), a.falls[1] - 1 - (i % 3), 3, 2); g.globalAlpha = 1; }
+  for (const q of ['falls', 'falls2', 'falls3']) if (a[q]) { const [x, y] = a[q], [ww, H] = a[`${q}Size`] ?? [2, 17], n = 5 + ww * 2; for (let i = 0; i < n; i++) { const k = (t * 1.6 + hash(i, x)) % 1; px('#ffffff', x - ww + hash(i, 2) * ww * 2, y - H + k * H, 1, 2); } g.globalAlpha = 0.5; for (let i = 0; i < 3 + ww; i++) px('#ffffff', x - ww - 4 + ((i * 5 + t * 9) % (ww * 2 + 8)), y - 1 - (i % 3), 3, 2); g.globalAlpha = 1; }
   look.life.forEach((l, i) => { if (l.kind === 'fly' && l.y >= 0.3) life(p, l, i, t, 0); });
   // the surface: far shore mirrored in it, glitter under the sun
   const H = surf - hz;
@@ -75,6 +77,7 @@ export function shoreBack(s: Spot, time: Time, w: number, h: number, top: number
   g.globalAlpha = 1;
   if (a.surge) { const k = (t % 4.6) / 1.3; if (k < 1) for (let i = 0; i < 15; i++) { const up = Math.sin(Math.min(1, k * (0.8 + hash(i, 2) * 0.5)) * 3.1416) * (6 + hash(i) * 13); px('#f0f8fc', a.surge[0] - 6 + i * 1.3 + (hash(i, 3) - 0.5) * 8 * k, a.surge[1] - up, i % 3 ? 1 : 2, 2); } }
   look.life.forEach((l, i) => { if (l.kind === 'float') life(p, l, i, t, 0); });
+  if (p.near) g.drawImage(p.near, 0, 0);
   // the water itself
   g.drawImage(p.water, 0, surf);
   clipped({ x: 0, y: surf, w, h: h - surf }, () => {
@@ -94,11 +97,18 @@ export function shoreFront(p: Painted, t: number): void {
     if (look.swell > 2 && v < -look.swell * 0.75) px(edge[0], x, y - 1, 2, 1); // white caps
   }
   if (from) { g.globalAlpha = 0.7; const k = Math.round(Math.sin(t * 1.7) * 1.5); px('#ffffff', from - 1, surf - 1 + (k > 0 ? 1 : 0), 5 + k, 1); g.globalAlpha = 1; }
-  if (p.id === 'pond' || p.id === 'jungle' || p.id === 'far') [0.66, 0.74, 0.85, 0.93].forEach((x, i) => { // floating leaves
-    const X = x * w, y = surf + waveAt(p, X, t), c = (q: string) => graded(q, AIR[time]), r = 6 + (i % 2) * 3; px(c('#2c6c3c'), X - r, y - 1, r * 2, 2); px(c('#58ac50'), X - r + 1, y - 2, r * 2 - 2); px(c('#84cc64'), X - r + 2, y - 2, r); px(c('#2c6c3c'), X + 1, y - 2, 2);
-    if (i % 2 === 0) { px(c('#f890b8'), X - 3, y - 4, 5, 2); px(c('#fcc8dc'), X - 2, y - 5, 3, 2); px(c('#f8e078'), X - 1, y - 4); }
-    if (i === 1 && p.id === 'pond') { px(c('#3c8c3c'), X - 5, y - 5, 5, 3); px(c('#78c850'), X - 4, y - 5, 3, 1); px(c('#3c8c3c'), X - 2, y - 7, 2, 2); px('#101820', X - 1, y - 7); if (t % 3 < 0.5) px(c('#c8e898'), X, y - 4, 2, 2); }
+  look.lily?.forEach((x, i) => { // floating leaves
+    const X = x * w, y = surf + waveAt(p, X, t), c = (q: string) => graded(q, AIR[time]), r = 6 + (i % 2) * 3, pet = look.petal ?? '#f890b8'; px(c('#2c6c3c'), X - r, y - 1, r * 2, 2); px(c('#58ac50'), X - r + 1, y - 2, r * 2 - 2); px(c('#84cc64'), X - r + 2, y - 2, r); px(c('#2c6c3c'), X + 1, y - 2, 2);
+    if (i % 2 === 0) { px(c(pet), X - 3, y - 4, 5, 2); px(c(mix(pet, '#ffffff', 0.5)), X - 2, y - 5, 3, 2); px(c('#f8e078'), X - 1, y - 4); }
+    if (i === 1 && look.frog) { px(c('#3c8c3c'), X - 5, y - 5, 5, 3); px(c('#78c850'), X - 4, y - 5, 3, 1); px(c('#3c8c3c'), X - 2, y - 7, 2, 2); px('#101820', X - 1, y - 7); if (t % 3 < 0.5) px(c('#c8e898'), X, y - 4, 2, 2); }
   });
+  look.foam?.forEach((x, i) => { // white water that boils over the stones
+    for (let j = 0; j < 11; j++) { const k = (t * (0.9 + hash(j, i) * 0.7) + hash(j, i + 3)) % 1, X = x * w - 11 + hash(j, i + 6) * 20 + k * 9 * Math.sign(look.flow ?? 1), y = surf - Math.sin(k * 3.1416) * (2 + hash(j, i + 9) * 4); px(j % 3 ? edge[0] : edge[1], X, y, 2 + (j % 3), 2); }
+    g.globalAlpha = 0.5; for (let j = 0; j < 6; j++) { const k = (t * 0.8 + j / 6) % 1; px(edge[0], x * w - 9 + hash(j, i) * 18 + k * 10, surf + 2 + k * 12, 2 - (j % 2), 1); } g.globalAlpha = 1;
+  });
+  if (look.flow) { for (let i = 0; i < 16; i++) { const v = look.flow * (26 + hash(i, 2) * 30), x = ((hash(i, 1) * (w + 80) + t * v) % (w + 80) + w + 80) % (w + 80) - 40, y = surf + 5 + hash(i, 3) * (h - surf) * 0.55; g.globalAlpha = 0.24 * (1 - hash(i, 3) * 0.6); px(edge[0], x, y, 9 + hash(i, 4) * 13, 1); } g.globalAlpha = 1; }
+  if (look.air) for (let i = 0; i < (look.air === 'snow' ? 34 : 11); i++) { const snow = look.air === 'snow', k = (t * (snow ? 0.07 + hash(i) * 0.06 : 0.05 + hash(i) * 0.05) + hash(i, 5)) % 1, x = ((hash(i, 6) * w - t * (snow ? 5 : 11) + Math.sin(t * 1.3 + i * 2) * 9) % w + w) % w, y = p.top + k * (surf - p.top), c = snow ? '#ffffff' : look.air === 'petals' ? ['#fcb8d0', '#f890b0'][i % 2] : ['#e8903c', '#d85c38', '#e8c048'][i % 3]; px(snow ? c : graded(c, AIR[time]), x, y, snow ? 1 + (i % 4 === 0 ? 1 : 0) : Math.floor(t * 4 + i) % 2 ? 2 : 3, snow ? 1 + (i % 4 === 0 ? 1 : 0) : Math.floor(t * 4 + i) % 2 ? 2 : 1); }
+  if (look.mist) for (let i = 0; i < 9; i++) { const y = surf - 2 - i * 3.4, x = ((hash(i, 4) * w + t * (2 + hash(i) * 3)) % (w + 120)) - 60; g.globalAlpha = look.mist * 0.2 * (1 - i / 10) * (0.8 + 0.2 * Math.sin(t * 0.5 + i)); px(graded('#f0f8fc', AIR[time]), x - 40, y, 130, 3); px(graded('#f0f8fc', AIR[time]), x - w * 0.6, y + 2, 90, 2); } g.globalAlpha = 1;
   clipped({ x: 0, y: surf, w, h: h - surf }, () => sway(p.front, t * 0.8));
 }
 let lamp: HTMLCanvasElement | null = null;
@@ -117,7 +127,7 @@ export function lamps(p: Painted, t: number): void {
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = (time === 'night' ? 0.85 : 0.45) + Math.sin(t * 7) * 0.03 + Math.sin(t * 11.3) * 0.02; g.drawImage(glow(), x - 44, y - 44);
   if (beam) { const s = Math.sin(t * 0.8), L = 95 * s; for (let i = 3; i < Math.abs(L); i += 2) { g.globalAlpha = 0.34 * (1 - i / 96); px('#fff0b0', beam[0] + Math.sign(s) * i - 1, beam[1] - i * 0.07, 2, 1 + Math.round(i * 0.14)); } }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  if (['pond', 'creek', 'river', 'jungle', 'lake'].includes(p.id)) for (let i = 0; i < 11; i++) { const al = Math.sin(t * 1.6 + i * 1.9); if (al > 0) { g.globalAlpha = al; px('#e0fc70', left + 50 + hash(i, 1) * (w - left - 60) + Math.sin(t * 0.5 + i) * 9, surf - 7 - hash(i, 2) * 25 + Math.sin(t * 0.8 + i * 3) * 4, i % 4 ? 1 : 2, 1); } } // fireflies
+  if (look.fireflies) for (let i = 0; i < 11; i++) { const al = Math.sin(t * 1.6 + i * 1.9); if (al > 0) { g.globalAlpha = al; px('#e0fc70', left + 50 + hash(i, 1) * (w - left - 60) + Math.sin(t * 0.5 + i) * 9, surf - 7 - hash(i, 2) * 25 + Math.sin(t * 0.8 + i * 3) * 4, i % 4 ? 1 : 2, 1); } } // fireflies
   g.globalAlpha = 1;
 }
 

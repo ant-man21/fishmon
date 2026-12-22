@@ -9,7 +9,7 @@ export const jungle: Entry[] = [
     dex: 'It gives birth to live young, up to a hundred at once. Where predators are few, males grow brighter in just a few generations.',
     base: [36, 40, 38, 58, 44, 58], abil: ['schooling', 'elusive'],
     learn: 'glimmer fin-tap quick-dart photophore-flash countershade startle starfield silver-scatter dazzle-display prism-beam',
-    hook: { at: 'jungle', bait: 'net', time: 'day', where: 'Trinidad and northern South America', tip: 'One sweep of a net along a weedy ditch is enough. Let loose, it has spread worldwide.' },
+    hook: { at: 'jungle', cover: 'open', bait: 'net', time: 'day', where: 'Trinidad and northern South America', tip: 'One sweep of a net along a weedy ditch is enough. Let loose, it has spread worldwide.' },
     art: {
       px: 50, back: '#7c8858', side: '#c8c08c', belly: '#f0e8d0', split: [0.5, -0.4], shine: 0.6, ...body('trout', 0.13, 0.075, 0.12),
       pats: [dot('#f07830', 0.5, 0.1, 0.07, { rv: 0.4 }), dot('#3878d8', 0.68, 0.2, 0.07, { rv: 0.4 }), dot('#1c1c24', 0.36, 0.25, 0.028), dot('#e84c38', 0.84, -0.1, 0.08, { rv: 0.6 })],
@@ -23,7 +23,7 @@ export const jungle: Entry[] = [
     dex: 'Thin as a coin and striped like reeds, it slides between underwater stems and vanishes. Pairs guard their eggs on a leaf.',
     base: [58, 52, 60, 74, 72, 62], abil: ['weedbound', 'elusive'],
     learn: 'weed-whip leap-strike root-drain wing-slap countershade tangle air-glide green-water updraft sun-soak spray-gale',
-    hook: { at: 'jungle', bait: 'net worm', time: 'day', where: 'Slow rivers of the Amazon basin', tip: 'Look among flooded roots and reeds. Nearly every one in a shop was raised on a farm.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'net worm', time: 'day', where: 'Slow rivers of the Amazon basin', tip: 'Look among flooded roots and reeds. Nearly every one in a shop was raised on a farm.' },
     art: {
       px: 64, back: '#7c8478', side: '#ccd0c4', belly: '#e4e4dc', split: [0.6, -0.6], shine: 0.7, ...body('disc', 0.33, 0.06, 0.33),
       pats: [bars('#24242c', 4, 0.06, 1.02, 0.3, { lean: 0.4 }), zone('#d8b860', 0.02, 0.4, { v0: 0.55 })],
@@ -37,7 +37,7 @@ export const jungle: Entry[] = [
     dex: 'Parents feed their fry with thick slime from their own skin. The young graze on mum, then dad flicks them over for his turn.',
     base: [80, 48, 74, 92, 92, 54], abil: ['mouthbrooder', 'big-brain'],
     learn: 'glimmer weed-whip photophore-flash countershade root-drain mucus-cocoon starfield green-water dazzle-display prism-beam bloom-burst',
-    hook: { rare: 2, at: 'jungle', bait: 'net worm', time: 'day', where: 'Warm, soft water of the Amazon', tip: 'Shy schools hide in sunken branches. Keepers call it the king of the aquarium.' },
+    hook: { rare: 2, at: 'jungle', cover: 'wood', bait: 'net worm', time: 'day', where: 'Warm, soft water of the Amazon', tip: 'Shy schools hide in sunken branches. Keepers call it the king of the aquarium.' },
     art: {
       px: 68, back: '#3c7c94', side: '#d88840', belly: '#d89048', split: [0.72, -0.8], shine: 0.4, ...body('disc', 0.4, 0.065, 0.4),
       pats: [stripe('#48b4d0', 0.55, 0.12, { wob: 0.1, freq: 4 }), stripe('#48b4d0', 0.25, 0.11, { wob: 0.08, freq: 4 }), stripe('#48b4d0', -0.05, 0.11, { wob: 0.08, freq: 4 }), stripe('#48b4d0', -0.35, 0.11, { wob: 0.08, freq: 4 }), stripe('#48b4d0', -0.65, 0.11, { wob: 0.08, freq: 4 }), bars('#4c3828', 1, 0.09, 0.19, 0.6)],
@@ -51,7 +51,7 @@ export const jungle: Entry[] = [
     dex: 'Armoured in rows of bony plates, it clings on with a sucker mouth and rasps algae. In bright light a flap closes over its pupil.',
     base: [68, 60, 104, 44, 70, 38], abil: ['plated-scales', 'thorn-coat'],
     learn: 'scale-bash mud-puff pebble-flick harden-scales whisker-sweep spine-jab bottom-burrow mirror-scale mudslide plate-slam',
-    hook: { at: 'jungle', bait: 'net corn', time: 'night', where: 'Northeastern South America', tip: 'Sold tiny, grows long as your forearm. Dumped ones now wreck canal banks in Florida and Texas.' },
+    hook: { at: 'jungle', cover: 'wood rocks', bait: 'net corn', time: 'night', where: 'Northeastern South America', tip: 'Sold tiny, grows long as your forearm. Dumped ones now wreck canal banks in Florida and Texas.' },
     art: {
       skin: 'plated', scale: 1.4, px: 76, back: '#5c5034', side: '#8c7c54', belly: '#c8bc94', split: [0.3, -0.6], shine: 0.25, pitch: 8,
       top: [[0, 0.03], [0.1, 0.085], [0.25, 0.14], [0.4, 0.145], [0.65, 0.09], [0.85, 0.055], [1, 0.05]], bot: [[0, 0.04], [0.1, 0.06], [0.3, 0.07], [0.6, 0.06], [1, 0.045]], wid: [[0, 0.05], [0.12, 0.13], [0.28, 0.15], [0.5, 0.11], [0.8, 0.045], [1, 0.02]],
@@ -67,7 +67,7 @@ export const jungle: Entry[] = [
     dex: 'It leaps nearly two metres out of the water to pick beetles, and even small birds and bats, off branches.',
     base: [76, 84, 72, 74, 72, 90], edge: [25, 'Leaps out of the water to take prey from branches.'], abil: ['mouthbrooder', 'living-fossil'],
     learn: 'leap-strike relic-nip quick-nip wing-slap fossil-force updraft serpent-coil air-glide sail-slash ancestral-pulse breach',
-    hook: { at: 'jungle', bait: 'topwater cricket fly minnow', time: 'dawn day', where: 'Amazon, Oyapock and Essequibo rivers', tip: 'Cast right under overhanging branches. It cruises just below the surface, looking up.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'topwater cricket fly minnow', time: 'dawn day', where: 'Amazon, Oyapock and Essequibo rivers', tip: 'Cast right under overhanging branches. It cruises just below the surface, looking up.' },
     art: {
       scale: 2.4, px: 90, back: '#8c9c9c', side: '#ccd8d4', belly: '#e8ecdc', split: [0.65, -0.6], shine: 0.95,
       top: S(0.015, 0.05, 0.085, 0.105, 0.09, 0.06, 0.025), bot: S(0.06, 0.12, 0.125, 0.125, 0.105, 0.065, 0.025), wid: S(0.02, 0.045, 0.055, 0.055, 0.045, 0.028, 0.01),
@@ -83,7 +83,7 @@ export const jungle: Entry[] = [
     dex: 'Sold as a cute finger-long pet, it soon outgrows any tank. It clicks loudly when alarmed and eats fallen fruit as well as fish.',
     base: [104, 92, 92, 74, 74, 48], abil: ['firegill', 'barbel-sense'],
     learn: 'mud-puff ember-spit tail-smack whisker-sweep throat-flare heat-current bottom-burrow scald-tackle mudslide seabed-slam black-smoker',
-    hook: { at: 'jungle', bait: 'cut minnow', time: 'dusk night', where: 'Amazon and Orinoco basins', tip: 'A big chunk of fish on the bottom near fallen trees, on very strong line.' },
+    hook: { at: 'jungle', cover: 'open wood', bait: 'cut minnow', time: 'dusk night', where: 'Amazon and Orinoco basins', tip: 'A big chunk of fish on the bottom near fallen trees, on very strong line.' },
     art: {
       skin: 'smooth', px: 88, back: '#3c4040', side: '#4c5050', belly: '#f4f0e0', split: [0.3, 0.02], shine: 0.4, pitch: 5,
       top: S(0.04, 0.09, 0.13, 0.14, 0.11, 0.075, 0.055), bot: S(0.05, 0.095, 0.125, 0.125, 0.1, 0.06, 0.045), wid: S(0.12, 0.17, 0.165, 0.12, 0.085, 0.045, 0.02),
@@ -99,7 +99,7 @@ export const jungle: Entry[] = [
     dex: 'Its two lower fangs are so long that it has holes in its upper jaw to hold them when it shuts its mouth.',
     base: [70, 112, 62, 60, 62, 112], edge: [30, 'Two lower fangs so long they need holes in its skull.'], abil: ['ambusher', 'blood-frenzy'],
     learn: 'quick-nip tide-slap fin-nip riptide undertow slingjaw stalk wave-ram death-roll upstream-surge feeding-frenzy',
-    hook: { at: 'jungle', bait: 'minnow crank spinner', time: 'dawn dusk', where: 'Fast rivers of the Amazon and Orinoco', tip: 'Cast big plugs into white water below rapids. Those fangs make most hook-ups slip.' },
+    hook: { at: 'jungle', cover: 'rocks', bait: 'minnow crank spinner', time: 'dawn dusk', where: 'Fast rivers of the Amazon and Orinoco', tip: 'Cast big plugs into white water below rapids. Those fangs make most hook-ups slip.' },
     art: {
       scale: 0.5, px: 84, back: '#5c6c74', side: '#c4ced0', belly: '#e8eeec', split: [0.5, -0.6], shine: 0.95, pitch: -3,
       top: S(0.05, 0.075, 0.1, 0.115, 0.095, 0.06, 0.03), bot: S(0.05, 0.13, 0.155, 0.135, 0.1, 0.055, 0.03), wid: S(0.02, 0.05, 0.065, 0.065, 0.05, 0.028, 0.012),
@@ -114,7 +114,7 @@ export const jungle: Entry[] = [
     dex: 'Not related to salmon or to the ocean dorado. Packs drive baitfish against the bank, and it leaps the moment it feels a hook.',
     base: [80, 114, 70, 60, 66, 112], apex: true, abil: ['pack-hunter', 'burst-swimmer'],
     learn: 'leap-strike quick-nip fin-nip wing-slap updraft slingjaw sail-slash stalk breach death-roll dive-bomb',
-    hook: { at: 'jungle', bait: 'minnow fly crank topwater fluke', time: 'dawn day', where: 'Parana, Paraguay and Uruguay rivers', tip: 'Fast water, big streamer flies and a wire leader. Set the hook hard into that bony jaw.' },
+    hook: { at: 'jungle', cover: 'rocks open', bait: 'minnow fly crank topwater fluke', time: 'dawn day', where: 'Parana, Paraguay and Uruguay rivers', tip: 'Fast water, big streamer flies and a wire leader. Set the hook hard into that bony jaw.' },
     art: {
       px: 86, back: '#9c7420', side: '#f0b828', belly: '#f8e088', split: [0.5, -0.5], shine: 0.95, ...body('drum', 0.15, 0.09, 0.145),
       pats: [stripe('#a8781c', 0.36, 0.06, { from: 0.26 }), stripe('#a8781c', 0.12, 0.06, { from: 0.26 }), stripe('#a8781c', -0.12, 0.06, { from: 0.26 }), stripe('#a8781c', -0.36, 0.06, { from: 0.28 })],
@@ -128,7 +128,7 @@ export const jungle: Entry[] = [
     dex: 'Teeth like a person\'s crack rubber-tree nuts. In flood season it swims through the forest, and the seeds it drops grow into trees.',
     base: [104, 82, 96, 56, 78, 60], abil: ['weedbound', 'hard-head'],
     learn: 'weed-whip scale-bash frond-flurry harden-scales sun-soak plate-slam tangle kelp-cutter chrome-rush weedbed-ambush',
-    hook: { at: 'jungle', bait: 'corn worm', time: 'day dawn', where: 'Amazon and Orinoco floodplains', tip: 'Fishers slap the water with a seed on a pole to sound like falling fruit. Try nuts or dough.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'corn worm', time: 'day dawn', where: 'Amazon and Orinoco floodplains', tip: 'Fishers slap the water with a seed on a pole to sound like falling fruit. Try nuts or dough.' },
     art: {
       px: 80, back: '#4c5834', side: '#8c8c50', belly: '#2c2c2c', split: [0.35, -0.25], shine: 0.35, ...body('disc', 0.255, 0.1, 0.24),
       fins: [top(0.46, 0.66, [0.12, 0.09, 0.04], '#4c4c34', { rays: 7 }), top(0.82, 0.88, [0.04, 0.05], '#3c3c2c'), bot(0.62, 0.86, [0.1, 0.08, 0.04], '#2c2c2c', { rays: 9 }), tail(0.38, [0.23, 0.12, 0.23], '#343430', { rays: 8 }), pec(0.31, -0.5, 0.15, '#343430', { rays: 4 }), pelv(0.46, 0.11, '#343430')],
@@ -141,7 +141,7 @@ export const jungle: Entry[] = [
     dex: 'It lives in rivers far from the sea and cannot survive in salt water. Locals shuffle their feet so they do not step on one.',
     base: [90, 70, 84, 92, 88, 50], edge: [30, 'A venomous barb on its tail.'], abil: ['ampullae', 'toxic-skin'],
     learn: 'mud-puff spine-jab whisker-sweep toxic-mucus countershade bottom-burrow tetrodotoxin mudslide venom-spines red-tide seabed-slam',
-    hook: { at: 'jungle', bait: 'worm cut shrimp', time: 'night dusk', where: 'Rivers from Colombia to Argentina', tip: 'It takes worms on sandy bottoms. Cut the line and stay clear of the barbed tail.' },
+    hook: { at: 'jungle', cover: 'open', bait: 'worm cut shrimp', time: 'night dusk', where: 'Rivers from Colombia to Argentina', tip: 'It takes worms on sandy bottoms. Cut the line and stay clear of the barbed tail.' },
     art: ray({ back: '#6c5838', hump: '#54442c', belly: '#ece4d0', edge: '#8c7448', disc: [0.06, 0.3, 0.44, 0.42, 0.26, 0.04], px: 90, tailH: 0.03, pats: [dot('#f0a838', 0.24, 0.5, 0.022, { rv: 0.16 }), dot('#f0a838', 0.36, 0.72, 0.022, { rv: 0.16 }), dot('#f0a838', 0.47, 0.6, 0.02, { rv: 0.2 })], finSpots: { col: '#e8a038', n: 7, r: 0.3 } }),
   },
   {
@@ -150,7 +150,7 @@ export const jungle: Entry[] = [
     dex: 'Its layered scales stop piranha teeth cold. It must gulp air every ten minutes or so, with a cough you can hear across the lake.',
     base: [122, 108, 98, 66, 82, 74], apex: true, abil: ['plated-scales', 'mouthbrooder'],
     learn: 'scale-bash tide-slap vacuum-maw harden-scales undertow riptide chrome-rush wave-ram mirror-scale plate-slam upstream-surge',
-    hook: { at: 'jungle', bait: 'minnow cut fly', time: 'dawn day', where: 'Floodplain lakes of the Amazon', tip: 'Watch for it to roll and breathe, then cast ahead of it. Protected in many places.' },
+    hook: { at: 'jungle', cover: 'open wood', bait: 'minnow cut fly', time: 'dawn day', where: 'Floodplain lakes of the Amazon', tip: 'Watch for it to roll and breathe, then cast ahead of it. Protected in many places.' },
     art: {
       scale: 2, px: 98, back: '#4c5444', side: '#7c846c', belly: '#c8b8a0', split: [0.45, -0.6], shine: 0.45,
       top: S(0.02, 0.05, 0.08, 0.1, 0.1, 0.075, 0.04), bot: S(0.035, 0.065, 0.09, 0.1, 0.09, 0.065, 0.035), wid: S(0.04, 0.075, 0.09, 0.09, 0.07, 0.04, 0.016),

@@ -9,7 +9,7 @@ export const kelpbed: Entry[] = [
     dex: 'Every summer hundreds of females gather in knee-deep water near San Diego. The warm shallows help their babies grow.',
     base: [78, 72, 66, 62, 66, 76], abil: ['ampullae', 'schooling'],
     learn: 'fin-tap static-nip electrosense quick-dart taser-tail swarm shock-pulse volt-slip numbing-field school-rush 860-volt-jolt',
-    hook: { at: 'kelp pier', bait: 'squid cut shrimp crab', time: 'dusk night day', where: 'Bays and beaches, Oregon to Baja California', tip: 'Squid on the bottom, just past the breaking waves. It is gentle, so return the favour.' },
+    hook: { at: 'kelp pier', cover: 'open weeds', bait: 'squid cut shrimp crab', time: 'dusk night day', where: 'Bays and beaches, Oregon to Baja California', tip: 'Squid on the bottom, just past the breaking waves. It is gentle, so return the favour.' },
     art: {
       skin: 'smooth', px: 92, back: '#847c70', side: '#b0a898', belly: '#f4f0e8', split: [0.4, -0.3], shine: 0.3, pitch: 3,
       top: S(0.02, 0.05, 0.07, 0.08, 0.065, 0.04, 0.024), bot: S(0.018, 0.046, 0.065, 0.074, 0.055, 0.034, 0.02), wid: S(0.045, 0.07, 0.075, 0.072, 0.05, 0.028, 0.013),
@@ -24,7 +24,7 @@ export const kelpbed: Entry[] = [
     dex: 'Its name is Spanish for big head. Males guard nests of eggs that look like caviar, but those eggs are poisonous to people.',
     base: [88, 82, 78, 52, 68, 34], abil: ['ambusher', 'toxic-skin'],
     learn: 'weed-whip spine-jab tangle frond-flurry toxic-mucus weedbed-ambush venom-spines kelp-curtain necrotize kelp-cutter red-tide',
-    hook: { at: 'kelp', bait: 'crab squid shrimp jig', time: 'day dawn dusk', where: 'Rocky shores, Alaska to Baja California', tip: 'Lower a small crab into a crack in shallow rocks. It inhales the bait and sits down again.' },
+    hook: { at: 'kelp', cover: 'rocks', bait: 'crab squid shrimp jig', time: 'day dawn dusk', where: 'Rocky shores, Alaska to Baja California', tip: 'Lower a small crab into a crack in shallow rocks. It inhales the bait and sits down again.' },
     art: {
       skin: 'smooth', px: 84, back: '#5c3c2c', side: '#8c6048', belly: '#c8b8a0', split: [0.4, -0.55], shine: 0.25, pitch: 7, ...body('head', 0.13, 0.13, 0.115),
       pats: [blotch('#3c2820', 8, 0.45, { v0: -0.7, seed: 2 }), blotch('#a8b098', 13, 0.25, { v0: -0.6, seed: 9 })],
@@ -39,7 +39,7 @@ export const kelpbed: Entry[] = [
     dex: 'Not an eel and not a wolf. A pair may share one den for life, cracking urchins and crabs. Some learn to know their divers.',
     base: [96, 90, 78, 46, 68, 50], abil: ['hard-head', 'steadfast'],
     learn: 'pebble-flick tail-smack rockfall lip-lock coral-crunch gill-flare hook-shake urchin-field reef-wall atoll-crash counter-thrash',
-    hook: { at: 'kelp', bait: 'dive crab squid', time: 'day dusk', where: 'North Pacific rocks, Japan to California', tip: 'Shine a torch into a deep crack and look for a wrinkled face. Offer an urchin with a slow hand.' },
+    hook: { at: 'kelp', cover: 'rocks', bait: 'dive crab squid', time: 'day dusk', where: 'North Pacific rocks, Japan to California', tip: 'Shine a torch into a deep crack and look for a wrinkled face. Offer an urchin with a slow hand.' },
     art: {
       skin: 'smooth', px: 98, back: '#747c84', side: '#949ca0', belly: '#b0b4b4', split: [0.35, -0.5], shine: 0.25, pitch: 3,
       spine: [[0, 0.12], [0.12, 0.12], [0.3, 0.02], [0.5, -0.08], [0.7, -0.02], [0.86, 0.06], [1, 0.0]],
@@ -56,7 +56,7 @@ export const kelpbed: Entry[] = [
     dex: 'It can live well past 100 years on the same few rocks, and is slow to have young. Fishers must often let it go.',
     base: [94, 78, 82, 66, 76, 32], abil: ['steadfast', 'searing-spines'],
     learn: 'relic-nip ember-spit serpent-coil throat-flare fossil-force scald-tackle ancestral-pulse heat-current black-smoker primeval-rage',
-    hook: { at: 'kelp deep', bait: 'jig squid cut', time: 'day dusk', where: 'Deep rocky reefs, Alaska to Baja California', tip: 'Carry a weighted clip that takes it back down. Coming up fast blows its swim bladder up like a balloon.', rare: 2 },
+    hook: { at: 'kelp deep', cover: 'rocks deep', bait: 'jig squid cut', time: 'day dusk', where: 'Deep rocky reefs, Alaska to Baja California', tip: 'Carry a weighted clip that takes it back down. Coming up fast blows its swim bladder up like a balloon.', rare: 2 },
     art: {
       px: 80, back: '#d8481c', side: '#f07028', belly: '#fcb888', split: [0.45, -0.55], shine: 0.35, scale: 0.8, pitch: 3,
       top: S(0.03, 0.105, 0.155, 0.165, 0.13, 0.075, 0.052), bot: S(0.055, 0.115, 0.15, 0.155, 0.12, 0.065, 0.045), wid: S(0.045, 0.09, 0.1, 0.095, 0.065, 0.036, 0.018),
@@ -72,7 +72,7 @@ export const kelpbed: Entry[] = [
     dex: 'Every one starts life as a pink female. The biggest later turn into black-headed males. By eating urchins, they save the kelp.',
     base: [84, 80, 78, 52, 64, 52], abil: ['hard-head', 'weedbound'],
     learn: 'weed-whip pebble-flick frond-flurry rockfall kelp-curtain coral-crunch reef-wall kelp-cutter urchin-field atoll-crash',
-    hook: { at: 'kelp', bait: 'crab shrimp squid', time: 'day dawn', where: 'Kelp forests of southern California and Baja', tip: 'Fish a whole shrimp or crab on the rocks under the kelp by day. It goes to bed at sunset.' },
+    hook: { at: 'kelp', cover: 'weeds rocks', bait: 'crab shrimp squid', time: 'day dawn', where: 'Kelp forests of southern California and Baja', tip: 'Fish a whole shrimp or crab on the rocks under the kelp by day. It goes to bed at sunset.' },
     art: {
       px: 82, back: '#e05848', side: '#e86c58', belly: '#f0a090', split: [0.5, -0.6], shine: 0.35, scale: 1.4,
       top: S(0.05, 0.17, 0.185, 0.18, 0.15, 0.1, 0.07), bot: S(0.055, 0.12, 0.155, 0.165, 0.14, 0.09, 0.06), wid: S(0.04, 0.09, 0.1, 0.09, 0.07, 0.042, 0.02),
@@ -87,7 +87,7 @@ export const kelpbed: Entry[] = [
     dex: 'As heavy as a piano and curious about divers, it lives 75 years. Fishing almost ended it; now it is slowly coming back.',
     base: [138, 96, 98, 62, 86, 38], apex: true, abil: ['apex-stare', 'elusive'],
     learn: 'relic-nip weed-whip vacuum-maw serpent-coil root-drain quake-omen fossil-force kelp-cutter primeval-rage implosion-gulp green-water',
-    hook: { at: 'kelp', bait: 'squid minnow dive', time: 'day dusk', where: 'Kelp beds, California and Mexico', tip: 'Protected in California. Dive off Catalina Island in summer, hang still, and let the giant come to you.', rare: 4 },
+    hook: { at: 'kelp', cover: 'weeds', bait: 'squid minnow dive', time: 'day dusk', where: 'Kelp beds, California and Mexico', tip: 'Protected in California. Dive off Catalina Island in summer, hang still, and let the giant come to you.', rare: 4 },
     art: {
       px: 98, back: '#34343c', side: '#6c6c74', belly: '#c8c4bc', split: [0.4, -0.55], shine: 0.25, scale: 1, pitch: 2,
       top: S(0.035, 0.105, 0.155, 0.17, 0.145, 0.09, 0.06), bot: S(0.075, 0.13, 0.16, 0.165, 0.135, 0.075, 0.05), wid: S(0.06, 0.11, 0.125, 0.12, 0.09, 0.05, 0.024),
@@ -102,7 +102,7 @@ export const kelpbed: Entry[] = [
     dex: 'On nights after a full or new moon it rides a wave up the beach. The female digs in, tail first, and lays her eggs in the sand.',
     base: [42, 44, 38, 52, 44, 66], abil: ['schooling', 'tide-surge'],
     learn: 'tide-slap fin-tap quick-dart jet-spit swarm silver-scatter riptide flash-turn undertow school-rush wave-ram',
-    hook: { at: 'kelp', bait: 'net', time: 'night', where: 'Beaches of southern California and Baja', tip: 'Spring and summer nights, just after high tide at full moon. The rule is bare hands only.' },
+    hook: { at: 'kelp', cover: 'open', bait: 'net', time: 'night', where: 'Beaches of southern California and Baja', tip: 'Spring and summer nights, just after high tide at full moon. The rule is bare hands only.' },
     art: {
       px: 62, back: '#3c7068', side: '#c0d4d4', belly: '#f8f8f8', split: [0.55, -0.4], shine: 1, line: false, ...body('trout', 0.07, 0.05, 0.075),
       pats: [stripe('#7c98d0', 0.2, 0.2, { from: 0.2 })],
@@ -116,7 +116,7 @@ export const kelpbed: Entry[] = [
     dex: 'It guards an empty shell or bottle. Rivals press their huge open mouths together, and the smaller mouth backs down.',
     base: [54, 70, 50, 50, 46, 48], edge: [40, 'Its mouth opens wider than its body, and it attacks anything.'], abil: ['steadfast', 'ambusher'],
     learn: 'tail-smack ember-spit gill-flare lip-lock throat-flare hot-blood-rush hook-shake scald-tackle counter-thrash sear ramming-speed',
-    hook: { at: 'kelp', bait: 'dive shrimp net', time: 'day dusk', where: 'Sandy sea floor, San Francisco to Baja', tip: 'Look for a face in an old bottle. Hold up a mirror and stand back: it cannot let that pass.', rare: 2 },
+    hook: { at: 'kelp', cover: 'open rocks', bait: 'dive shrimp net', time: 'day dusk', where: 'Sandy sea floor, San Francisco to Baja', tip: 'Look for a face in an old bottle. Hold up a mirror and stand back: it cannot let that pass.', rare: 2 },
     art: {
       skin: 'smooth', px: 72, back: '#5c4438', side: '#8c6c54', belly: '#b89c80', split: [0.4, -0.5], shine: 0.25, pitch: 6,
       top: S(0.09, 0.115, 0.095, 0.08, 0.065, 0.042, 0.028), bot: S(0.12, 0.125, 0.09, 0.075, 0.058, 0.036, 0.024), wid: S(0.08, 0.1, 0.075, 0.055, 0.04, 0.024, 0.012),

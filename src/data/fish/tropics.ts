@@ -9,7 +9,7 @@ export const tropics: Entry[] = [
     dex: 'The biggest catfish of the Amazon. It hunts other fish in the deepest channels, and river people tell stories of it taking far more.',
     base: [124, 104, 92, 58, 82, 60], apex: true, abil: ['barbel-sense', 'apex-stare'],
     learn: 'quick-nip mud-puff whisker-sweep fin-nip stalk vacuum-maw mudslide implosion-gulp seabed-slam death-roll silt-storm',
-    hook: { at: 'jungle', bait: 'cut minnow', time: 'night dusk dawn', where: 'Main channels of the Amazon and Orinoco', tip: 'Anchor over the deepest hole and sink a whole fish on heavy line. Then hold on to the boat.', rare: 3 },
+    hook: { at: 'jungle', cover: 'open', bait: 'cut minnow', time: 'night dusk dawn', where: 'Main channels of the Amazon and Orinoco', tip: 'Anchor over the deepest hole and sink a whole fish on heavy line. Then hold on to the boat.', rare: 3 },
     art: {
       skin: 'smooth', px: 98, back: '#4c5864', side: '#8c98a0', belly: '#f0f0ec', split: [0.4, -0.25], shine: 0.45, pitch: 4,
       top: S(0.022, 0.06, 0.09, 0.105, 0.085, 0.05, 0.034), bot: S(0.026, 0.055, 0.08, 0.09, 0.07, 0.04, 0.026), wid: S(0.075, 0.105, 0.11, 0.095, 0.065, 0.034, 0.016),
@@ -24,7 +24,7 @@ export const tropics: Entry[] = [
     dex: 'A catfish with tiger stripes and a flat shovel of a snout. At night it slides through flooded forest and feels for sleeping fish.',
     base: [82, 88, 66, 52, 60, 70], abil: ['barbel-sense', 'ambusher'],
     learn: 'mud-puff quick-nip whisker-sweep stalk fin-nip bottom-burrow mudslide vacuum-maw seabed-slam death-roll',
-    hook: { at: 'jungle', bait: 'cut minnow worm jig', time: 'night dusk', where: 'Rivers of the Guianas, South America', tip: 'After dark, put cut fish where a creek drains out of the flooded forest. It patrols the edges.' },
+    hook: { at: 'jungle', cover: 'wood open', bait: 'cut minnow worm jig', time: 'night dusk', where: 'Rivers of the Guianas, South America', tip: 'After dark, put cut fish where a creek drains out of the flooded forest. It patrols the edges.' },
     art: {
       skin: 'smooth', px: 90, back: '#4c5458', side: '#a0a49c', belly: '#f4f4f0', split: [0.35, -0.3], shine: 0.4, pitch: 4,
       top: S(0.014, 0.03, 0.065, 0.085, 0.07, 0.045, 0.03), bot: S(0.018, 0.034, 0.06, 0.075, 0.06, 0.036, 0.025), wid: S(0.07, 0.08, 0.09, 0.08, 0.055, 0.03, 0.015),
@@ -40,7 +40,7 @@ export const tropics: Entry[] = [
     dex: 'It lies like a sunken log between river rocks, all jaw and fangs. A hooked one fights so hard that guides keep a club ready.',
     base: [90, 108, 84, 44, 62, 62], abil: ['ambusher', 'hard-head'],
     learn: 'quick-nip tail-smack stalk fin-nip gill-flare hook-shake vacuum-maw slingjaw ramming-speed death-roll counter-thrash',
-    hook: { at: 'jungle', bait: 'cut topwater minnow crank', time: 'dusk night dawn', where: 'Rocky jungle rivers, the Guianas and Brazil', tip: 'Slap a noisy lure beside rocks at dusk. The splash draws it in. Use wire, and mind the teeth.' },
+    hook: { at: 'jungle', cover: 'rocks', bait: 'cut topwater minnow crank', time: 'dusk night dawn', where: 'Rocky jungle rivers, the Guianas and Brazil', tip: 'Slap a noisy lure beside rocks at dusk. The splash draws it in. Use wire, and mind the teeth.' },
     art: {
       px: 88, back: '#2c2820', side: '#5c5040', belly: '#b0a48c', split: [0.45, -0.55], shine: 0.35, scale: 1.7, pitch: 3,
       top: S(0.045, 0.085, 0.105, 0.11, 0.095, 0.07, 0.058), bot: S(0.065, 0.1, 0.11, 0.11, 0.09, 0.062, 0.05), wid: S(0.06, 0.095, 0.095, 0.085, 0.065, 0.04, 0.022),
@@ -55,7 +55,7 @@ export const tropics: Entry[] = [
     dex: 'A pair leaps out together and sticks its eggs to a leaf above the river. For days the father splashes them to keep them wet.',
     base: [32, 34, 28, 46, 34, 66], abil: ['elusive', 'burst-swimmer'],
     learn: 'leap-strike tide-slap jet-spit air-glide updraft riptide spray-gale undertow dive-bomb downpour',
-    hook: { at: 'jungle', bait: 'net', time: 'day dawn', where: 'Shaded streams, northern South America', tip: 'Look for a leaf hanging low over the water, and wait for the splash of a small tail.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'net', time: 'day dawn', where: 'Shaded streams, northern South America', tip: 'Look for a leaf hanging low over the water, and wait for the splash of a small tail.' },
     art: {
       px: 50, back: '#6c5c3c', side: '#c8a870', belly: '#ecdcb8', split: [0.45, -0.5], shine: 0.5, scale: 1.4, line: false, ...body('trout', 0.08, 0.065, 0.075),
       pats: [stripe('#382c20', 0.1, 0.14, { from: 0.02, to: 0.24 }), { k: 'scales', col: '#8c6c44', n: 13, from: 0.22 }],
@@ -70,7 +70,7 @@ export const tropics: Entry[] = [
     dex: 'That deep chest is packed with muscle for its big side fins. When a hunter comes, it shoots off the surface like a skipped stone.',
     base: [32, 34, 34, 40, 34, 72], abil: ['elusive', 'burst-swimmer'],
     learn: 'leap-strike wing-slap air-glide updraft sail-slash spray-gale breach dive-bomb',
-    hook: { at: 'jungle', bait: 'net', time: 'day dusk', where: 'Shady streams of the Amazon and the Guianas', tip: 'It hangs right under the surface film. Bring the net up from below, and be quick.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'net', time: 'day dusk', where: 'Shady streams of the Amazon and the Guianas', tip: 'It hangs right under the surface film. Bring the net up from below, and be quick.' },
     art: {
       px: 48, back: '#4c4838', side: '#d0c490', belly: '#e8dcb0', split: [0.6, -0.9], shine: 0.6, scale: 0.8, line: false,
       top: [[0, 0.03], [0.12, 0.075], [0.3, 0.085], [0.5, 0.08], [0.7, 0.07], [0.88, 0.055], [1, 0.045]], bot: [[0, 0.04], [0.1, 0.16], [0.24, 0.32], [0.38, 0.36], [0.55, 0.27], [0.75, 0.13], [0.9, 0.06], [1, 0.045]], wid: S(0.02, 0.045, 0.05, 0.045, 0.03, 0.02, 0.01),
@@ -85,7 +85,7 @@ export const tropics: Entry[] = [
     dex: 'It slips into the gills of big catfish, drinks blood for a minute or two and drops back into the sand. The worse stories are doubtful.',
     base: [40, 66, 36, 40, 38, 74], edge: [50, 'It drinks blood from fish hundreds of times its size.'], abil: ['blood-frenzy', 'elusive'],
     learn: 'quick-nip mud-puff blood-scent bottom-burrow fin-nip whisker-sweep stalk vacuum-maw mudslide feeding-frenzy',
-    hook: { at: 'jungle', bait: 'net cut', time: 'night dusk day', where: 'Sandy rivers of the Amazon', tip: 'No hook is small enough. Hang a bag of fresh fish in the shallows and see what comes to the blood.' },
+    hook: { at: 'jungle', cover: 'open', bait: 'net cut', time: 'night dusk day', where: 'Sandy rivers of the Amazon', tip: 'No hook is small enough. Hang a bag of fresh fish in the shallows and see what comes to the blood.' },
     art: {
       skin: 'smooth', px: 66, back: '#8c9088', side: '#c8ccc0', belly: '#e8b8b0', split: [0.35, -0.25], shine: 0.9, spine: [[0, 0.04], [0.2, 0.05], [0.45, -0.01], [0.7, -0.04], [1, 0.03]], ...body('eel', 0.042, 0.042, 0.05),
       pats: [zone('#d86860', 0.24, 0.62, { v0: -0.75, v1: -0.1 })],
@@ -100,7 +100,7 @@ export const tropics: Entry[] = [
     dex: 'Its ancestors were washed into dark caves in Mexico and lost their eyes and colour. It feels walls by the push of the water.',
     base: [46, 40, 38, 50, 52, 54], abil: ['deep-calm', 'steadfast'],
     learn: 'gloom-nip fin-tap blank-stare lightless-lunge quick-dart phantom-drift swarm marine-snow crush-depth school-rush midnight-zone',
-    hook: { at: 'jungle', bait: 'net dive', time: 'day night', where: 'Limestone caves of north-eastern Mexico', tip: 'Climb down with a headlamp. It never sees the light, but one ripple tells it where you are.', rare: 3 },
+    hook: { at: 'jungle', cover: 'rocks', bait: 'net dive', time: 'day night', where: 'Limestone caves of north-eastern Mexico', tip: 'Climb down with a headlamp. It never sees the light, but one ripple tells it where you are.', rare: 3 },
     art: {
       px: 56, back: '#e8b0a4', side: '#f8d0c4', belly: '#fce8e0', split: [0.5, -0.5], shine: 0.6, scale: 1,
       top: S(0.03, 0.085, 0.125, 0.14, 0.11, 0.06, 0.045), bot: S(0.035, 0.09, 0.13, 0.145, 0.11, 0.055, 0.04), wid: S(0.03, 0.06, 0.075, 0.075, 0.05, 0.028, 0.015),
@@ -115,7 +115,7 @@ export const tropics: Entry[] = [
     dex: 'Females prefer a male with a long sword, though it slows him down and helps hunters find him. It cannot actually cut anything.',
     base: [40, 48, 38, 52, 42, 62], abil: ['elusive', 'steadfast'],
     learn: 'glimmer tail-smack flash-fin gill-flare dazzle-display starfield hook-shake counter-thrash prism-beam ramming-speed',
-    hook: { at: 'jungle', bait: 'net', time: 'day', where: 'Streams from Mexico to Honduras', tip: 'Sweep a net along the plants in a clear, quick stream. Look for the sword before you scoop.' },
+    hook: { at: 'jungle', cover: 'open rocks', bait: 'net', time: 'day', where: 'Streams from Mexico to Honduras', tip: 'Sweep a net along the plants in a clear, quick stream. Look for the sword before you scoop.' },
     art: {
       px: 58, back: '#6c7c3c', side: '#b8c080', belly: '#ecead0', split: [0.5, -0.4], shine: 0.6, scale: 1.2, line: false,
       top: S(0.028, 0.065, 0.1, 0.11, 0.09, 0.065, 0.058), bot: S(0.03, 0.075, 0.115, 0.125, 0.09, 0.062, 0.055), wid: S(0.035, 0.065, 0.08, 0.075, 0.05, 0.03, 0.016),

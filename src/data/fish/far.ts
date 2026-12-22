@@ -9,7 +9,7 @@ export const far: Entry[] = [
     dex: 'Mothers carry eggs and young in their mouths. Egyptian tomb paintings show people raising it in ponds thousands of years ago.',
     base: [72, 58, 70, 54, 66, 48], abil: ['mouthbrooder', 'weedbound'],
     learn: 'weed-whip tail-smack frond-flurry green-water tangle root-drain lip-lock sun-soak kelp-cutter bloom-burst',
-    hook: { at: 'far', bait: 'corn worm', time: 'day', where: 'Africa, now farmed all over the warm world', tip: 'It grazes on algae. Try bread, dough balls or peas on a small hook.' },
+    hook: { at: 'far', cover: 'weeds open', bait: 'corn worm', time: 'day', where: 'Africa, now farmed all over the warm world', tip: 'It grazes on algae. Try bread, dough balls or peas on a small hook.' },
     art: {
       px: 72, back: '#5c6458', side: '#a4a898', belly: '#ece4d8', split: [0.45, -0.5], shine: 0.5, scale: 1.2, ...body('disc', 0.215, 0.085, 0.19),
       pats: [bars('#6c7068', 7, 0.28, 0.98, 0.4, { v0: -0.6 }), zone('#d89078', 0.05, 0.24, { v0: -0.9, v1: -0.4 })],
@@ -23,7 +23,7 @@ export const far: Entry[] = [
     dex: 'Put into Lake Victoria in the 1950s, it helped wipe out hundreds of kinds of small fish that lived nowhere else.',
     base: [112, 108, 84, 60, 78, 78], apex: true, abil: ['apex-stare', 'ambusher'],
     learn: 'tide-slap quick-nip vacuum-maw riptide fin-nip slingjaw undertow wave-ram stalk death-roll rogue-wave feeding-frenzy',
-    hook: { at: 'far', bait: 'minnow crank cut', time: 'dawn dusk day', where: 'Nile, Congo, Niger and Lake Victoria', tip: 'Troll big deep-diving plugs along rocky shores, or use live tilapia below the falls.' },
+    hook: { at: 'far', cover: 'open rocks', bait: 'minnow crank cut', time: 'dawn dusk day', where: 'Nile, Congo, Niger and Lake Victoria', tip: 'Troll big deep-diving plugs along rocky shores, or use live tilapia below the falls.' },
     art: {
       px: 92, back: '#5c6870', side: '#b0b8b8', belly: '#f0f0e8', split: [0.45, -0.5], shine: 0.7,
       top: S(0.02, 0.06, 0.12, 0.18, 0.15, 0.09, 0.055), bot: S(0.045, 0.085, 0.115, 0.13, 0.11, 0.07, 0.05), wid: S(0.04, 0.075, 0.1, 0.1, 0.07, 0.036, 0.018),
@@ -37,7 +37,7 @@ export const far: Entry[] = [
     dex: 'Its 32 teeth fit into notches along its jaw like a steel trap. It hunts the wild rapids of the Congo, where few fish can hold still.',
     base: [84, 126, 74, 52, 64, 118], apex: true, abil: ['blood-frenzy', 'apex-stare'],
     learn: 'quick-nip fin-nip tide-slap riptide startle slingjaw blood-scent wave-ram stalk death-roll feeding-frenzy',
-    hook: { at: 'far', bait: 'minnow cut crank', time: 'dawn dusk', where: 'Congo basin and Lake Tanganyika', tip: 'Steel wire and live bait in the eddies beside rapids. Most bites still end in a lost fish.' },
+    hook: { at: 'far', cover: 'rocks open', bait: 'minnow cut crank', time: 'dawn dusk', where: 'Congo basin and Lake Tanganyika', tip: 'Steel wire and live bait in the eddies beside rapids. Most bites still end in a lost fish.' },
     art: {
       scale: 1.3, px: 92, back: '#4c5c60', side: '#c0c8c4', belly: '#f0f0e8', split: [0.45, -0.5], shine: 0.9,
       top: S(0.03, 0.07, 0.11, 0.135, 0.11, 0.065, 0.04), bot: S(0.05, 0.09, 0.115, 0.13, 0.1, 0.055, 0.035), wid: S(0.035, 0.07, 0.085, 0.085, 0.06, 0.032, 0.016),
@@ -52,7 +52,7 @@ export const far: Entry[] = [
     dex: 'Both parents guard a swirling red ball of fry and will charge anything near it, swimmers included. It breathes air.',
     base: [88, 114, 76, 60, 70, 88], apex: true, abil: ['ambusher', 'steadfast'],
     learn: 'quick-nip weed-whip fin-nip frond-flurry vacuum-maw stalk weedbed-ambush slingjaw kelp-curtain death-roll kelp-cutter',
-    hook: { at: 'far', bait: 'topwater minnow spinner swim', time: 'dawn day', where: 'Southeast Asia', tip: 'Walk a frog across the weeds. Leave pairs with red fry alone, or the whole brood dies.' },
+    hook: { at: 'far', cover: 'weeds', bait: 'topwater minnow spinner swim', time: 'dawn day', where: 'Southeast Asia', tip: 'Walk a frog across the weeds. Leave pairs with red fry alone, or the whole brood dies.' },
     art: {
       px: 88, back: '#2c3848', side: '#5c6c88', belly: '#dcdcd8', split: [0.35, -0.45], shine: 0.4, scale: 0.8, ...body('cat', 0.098, 0.095),
       pats: [stripe('#1c2430', -0.12, 0.34, { from: 0.1, wob: 0.12, freq: 6 }), spots('#8c9cb4', 17, 0.2, { v0: 0.1, seed: 4 })],
@@ -66,7 +66,7 @@ export const far: Entry[] = [
     dex: 'One of the heaviest freshwater fish on Earth, and it lives on algae. Adults have no teeth. Very few are left in the wild.',
     base: [140, 74, 94, 78, 102, 46], abil: ['thick-slime', 'filter-feeder'],
     learn: 'mud-puff weed-whip whisker-sweep green-water sun-soak bottom-burrow root-drain mudslide bloom-burst seabed-slam kelp-cutter',
-    hook: { at: 'far', bait: 'dive corn', time: 'day', where: 'Mekong River', tip: 'Critically endangered. Anglers meet it in stocked lakes in Thailand, on balls of bread dough.' },
+    hook: { at: 'far', cover: 'open', bait: 'dive corn', time: 'day', where: 'Mekong River', tip: 'Critically endangered. Anglers meet it in stocked lakes in Thailand, on balls of bread dough.' },
     art: {
       skin: 'smooth', px: 98, back: '#6c7884', side: '#a4b0b4', belly: '#f0ece4', split: [0.3, -0.35], shine: 0.5,
       top: S(0.06, 0.1, 0.135, 0.155, 0.13, 0.08, 0.05), bot: S(0.06, 0.1, 0.135, 0.15, 0.12, 0.065, 0.04), wid: S(0.09, 0.125, 0.135, 0.13, 0.09, 0.045, 0.02),
@@ -80,7 +80,7 @@ export const far: Entry[] = [
     dex: 'Almost every one is born male and turns female later in life, so the really big ones are all mothers.',
     base: [94, 100, 76, 66, 74, 90], apex: true, abil: ['ambusher', 'tide-surge'],
     learn: 'tide-slap quick-nip jet-spit vacuum-maw riptide leap-strike undertow slingjaw wave-ram breach upstream-surge',
-    hook: { at: 'far', bait: 'minnow crank topwater jerk swim', time: 'dusk dawn night', where: 'India to northern Australia', tip: 'Cast tight to sunken logs as the tide runs out. Listen for the boof of a fish feeding.' },
+    hook: { at: 'far', cover: 'wood', bait: 'minnow crank topwater jerk swim', time: 'dusk dawn night', where: 'India to northern Australia', tip: 'Cast tight to sunken logs as the tide runs out. Listen for the boof of a fish feeding.' },
     art: {
       px: 88, back: '#5c6c5c', side: '#c4ccc0', belly: '#f4f4ec', split: [0.5, -0.5], shine: 0.9, scale: 1.4,
       top: S(0.02, 0.05, 0.105, 0.175, 0.145, 0.085, 0.055), bot: S(0.05, 0.09, 0.11, 0.125, 0.11, 0.07, 0.048), wid: S(0.035, 0.065, 0.085, 0.09, 0.065, 0.034, 0.018),
@@ -94,7 +94,7 @@ export const far: Entry[] = [
     dex: 'It knocks insects off leaves with a jet of water from its mouth, and allows for the way light bends at the surface.',
     base: [62, 56, 60, 96, 70, 76], edge: [60, 'Shoots down insects with a jet of water.'], abil: ['big-brain', 'tide-surge'],
     learn: 'jet-spit weed-whip quick-dart root-drain riptide blank-stare green-water downpour tidal-cannon bloom-burst rogue-wave',
-    hook: { at: 'far', bait: 'cricket fly', time: 'day', where: 'Mangroves from India to the Pacific islands', tip: 'Float a small dry fly under mangrove branches. It is used to dinner falling from above.' },
+    hook: { at: 'far', cover: 'wood', bait: 'cricket fly', time: 'day', where: 'Mangroves from India to the Pacific islands', tip: 'Float a small dry fly under mangrove branches. It is used to dinner falling from above.' },
     art: {
       px: 70, back: '#70744c', side: '#d8dccc', belly: '#f4f4ec', split: [0.55, -0.5], shine: 0.8,
       top: S(0.01, 0.045, 0.085, 0.13, 0.15, 0.1, 0.06), bot: S(0.03, 0.1, 0.16, 0.19, 0.15, 0.075, 0.05), wid: S(0.02, 0.05, 0.07, 0.075, 0.055, 0.03, 0.016),
@@ -109,7 +109,7 @@ export const far: Entry[] = [
     dex: 'It walks and hops over mud on its front fins, breathing through wet skin. It carries water in its mouth to eat meals on land.',
     base: [54, 66, 54, 60, 56, 82], edge: [60, 'Walks out of the water when things get rough.'], abil: ['elusive', 'steadfast'],
     learn: 'mud-puff leap-strike pebble-flick startle whisker-sweep updraft bottom-burrow wing-slap mudslide dive-bomb',
-    hook: { at: 'far', bait: 'net cricket', time: 'day', where: 'Mangrove coasts of West Africa', tip: 'Watch mudflats at low tide. It sees you first and skips into its burrow.' },
+    hook: { at: 'far', cover: 'wood open', bait: 'net cricket', time: 'day', where: 'Mangrove coasts of West Africa', tip: 'Watch mudflats at low tide. It sees you first and skips into its burrow.' },
     art: {
       px: 62, pitch: 2, back: '#5c5c40', side: '#90886c', belly: '#d8ccb0', split: [0.35, -0.5], shine: 0.35, scale: 0.7,
       spine: [[0, 0.1], [0.3, 0.07], [0.6, 0], [1, -0.02]], ...body('head', 0.085, 0.095, 0.08),
@@ -125,7 +125,7 @@ export const far: Entry[] = [
     dex: 'When its pond dries up it digs into the mud, seals itself in a cocoon of slime and waits for rain. It can last over a year.',
     base: [98, 76, 80, 70, 84, 32], edge: [40, 'Breathes air and can sleep out a drought in a mud cocoon.'], abil: ['living-fossil', 'steadfast'],
     learn: 'relic-nip mud-puff quick-nip mucus-cocoon fossil-force bottom-burrow serpent-coil mudslide ancestral-pulse seabed-slam primeval-rage',
-    hook: { at: 'far', bait: 'worm cut minnow', time: 'night dusk', where: 'Swamps of West and Central Africa', tip: 'Fish the bottom of weedy swamps at night. In dry months, people dig it out of the ground.' },
+    hook: { at: 'far', cover: 'weeds', bait: 'worm cut minnow', time: 'night dusk', where: 'Swamps of West and Central Africa', tip: 'Fish the bottom of weedy swamps at night. In dry months, people dig it out of the ground.' },
     art: {
       skin: 'smooth', px: 88, back: '#5c5840', side: '#8c8468', belly: '#d8ccb0', split: [0.35, -0.5], shine: 0.35, pitch: 3,
       spine: [[0, 0.04], [0.25, 0.03], [0.55, -0.03], [0.8, 0], [1, 0.06]], ...body('eel', 0.08, 0.07),

@@ -92,8 +92,12 @@ export const SPOT_BY: Record<string, Spot> = Object.fromEntries(SPOTS.map((s) =>
 export interface Hook {
   /** fishing spots in the game, by id */
   at: string;
+  /** the cover it keeps to, best first: open weeds rocks wood deep (data/places.ts) */
+  cover: string;
   /** baits and lures it takes, best first */
   bait: string;
+  /** teeth that cut through fishing line */
+  teeth?: true;
   /** when it feeds; left out means any time */
   time?: string;
   /** where it lives in the real world */

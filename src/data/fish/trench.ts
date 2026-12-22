@@ -9,7 +9,7 @@ export const trench: Entry[] = [
     dex: 'An eel-shaped shark with 300 needle teeth in neat rows. A pregnancy may last three and a half years, among the longest of any animal.',
     base: [84, 98, 66, 60, 74, 46], abil: ['living-fossil', 'ambusher'],
     learn: 'gloom-nip relic-nip serpent-coil lightless-lunge blank-stare fossil-force phantom-drift crush-depth ancestral-pulse deep-grudge primeval-rage',
-    hook: { at: 'deep', bait: 'squid cut', time: 'night dusk', where: 'Deep slopes of the Atlantic and Pacific', tip: 'Comes up from deep canyons off Japan now and then. Whole squid on the bottom, and mind your fingers.', rare: 3 },
+    hook: { at: 'deep', cover: 'deep', bait: 'squid cut', time: 'night dusk', where: 'Deep slopes of the Atlantic and Pacific', tip: 'Comes up from deep canyons off Japan now and then. Whole squid on the bottom, and mind your fingers.', rare: 3 },
     art: {
       skin: 'smooth', px: 98, back: '#4c3c34', side: '#6c584c', belly: '#8c7868', split: [0.4, -0.55], shine: 0.3, pitch: 3,
       spine: [[0, 0.1], [0.14, 0.11], [0.32, 0.02], [0.5, -0.07], [0.68, -0.03], [0.84, 0.05], [1, 0.02]],
@@ -25,7 +25,7 @@ export const trench: Entry[] = [
     dex: 'It clamps on, spins and cuts out a round plug of flesh. Whales, tuna and even rubber parts of submarines have shown the marks.',
     base: [52, 88, 44, 82, 52, 70], edge: [70, 'It bites holes in whales, great whites and submarines.'], abil: ['lure-glow', 'blood-frenzy'],
     learn: 'glimmer quick-nip hypnotic-lure fin-nip photophore-flash countershade feeding-frenzy vacuum-maw starfield death-roll prism-beam',
-    hook: { at: 'deep blue', bait: 'squid glow cut', time: 'night', where: 'Warm oceans, 2-3 km down by day', tip: 'It rises to the surface at night. Reel in a tuna with a neat round hole, and you know who was here.', rare: 2 },
+    hook: { at: 'deep blue', cover: 'open', bait: 'squid glow cut', time: 'night', where: 'Warm oceans, 2-3 km down by day', tip: 'It rises to the surface at night. Reel in a tuna with a neat round hole, and you know who was here.', rare: 2 },
     art: {
       skin: 'smooth', px: 70, back: '#5c4838', side: '#7c6450', belly: '#78f0b0', split: [0.4, -0.5], shine: 0.35, pitch: 3,
       top: S(0.045, 0.075, 0.085, 0.085, 0.072, 0.05, 0.03), bot: S(0.05, 0.075, 0.085, 0.085, 0.07, 0.045, 0.027), wid: S(0.05, 0.08, 0.08, 0.075, 0.055, 0.034, 0.016),
@@ -40,7 +40,7 @@ export const trench: Entry[] = [
     dex: 'Unknown until 1976, when one got tangled in a Navy ship\'s sea anchor off Hawaii. It follows clouds of krill up and down each day.',
     base: [144, 66, 92, 98, 98, 30], abil: ['filter-feeder', 'deep-calm'],
     learn: 'glimmer tide-slap hypnotic-lure jet-spit flash-fin riptide starfield undertow wave-ram dazzle-display prism-beam rogue-wave',
-    hook: { at: 'deep', bait: 'dive', time: 'night dusk', where: 'Warm deep seas, often seen near Taiwan', tip: 'Only about 300 have ever been recorded. Watch the krill layer rise on the sonar at dusk, and hope.', rare: 4 },
+    hook: { at: 'deep', cover: 'open', bait: 'dive', time: 'night dusk', where: 'Warm deep seas, often seen near Taiwan', tip: 'Only about 300 have ever been recorded. Watch the krill layer rise on the sonar at dusk, and hope.', rare: 4 },
     art: {
       skin: 'smooth', px: 98, back: '#3c3c48', side: '#64606c', belly: '#e0dce0', split: [0.4, -0.35], shine: 0.2, pitch: 4,
       top: S(0.085, 0.13, 0.13, 0.12, 0.09, 0.052, 0.03), bot: S(0.1, 0.14, 0.135, 0.12, 0.085, 0.046, 0.027), wid: S(0.12, 0.16, 0.14, 0.115, 0.075, 0.038, 0.017),
@@ -54,7 +54,7 @@ export const trench: Entry[] = [
     dex: 'It stands on three long fin rays, kilometres down, and faces the current. Raised fins feel for tiny food drifting into them.',
     base: [60, 46, 56, 64, 70, 32], abil: ['steadfast', 'deep-calm'],
     learn: 'gloom-nip mud-puff blank-stare lightless-lunge whisker-sweep phantom-drift bottom-burrow marine-snow crush-depth mudslide midnight-zone',
-    hook: { at: 'deep', bait: 'net dive', time: 'day night', where: 'Sea floor, 1 to 4.7 km down, all warm oceans', tip: 'Only a submersible gets you there. Drift slowly: it does not move, and neither should you.', rare: 2 },
+    hook: { at: 'deep', cover: 'deep', bait: 'net dive', time: 'day night', where: 'Sea floor, 1 to 4.7 km down, all warm oceans', tip: 'Only a submersible gets you there. Drift slowly: it does not move, and neither should you.', rare: 2 },
     art: {
       skin: 'smooth', px: 84, back: '#5c5450', side: '#847870', belly: '#a89c90', split: [0.4, -0.5], shine: 0.3, pitch: 0, spine: [[0, 0.14], [0.3, 0.14], [0.6, 0.12], [1, 0.1]],
       top: S(0.024, 0.045, 0.056, 0.055, 0.045, 0.032, 0.022), bot: S(0.026, 0.05, 0.058, 0.055, 0.042, 0.03, 0.02), wid: S(0.04, 0.055, 0.055, 0.048, 0.035, 0.022, 0.012),
@@ -69,7 +69,7 @@ export const trench: Entry[] = [
     dex: 'It shines red light that other deep-sea animals cannot see, like a secret torch. Its jaw has no floor, so it snaps shut fast.',
     base: [48, 74, 42, 82, 50, 56], abil: ['lure-glow', 'ambusher'],
     learn: 'gloom-nip ember-spit blank-stare lightless-lunge throat-flare phantom-drift scald-tackle crush-depth deep-grudge black-smoker midnight-zone',
-    hook: { at: 'deep', bait: 'net glow', time: 'night day', where: 'Deep water of most oceans, below 500 m', tip: 'Turn off your white lamp and wait. If something small and red winks twice, you have found it.', rare: 2 },
+    hook: { at: 'deep', cover: 'open', bait: 'net glow', time: 'night day', where: 'Deep water of most oceans, below 500 m', tip: 'Turn off your white lamp and wait. If something small and red winks twice, you have found it.', rare: 2 },
     art: {
       skin: 'smooth', px: 74, back: '#1c1820', side: '#2c2630', belly: '#3c3440', split: [0.4, -0.5], shine: 0.3,
       top: S(0.045, 0.085, 0.09, 0.085, 0.068, 0.042, 0.022), bot: S(0.05, 0.08, 0.085, 0.082, 0.062, 0.038, 0.02), wid: S(0.04, 0.065, 0.065, 0.055, 0.04, 0.022, 0.011),
@@ -84,7 +84,7 @@ export const trench: Entry[] = [
     dex: 'Its stomach stretches like a balloon to hold fish over twice its length and ten times its weight. Sometimes the meal is too much.',
     base: [66, 76, 50, 44, 48, 44], edge: [50, 'It can swallow a fish ten times its own weight.'], abil: ['ambusher', 'steadfast'],
     learn: 'gloom-nip tail-smack lightless-lunge gill-flare vacuum-maw lip-lock phantom-drift implosion-gulp crush-depth counter-thrash deep-grudge',
-    hook: { at: 'deep', bait: 'net cut', time: 'night day', where: 'Atlantic and other warm oceans, 700 m and deeper', tip: 'Most are found floating at the surface, with a meal that went bad inside them. A live one is luck.', rare: 2 },
+    hook: { at: 'deep', cover: 'open', bait: 'net cut', time: 'night day', where: 'Atlantic and other warm oceans, 700 m and deeper', tip: 'Most are found floating at the surface, with a meal that went bad inside them. A live one is luck.', rare: 2 },
     art: {
       skin: 'smooth', px: 74, back: '#24202c', side: '#38303c', belly: '#8c7c84', split: [0.35, -0.35], shine: 0.35,
       top: S(0.035, 0.065, 0.07, 0.066, 0.055, 0.038, 0.024), bot: [[0, 0.035], [0.14, 0.07], [0.24, 0.12], [0.34, 0.26], [0.48, 0.32], [0.6, 0.24], [0.7, 0.09], [0.85, 0.04], [1, 0.022]], wid: S(0.04, 0.06, 0.13, 0.15, 0.07, 0.025, 0.012),
@@ -99,7 +99,7 @@ export const trench: Entry[] = [
     dex: 'Thin as a coin and just as shiny. Lamps on its belly copy the faint light from above, so nothing below can see its shadow.',
     base: [38, 40, 56, 66, 56, 42], abil: ['lure-glow', 'elusive'],
     learn: 'glimmer scale-bash countershade mirror-scale photophore-flash flash-fin bullet-dart starfield harden-scales chrome-rush prism-beam',
-    hook: { at: 'deep', bait: 'net glow', time: 'night dusk', where: 'Warm and mild oceans, 100 to 600 m down', tip: 'Tow a fine net at night, when it follows its food upward. Look for blue sparks in the catch.' },
+    hook: { at: 'deep', cover: 'open', bait: 'net glow', time: 'night dusk', where: 'Warm and mild oceans, 100 to 600 m down', tip: 'Tow a fine net at night, when it follows its food upward. Look for blue sparks in the catch.' },
     art: {
       px: 56, back: '#2c3c48', side: '#c0d0dc', belly: '#8ca0b0', split: [0.6, -0.8], shine: 1, line: false,
       top: [[0, 0.04], [0.1, 0.13], [0.26, 0.17], [0.45, 0.14], [0.6, 0.09], [0.78, 0.05], [1, 0.04]], bot: [[0, 0.1], [0.08, 0.2], [0.22, 0.3], [0.4, 0.31], [0.54, 0.22], [0.64, 0.09], [0.8, 0.05], [1, 0.04]], wid: S(0.025, 0.045, 0.048, 0.04, 0.024, 0.016, 0.009),
@@ -114,7 +114,7 @@ export const trench: Entry[] = [
     dex: 'It lives 8 km down in the Mariana Trench, under the weight of 1,600 elephants. Soft bones and a special molecule let it cope.',
     base: [74, 46, 62, 72, 86, 32], edge: [50, 'It thrives at pressures that crush a submarine.'], abil: ['deep-calm', 'steadfast'],
     learn: 'gloom-nip cold-snap blank-stare numbing-cold phantom-drift lightless-lunge antifreeze marine-snow crush-depth brinicle midnight-zone',
-    hook: { at: 'deep', bait: 'net cut', time: 'day night', where: 'Mariana Trench, 6 to 8.2 km down', tip: 'Drop a baited trap with a camera and wait four hours for it to land. It is the top hunter down there.', rare: 4 },
+    hook: { at: 'deep', cover: 'deep', bait: 'net cut', time: 'day night', where: 'Mariana Trench, 6 to 8.2 km down', tip: 'Drop a baited trap with a camera and wait four hours for it to land. It is the top hunter down there.', rare: 4 },
     art: {
       skin: 'smooth', px: 76, back: '#e8b0b8', side: '#f8d4d4', belly: '#fce8e4', split: [0.45, -0.4], shine: 0.65, spine: [[0, 0.02], [0.3, 0.02], [0.6, -0.01], [1, 0.03]],
       top: S(0.06, 0.11, 0.12, 0.09, 0.06, 0.034, 0.01), bot: S(0.06, 0.115, 0.13, 0.1, 0.058, 0.03, 0.01), wid: S(0.07, 0.115, 0.11, 0.07, 0.04, 0.02, 0.007),
@@ -129,7 +129,7 @@ export const trench: Entry[] = [
     dex: 'It takes about 30 years to grow up and can live past 140. Trawlers emptied its underwater mountains before anyone knew that.',
     base: [82, 60, 80, 62, 80, 34], abil: ['schooling', 'steadfast'],
     learn: 'relic-nip fin-tap quick-dart serpent-coil swarm fossil-force bait-ball ancestral-pulse flash-turn school-rush primeval-rage',
-    hook: { at: 'deep', bait: 'net squid jig', time: 'day night', where: 'Deep seamounts, mostly New Zealand and Namibia', tip: 'Lower squid on to an underwater mountain 1 km down, where they gather to spawn in winter.', rare: 2 },
+    hook: { at: 'deep', cover: 'rocks deep', bait: 'net squid jig', time: 'day night', where: 'Deep seamounts, mostly New Zealand and Namibia', tip: 'Lower squid on to an underwater mountain 1 km down, where they gather to spawn in winter.', rare: 2 },
     art: {
       px: 72, back: '#d84028', side: '#f07048', belly: '#f89870', split: [0.5, -0.5], shine: 0.4, scale: 0.7,
       top: S(0.06, 0.165, 0.2, 0.195, 0.145, 0.07, 0.045), bot: S(0.065, 0.15, 0.185, 0.18, 0.125, 0.06, 0.04), wid: S(0.05, 0.095, 0.1, 0.085, 0.055, 0.028, 0.014),
@@ -144,7 +144,7 @@ export const trench: Entry[] = [
     dex: 'A cousin of the sharks from before the dinosaurs. It flies with its front fins and guards its back with a venomous spine.',
     base: [66, 56, 60, 76, 72, 54], abil: ['living-fossil', 'toxic-skin'],
     learn: 'relic-nip spine-jab serpent-coil toxic-mucus fossil-force venom-spines ancestral-pulse fan-display necrotize red-tide primeval-rage',
-    hook: { at: 'deep kelp', bait: 'cut squid shrimp', time: 'night dusk', where: 'Soft sea floor, Alaska to Baja California', tip: 'Common on squid at night in Puget Sound. Hold it behind the head, away from spine and beak.' },
+    hook: { at: 'deep kelp', cover: 'deep open', bait: 'cut squid shrimp', time: 'night dusk', where: 'Soft sea floor, Alaska to Baja California', tip: 'Common on squid at night in Puget Sound. Hold it behind the head, away from spine and beak.' },
     art: {
       skin: 'smooth', px: 92, back: '#8c5c3c', side: '#b8845c', belly: '#f0e4d0', split: [0.35, -0.4], shine: 0.5, pitch: 3, spine: [[0, 0.02], [0.3, 0.03], [0.55, 0], [0.8, -0.03], [1, -0.02]],
       top: [[0, 0.03], [0.06, 0.08], [0.16, 0.1], [0.28, 0.095], [0.42, 0.065], [0.56, 0.036], [0.72, 0.016], [1, 0.004]], bot: [[0, 0.03], [0.06, 0.07], [0.16, 0.09], [0.28, 0.085], [0.42, 0.055], [0.56, 0.03], [0.72, 0.014], [1, 0.004]], wid: S(0.045, 0.085, 0.07, 0.035, 0.016, 0.008, 0.003),
@@ -159,7 +159,7 @@ export const trench: Entry[] = [
     dex: 'It lives beside hot springs 2.5 km deep in the Pacific, among giant tube worms. It picks limpets and shrimp off the worms.',
     base: [54, 52, 58, 72, 72, 44], abil: ['firegill', 'deep-calm'],
     learn: 'ember-spit throat-flare scald-tackle heat-current gloom-nip black-smoker sear phantom-drift vent-eruption crush-depth',
-    hook: { at: 'deep', bait: 'net dive', time: 'day night', where: 'Hot vents of the East Pacific Rise', tip: 'Ride a research sub down to a black smoker and look between the red tube worms. Mind the paint.', rare: 3 },
+    hook: { at: 'deep', cover: 'rocks', bait: 'net dive', time: 'day night', where: 'Hot vents of the East Pacific Rise', tip: 'Ride a research sub down to a black smoker and look between the red tube worms. Mind the paint.', rare: 3 },
     art: {
       skin: 'smooth', px: 74, back: '#e88ca0', side: '#f8b8c0', belly: '#fcdcdc', split: [0.4, -0.45], shine: 0.45, pitch: 3,
       spine: [[0, 0.04], [0.2, 0.04], [0.42, -0.03], [0.64, -0.04], [0.84, 0.03], [1, 0.05]],

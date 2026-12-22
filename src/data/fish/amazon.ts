@@ -10,7 +10,7 @@ export const amazon: Entry[] = [
     dex: 'The blue stripe is not paint but stacked crystals that bounce light. It fades at night while the fish sleeps.',
     base: [38, 34, 36, 62, 46, 86], abil: ['schooling'],
     learn: 'fin-tap@1 glimmer@1 quick-dart@5 swarm@10 photophore-flash@15 bait-ball@19 silver-scatter@24 prism-beam@32 dazzle-display@38',
-    hook: { at: 'jungle', bait: 'net', time: 'day', where: 'Blackwater streams of the upper Amazon', tip: 'Far too small for a hook. Collectors use fine nets.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'net', time: 'day', where: 'Blackwater streams of the upper Amazon', tip: 'Far too small for a hook. Collectors use fine nets.' },
     art: {
       px: 48, back: '#5a6a4c', side: '#c8d0c0', belly: '#ecece4', split: [0.55, -0.4], shine: 0.7,
       top: S(0.04, 0.095, 0.145, 0.165, 0.125, 0.075, 0.05), bot: S(0.035, 0.09, 0.14, 0.155, 0.12, 0.07, 0.045), wid: S(0.03, 0.065, 0.08, 0.08, 0.055, 0.03, 0.015),
@@ -26,7 +26,7 @@ export const amazon: Entry[] = [
     base: [70, 121, 68, 50, 62, 109], edge: [60, 'Teeth that lock together like scissors, and friends who help.'], abil: ['pack-hunter', 'blood-frenzy'],
     learn: 'fin-tap@1 fin-nip@1 quick-nip@5 swarm@10 startle@15 bait-ball@19 slingjaw@24 school-rush@30 blood-scent@36 death-roll@42 feeding-frenzy@50',
     extra: 'tail-smack flash-turn spiny-dorsal',
-    hook: { at: 'jungle', bait: 'cut minnow', time: 'dawn day dusk', where: 'Rivers of South America', tip: 'Use a wire leader. It bites straight through ordinary line.' },
+    hook: { at: 'jungle', cover: 'open wood', bait: 'cut minnow', time: 'dawn day dusk', where: 'Rivers of South America', tip: 'Use a wire leader. It bites straight through ordinary line.' },
     art: {
       px: 74, back: '#48586c', side: '#8898a4', belly: '#f04028', split: [0.45, -0.12], shine: 0.7,
       top: S(0.05, 0.15, 0.225, 0.265, 0.22, 0.12, 0.06), bot: S(0.075, 0.145, 0.205, 0.235, 0.19, 0.1, 0.05), wid: S(0.045, 0.08, 0.1, 0.1, 0.07, 0.04, 0.018),
@@ -41,7 +41,7 @@ export const amazon: Entry[] = [
     dex: 'It hums with a weak electric field, about a thousand pulses a second, and feels the dark river through the ripples. It swims backward as easily as forward.',
     base: [48, 42, 42, 60, 52, 60], edge: [40, 'Sees in the dark with its own electric field.'], abil: ['electrogenic'],
     learn: 'gloom-nip@1 static-nip@1 numbing-field@8 glimmer@12 volt-slip@17 deep-grudge@22 shock-pulse@28 blank-stare@34 crush-depth@40',
-    hook: { at: 'jungle', bait: 'net worm', time: 'night', where: 'Amazon and nearby rivers', tip: 'It hides among roots by day and hunts insect larvae after dark.' },
+    hook: { at: 'jungle', cover: 'wood rocks', bait: 'net worm', time: 'night', where: 'Amazon and nearby rivers', tip: 'It hides among roots by day and hunts insect larvae after dark.' },
     art: {
       skin: 'smooth', px: 82, back: '#26242e', side: '#302e3a', belly: '#262430', shine: 0.3,
       top: S(0.03, 0.07, 0.09, 0.095, 0.075, 0.04, 0.012), bot: S(0.03, 0.07, 0.1, 0.105, 0.07, 0.035, 0.012), wid: S(0.025, 0.05, 0.06, 0.055, 0.04, 0.02, 0.008), sq: 1.9,
@@ -57,7 +57,7 @@ export const amazon: Entry[] = [
     base: [95, 76, 70, 126, 76, 68], edge: [90, 'Stuns whatever it likes with hundreds of volts.'], abil: ['electrogenic', 'live-wire'],
     learn: 'gloom-nip@1 static-nip@1 numbing-field@8 jet-spit@12 volt-slip@17 mud-puff@22 shock-pulse@28 electrosense@34 taser-tail@38 860-volt-jolt@44 mudslide@50',
     extra: 'rogue-wave crush-depth root-drain',
-    hook: { at: 'jungle', bait: 'minnow cut worm', time: 'night', where: 'Rivers of northern Brazil', tip: 'Hands off. This species was measured at 860 volts.' },
+    hook: { at: 'jungle', cover: 'wood', bait: 'minnow cut worm', time: 'night', where: 'Rivers of northern Brazil', tip: 'Hands off. This species was measured at 860 volts.' },
     art: {
       skin: 'smooth', px: 100, back: '#4a4634', side: '#5c563e', belly: '#e89038', split: [0.3, -0.45], shine: 0.5, pitch: 4,
       spine: [[0, 0.1], [0.14, 0.12], [0.34, 0.0], [0.56, -0.08], [0.78, 0.02], [1, 0.12]],

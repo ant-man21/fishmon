@@ -9,7 +9,7 @@ export const rivers: Entry[] = [
     dex: 'Its eggs are poisonous to people and other animals. It drifts like a log, then swipes sideways with a snout full of needles.',
     base: [70, 92, 98, 46, 72, 74], abil: ['plated-scales', 'elusive'],
     learn: 'scale-bash quick-nip bullet-dart harden-scales bill-slash slingjaw stalk chrome-rush death-roll plate-slam',
-    hook: { at: 'river lake', bait: 'minnow cut spinner', time: 'day night', where: 'Eastern and central North America', tip: 'Hooks bounce off its bony beak. Some anglers use frayed rope, which tangles in its teeth.' },
+    hook: { at: 'river lake', cover: 'weeds open', bait: 'minnow cut spinner', time: 'day night', where: 'Eastern and central North America', tip: 'Hooks bounce off its bony beak. Some anglers use frayed rope, which tangles in its teeth.' },
     art: {
       skin: 'plated', scale: 1, px: 92, back: '#5c6440', side: '#8c9060', belly: '#eceacc', split: [0.4, -0.45], shine: 0.35,
       top: S(0.008, 0.012, 0.022, 0.062, 0.072, 0.06, 0.036), bot: S(0.008, 0.012, 0.024, 0.06, 0.07, 0.056, 0.034), wid: S(0.01, 0.014, 0.026, 0.056, 0.058, 0.042, 0.018),
@@ -24,7 +24,7 @@ export const rivers: Entry[] = [
     dex: 'It roots through mud like a pig and turns clear lakes cloudy. Hated in America, prized in Europe, where big ones get names.',
     base: [94, 72, 74, 56, 70, 48], abil: ['barbel-sense', 'thick-slime'],
     learn: 'mud-puff tail-smack whisker-sweep bait-ball bottom-burrow harden-scales mudslide wave-ram seabed-slam atoll-crash',
-    hook: { at: 'pond lake river', bait: 'corn worm', time: 'dawn dusk', where: 'Europe and Asia, now nearly everywhere', tip: 'Scatter corn, then fish one kernel among it. European anglers use boiled baits on a hair rig.' },
+    hook: { at: 'pond lake river far', cover: 'weeds open', bait: 'corn worm', time: 'dawn dusk', where: 'Europe and Asia, now nearly everywhere', tip: 'Scatter corn, then fish one kernel among it. European anglers use boiled baits on a hair rig.' },
     art: {
       scale: 1.9, px: 80, back: '#6c5c30', side: '#b8923c', belly: '#f0e0b0', split: [0.45, -0.5], shine: 0.5, ...body('drum', 0.18, 0.12, 0.165),
       fins: [top(0.36, 0.76, [0.12, 0.09, 0.07, 0.06], '#7c6838', { rays: 12 }), bot(0.72, 0.84, [0.1, 0.07, 0.03], '#b87c3c', { rays: 4 }), tail(0.36, [0.22, 0.12, 0.22], '#a06c38', { rays: 8 }), pec(0.26, -0.6, 0.13, '#b88848', { rays: 4 }), pelv(0.44, 0.11, '#b87c3c', { rays: 3 })],
@@ -38,7 +38,7 @@ export const rivers: Entry[] = [
     dex: 'The sound of a boat engine sends whole schools leaping two or three metres into the air. They have broken noses and knocked people overboard.',
     base: [84, 78, 60, 60, 62, 88], abil: ['schooling', 'filter-feeder'],
     learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft flash-turn silver-scatter breach school-rush dive-bomb',
-    hook: { at: 'river far', bait: 'net corn', time: 'day', where: 'China; an invader in the Mississippi basin', tip: 'It filters plankton and ignores hooks. On the Illinois River people net them in mid-air.' },
+    hook: { at: 'river far', cover: 'open', bait: 'net corn', time: 'day', where: 'China; an invader in the Mississippi basin', tip: 'It filters plankton and ignores hooks. On the Illinois River people net them in mid-air.' },
     art: {
       scale: 0.6, px: 80, back: '#54645c', side: '#c4ccc8', belly: '#f6f6f0', split: [0.5, -0.5], shine: 0.9, ...body('drum', 0.155, 0.095, 0.17),
       fins: [top(0.45, 0.57, [0.12, 0.08, 0.03], '#7c8884', { rays: 5 }), bot(0.66, 0.8, [0.1, 0.06, 0.03], '#98a4a0', { rays: 5 }), tail(0.4, [0.25, 0.09, 0.25], '#7c8884', { rays: 8 }), pec(0.27, -0.6, 0.15, '#a8b4b0', { rays: 4 }), pelv(0.44, 0.09, '#a8b4b0')],
@@ -51,7 +51,7 @@ export const rivers: Entry[] = [
     dex: 'The biggest catfish in North America. It holds in deep channels by day and moves into the fast current to feed at night.',
     base: [114, 88, 82, 74, 82, 62], abil: ['barbel-sense', 'thick-slime'],
     learn: 'mud-puff tide-slap whisker-sweep riptide spine-jab bottom-burrow undertow mudslide wave-ram seabed-slam rogue-wave',
-    hook: { at: 'river', bait: 'cut minnow worm', time: 'night dusk dawn', where: 'Mississippi, Missouri and Ohio basins', tip: 'Anchor above a deep hole and drop fresh cut shad. Hold tight, some weigh as much as you.' },
+    hook: { at: 'river', cover: 'open wood', bait: 'cut minnow worm', time: 'night dusk dawn', where: 'Mississippi, Missouri and Ohio basins', tip: 'Anchor above a deep hole and drop fresh cut shad. Hold tight, some weigh as much as you.' },
     art: {
       skin: 'smooth', px: 88, back: '#4c6488', side: '#8ca4bc', belly: '#f2f4f0', split: [0.35, -0.3], shine: 0.5, pitch: 3, ...body('cat', 0.15, 0.13, 0.14),
       fins: [top(0.32, 0.41, [0.15, 0.1, 0.04], '#4c6080', { rays: 4 }), top(0.8, 0.86, [0.03, 0.05], '#4c6080'), bot(0.56, 0.87, [0.1, 0.1, 0.07], '#7c94ac', { rays: 12 }), tail(0.4, [0.25, 0.08, 0.25], '#4c6488', { rays: 8 }), pec(0.25, -0.45, 0.13, '#5c7490', { out: 0.55, rays: 3 }), pelv(0.5, 0.09, '#94a8b8')],
@@ -65,7 +65,7 @@ export const rivers: Entry[] = [
     dex: 'It rules one sunken log and drives out every rival. Unlike other catfish it wants its food alive.',
     base: [102, 104, 84, 52, 74, 66], apex: true, abil: ['ambusher', 'barbel-sense'],
     learn: 'mud-puff tail-smack whisker-sweep lip-lock vacuum-maw bottom-burrow gill-flare hammer-pin mudslide seabed-slam ramming-speed',
-    hook: { at: 'river', bait: 'minnow worm', time: 'night dusk', where: 'Mississippi basin and the Gulf states', tip: 'Live bait only, beside sunken timber, after dark. Some people catch them bare-handed.' },
+    hook: { at: 'river', cover: 'wood', bait: 'minnow worm', time: 'night dusk', where: 'Mississippi basin and the Gulf states', tip: 'Live bait only, beside sunken timber, after dark. Some people catch them bare-handed.' },
     art: {
       skin: 'smooth', px: 86, back: '#5c4828', side: '#a08448', belly: '#ecdca8', split: [0.4, -0.45], shine: 0.35, pitch: 8,
       top: S(0.03, 0.06, 0.09, 0.1, 0.09, 0.065, 0.05), bot: S(0.05, 0.075, 0.095, 0.105, 0.09, 0.06, 0.05), wid: S(0.11, 0.15, 0.15, 0.11, 0.08, 0.045, 0.02),
@@ -81,7 +81,7 @@ export const rivers: Entry[] = [
     dex: 'Males drum with muscles against the swim bladder. People carry its ear stones, big ivory-like otoliths, as lucky charms.',
     base: [82, 66, 72, 62, 64, 50], abil: ['steadfast', 'hard-head'],
     learn: 'tail-smack mud-puff lip-lock hook-shake whisker-sweep sonic-grunt gill-flare bottom-burrow hammer-pin mudslide',
-    hook: { at: 'river lake creek', bait: 'worm minnow jig crab', time: 'day dusk night', where: 'Central North America, Canada to Guatemala', tip: 'Fish the bottom with worms or crayfish. If your catch grunts at you, it is this one.' },
+    hook: { at: 'river lake creek', cover: 'open rocks', bait: 'worm minnow jig crab', time: 'day dusk night', where: 'Central North America, Canada to Guatemala', tip: 'Fish the bottom with worms or crayfish. If your catch grunts at you, it is this one.' },
     art: {
       px: 76, back: '#5c6468', side: '#b0b8b8', belly: '#f4f4ec', split: [0.4, -0.45], shine: 0.7, scale: 1.2, ...body('drum', 0.19, 0.1, 0.125),
       fins: [top(0.3, 0.52, [0.06, 0.13, 0.08, 0.03], '#78808a', { spikes: 8, notch: 0.35, rays: 8 }), top(0.53, 0.88, [0.08, 0.1, 0.08, 0.04], '#848c94', { rays: 12 }), bot(0.64, 0.74, [0.09, 0.07, 0.03], '#a0a8a8', { rays: 4 }), tail(0.26, [0.12, 0.17, 0.12], '#7c848c', { rays: 7 }), pec(0.28, -0.45, 0.15, '#c0c4bc', { rays: 4 }), pelv(0.32, 0.12, '#e0ddd0')],
@@ -94,7 +94,7 @@ export const rivers: Entry[] = [
     dex: 'It lives in the sea and runs up rivers to spawn. Its eggs must drift in moving water for about two days or they sink and die.',
     base: [90, 104, 74, 64, 72, 88], abil: ['pack-hunter', 'tide-surge'],
     learn: 'tide-slap fin-tap quick-dart swarm riptide quick-nip flash-turn wave-ram bait-ball school-rush upstream-surge',
-    hook: { at: 'river pier', bait: 'minnow cut crank topwater swim fluke jerk', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
+    hook: { at: 'river pier', cover: 'open rocks wood', bait: 'minnow cut crank topwater swim fluke jerk', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
     art: {
       px: 86, back: '#4c5c50', side: '#ccd2ca', belly: '#f8f8f2', split: [0.5, -0.5], shine: 0.8, ...body('bass', 0.145, 0.09, 0.14),
       pats: [stripe('#38403c', 0.5, 0.09, { from: 0.24 }), stripe('#38403c', 0.27, 0.09, { from: 0.24 }), stripe('#38403c', 0.04, 0.09, { from: 0.24 }), stripe('#38403c', -0.19, 0.09, { from: 0.24 }), stripe('#38403c', -0.42, 0.08, { from: 0.26 })],
@@ -108,7 +108,7 @@ export const rivers: Entry[] = [
     dex: 'Every one is born in the Sargasso Sea and dies there. In between it may live decades in a river, and no one has ever seen them spawn.',
     base: [76, 70, 58, 68, 66, 74], abil: ['shed-slime', 'thick-slime'],
     learn: 'gloom-nip mud-puff quick-nip whisker-sweep deep-grudge bottom-burrow serpent-coil lightless-lunge mudslide phantom-drift',
-    hook: { at: 'creek river pier', bait: 'worm cut minnow', time: 'night', where: 'Atlantic coast, Greenland to Brazil', tip: 'Worms on the bottom at night. Grab it with a dry cloth; bare hands have no chance.' },
+    hook: { at: 'creek river pier', cover: 'wood rocks', bait: 'worm cut minnow', time: 'night', where: 'Atlantic coast, Greenland to Brazil', tip: 'Worms on the bottom at night. Grab it with a dry cloth; bare hands have no chance.' },
     art: {
       skin: 'smooth', px: 92, back: '#4c4c2c', side: '#7c7844', belly: '#e4dcac', split: [0.3, -0.35], shine: 0.5, pitch: 3,
       spine: [[0, 0.12], [0.14, 0.13], [0.28, 0.04], [0.44, -0.06], [0.62, -0.05], [0.8, 0.06], [1, 0.1]], ...body('eel', 0.045, 0.036),
@@ -122,7 +122,7 @@ export const rivers: Entry[] = [
     dex: 'The biggest fish ever taken from fresh water in North America. It has bony plates instead of scales and may live over 100 years.',
     base: [128, 92, 110, 66, 92, 56], abil: ['plated-scales', 'living-fossil'],
     learn: 'relic-nip scale-bash whisker-sweep fossil-force harden-scales bottom-burrow serpent-coil chrome-rush ancestral-pulse plate-slam primeval-rage',
-    hook: { at: 'river', bait: 'cut shrimp worm', time: 'dusk night dawn', where: 'Pacific rivers, Alaska to California', tip: 'Heavy weight, smelly bait, deep hole. Oversize fish must stay in the water for release.' },
+    hook: { at: 'river', cover: 'open', bait: 'cut shrimp worm', time: 'dusk night dawn', where: 'Pacific rivers, Alaska to California', tip: 'Heavy weight, smelly bait, deep hole. Oversize fish must stay in the water for release.' },
     art: {
       skin: 'smooth', px: 98, back: '#5c6464', side: '#98a09c', belly: '#f2f2ea', split: [0.35, -0.3], shine: 0.4,
       top: S(0.008, 0.035, 0.07, 0.095, 0.08, 0.05, 0.04), bot: S(0.01, 0.045, 0.075, 0.09, 0.07, 0.04, 0.03), wid: S(0.02, 0.06, 0.085, 0.09, 0.065, 0.035, 0.016),
@@ -138,7 +138,7 @@ export const rivers: Entry[] = [
     dex: 'The paddle is an antenna. Tens of thousands of sensors in it pick up the faint electric twitches of plankton.',
     base: [110, 62, 74, 96, 88, 72], abil: ['filter-feeder', 'ampullae'],
     learn: 'relic-nip static-nip fossil-force electrosense numbing-field undertow volt-slip ancestral-pulse shock-pulse marine-snow quake-omen',
-    hook: { at: 'river', bait: 'dive net', time: 'day', where: 'Mississippi River basin', tip: 'It strains plankton and never bites. Where it is legal, anglers snag it with bare hooks.' },
+    hook: { at: 'river', cover: 'open', bait: 'dive net', time: 'day', where: 'Mississippi River basin', tip: 'It strains plankton and never bites. Where it is legal, anglers snag it with bare hooks.' },
     art: {
       skin: 'smooth', px: 96, back: '#586470', side: '#94a0a8', belly: '#eceeea', split: [0.3, -0.3], shine: 0.5,
       top: S(0.03, 0.08, 0.105, 0.115, 0.09, 0.055, 0.04), bot: S(0.05, 0.11, 0.12, 0.115, 0.08, 0.045, 0.035), wid: S(0.04, 0.08, 0.1, 0.1, 0.07, 0.035, 0.016),
@@ -154,7 +154,7 @@ export const rivers: Entry[] = [
     dex: 'No jaws, no scales, no bones. It clamps on with a ring of teeth, drills in with its tongue and stops the blood from clotting.',
     base: [70, 78, 56, 64, 60, 74], edge: [45, 'Feeds on the blood of fish many times its size.'], abil: ['shed-slime', 'thick-slime'],
     learn: 'relic-nip spine-jab quick-nip toxic-mucus serpent-coil blood-scent undertow necrotize venom-spines ancestral-pulse',
-    hook: { at: 'creek river', bait: 'net', time: 'night', where: 'North Atlantic; an invader in the Great Lakes', tip: 'Trapped, not hooked. It nearly wiped out Great Lakes trout before people learned to control it.' },
+    hook: { at: 'creek river', cover: 'rocks open', bait: 'net', time: 'night', where: 'North Atlantic; an invader in the Great Lakes', tip: 'Trapped, not hooked. It nearly wiped out Great Lakes trout before people learned to control it.' },
     art: {
       skin: 'smooth', px: 90, back: '#4c4434', side: '#8c7c58', belly: '#dccca0', split: [0.3, -0.5], shine: 0.5,
       spine: [[0, 0.1], [0.14, 0.12], [0.3, 0.05], [0.48, -0.05], [0.66, -0.04], [0.84, 0.05], [1, 0.08]], ...body('eel', 0.046, 0.042),

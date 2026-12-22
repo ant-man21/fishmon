@@ -11,7 +11,7 @@ export const shore: Entry[] = [
     dex: 'It has no close relatives but the suckerfish. It shadows rays, sharks and turtles for scraps, and is often mistaken for a shark.',
     base: [90, 98, 74, 58, 66, 88], abil: ['steadfast', 'slipstream'],
     learn: 'tail-smack leap-strike hook-shake lip-lock air-glide gill-flare hammer-pin breach counter-thrash dive-bomb ramming-speed',
-    hook: { at: 'pier flats', bait: 'minnow crab jig squid', time: 'day dawn', where: 'Warm coasts of the Atlantic and Indo-Pacific', tip: 'Look for a brown shape behind a big ray, and cast a jig just ahead of it. It fights again on deck.' },
+    hook: { at: 'pier flats', cover: 'wood open', bait: 'minnow crab jig squid', time: 'day dawn', where: 'Warm coasts of the Atlantic and Indo-Pacific', tip: 'Look for a brown shape behind a big ray, and cast a jig just ahead of it. It fights again on deck.' },
     art: {
       skin: 'smooth', px: 92, back: '#3c342c', side: '#74645c', belly: '#f0ece4', split: [0.35, -0.35], shine: 0.4, pitch: 3,
       top: S(0.018, 0.05, 0.07, 0.085, 0.075, 0.045, 0.03), bot: S(0.026, 0.05, 0.075, 0.09, 0.075, 0.042, 0.028), wid: S(0.065, 0.09, 0.09, 0.08, 0.055, 0.03, 0.015),
@@ -26,7 +26,7 @@ export const shore: Entry[] = [
     dex: 'Its winter love song is so deep that people on Florida canals hear it inside their houses. Its throat teeth crush oyster shells.',
     base: [106, 86, 88, 58, 70, 44], abil: ['hard-head', 'barbel-sense'],
     learn: 'tail-smack pebble-flick sonic-grunt rockfall lip-lock gill-flare coral-crunch hammer-pin reef-wall atoll-crash ramming-speed',
-    hook: { at: 'pier flats', bait: 'crab shrimp cut', time: 'dusk night day', where: 'Atlantic and Gulf coasts of the Americas', tip: 'Half a crab on the bottom near oyster beds or bridge pilings. Put your ear to the hull and listen.' },
+    hook: { at: 'pier flats', cover: 'open wood', bait: 'crab shrimp cut', time: 'dusk night day', where: 'Atlantic and Gulf coasts of the Americas', tip: 'Half a crab on the bottom near oyster beds or bridge pilings. Put your ear to the hull and listen.' },
     art: {
       px: 86, back: '#4c4c50', side: '#8c8c90', belly: '#d8d8d4', split: [0.4, -0.5], shine: 0.5, scale: 1.4, ...body('drum', 0.19, 0.095, 0.12),
       pats: [bars('#4c4c54', 5, 0.24, 0.95, 0.42, { v0: -0.5 })],
@@ -41,7 +41,7 @@ export const shore: Entry[] = [
     dex: 'It digs small crabs out of the wash with a soft snout. Startled by a boat, it turns on its side and skips over the water.',
     base: [60, 60, 56, 54, 54, 92], abil: ['slipstream', 'burst-swimmer'],
     learn: 'leap-strike mud-puff wing-slap whisker-sweep air-glide bottom-burrow sail-slash updraft mudslide spray-gale dive-bomb',
-    hook: { at: 'pier flats', bait: 'crab shrimp jig', time: 'day dawn', where: 'Sandy beaches, Massachusetts to Brazil', tip: 'Dig sand fleas at the water line and cast one into the trough behind the first wave.' },
+    hook: { at: 'pier flats', cover: 'open', bait: 'crab shrimp jig', time: 'day dawn', where: 'Sandy beaches, Massachusetts to Brazil', tip: 'Dig sand fleas at the water line and cast one into the trough behind the first wave.' },
     art: {
       px: 68, back: '#4c7480', side: '#d0dce0', belly: '#f8e070', split: [0.55, -0.5], shine: 0.95, scale: 0.5,
       top: S(0.045, 0.14, 0.19, 0.2, 0.15, 0.06, 0.03), bot: S(0.03, 0.1, 0.165, 0.19, 0.14, 0.055, 0.028), wid: S(0.03, 0.06, 0.075, 0.07, 0.05, 0.025, 0.012),
@@ -55,7 +55,7 @@ export const shore: Entry[] = [
     dex: 'Gold spots on silver, and teeth that cut a line like scissors. Schools slash through baitfish and leap clear of the water.',
     base: [56, 82, 46, 48, 48, 104], abil: ['burst-swimmer', 'pack-hunter'],
     learn: 'quick-nip leap-strike fin-nip air-glide feeding-frenzy wing-slap vacuum-maw sail-slash updraft dive-bomb slingjaw',
-    hook: { at: 'pier', bait: 'spinner jig minnow', time: 'dawn dusk day', where: 'Atlantic coast from New England to Mexico', tip: 'Reel a small shiny spoon as fast as you can. Too slow, and it sees the line and bites that instead.' },
+    hook: { at: 'pier', cover: 'open', bait: 'spinner jig minnow', time: 'dawn dusk day', where: 'Atlantic coast from New England to Mexico', tip: 'Reel a small shiny spoon as fast as you can. Too slow, and it sees the line and bites that instead.' },
     art: {
       px: 84, back: '#2c6880', side: '#c0d4d8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, scale: 0.4, ...body('tuna', 0.085, 0.055, 0.085),
       pats: [spots('#e8b030', 15, 0.32, { v0: -0.45, v1: 0.4, from: 0.22, to: 0.95, seed: 6 })],
@@ -69,7 +69,7 @@ export const shore: Entry[] = [
     dex: 'Anglers call it blackfish. It cracks mussels with teeth like a person\'s, sleeps wedged in the rocks, and dozes most of the winter.',
     base: [80, 72, 82, 46, 64, 40], abil: ['hard-head', 'thick-slime'],
     learn: 'pebble-flick cold-snap rockfall numbing-cold coral-crunch reef-wall ice-fin mucus-cocoon antifreeze atoll-crash floe-crash',
-    hook: { at: 'pier kelp', bait: 'crab shrimp', time: 'day dawn', where: 'Rocky coast, Nova Scotia to South Carolina', tip: 'Drop half a green crab right into the rocks. When it taps, pull hard at once or it wedges itself in.' },
+    hook: { at: 'pier kelp', cover: 'rocks wood', bait: 'crab shrimp', time: 'day dawn', where: 'Rocky coast, Nova Scotia to South Carolina', tip: 'Drop half a green crab right into the rocks. When it taps, pull hard at once or it wedges itself in.' },
     art: {
       px: 78, back: '#2c2c2c', side: '#54504c', belly: '#a8a498', split: [0.45, -0.6], shine: 0.25, scale: 0.7,
       top: S(0.045, 0.135, 0.17, 0.17, 0.145, 0.105, 0.08), bot: S(0.05, 0.115, 0.15, 0.155, 0.135, 0.095, 0.07), wid: S(0.04, 0.085, 0.1, 0.09, 0.07, 0.042, 0.022),
@@ -84,7 +84,7 @@ export const shore: Entry[] = [
     dex: 'It walks the sea floor on six finger-like fin rays that can taste. A 2024 study showed the legs find food buried in the sand.',
     base: [54, 52, 60, 54, 58, 46], abil: ['barbel-sense', 'thorn-coat'],
     learn: 'mud-puff glimmer whisker-sweep flash-fin bottom-burrow dazzle-display mudslide starfield silt-storm prism-beam',
-    hook: { at: 'pier', bait: 'cut squid shrimp worm', time: 'day dusk', where: 'Sandy bays from Nova Scotia to Florida', tip: 'Any strip of squid on sand will do. It croaks and spreads its wings when you lift it out.' },
+    hook: { at: 'pier', cover: 'open', bait: 'cut squid shrimp worm', time: 'day dusk', where: 'Sandy bays from Nova Scotia to Florida', tip: 'Any strip of squid on sand will do. It croaks and spreads its wings when you lift it out.' },
     art: {
       skin: 'plated', scale: 0.7, px: 72, back: '#84523c', side: '#c0886c', belly: '#f4ece0', split: [0.35, -0.4], shine: 0.3, pitch: 7,
       top: S(0.02, 0.075, 0.1, 0.09, 0.07, 0.045, 0.03), bot: S(0.03, 0.06, 0.08, 0.08, 0.06, 0.036, 0.026), wid: S(0.06, 0.095, 0.095, 0.07, 0.048, 0.028, 0.014),
@@ -100,7 +100,7 @@ export const shore: Entry[] = [
     dex: 'It hides in sand with only its eyes and grin showing. Muscles by its eyes have turned into an organ that gives electric shocks.',
     base: [82, 78, 80, 92, 70, 26], abil: ['ambusher', 'electrogenic'],
     learn: 'mud-puff static-nip bottom-burrow taser-tail whisker-sweep numbing-field shock-pulse mudslide seabed-slam 860-volt-jolt silt-storm',
-    hook: { at: 'pier flats', bait: 'cut squid minnow', time: 'night day dusk', where: 'Sandy bays from New York to North Carolina', tip: 'Drag bait slowly over sand at night. Do not touch the top of its head: that is where the shock is.' },
+    hook: { at: 'pier flats', cover: 'open', bait: 'cut squid minnow', time: 'night day dusk', where: 'Sandy bays from New York to North Carolina', tip: 'Drag bait slowly over sand at night. Do not touch the top of its head: that is where the shock is.' },
     art: {
       skin: 'smooth', px: 76, back: '#5c4c34', side: '#806c4c', belly: '#d8ccb0', split: [0.25, -0.5], shine: 0.2, pitch: 10,
       top: S(0.1, 0.13, 0.145, 0.13, 0.095, 0.06, 0.045), bot: S(0.09, 0.14, 0.155, 0.14, 0.095, 0.05, 0.035), wid: S(0.13, 0.19, 0.18, 0.12, 0.075, 0.04, 0.02),
@@ -115,7 +115,7 @@ export const shore: Entry[] = [
     dex: 'It stuns fish with up to 220 volts, then folds its disc around them. The naval torpedo is named after this family of rays.',
     base: [112, 58, 76, 122, 80, 42], abil: ['electrogenic', 'ambusher'],
     learn: 'static-nip leap-strike taser-tail air-glide electrosense shock-pulse numbing-field wing-slap volt-slip updraft 860-volt-jolt',
-    hook: { at: 'kelp pier', bait: 'cut minnow', time: 'night dusk', where: 'Both sides of the Atlantic, down to 800 m', tip: 'Now and then one takes a bait meant for cod. If your arms go numb, let go of the wet line.', rare: 2 },
+    hook: { at: 'kelp pier', cover: 'open', bait: 'cut minnow', time: 'night dusk', where: 'Both sides of the Atlantic, down to 800 m', tip: 'Now and then one takes a bait meant for cod. If your arms go numb, let go of the wet line.', rare: 2 },
     // like a stingray, but with a short thick tail, two back fins and a tail fin in place of the sting
     art: { ...torpedo, top: [[0, 0.02], [0.1, 0.055], [0.28, 0.08], [0.5, 0.055], [0.62, 0.036], [1, 0.022]], bot: [[0, 0.02], [0.2, 0.035], [0.5, 0.03], [0.62, 0.026], [1, 0.018]], fins: [torpedo.fins[0], top(0.62, 0.72, [0.03, 0.09, 0.04], '#4c3c48', { sweep: 0.8 }), top(0.78, 0.85, [0.02, 0.055, 0.02], '#4c3c48', { sweep: 0.8 }), tail(0.2, [0.14, 0.11, 0.14], '#4c3c48')] },
   },
@@ -125,7 +125,7 @@ export const shore: Entry[] = [
     dex: 'The first shark found to live partly on plants. It swallows seagrass along with crabs, and in 2018 tests proved it can digest it.',
     base: [66, 74, 62, 66, 60, 84], abil: ['ampullae', 'weedbound'],
     learn: 'weed-whip static-nip electrosense frond-flurry taser-tail root-drain numbing-field shock-pulse kelp-cutter volt-slip green-water',
-    hook: { at: 'flats', bait: 'crab shrimp cut', time: 'day dusk night', where: 'Shallow warm coasts of the Americas', tip: 'Put a piece of blue crab on the seagrass and wait for a small fin to come winding upwind.' },
+    hook: { at: 'flats', cover: 'weeds open', bait: 'crab shrimp cut', time: 'day dusk night', where: 'Shallow warm coasts of the Americas', tip: 'Put a piece of blue crab on the seagrass and wait for a small fin to come winding upwind.' },
     art: {
       skin: 'smooth', px: 82, yaw: 8, pitch: 6, back: '#6c7468', side: '#98a090', belly: '#f4f2ea', split: [0.4, -0.2], shine: 0.35,
       top: S(0.02, 0.045, 0.07, 0.085, 0.07, 0.04, 0.024), bot: S(0.018, 0.042, 0.065, 0.078, 0.058, 0.034, 0.02), wid: S(0.05, 0.065, 0.075, 0.075, 0.052, 0.028, 0.013),
@@ -141,7 +141,7 @@ export const shore: Entry[] = [
     dex: 'A shark that thrives in rivers, and has turned up thousands of km up the Amazon. A few lived for years in a golf course lake.',
     base: [108, 118, 86, 52, 74, 74], apex: true, abil: ['ampullae', 'blood-frenzy'],
     learn: 'tail-smack tide-slap quick-nip hook-shake riptide hammer-pin blood-scent wave-ram counter-thrash feeding-frenzy ramming-speed rogue-wave',
-    hook: { at: 'flats jungle', bait: 'cut minnow', time: 'dusk night dawn', where: 'Warm coasts and big rivers around the world', tip: 'Fish a big cut bait where a river turns the sea brown. Heavy wire, strong friends and no swimming.', rare: 3 },
+    hook: { at: 'flats jungle', cover: 'open wood', bait: 'cut minnow', time: 'dusk night dawn', where: 'Warm coasts and big rivers around the world', tip: 'Fish a big cut bait where a river turns the sea brown. Heavy wire, strong friends and no swimming.', rare: 3 },
     art: {
       px: 96, back: '#6c7478', side: '#90989c', belly: '#f4f4f0', split: [0.4, -0.2], shine: 0.35, pitch: 3,
       top: S(0.035, 0.08, 0.115, 0.13, 0.1, 0.055, 0.028), bot: S(0.026, 0.07, 0.1, 0.115, 0.085, 0.045, 0.024), wid: S(0.055, 0.09, 0.105, 0.105, 0.072, 0.036, 0.015),
@@ -155,7 +155,7 @@ export const shore: Entry[] = [
     dex: 'Thousands travel together in spring, like a carpet of golden leaves under the water. The two-lobed snout digs up clams.',
     base: [84, 68, 70, 64, 68, 80], abil: ['slipstream', 'schooling'],
     learn: 'leap-strike spine-jab wing-slap air-glide toxic-mucus sail-slash venom-spines updraft breach necrotize dive-bomb',
-    hook: { at: 'flats pier', bait: 'crab shrimp cut', time: 'day dawn dusk', where: 'Bays from New England to Brazil', tip: 'Watch for wing tips breaking the surface in pairs. It pulls like a kite, so set the drag light.' },
+    hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp cut', time: 'day dawn dusk', where: 'Bays from New England to Brazil', tip: 'Watch for wing tips breaking the surface in pairs. It pulls like a kite, so set the drag light.' },
     art: ray({ back: '#8c6438', hump: '#74502c', belly: '#f8f0e0', edge: '#a87c48', disc: [0.04, 0.12, 0.34, 0.58, 0.3, 0.03], px: 90, tailH: 0.03, snout: 0.045, pats: [], eye: '#d8b870' }),
   },
   {
@@ -164,7 +164,7 @@ export const shore: Entry[] = [
     dex: 'It leaps again and again from calm water, and nobody is quite sure why. It lives on slime and algae sucked from the mud.',
     base: [70, 54, 58, 62, 60, 82], edge: [-20, 'It eats mud and algae, and everything eats it.'], abil: ['schooling', 'burst-swimmer'],
     learn: 'leap-strike weed-whip air-glide frond-flurry updraft root-drain spray-gale sun-soak breach green-water dive-bomb',
-    hook: { at: 'pier flats', bait: 'net corn worm', time: 'day dusk dawn', where: 'Warm coasts and river mouths around the world', tip: 'Throw a round cast net over the ripples of a school. On a hook, try a tiny ball of bread dough.' },
+    hook: { at: 'pier flats', cover: 'open weeds', bait: 'net corn worm', time: 'day dusk dawn', where: 'Warm coasts and river mouths around the world', tip: 'Throw a round cast net over the ripples of a school. On a hook, try a tiny ball of bread dough.' },
     art: {
       px: 76, back: '#4c5c5c', side: '#b8c4c0', belly: '#f8f8f4', split: [0.45, -0.5], shine: 0.8, scale: 1.4, line: false,
       top: S(0.03, 0.06, 0.08, 0.095, 0.085, 0.055, 0.045), bot: S(0.03, 0.065, 0.095, 0.105, 0.09, 0.055, 0.04), wid: S(0.055, 0.08, 0.09, 0.085, 0.06, 0.034, 0.017),
@@ -179,7 +179,7 @@ export const shore: Entry[] = [
     dex: 'Seven long spines rise like a rooster\'s comb when it hunts. It chases baitfish so close to the beach that it grounds itself.',
     base: [82, 102, 68, 62, 62, 98], abil: ['firegill', 'pack-hunter'],
     learn: 'quick-nip ember-spit hot-blood-rush fin-nip throat-flare feeding-frenzy scald-tackle vacuum-maw heat-current slingjaw sear',
-    hook: { at: 'flats', bait: 'minnow topwater swim', time: 'dawn dusk day', where: 'Pacific beaches from Mexico to Peru', tip: 'Run along the sand and cast ahead of the comb. It turns away at the last second, so speed up.', rare: 2 },
+    hook: { at: 'flats', cover: 'open', bait: 'minnow topwater swim', time: 'dawn dusk day', where: 'Pacific beaches from Mexico to Peru', tip: 'Run along the sand and cast ahead of the comb. It turns away at the last second, so speed up.', rare: 2 },
     art: {
       px: 90, back: '#4c6c84', side: '#c8d8dc', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, scale: 0.6,
       top: S(0.03, 0.1, 0.14, 0.14, 0.105, 0.05, 0.03), bot: S(0.03, 0.085, 0.13, 0.14, 0.1, 0.045, 0.027), wid: S(0.03, 0.065, 0.08, 0.075, 0.055, 0.028, 0.014),

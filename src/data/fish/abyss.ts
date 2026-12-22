@@ -9,7 +9,7 @@ export const abyss: Entry[] = [
     dex: 'It hides in cracks in the sea ice, kept liquid by antifreeze in its blood. Seals, whales and seabirds all depend on it.',
     base: [54, 50, 46, 60, 56, 64], edge: [35, 'Antifreeze in its blood.'], abil: ['ice-blood', 'schooling'],
     learn: 'cold-snap fin-tap quick-dart antifreeze numbing-cold startle ice-fin hail-front brinicle bait-ball polar-gale',
-    hook: { at: 'ice', bait: 'shrimp glow jig', where: 'Arctic Ocean, further north than any other fish', tip: 'Small hooks close under the ice edge. A bit of light brings them in.' },
+    hook: { at: 'ice', cover: 'open', bait: 'shrimp glow jig', where: 'Arctic Ocean, further north than any other fish', tip: 'Small hooks close under the ice edge. A bit of light brings them in.' },
     art: {
       px: 62, back: '#6c6c70', side: '#a8b0b4', belly: '#e8ece8', split: [0.4, -0.5], shine: 0.6, scale: 0.4, line: false, ...body('cod', 0.105, 0.075),
       pats: [spots('#54545c', 24, 0.24, { v0: 0, seed: 3 })],
@@ -23,7 +23,7 @@ export const abyss: Entry[] = [
     dex: 'You may know it as Chilean sea bass, a name a fish seller made up in 1977. It is not a bass, and sperm whales steal it off fishing lines.',
     base: [112, 104, 82, 64, 82, 56], apex: true, abil: ['ambusher', 'deep-calm'],
     learn: 'cold-snap gloom-nip quick-nip numbing-cold lightless-lunge ice-fin vacuum-maw deep-grudge floe-crash crush-depth feeding-frenzy',
-    hook: { at: 'deep', bait: 'squid cut', where: 'Cold seas around the far south', tip: 'Caught on long lines more than a kilometre down. Look for a certified label if you ever buy it.' },
+    hook: { at: 'deep ice', cover: 'deep', bait: 'squid cut', where: 'Cold seas around the far south', tip: 'Caught on long lines more than a kilometre down. Look for a certified label if you ever buy it.' },
     art: {
       px: 92, back: '#40444c', side: '#6c7078', belly: '#94989c', split: [0.4, -0.6], shine: 0.35, scale: 0.6,
       top: S(0.025, 0.055, 0.09, 0.115, 0.09, 0.055, 0.034), bot: S(0.055, 0.085, 0.1, 0.11, 0.085, 0.05, 0.034), wid: S(0.055, 0.095, 0.105, 0.09, 0.06, 0.032, 0.016),
@@ -38,7 +38,7 @@ export const abyss: Entry[] = [
     dex: 'One pinch fills a bucket with slime in under a second and chokes attackers. It ties itself in a knot to wipe itself clean.',
     base: [78, 56, 66, 68, 84, 40], edge: [90, 'Its slime clogs the gills of sharks until they let go.'], abil: ['shed-slime', 'thick-slime'],
     learn: 'gloom-nip toxic-mucus fin-tap mucus-cocoon phantom-drift toxic-shallows serpent-coil deep-grudge red-tide necrotize',
-    hook: { at: 'deep kelp', bait: 'cut squid', where: 'Pacific coast, Alaska to Mexico', tip: 'A trap baited with dead fish on a muddy bottom. Bring towels. Bring more towels.' },
+    hook: { at: 'deep kelp', cover: 'deep open', bait: 'cut squid', where: 'Pacific coast, Alaska to Mexico', tip: 'A trap baited with dead fish on a muddy bottom. Bring towels. Bring more towels.' },
     art: {
       skin: 'smooth', px: 86, back: '#6c4c54', side: '#a07c80', belly: '#d0acac', split: [0.3, -0.5], shine: 0.7,
       spine: [[0, 0.04], [0.12, 0.09], [0.26, 0.1], [0.42, 0.02], [0.58, -0.07], [0.76, -0.05], [1, 0.08]], ...body('eel', 0.048, 0.046),
@@ -54,7 +54,7 @@ export const abyss: Entry[] = [
     dex: 'Voted the ugliest animal in the world in 2013. Down where it lives, the pressure holds it in shape and it looks like a normal fish.',
     base: [122, 40, 60, 82, 98, 18], abil: ['deep-calm', 'thick-slime'],
     learn: 'gloom-nip tail-smack marine-snow phantom-drift mucus-cocoon blank-stare deep-grudge counter-thrash crush-depth midnight-zone',
-    hook: { at: 'deep', bait: 'cut glow squid', where: 'Deep water off Australia and New Zealand', tip: 'It only turns to jelly when a net drags it up too fast. Leave it down there and it looks fine.' },
+    hook: { at: 'deep', cover: 'deep', bait: 'cut glow squid', where: 'Deep water off Australia and New Zealand', tip: 'It only turns to jelly when a net drags it up too fast. Leave it down there and it looks fine.' },
     art: {
       skin: 'smooth', px: 74, pitch: 6, yaw: 8, back: '#c88c8c', side: '#e0a8a4', belly: '#f0c8c0', split: [0.5, -0.6], shine: 0.7,
       top: S(0.12, 0.2, 0.22, 0.17, 0.1, 0.055, 0.035), bot: S(0.15, 0.2, 0.19, 0.14, 0.085, 0.045, 0.03), wid: S(0.15, 0.22, 0.21, 0.14, 0.075, 0.035, 0.018),
@@ -69,7 +69,7 @@ export const abyss: Entry[] = [
     dex: 'Its head is see-through. Inside, two green tube eyes look straight up through the skull and swivel forward when it feeds.',
     base: [62, 44, 58, 98, 88, 54], edge: [60, 'Sees everything above it through its own clear head.'], abil: ['apex-stare', 'elusive'],
     learn: 'glimmer gloom-nip blank-stare photophore-flash phantom-drift starfield deep-grudge marine-snow prism-beam midnight-zone',
-    hook: { rare: 3, at: 'deep', bait: 'glow net', where: 'North Pacific, 600 to 800 m down', tip: 'It steals food from the stinging arms of jelly colonies. First filmed alive only in 2004.' },
+    hook: { rare: 3, at: 'deep', cover: 'open', bait: 'glow net', where: 'North Pacific, 600 to 800 m down', tip: 'It steals food from the stinging arms of jelly colonies. First filmed alive only in 2004.' },
     art: {
       px: 66, back: '#2c2c34', side: '#4c4840', belly: '#6c6458', split: [0.4, -0.6], shine: 0.35, scale: 2, line: false,
       top: S(0.05, 0.13, 0.175, 0.16, 0.12, 0.07, 0.04), bot: S(0.04, 0.09, 0.14, 0.16, 0.12, 0.06, 0.036), wid: S(0.04, 0.085, 0.105, 0.1, 0.07, 0.035, 0.016),
@@ -84,7 +84,7 @@ export const abyss: Entry[] = [
     dex: 'For its size it has the largest teeth of any fish in the sea. Two pockets beside its brain keep the fangs from stabbing it.',
     base: [66, 116, 82, 60, 66, 56], edge: [120, 'For its size, no ocean fish has bigger teeth.'], abil: ['blood-frenzy', 'plated-scales'],
     learn: 'gloom-nip quick-nip fin-nip lightless-lunge phantom-drift slingjaw deep-grudge stalk crush-depth death-roll implosion-gulp',
-    hook: { at: 'deep', bait: 'glow squid', where: 'Deep water worldwide, down to 5 km', tip: 'Smaller than your hand. Scientists meet it with deep-sea robots, not rods.' },
+    hook: { at: 'deep', cover: 'open', bait: 'glow squid', where: 'Deep water worldwide, down to 5 km', tip: 'Smaller than your hand. Scientists meet it with deep-sea robots, not rods.' },
     art: {
       px: 68, back: '#3c2c2c', side: '#5c4440', belly: '#6c504c', split: [0.5, -0.7], shine: 0.2, scale: 0.8, line: false,
       top: S(0.1, 0.19, 0.225, 0.2, 0.13, 0.07, 0.04), bot: S(0.13, 0.19, 0.19, 0.17, 0.12, 0.06, 0.036), wid: S(0.07, 0.12, 0.13, 0.11, 0.075, 0.035, 0.016),
@@ -99,7 +99,7 @@ export const abyss: Entry[] = [
     dex: 'Its fangs do not fit inside its mouth; they curve up past its eyes. The first bone behind its skull works as a shock absorber.',
     base: [58, 114, 52, 96, 58, 84], edge: [120, 'Fangs too long for its mouth, and nothing escapes them.'], abil: ['lure-glow', 'ambusher'],
     learn: 'gloom-nip glimmer hypnotic-lure lightless-lunge photophore-flash slingjaw deep-grudge flash-fin stalk midnight-zone crush-depth',
-    hook: { at: 'deep', bait: 'glow', time: 'night', where: 'Warm and mild oceans worldwide', tip: 'It rises hundreds of metres every night to feed, so night is the only time it is in reach.' },
+    hook: { at: 'deep', cover: 'open', bait: 'glow', time: 'night', where: 'Warm and mild oceans worldwide', tip: 'It rises hundreds of metres every night to feed, so night is the only time it is in reach.' },
     art: {
       skin: 'smooth', px: 86, back: '#1c2c3c', side: '#3c5c70', belly: '#7898a4', split: [0.4, -0.5], shine: 0.7,
       spine: [[0, 0.05], [0.2, 0.03], [0.5, 0], [0.8, -0.01], [1, 0]],
@@ -116,7 +116,7 @@ export const abyss: Entry[] = [
     dex: 'It can blow its mouth up like a balloon, several times wider than its body, to scoop up shrimp. A pink light glows on its tail tip.',
     base: [96, 82, 56, 98, 74, 44], edge: [70, 'Its mouth opens wide enough for prey as big as itself.'], abil: ['lure-glow', 'deep-calm'],
     learn: 'gloom-nip quick-nip phantom-drift hypnotic-lure vacuum-maw lightless-lunge deep-grudge marine-snow crush-depth implosion-gulp midnight-zone',
-    hook: { at: 'deep', bait: 'glow shrimp', where: 'Deep water worldwide, 500 m to over 7 km', tip: 'A ship once filmed one puffing up like a balloon. Almost nobody else has seen it.' },
+    hook: { at: 'deep', cover: 'open', bait: 'glow shrimp', where: 'Deep water worldwide, 500 m to over 7 km', tip: 'A ship once filmed one puffing up like a balloon. Almost nobody else has seen it.' },
     art: {
       skin: 'smooth', px: 92, back: '#201c28', side: '#383040', belly: '#4c4050', split: [0.4, -0.6], shine: 0.4,
       spine: [[0, 0.06], [0.2, 0.08], [0.36, 0.03], [0.52, -0.05], [0.68, -0.03], [0.84, 0.08], [1, 0.2]],
@@ -132,7 +132,7 @@ export const abyss: Entry[] = [
     dex: 'Its jaws shoot out of its face at over 3 metres a second, the fastest of any shark. The long snout feels for the electricity of prey.',
     base: [110, 118, 72, 84, 80, 52], edge: [20, 'Jaws that shoot forward out of its face.'], abil: ['ampullae', 'ambusher'],
     learn: 'gloom-nip static-nip quick-nip electrosense lightless-lunge taser-tail slingjaw deep-grudge volt-slip crush-depth midnight-zone',
-    hook: { at: 'deep', bait: 'squid cut glow', where: 'Deep slopes, most often off Japan', tip: 'Mostly seen when deep nets bring one up by accident. It is flabby, slow and pink all over.' },
+    hook: { at: 'deep', cover: 'deep', bait: 'squid cut glow', where: 'Deep slopes, most often off Japan', tip: 'Mostly seen when deep nets bring one up by accident. It is flabby, slow and pink all over.' },
     art: {
       skin: 'smooth', px: 98, back: '#c08890', side: '#dca8ac', belly: '#f0d0cc', split: [0.4, -0.3], shine: 0.35,
       top: S(0.03, 0.065, 0.085, 0.09, 0.07, 0.045, 0.026), bot: S(0.05, 0.075, 0.085, 0.09, 0.065, 0.04, 0.024), wid: S(0.04, 0.07, 0.08, 0.075, 0.052, 0.03, 0.014),

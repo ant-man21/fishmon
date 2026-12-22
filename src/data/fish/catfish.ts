@@ -9,7 +9,7 @@ export const catfish: Entry[] = [
     dex: 'Both parents herd their young around in a tight black ball of hundreds of tiny bullheads.',
     base: [66, 62, 60, 42, 52, 40], abil: ['barbel-sense'],
     learn: 'tail-smack@1 mud-puff@1 spine-jab@7 whisker-sweep@12 startle@17 bottom-burrow@23 fan-display@28 silt-storm@31 mudslide@34',
-    hook: { at: 'pond lake', bait: 'worm cut', time: 'dusk night', where: 'Eastern North America', tip: 'Leave a gob of worms on the bottom after dark. Mind the sharp fin spines.' },
+    hook: { at: 'pond lake', cover: 'weeds open', bait: 'worm cut', time: 'dusk night', where: 'Eastern North America', tip: 'Leave a gob of worms on the bottom after dark. Mind the sharp fin spines.' },
     art: {
       skin: 'smooth', px: 62, back: '#4c3c28', side: '#7c6238', belly: '#e8d8a0', split: [0.45, -0.35], shine: 0.35, pitch: 4,
       top: S(0.03, 0.075, 0.115, 0.13, 0.11, 0.08, 0.055), bot: S(0.035, 0.08, 0.12, 0.135, 0.11, 0.075, 0.05), wid: S(0.075, 0.12, 0.14, 0.115, 0.08, 0.045, 0.02),
@@ -25,7 +25,7 @@ export const catfish: Entry[] = [
     dex: 'It has taste buds all over its skin, tens of thousands of them, and can follow a flavour through pitch-dark water.',
     base: [80, 76, 70, 56, 66, 54], abil: ['barbel-sense', 'thick-slime'],
     learn: 'tail-smack@1 mud-puff@1 spine-jab@7 whisker-sweep@12 startle@17 bottom-burrow@20 fan-display@25 venom-spines@30 mudslide@35 seabed-slam@41',
-    hook: { at: 'river lake pond', bait: 'cut worm minnow shrimp', time: 'dusk night', where: 'Central and eastern North America', tip: 'The smellier the bait the better. It has taste buds all over its skin.' },
+    hook: { at: 'river lake pond', cover: 'open wood rocks', bait: 'cut worm minnow shrimp', time: 'dusk night', where: 'Central and eastern North America', tip: 'The smellier the bait the better. It has taste buds all over its skin.' },
     art: {
       skin: 'smooth', px: 80, back: '#4a5a68', side: '#8494a0', belly: '#ecece0', split: [0.4, -0.35], shine: 0.45, pitch: 3,
       top: S(0.025, 0.07, 0.115, 0.13, 0.105, 0.07, 0.045), bot: S(0.03, 0.07, 0.11, 0.125, 0.105, 0.065, 0.04), wid: S(0.06, 0.1, 0.12, 0.105, 0.075, 0.04, 0.018),
@@ -42,7 +42,7 @@ export const catfish: Entry[] = [
     base: [125, 112, 86, 60, 80, 48], apex: true, abil: ['barbel-sense', 'blood-frenzy'],
     learn: 'tail-smack@1 mud-puff@1 fin-nip@7 whisker-sweep@12 startle@17 bottom-burrow@20 fan-display@25 slingjaw@30 seabed-slam@36 death-roll@42 mucus-cocoon@48 feeding-frenzy@55',
     extra: 'venom-spines undertow vacuum-maw stalk',
-    hook: { at: 'far', bait: 'cut minnow worm swim', time: 'night dusk', where: 'Eastern Europe to Central Asia', tip: 'Some anglers slap the water with a wooden clonk. The sound brings it up.' },
+    hook: { at: 'far', cover: 'wood open', bait: 'cut minnow worm swim', time: 'night dusk', where: 'Eastern Europe to Central Asia', tip: 'Some anglers slap the water with a wooden clonk. The sound brings it up.' },
     art: {
       skin: 'smooth', px: 98, back: '#2e3a2c', side: '#566048', belly: '#d8d4b0', split: [0.35, -0.4], shine: 0.35, pitch: 5,
       top: S(0.03, 0.06, 0.085, 0.09, 0.07, 0.05, 0.025), bot: S(0.04, 0.075, 0.1, 0.1, 0.065, 0.045, 0.025), wid: S(0.085, 0.115, 0.115, 0.085, 0.055, 0.032, 0.012),

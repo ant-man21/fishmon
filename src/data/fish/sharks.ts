@@ -9,7 +9,7 @@ export const sharks: Entry[] = [
     dex: 'It patrols water so shallow that its fin cuts the surface, and often keeps to the same few reefs for years.',
     base: [58, 76, 56, 46, 52, 86], abil: ['sandpaper-skin', 'ampullae'],
     learn: 'quick-nip@1 fin-nip@1 tide-slap@7 startle@13 slingjaw@19 undertow@25 blood-scent@31 wave-ram@37 lightless-lunge@43',
-    hook: { at: 'reef', bait: 'cut minnow', time: 'dawn dusk', where: 'Indian and Pacific reefs', tip: 'It patrols water so shallow that its black fin tip shows.' },
+    hook: { at: 'reef', cover: 'open rocks', bait: 'cut minnow', time: 'dawn dusk', where: 'Indian and Pacific reefs', tip: 'It patrols water so shallow that its black fin tip shows.' },
     art: {
       px: 88, back: '#8a8468', side: '#a8a284', belly: '#f4f2e8', split: [0.4, -0.25], shine: 0.35,
       top: S(0.018, 0.055, 0.08, 0.095, 0.075, 0.045, 0.024), bot: S(0.014, 0.05, 0.075, 0.085, 0.065, 0.038, 0.022), wid: S(0.03, 0.065, 0.08, 0.08, 0.055, 0.03, 0.014),
@@ -24,7 +24,7 @@ export const sharks: Entry[] = [
     base: [100, 130, 84, 58, 74, 95], apex: true, abil: ['apex-stare', 'sandpaper-skin', 'blood-frenzy'],
     learn: 'quick-nip@1 fin-nip@1 tide-slap@7 startle@13 slingjaw@19 undertow@25 blood-scent@31 wave-ram@36 breach@42 death-roll@47 feeding-frenzy@54',
     extra: 'lightless-lunge ramming-speed upstream-surge seabed-slam',
-    hook: { at: 'blue', bait: 'dive', time: 'dawn day', where: 'Cool coasts worldwide', tip: 'Protected in many countries. A diving cage gives the best view.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'dive', time: 'dawn day', where: 'Cool coasts worldwide', tip: 'Protected in many countries. A diving cage gives the best view.' },
     art: {
       px: 100, back: '#58646e', side: '#748290', belly: '#f6f8f8', split: [0.35, -0.02], shine: 0.35,
       top: S(0.014, 0.07, 0.115, 0.135, 0.1, 0.052, 0.028), bot: S(0.014, 0.075, 0.125, 0.14, 0.095, 0.045, 0.024), wid: S(0.02, 0.08, 0.11, 0.11, 0.075, 0.035, 0.018),
@@ -39,7 +39,7 @@ export const sharks: Entry[] = [
     base: [90, 117, 84, 76, 80, 80], apex: true, abil: ['ampullae', 'sandpaper-skin'],
     learn: 'quick-nip@1 static-nip@1 tide-slap@7 whisker-sweep@13 electrosense@19 slingjaw@25 taser-tail@31 hammer-pin@37 blood-scent@43 feeding-frenzy@50',
     extra: 'shock-pulse seabed-slam wave-ram ramming-speed',
-    hook: { at: 'blue flats', bait: 'dive cut', time: 'dusk night', where: 'Warm seas worldwide', tip: 'Critically endangered. It follows stingrays over the sand.' },
+    hook: { at: 'blue flats', cover: 'deep open', bait: 'dive cut', time: 'dusk night', where: 'Warm seas worldwide', tip: 'Critically endangered. It follows stingrays over the sand.' },
     art: {
       px: 100, yaw: 8, pitch: 6, back: '#6c6c5c', side: '#8c8c78', belly: '#f0eee4', split: [0.35, -0.2], shine: 0.35,
       top: S(0.028, 0.045, 0.075, 0.095, 0.075, 0.042, 0.024), bot: S(0.022, 0.045, 0.075, 0.085, 0.062, 0.035, 0.02), wid: S(0.05, 0.06, 0.075, 0.08, 0.055, 0.03, 0.014),
@@ -55,7 +55,7 @@ export const sharks: Entry[] = [
     base: [132, 101, 96, 66, 92, 22], apex: true, abil: ['deep-calm', 'sandpaper-skin'],
     learn: 'cold-snap@1 gloom-nip@1 numbing-cold@8 blank-stare@14 ice-fin@20 lightless-lunge@26 mucus-cocoon@32 antifreeze@38 floe-crash@44 phantom-drift@51',
     extra: 'slingjaw seabed-slam marine-snow brinicle',
-    hook: { at: 'ice deep', bait: 'cut squid', where: 'Arctic and North Atlantic', tip: 'Slow and often nearly blind, it finds food by smell.' },
+    hook: { at: 'ice deep', cover: 'deep open', bait: 'cut squid', where: 'Arctic and North Atlantic', tip: 'Slow and often nearly blind, it finds food by smell.' },
     art: {
       px: 98, back: '#54504c', side: '#6c6864', belly: '#8c8880', split: [0.4, -0.5], shine: 0.15,
       top: S(0.045, 0.08, 0.1, 0.11, 0.09, 0.055, 0.034), bot: S(0.04, 0.08, 0.105, 0.11, 0.085, 0.05, 0.03), wid: S(0.05, 0.085, 0.1, 0.105, 0.075, 0.04, 0.018),
@@ -71,7 +71,7 @@ export const sharks: Entry[] = [
     base: [162, 86, 96, 98, 106, 36], abil: ['filter-feeder', 'deep-calm'],
     learn: 'tide-slap@1 glimmer@1 riptide@8 bait-ball@15 photophore-flash@22 undertow@28 starfield@34 bubble-nest@40 rogue-wave@46 prism-beam@52 tidal-cannon@58',
     extra: 'wave-ram seabed-slam dazzle-display downpour',
-    hook: { at: 'blue reef', bait: 'dive', time: 'day', where: 'Warm oceans worldwide', tip: 'Swim alongside and keep your distance. It only eats tiny things.' },
+    hook: { at: 'blue reef', cover: 'deep open', bait: 'dive', time: 'day', where: 'Warm oceans worldwide', tip: 'Swim alongside and keep your distance. It only eats tiny things.' },
     art: {
       px: 100, pitch: 5, back: '#34587c', side: '#446c90', belly: '#f0f4f4', split: [0.3, -0.4], shine: 0.25, sq: 2.3,
       top: S(0.045, 0.075, 0.095, 0.11, 0.09, 0.05, 0.026), bot: S(0.045, 0.075, 0.1, 0.11, 0.08, 0.04, 0.022), wid: S(0.11, 0.13, 0.125, 0.115, 0.08, 0.04, 0.018),

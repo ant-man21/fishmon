@@ -10,7 +10,7 @@ export const ocean: Entry[] = [
     base: [66, 96, 60, 72, 64, 124], edge: [60, 'Leaves the water and glides away from hunters.'], abil: ['burst-swimmer', 'slipstream'],
     learn: 'leap-strike@1 tide-slap@1 quick-dart@6 wing-slap@12 updraft@18 air-glide@23 wave-ram@28 flash-turn@33 dive-bomb@39 breach@45',
     extra: 'sail-slash upstream-surge spray-gale rogue-wave',
-    hook: { at: 'blue', bait: 'net', time: 'night', where: 'Warm Atlantic', tip: 'Boats hang a lamp over the side at night and scoop up what comes.' },
+    hook: { at: 'blue', cover: 'open weeds', bait: 'net', time: 'night', where: 'Warm Atlantic', tip: 'Boats hang a lamp over the side at night and scoop up what comes.' },
     art: {
       px: 82, back: '#2c54a8', side: '#a8c0dc', belly: '#eef4f8', split: [0.2, -0.45], shine: 0.9, yaw: -2, pitch: 8,
       top: S(0.03, 0.06, 0.08, 0.085, 0.075, 0.055, 0.035), bot: S(0.03, 0.06, 0.08, 0.085, 0.075, 0.055, 0.03), wid: S(0.03, 0.055, 0.07, 0.07, 0.05, 0.03, 0.014),
@@ -27,7 +27,7 @@ export const ocean: Entry[] = [
     base: [86, 95, 100, 56, 80, 44], abil: ['elusive', 'ambusher'],
     learn: 'mud-puff@1 tide-slap@1 quick-nip@7 whisker-sweep@13 countershade@18 bottom-burrow@23 wave-ram@28 slingjaw@33 seabed-slam@39 bubble-nest@45',
     extra: 'startle weedbed-ambush harden-scales rockfall silt-storm',
-    hook: { at: 'pier', bait: 'minnow squid jig swim', time: 'day', where: 'East coast of North America', tip: 'Drift a minnow and a squid strip over sand, and wait before you set the hook.' },
+    hook: { at: 'pier', cover: 'open', bait: 'minnow squid jig swim', time: 'day', where: 'East coast of North America', tip: 'Drift a minnow and a squid strip over sand, and wait before you set the hook.' },
     art: {
       px: 88, back: '#8a7448', side: '#a08a58', belly: '#a08a58', split: [2, -2], shine: 0.15, roll: -52, pitch: 4, yaw: -4,
       top: S(0.03, 0.12, 0.2, 0.25, 0.21, 0.11, 0.055), bot: S(0.035, 0.12, 0.2, 0.25, 0.21, 0.11, 0.05), wid: S(0.015, 0.03, 0.04, 0.042, 0.035, 0.02, 0.012),
@@ -42,7 +42,7 @@ export const ocean: Entry[] = [
     dex: 'It has no swim bladder, so if it stops swimming it sinks. It never stops.',
     base: [50, 62, 48, 46, 46, 92], abil: ['never-stops', 'schooling'],
     learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 flash-turn@21 school-rush@26 upstream-surge@33 bait-ball@38',
-    hook: { at: 'pier kelp', bait: 'jig spinner fly cut', time: 'dawn day', where: 'North Atlantic', tip: 'Drop a string of feathered hooks into a school and catch several at once.' },
+    hook: { at: 'pier kelp', cover: 'open', bait: 'jig spinner fly cut', time: 'dawn day', where: 'North Atlantic', tip: 'Drop a string of feathered hooks into a school and catch several at once.' },
     art: {
       skin: 'smooth', px: 72, back: '#207870', side: '#a8c8cc', belly: '#f2f6f6', split: [0.22, -0.4], shine: 0.9,
       top: S(0.015, 0.055, 0.085, 0.1, 0.085, 0.05, 0.02), bot: S(0.018, 0.055, 0.085, 0.1, 0.085, 0.05, 0.02), wid: S(0.02, 0.055, 0.075, 0.08, 0.06, 0.03, 0.012),
@@ -58,7 +58,7 @@ export const ocean: Entry[] = [
     base: [90, 121, 80, 58, 74, 112], edge: [20, 'Warm-blooded muscle that never stops.'], abil: ['never-stops', 'hard-head'],
     learn: 'fin-tap@1 tide-slap@1 quick-dart@5 swarm@11 riptide@16 flash-turn@21 bullet-dart@25 scald-tackle@30 upstream-surge@36 hot-blood-rush@43 stalk@50',
     extra: 'wave-ram chrome-rush ramming-speed breach',
-    hook: { at: 'blue', bait: 'minnow skirt cut', time: 'dawn day', where: 'Atlantic and Mediterranean', tip: 'Live bait and very heavy gear. A giant can fight for hours.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'minnow skirt cut', time: 'dawn day', where: 'Atlantic and Mediterranean', tip: 'Live bait and very heavy gear. A giant can fight for hours.' },
     art: {
       skin: 'smooth', px: 96, back: '#1c3468', side: '#8ca4c0', belly: '#eef2f4', split: [0.25, -0.35], shine: 0.9,
       top: S(0.018, 0.075, 0.125, 0.155, 0.12, 0.05, 0.016), bot: S(0.022, 0.08, 0.13, 0.155, 0.12, 0.05, 0.016), wid: S(0.02, 0.075, 0.11, 0.12, 0.085, 0.035, 0.016),
@@ -74,7 +74,7 @@ export const ocean: Entry[] = [
     base: [70, 116, 64, 68, 64, 130], edge: [35, 'One of the fastest fish alive, with a bill like a sword.'], abil: ['burst-swimmer', 'never-stops'],
     learn: 'leap-strike@1 bullet-dart@1 quick-nip@7 wing-slap@13 updraft@19 bill-slash@25 flash-turn@30 sail-slash@36 chrome-rush@42 dive-bomb@49',
     extra: 'breach wave-ram kelp-cutter lightless-lunge',
-    hook: { at: 'blue', bait: 'minnow skirt', time: 'day', where: 'Warm oceans', tip: 'Skip a bait fast behind the boat. Most anglers let it go.' },
+    hook: { at: 'blue', cover: 'open weeds', bait: 'minnow skirt', time: 'day', where: 'Warm oceans', tip: 'Skip a bait fast behind the boat. Most anglers let it go.' },
     art: {
       skin: 'smooth', px: 100, back: '#24407c', side: '#6c8cb4', belly: '#e8eef4', split: [0.3, -0.45], shine: 0.9,
       top: S(0.022, 0.05, 0.072, 0.075, 0.062, 0.04, 0.016), bot: S(0.022, 0.048, 0.07, 0.072, 0.06, 0.038, 0.014), wid: S(0.022, 0.045, 0.055, 0.055, 0.042, 0.022, 0.012),
@@ -91,7 +91,7 @@ export const ocean: Entry[] = [
     base: [106, 70, 84, 114, 108, 78], abil: ['filter-feeder', 'big-brain'],
     learn: 'leap-strike@1 glimmer@1 wing-slap@8 photophore-flash@14 countershade@20 air-glide@26 starfield@31 dazzle-display@36 prism-beam@42 spray-gale@48 breach@53',
     extra: 'rogue-wave marine-snow undertow crush-depth',
-    hook: { at: 'blue reef', bait: 'dive', where: 'Warm oceans worldwide', tip: 'It eats plankton, so no bait works. Lights at night draw its food, then the ray.' },
+    hook: { at: 'blue reef', cover: 'deep open', bait: 'dive', where: 'Warm oceans worldwide', tip: 'It eats plankton, so no bait works. Lights at night draw its food, then the ray.' },
     art: {
       skin: 'smooth', px: 98, pitch: 20, yaw: 6, back: '#2c3448', side: '#2c3448', belly: '#e8eef4', split: [0, -0.05], shine: 0.3,
       top: [[0, 0.02], [0.2, 0.07], [0.5, 0.075], [0.9, 0.03], [1, 0.01]], bot: [[0, 0.02], [0.2, 0.05], [0.5, 0.05], [0.9, 0.02], [1, 0.01]], wid: [[0, 0.13], [0.15, 0.17], [0.5, 0.17], [0.85, 0.07], [1, 0.012]],
@@ -108,7 +108,7 @@ export const ocean: Entry[] = [
     base: [86, 116, 80, 60, 72, 78], edge: [30, 'A second set of jaws waits in its throat.'], abil: ['thick-slime', 'ambusher'],
     learn: 'fin-nip@1 pebble-flick@1 quick-nip@7 toxic-mucus@13 startle@18 rockfall@23 slingjaw@28 death-roll@34 coral-crunch@39 blood-scent@45 feeding-frenzy@52',
     extra: 'lightless-lunge serpent-coil atoll-crash seabed-slam',
-    hook: { at: 'reef', bait: 'cut squid shrimp', time: 'night', where: 'Western Atlantic', tip: 'It hunts by smell in the dark. Keep your fingers out of holes in the reef.' },
+    hook: { at: 'reef', cover: 'rocks', bait: 'cut squid shrimp', time: 'night', where: 'Western Atlantic', tip: 'It hunts by smell in the dark. Keep your fingers out of holes in the reef.' },
     art: {
       skin: 'smooth', px: 100, back: '#4c8c28', side: '#74b038', belly: '#a8cc58', split: [0.4, -0.4], shine: 0.5, pitch: 3,
       spine: [[0, 0.16], [0.14, 0.17], [0.27, 0.06], [0.42, -0.08], [0.6, -0.06], [0.76, 0.05], [0.9, 0.04], [1.02, -0.05]],
@@ -125,7 +125,7 @@ export const ocean: Entry[] = [
     base: [150, 58, 86, 82, 110, 22], edge: [-55, 'A giant that mostly drifts and eats jelly.'], abil: ['sunbasker', 'thick-slime'],
     learn: 'scale-bash@1 glimmer@1 startle@8 harden-scales@14 photophore-flash@19 heat-current@24 mucus-cocoon@29 mirror-scale@34 prism-beam@40 starfield@45 plate-slam@50',
     extra: 'rogue-wave dazzle-display reef-wall sun-soak',
-    hook: { at: 'blue', bait: 'dive', time: 'day', where: 'Warm and mild oceans worldwide', tip: 'After a cold, deep dive it lies on its side at the surface to warm up.' },
+    hook: { at: 'blue', cover: 'open', bait: 'dive', time: 'day', where: 'Warm and mild oceans worldwide', tip: 'After a cold, deep dive it lies on its side at the surface to warm up.' },
     art: {
       skin: 'smooth', px: 74, back: '#6c7888', side: '#a0acb8', belly: '#dce2e6', split: [0.4, -0.45], shine: 0.4,
       top: [[0, 0.04], [0.08, 0.17], [0.25, 0.3], [0.5, 0.36], [0.75, 0.33], [0.93, 0.26], [1, 0.2]], bot: [[0, 0.04], [0.08, 0.15], [0.25, 0.27], [0.5, 0.34], [0.75, 0.32], [0.93, 0.25], [1, 0.2]], wid: [[0, 0.03], [0.1, 0.09], [0.35, 0.13], [0.65, 0.1], [0.9, 0.04], [1, 0.015]],

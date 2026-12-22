@@ -9,7 +9,7 @@ export const distant: Entry[] = [
     dex: 'In a Ngarrindjeri story, a giant cod called Ponde carved the bends of the Murray River with its tail. It eats whatever fits.',
     base: [116, 102, 88, 56, 78, 52], apex: true, abil: ['apex-stare', 'ambusher'],
     learn: 'tail-smack quick-nip sonic-grunt fin-nip gill-flare stalk lip-lock vacuum-maw hammer-pin implosion-gulp ramming-speed',
-    hook: { at: 'far', bait: 'crank topwater swim spinner worm', time: 'night dusk dawn', where: 'Murray-Darling rivers, Australia', tip: 'At night, crawl a big lure across the surface past sunken trees. Big ones are let go to breed.', rare: 3 },
+    hook: { at: 'far', cover: 'wood', bait: 'crank topwater swim spinner worm', time: 'night dusk dawn', where: 'Murray-Darling rivers, Australia', tip: 'At night, crawl a big lure across the surface past sunken trees. Big ones are let go to breed.', rare: 3 },
     art: {
       px: 94, back: '#4c5c34', side: '#98a058', belly: '#f0ecc8', split: [0.45, -0.5], shine: 0.3, scale: 0.6, pitch: 3,
       top: S(0.025, 0.07, 0.115, 0.14, 0.125, 0.08, 0.06), bot: S(0.05, 0.1, 0.13, 0.14, 0.115, 0.07, 0.05), wid: S(0.055, 0.1, 0.11, 0.105, 0.08, 0.045, 0.022),
@@ -24,7 +24,7 @@ export const distant: Entry[] = [
     dex: 'Hardly changed in 100 million years. One named Methuselah came to a San Francisco aquarium in 1938 and was still there over 80 years later.',
     base: [112, 74, 90, 72, 92, 32], abil: ['living-fossil', 'steadfast'],
     learn: 'relic-nip weed-whip serpent-coil root-drain fossil-force sun-soak ancestral-pulse green-water primeval-rage bloom-burst',
-    hook: { at: 'far', bait: 'worm shrimp', time: 'night dusk', where: 'Mary and Burnett rivers, Queensland', tip: 'Fully protected. If one takes your worm, unhook it in the water and wish it another century.', rare: 3 },
+    hook: { at: 'far', cover: 'wood weeds', bait: 'worm shrimp', time: 'night dusk', where: 'Mary and Burnett rivers, Queensland', tip: 'Fully protected. If one takes your worm, unhook it in the water and wish it another century.', rare: 3 },
     art: {
       px: 94, back: '#4c5038', side: '#7c7c58', belly: '#e8b888', split: [0.4, -0.5], shine: 0.3, scale: 2.6, pitch: 3,
       top: S(0.03, 0.055, 0.09, 0.115, 0.1, 0.065, 0.01), bot: S(0.03, 0.06, 0.095, 0.115, 0.095, 0.06, 0.01), wid: S(0.05, 0.08, 0.095, 0.09, 0.065, 0.035, 0.006),
@@ -39,7 +39,7 @@ export const distant: Entry[] = [
     dex: 'Its eggs are clear as glass, so scientists watch it grow cell by cell. It can even regrow a damaged piece of its own heart.',
     base: [42, 34, 34, 40, 42, 66], abil: ['schooling', 'elusive'],
     learn: 'fin-tap glimmer quick-dart swarm flash-fin flash-turn silver-scatter starfield bait-ball school-rush',
-    hook: { at: 'far', bait: 'net', time: 'day dawn', where: 'Slow streams and rice fields, India and Bangladesh', tip: 'Dip a fine net at the edge of a flooded rice field. The whole school turns as one.' },
+    hook: { at: 'far', cover: 'weeds open', bait: 'net', time: 'day dawn', where: 'Slow streams and rice fields, India and Bangladesh', tip: 'Dip a fine net at the edge of a flooded rice field. The whole school turns as one.' },
     art: {
       px: 48, back: '#7c7440', side: '#e8d890', belly: '#f8f4dc', split: [0.6, -0.65], shine: 0.7, line: false, ...body('trout', 0.09, 0.06, 0.1),
       pats: [stripe('#2c3c80', 0.48, 0.2, { from: 0.2 }), stripe('#2c3c80', 0.02, 0.2, { from: 0.2 }), stripe('#2c3c80', -0.42, 0.16, { from: 0.28 })],
@@ -54,7 +54,7 @@ export const distant: Entry[] = [
     dex: 'It clicks when it is happy or cross, and flips out a sharp spine below each eye when grabbed. It often naps on its side.',
     base: [58, 52, 54, 54, 54, 54], abil: ['thorn-coat', 'barbel-sense'],
     learn: 'glimmer mud-puff whisker-sweep flash-fin bottom-burrow dazzle-display mudslide starfield silt-storm prism-beam',
-    hook: { at: 'far', bait: 'net worm', time: 'night dusk', where: 'Rivers of Sumatra and Borneo', tip: 'Fishers sink bundles of hollow bamboo and lift them at dawn. The loaches are asleep inside.' },
+    hook: { at: 'far', cover: 'open weeds', bait: 'net worm', time: 'night dusk', where: 'Rivers of Sumatra and Borneo', tip: 'Fishers sink bundles of hollow bamboo and lift them at dawn. The loaches are asleep inside.' },
     art: {
       skin: 'smooth', px: 64, back: '#e87820', side: '#f89838', belly: '#fcc070', split: [0.5, -0.5], shine: 0.5, pitch: 4,
       top: S(0.018, 0.07, 0.11, 0.125, 0.1, 0.065, 0.055), bot: S(0.03, 0.075, 0.1, 0.105, 0.085, 0.06, 0.05), wid: S(0.03, 0.065, 0.08, 0.075, 0.055, 0.032, 0.018),
@@ -70,7 +70,7 @@ export const distant: Entry[] = [
     dex: 'Its scales can grow as big as your palm. Himalayan anglers call it the tiger of the river, and dams now block its way to spawn.',
     base: [96, 94, 92, 58, 70, 88], abil: ['plated-scales', 'slipstream'],
     learn: 'tide-slap scale-bash jet-spit harden-scales bullet-dart upstream-surge riptide chrome-rush wave-ram plate-slam',
-    hook: { at: 'far', bait: 'spinner crank minnow', time: 'dawn dusk', where: 'Himalayan rivers, Pakistan to Myanmar', tip: 'Throw a spoon where a cold side stream joins the main river. The first run will empty your reel.' },
+    hook: { at: 'far', cover: 'rocks', bait: 'spinner crank minnow', time: 'dawn dusk', where: 'Himalayan rivers, Pakistan to Myanmar', tip: 'Throw a spoon where a cold side stream joins the main river. The first run will empty your reel.' },
     art: {
       px: 92, back: '#5c5830', side: '#d8a840', belly: '#f4e4b0', split: [0.5, -0.5], shine: 0.8, scale: 2.6,
       top: S(0.03, 0.065, 0.1, 0.12, 0.1, 0.06, 0.045), bot: S(0.03, 0.065, 0.1, 0.115, 0.09, 0.055, 0.04), wid: S(0.045, 0.075, 0.09, 0.085, 0.06, 0.034, 0.017),
@@ -86,7 +86,7 @@ export const distant: Entry[] = [
     dex: 'In 2022 a 300 kg female from the Mekong became the heaviest river fish ever weighed. She swam away with a tracking tag.',
     base: [134, 78, 98, 82, 92, 44], abil: ['toxic-skin', 'ampullae'],
     learn: 'spine-jab static-nip toxic-mucus electrosense venom-spines shock-pulse red-tide numbing-field necrotize 860-volt-jolt',
-    hook: { at: 'far', bait: 'cut minnow shrimp', time: 'night dusk day', where: 'Big rivers of Southeast Asia', tip: 'Lay a whole fish on the bottom of the deepest pool. Keep clear of the tail: the spine is dangerous.', rare: 3 },
+    hook: { at: 'far', cover: 'open', bait: 'cut minnow shrimp', time: 'night dusk day', where: 'Big rivers of Southeast Asia', tip: 'Lay a whole fish on the bottom of the deepest pool. Keep clear of the tail: the spine is dangerous.', rare: 3 },
     art: ray({ back: '#7c6850', hump: '#5c4c3c', belly: '#f4f0e8', edge: '#a08c70', disc: [0.03, 0.34, 0.52, 0.5, 0.32, 0.03], px: 98, tailH: 0.012, snout: 0.02, pats: [blotch('#6c5844', 9, 0.4, { v0: 0.2, to: 0.55, seed: 4 })], eye: '#c8b080' }),
   },
   {
@@ -95,7 +95,7 @@ export const distant: Entry[] = [
     dex: 'On wet nights it leaves its pond and wriggles overland on its stiff front fins, breathing air. In Florida it has crossed roads.',
     base: [66, 62, 56, 44, 56, 56], abil: ['steadfast', 'barbel-sense'],
     learn: 'mud-puff tail-smack whisker-sweep bottom-burrow gill-flare hook-shake mudslide counter-thrash seabed-slam ramming-speed',
-    hook: { at: 'far', bait: 'worm cut shrimp', time: 'night dusk', where: 'Ponds and swamps of Southeast Asia', tip: 'Any smelly bait in any muddy pond. On a rainy night, look for it on the path as well.' },
+    hook: { at: 'far', cover: 'weeds', bait: 'worm cut shrimp', time: 'night dusk', where: 'Ponds and swamps of Southeast Asia', tip: 'Any smelly bait in any muddy pond. On a rainy night, look for it on the path as well.' },
     art: {
       skin: 'smooth', px: 74, back: '#3c3c40', side: '#64646c', belly: '#c0bcb8', split: [0.35, -0.45], shine: 0.55, pitch: 5,
       spine: [[0, 0.06], [0.25, 0.05], [0.55, -0.02], [0.8, -0.03], [1, 0.03]],
@@ -112,7 +112,7 @@ export const distant: Entry[] = [
     dex: 'It lives in Kenyan hot springs warmer than a bath and as harsh as soap, and eats the algae there. Few animals could survive a day.',
     base: [54, 46, 52, 68, 64, 54], abil: ['firegill', 'mouthbrooder'],
     learn: 'ember-spit weed-whip throat-flare frond-flurry scald-tackle sun-soak heat-current sear green-water black-smoker',
-    hook: { at: 'far', bait: 'net', time: 'day dusk', where: 'Hot soda springs of Lake Magadi, Kenya', tip: 'Follow the green algae along the edge of a steaming spring, net in hand. Test the water first.', rare: 3 },
+    hook: { at: 'far', cover: 'open', bait: 'net', time: 'day dusk', where: 'Hot soda springs of Lake Magadi, Kenya', tip: 'Follow the green algae along the edge of a steaming spring, net in hand. Test the water first.', rare: 3 },
     art: {
       px: 58, back: '#5c6c60', side: '#a8b8a0', belly: '#f0e0b0', split: [0.45, -0.45], shine: 0.5, scale: 1.2, ...body('disc', 0.165, 0.08, 0.145),
       pats: [bars('#74867c', 6, 0.28, 0.96, 0.35, { v0: -0.5 }), zone('#48a8b8', 0.05, 0.27, { v0: -0.4, v1: 0.3, lean: -0.3 }), zone('#e87838', 0.1, 0.4, { v1: -0.55 })],
@@ -126,7 +126,7 @@ export const distant: Entry[] = [
     dex: 'It swims on its back to feed under leaves at the surface. Its belly is darker than its back, the reverse of nearly all fish.',
     base: [42, 38, 46, 46, 46, 48], abil: ['deep-calm', 'schooling'],
     learn: 'gloom-nip fin-tap blank-stare quick-dart lightless-lunge swarm phantom-drift flash-turn deep-grudge school-rush',
-    hook: { at: 'far', bait: 'net worm', time: 'night dusk', where: 'Forest rivers of the Congo basin', tip: 'Shine a light under floating logs at night. Yes, it is meant to be that way up.' },
+    hook: { at: 'far', cover: 'wood', bait: 'net worm', time: 'night dusk', where: 'Forest rivers of the Congo basin', tip: 'Shine a light under floating logs at night. Yes, it is meant to be that way up.' },
     // drawn the way it swims: what looks like its back is its belly
     art: {
       skin: 'smooth', px: 54, back: '#3c3028', side: '#8c7454', belly: '#c8b088', split: [0.4, -0.5], shine: 0.35, pitch: -4,
@@ -143,7 +143,7 @@ export const distant: Entry[] = [
     dex: 'It hatches when rain fills a hollow and can lay eggs two weeks later, before the pool dries up. Its whole life takes a few months.',
     base: [34, 42, 32, 48, 34, 66], abil: ['firegill', 'burst-swimmer'],
     learn: 'ember-spit glimmer hot-blood-rush throat-flare flash-fin scald-tackle dazzle-display heat-current sear prism-beam',
-    hook: { at: 'far', bait: 'net', time: 'day dawn dusk', where: 'Rain pools of Mozambique and Zimbabwe', tip: 'Go in the rainy season and look in muddy hollows, even hoof prints. In a month it is too late.' },
+    hook: { at: 'far', cover: 'weeds', bait: 'net', time: 'day dawn dusk', where: 'Rain pools of Mozambique and Zimbabwe', tip: 'Go in the rainy season and look in muddy hollows, even hoof prints. In a month it is too late.' },
     art: {
       px: 52, back: '#4c7c80', side: '#58b8b8', belly: '#b8e0d0', split: [0.5, -0.5], shine: 0.6, scale: 1.8, line: false,
       top: S(0.03, 0.075, 0.115, 0.125, 0.1, 0.065, 0.055), bot: S(0.035, 0.085, 0.125, 0.135, 0.1, 0.06, 0.05), wid: S(0.04, 0.075, 0.085, 0.08, 0.055, 0.032, 0.017),
@@ -158,7 +158,7 @@ export const distant: Entry[] = [
     dex: 'Found only in Lake Tanganyika, deep down the rocks. The hump grows with age, and a mother carries her young in her mouth for weeks.',
     base: [72, 58, 66, 52, 62, 38], abil: ['mouthbrooder', 'deep-calm'],
     learn: 'gloom-nip pebble-flick lightless-lunge rockfall phantom-drift reef-wall coral-crunch crush-depth deep-grudge atoll-crash',
-    hook: { at: 'far', bait: 'net dive', time: 'dawn dusk day', where: 'Rocky slopes of Lake Tanganyika', tip: 'Dive 30 m or more along the boulders at dawn. That is when it creeps up on sleeping sardines.' },
+    hook: { at: 'far', cover: 'rocks', bait: 'net dive', time: 'dawn dusk day', where: 'Rocky slopes of Lake Tanganyika', tip: 'Dive 30 m or more along the boulders at dawn. That is when it creeps up on sleeping sardines.' },
     art: {
       px: 72, back: '#8098b8', side: '#c8d8e8', belly: '#eef4f8', split: [0.5, -0.5], shine: 0.4, scale: 1,
       top: S(0.05, 0.205, 0.235, 0.22, 0.17, 0.09, 0.06), bot: S(0.035, 0.105, 0.155, 0.17, 0.145, 0.08, 0.055), wid: S(0.03, 0.08, 0.095, 0.085, 0.06, 0.035, 0.017),
@@ -173,7 +173,7 @@ export const distant: Entry[] = [
     dex: 'The largest puffer of fresh water, painted like a maze. Its beak cracks clams and snails, and its flesh is deadly to eat.',
     base: [84, 78, 74, 56, 66, 40], edge: [50, 'It blows up like a ball, and its flesh is poisonous.'], abil: ['toxic-skin', 'hard-head'],
     learn: 'spine-jab tail-smack toxic-mucus gill-flare venom-spines lip-lock tetrodotoxin necrotize counter-thrash red-tide ramming-speed',
-    hook: { at: 'far', bait: 'crab shrimp', time: 'day dawn', where: 'Congo River and Lake Tanganyika', tip: 'Offer a snail or crab on wire line, because it bites through hooks. Do not make it puff up.' },
+    hook: { at: 'far', cover: 'open', bait: 'crab shrimp', time: 'day dawn', where: 'Congo River and Lake Tanganyika', tip: 'Offer a snail or crab on wire line, because it bites through hooks. Do not make it puff up.' },
     art: {
       skin: 'smooth', px: 82, back: '#6c6c28', side: '#c8b040', belly: '#f8f4dc', split: [0.45, -0.4], shine: 0.35,
       top: S(0.05, 0.12, 0.155, 0.155, 0.12, 0.075, 0.055), bot: S(0.05, 0.12, 0.175, 0.19, 0.13, 0.07, 0.05), wid: S(0.055, 0.12, 0.15, 0.14, 0.095, 0.05, 0.022),
@@ -188,7 +188,7 @@ export const distant: Entry[] = [
     dex: 'Scientists raised some on land. They learned to walk better, and their bones changed shape, a hint of how fish first left water.',
     base: [68, 66, 78, 48, 62, 36], abil: ['plated-scales', 'living-fossil'],
     learn: 'relic-nip scale-bash harden-scales serpent-coil bullet-dart fossil-force dragon-gate mirror-scale primeval-rage plate-slam',
-    hook: { at: 'far', bait: 'worm cut minnow', time: 'night dusk', where: 'Swamps and lakes, Nile to West Africa', tip: 'Fish a worm in weedy shallows after dark. Wait: it finds food by smell and gulps air in between.' },
+    hook: { at: 'far', cover: 'weeds', bait: 'worm cut minnow', time: 'night dusk', where: 'Swamps and lakes, Nile to West Africa', tip: 'Fish a worm in weedy shallows after dark. Wait: it finds food by smell and gulps air in between.' },
     art: {
       skin: 'plated', scale: 0.7, px: 80, back: '#5c6458', side: '#98a08c', belly: '#ece4cc', split: [0.35, -0.45], shine: 0.45, pitch: 4,
       spine: [[0, 0.04], [0.25, 0.04], [0.55, -0.02], [0.8, -0.01], [1, 0.04]], ...body('eel', 0.068, 0.062),
@@ -203,7 +203,7 @@ export const distant: Entry[] = [
     dex: 'A female netted in the Volga in 1827 was 7.3 m long and heavier than a car. Hunting for its caviar has nearly wiped it out.',
     base: [150, 100, 110, 72, 92, 58], apex: true, abil: ['plated-scales', 'barbel-sense'],
     learn: 'relic-nip quick-nip serpent-coil fin-nip quake-omen fossil-force vacuum-maw ancestral-pulse implosion-gulp primeval-rage dragon-gate',
-    hook: { at: 'far', bait: 'cut minnow', time: 'night dawn dusk', where: 'Caspian and Black seas and their rivers', tip: 'Critically endangered. If a river giant ever takes your bait, never lift it out. Take a photo and let go.', rare: 4 },
+    hook: { at: 'far', cover: 'open', bait: 'cut minnow', time: 'night dawn dusk', where: 'Caspian and Black seas and their rivers', tip: 'Critically endangered. If a river giant ever takes your bait, never lift it out. Take a photo and let go.', rare: 4 },
     art: {
       skin: 'smooth', px: 100, back: '#3c4854', side: '#7c8c94', belly: '#f4f4f0', split: [0.4, -0.25], shine: 0.4, pitch: 3,
       top: S(0.012, 0.055, 0.09, 0.11, 0.09, 0.055, 0.04), bot: S(0.02, 0.06, 0.09, 0.105, 0.08, 0.044, 0.032), wid: S(0.035, 0.08, 0.1, 0.1, 0.072, 0.038, 0.017),
@@ -219,7 +219,7 @@ export const distant: Entry[] = [
     dex: 'The largest of the trout and salmon family. In Mongolia it eats ducks and ground squirrels that try to swim across its pool.',
     base: [98, 108, 74, 58, 70, 88], apex: true, abil: ['ice-blood', 'pack-hunter'],
     learn: 'cold-snap quick-nip stalk numbing-cold fin-nip ice-fin vacuum-maw floe-crash slingjaw polar-gale death-roll',
-    hook: { at: 'far trout', bait: 'topwater fly spinner', time: 'dawn dusk', where: 'Cold rivers of Mongolia and Siberia', tip: 'Skate a mouse as long as your hand across the tail of a pool at first light. Then stay calm.', rare: 3 },
+    hook: { at: 'far trout', cover: 'rocks open', bait: 'topwater fly spinner', time: 'dawn dusk', where: 'Cold rivers of Mongolia and Siberia', tip: 'Skate a mouse as long as your hand across the tail of a pool at first light. Then stay calm.', rare: 3 },
     art: {
       px: 96, back: '#4c4c40', side: '#a08870', belly: '#e8dcc8', split: [0.45, -0.5], shine: 0.45, scale: 0.6,
       top: S(0.022, 0.06, 0.085, 0.1, 0.085, 0.055, 0.044), bot: S(0.035, 0.065, 0.085, 0.1, 0.082, 0.05, 0.04), wid: S(0.035, 0.06, 0.07, 0.075, 0.055, 0.032, 0.017),
@@ -234,7 +234,7 @@ export const distant: Entry[] = [
     dex: 'It feels the night with weak electric pulses and a trunk-like chin. Its brain uses about 60% of its oxygen; yours uses 20%.',
     base: [56, 42, 48, 86, 78, 62], abil: ['big-brain', 'electrogenic'],
     learn: 'static-nip mud-puff electrosense whisker-sweep taser-tail bottom-burrow shock-pulse volt-slip mudslide numbing-field 860-volt-jolt',
-    hook: { at: 'far', bait: 'worm net', time: 'night dusk', where: 'Muddy rivers of West and Central Africa', tip: 'Fish a small worm on soft mud, in the dark. It checks your bait with electricity first.' },
+    hook: { at: 'far', cover: 'open wood', bait: 'worm net', time: 'night dusk', where: 'Muddy rivers of West and Central Africa', tip: 'Fish a small worm on soft mud, in the dark. It checks your bait with electricity first.' },
     art: {
       skin: 'smooth', px: 70, back: '#2c2830', side: '#4c4450', belly: '#6c6068', split: [0.45, -0.6], shine: 0.35,
       top: S(0.025, 0.09, 0.125, 0.13, 0.105, 0.05, 0.02), bot: S(0.035, 0.075, 0.11, 0.125, 0.1, 0.045, 0.02), wid: S(0.03, 0.05, 0.055, 0.05, 0.035, 0.02, 0.01),
@@ -250,7 +250,7 @@ export const distant: Entry[] = [
     dex: 'Its skin is one big battery that gives shocks of over 300 volts. Egyptians carved it on tomb walls more than 4,000 years ago.',
     base: [96, 60, 74, 106, 76, 34], abil: ['electrogenic', 'live-wire'],
     learn: 'static-nip tail-smack taser-tail sonic-grunt shock-pulse numbing-field hook-shake volt-slip counter-thrash 860-volt-jolt',
-    hook: { at: 'far', bait: 'cut worm minnow', time: 'night dusk', where: 'The Nile and rivers of tropical Africa', tip: 'Fish cut bait among roots at night. Wear rubber gloves, and do not touch a wet line.' },
+    hook: { at: 'far', cover: 'wood rocks', bait: 'cut worm minnow', time: 'night dusk', where: 'The Nile and rivers of tropical Africa', tip: 'Fish cut bait among roots at night. Wear rubber gloves, and do not touch a wet line.' },
     art: {
       skin: 'smooth', px: 80, back: '#7c6c68', side: '#b09890', belly: '#f0d0c0', split: [0.35, -0.35], shine: 0.45, pitch: 4,
       top: S(0.055, 0.1, 0.125, 0.13, 0.12, 0.085, 0.06), bot: S(0.055, 0.105, 0.13, 0.135, 0.12, 0.08, 0.055), wid: S(0.08, 0.12, 0.13, 0.125, 0.095, 0.055, 0.024),

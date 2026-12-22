@@ -7,7 +7,7 @@ import { TIME_INFO, type Time } from '../data/tackle.ts';
 import { COLS, ROWS, STEP, TILE, placeAt, tile, wet, type Dir, type Walk } from '../data/world.ts';
 import { LIGHT, land, ripple, thing } from '../gfx/land.ts';
 import { hash } from '../gfx/pix.ts';
-import { LIT_AIR } from '../gfx/scenery.ts';
+import { LIT_AIR } from '../gfx/nature.ts';
 import { glow, tackleIcon } from '../gfx/shore.ts';
 import { FEET, walker } from '../gfx/walker.ts';
 import { TINY, wrap } from '../gfx/font.ts';

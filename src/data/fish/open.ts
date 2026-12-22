@@ -9,7 +9,7 @@ export const open: Entry[] = [
     dex: 'Its muscles run warmer than the sea, so it never slows down. More than half of all the tuna people catch is this one.',
     base: [70, 82, 58, 58, 52, 110], abil: ['never-stops', 'schooling'],
     learn: 'ember-spit fin-tap quick-dart hot-blood-rush swarm scald-tackle silver-scatter bait-ball heat-current school-rush sear',
-    hook: { at: 'blue', bait: 'skirt jig minnow fly', time: 'day dawn dusk', where: 'Warm oceans around the world', tip: 'Run to where birds dive and drag small feathers past the school. When one bites, they all bite.' },
+    hook: { at: 'blue', cover: 'open deep', bait: 'skirt jig minnow fly', time: 'day dawn dusk', where: 'Warm oceans around the world', tip: 'Run to where birds dive and drag small feathers past the school. When one bites, they all bite.' },
     art: {
       skin: 'smooth', px: 82, back: '#1c3c78', side: '#a8bcd0', belly: '#e8f0f4', split: [0.35, -0.5], shine: 0.95, ...body('tuna', 0.135, 0.1, 0.135),
       pats: [stripe('#2c3c60', -0.1, 0.08, { from: 0.28 }), stripe('#2c3c60', -0.32, 0.08, { from: 0.28 }), stripe('#2c3c60', -0.54, 0.08, { from: 0.3 }), stripe('#2c3c60', -0.74, 0.07, { from: 0.34 })],
@@ -23,7 +23,7 @@ export const open: Entry[] = [
     dex: 'It rides currents around whole oceans on long wing-like fins. One tagged shark was caught again over 7,000 km away.',
     base: [88, 98, 64, 70, 68, 102], abil: ['never-stops', 'blood-frenzy'],
     learn: 'quick-nip leap-strike blood-scent fin-nip air-glide wing-slap feeding-frenzy sail-slash updraft slingjaw dive-bomb death-roll',
-    hook: { at: 'blue', bait: 'cut squid', time: 'day dusk night', where: 'All oceans except the polar seas', tip: 'Hang a bag of mashed fish over the side and drift. Within the hour, a blue shape glides up the trail.' },
+    hook: { at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk night', where: 'All oceans except the polar seas', tip: 'Hang a bag of mashed fish over the side and drift. Within the hour, a blue shape glides up the trail.' },
     art: {
       skin: 'smooth', px: 98, back: '#1c4c9c', side: '#3c78c8', belly: '#f8f8f8', split: [0.35, -0.2], shine: 0.5,
       top: S(0.014, 0.045, 0.065, 0.075, 0.062, 0.036, 0.02), bot: S(0.013, 0.04, 0.06, 0.07, 0.055, 0.032, 0.018), wid: S(0.032, 0.055, 0.065, 0.065, 0.048, 0.026, 0.012),
@@ -37,7 +37,7 @@ export const open: Entry[] = [
     dex: 'Once among the most common big sharks of the open sea, now critically endangered: its large white-tipped fins ended up in soup.',
     base: [98, 110, 76, 58, 72, 78], apex: true, abil: ['blood-frenzy', 'never-stops'],
     learn: 'quick-nip tide-slap blood-scent fin-nip jet-spit feeding-frenzy riptide vacuum-maw undertow death-roll rogue-wave',
-    hook: { at: 'blue', bait: 'cut squid', time: 'day dusk', where: 'Warm open oceans, far from land', tip: 'Often comes with small striped pilot fish in front. Protected in most places, so cut the line close.', rare: 3 },
+    hook: { at: 'blue', cover: 'open', bait: 'cut squid', time: 'day dusk', where: 'Warm open oceans, far from land', tip: 'Often comes with small striped pilot fish in front. Protected in most places, so cut the line close.', rare: 3 },
     art: {
       px: 96, back: '#7c7060', side: '#a09480', belly: '#f8f4ec', split: [0.4, -0.2], shine: 0.35, pitch: 3,
       top: S(0.028, 0.065, 0.1, 0.115, 0.09, 0.05, 0.026), bot: S(0.022, 0.058, 0.085, 0.1, 0.075, 0.042, 0.022), wid: S(0.045, 0.078, 0.092, 0.092, 0.064, 0.034, 0.014),
@@ -51,7 +51,7 @@ export const open: Entry[] = [
     dex: 'The second largest fish. It swims with its mouth wide open, and strains up to 2,000 tonnes of water an hour for tiny plankton.',
     base: [158, 80, 102, 92, 104, 34], abil: ['filter-feeder', 'deep-calm'],
     learn: 'tide-slap gloom-nip jet-spit marine-snow riptide phantom-drift undertow wave-ram crush-depth rogue-wave midnight-zone tidal-cannon',
-    hook: { at: 'blue kelp', bait: 'dive', time: 'day', where: 'Cool coasts of all oceans', tip: 'On calm summer days look for a tall fin off Scotland. It bites nothing, so slip in and swim along.', rare: 4 },
+    hook: { at: 'blue kelp', cover: 'open', bait: 'dive', time: 'day', where: 'Cool coasts of all oceans', tip: 'On calm summer days look for a tall fin off Scotland. It bites nothing, so slip in and swim along.', rare: 4 },
     art: {
       px: 100, back: '#4c4c48', side: '#747068', belly: '#a8a49c', split: [0.4, -0.45], shine: 0.2, pitch: 4,
       top: S(0.03, 0.075, 0.09, 0.105, 0.085, 0.048, 0.026), bot: S(0.09, 0.115, 0.095, 0.1, 0.075, 0.04, 0.022), wid: S(0.07, 0.115, 0.1, 0.095, 0.066, 0.034, 0.015),
@@ -66,7 +66,7 @@ export const open: Entry[] = [
     dex: 'Its first back fin has become a suction plate. It clings to sharks, turtles and boats, and some people fish for turtles with one.',
     base: [58, 52, 70, 48, 60, 66], abil: ['steadfast', 'slipstream'],
     learn: 'scale-bash leap-strike harden-scales air-glide bullet-dart mirror-scale wing-slap updraft chrome-rush sail-slash plate-slam',
-    hook: { at: 'reef blue', bait: 'cut shrimp squid', time: 'day dusk dawn', where: 'Warm seas around the world', tip: 'Hook a shark and it may come along for free. If it grips your arm, push it forward to let go.' },
+    hook: { at: 'reef blue', cover: 'deep open', bait: 'cut shrimp squid', time: 'day dusk dawn', where: 'Warm seas around the world', tip: 'Hook a shark and it may come along for free. If it grips your arm, push it forward to let go.' },
     art: {
       skin: 'smooth', px: 84, back: '#3c4048', side: '#6c7078', belly: '#b0b4b8', split: [0.35, -0.5], shine: 0.35, pitch: 3,
       top: S(0.018, 0.038, 0.05, 0.055, 0.048, 0.032, 0.018), bot: S(0.03, 0.045, 0.052, 0.055, 0.046, 0.03, 0.016), wid: S(0.05, 0.065, 0.06, 0.05, 0.036, 0.022, 0.011),
