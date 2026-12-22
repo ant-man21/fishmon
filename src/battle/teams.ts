@@ -3,6 +3,7 @@ import { ABILITIES } from '../data/abilities.ts';
 import { FISH } from '../data/dex.ts';
 import { MOVES, type Move } from '../data/moves.ts';
 import type { Species } from '../data/species.ts';
+import { LEVELS } from './levels.ts';
 import { DEX, NATURES, bst, extraMoves, learnset, makeMon, type Mon } from './mon.ts';
 import type { Rng } from './rng.ts';
 
@@ -67,21 +68,22 @@ export function randomMon(s: Species, lv: number, rng: Rng, o: { items?: boolean
   return m;
 }
 
-/** Smaller fish come in at higher levels so any fish can hold its own. */
-export const fairLevel = (s: Species, lv: number): number => Math.round(lv + Math.max(-4, Math.min(19, (505 - bst(s)) * 0.088)));
+/** How much a fish is worth in a fight: how hard it hits times how much it can take. */
+const worth = (total: number, lv: number): number => { const b = total / 6, stat = ((2 * b + 40) * lv) / 100 + 5; return (0.4 * lv + 2) * stat * stat * (stat + lv + 5); };
+/** Random battles are fair for everyone: a guppy turns up at a very high level, a great white at a modest one. */
+export function guessLevel(s: Species): number { const want = worth(500, 50); let lv = 30; while (lv < 100 && worth(bst(s), lv) < want) lv++; return lv; }
+export const fairLevel = (s: Species): number => LEVELS[s.id] ?? guessLevel(s);
 
-/** A varied random team: at most two of any type, one legendary, no two of a family. */
-export function randomTeam(n: number, rng: Rng, lv = 50): Mon[] {
+/** A varied random team: at most two of any type and one legendary. */
+export function randomTeam(n: number, rng: Rng): Mon[] {
   const out: Species[] = [], types = new Map<string, number>();
-  const kin = (a: Species, b: Species) => a.evo?.to === b.id || b.evo?.to === a.id || DEX[a.evo?.to ?? '']?.evo?.to === b.id || DEX[b.evo?.to ?? '']?.evo?.to === a.id;
   for (const s of rng.shuffle(FISH)) {
     if (out.length === n) break;
-    if (s.evo && !rng.pct(45)) continue; // grown fish turn up more often
     if (s.legend && (out.some((x) => x.legend) || !rng.pct(55))) continue;
-    if (out.some((x) => kin(x, s)) || s.types.some((t) => (types.get(t) ?? 0) >= 2)) continue;
+    if (s.types.some((t) => (types.get(t) ?? 0) >= 2)) continue;
     out.push(s);
     for (const t of s.types) types.set(t, (types.get(t) ?? 0) + 1);
   }
   while (out.length < n) { const s = rng.pick(FISH); if (!out.includes(s)) out.push(s); }
-  return out.map((s) => randomMon(s, fairLevel(s, lv), rng));
+  return out.map((s) => randomMon(s, fairLevel(s), rng));
 }

@@ -64,8 +64,8 @@ export type Extra =
   | { k: 'whisker'; u: number; v: number; dx: number; dy: number; dz?: number; curl?: number; col?: string; both?: boolean }
   /** a glowing lure on a stalk */
   | { k: 'lure'; u: number; dx: number; dy: number; col: string; r: number }
-  /** a sword / bill growing from the snout */
-  | { k: 'bill'; len: number; h: number; col: string; v?: number; drop?: number }
+  /** a sword / bill growing from the snout; `w` makes it wide and flat, `teeth` turns it into a saw */
+  | { k: 'bill'; len: number; h: number; col: string; v?: number; drop?: number; w?: number; teeth?: number }
   /** a hammer-shaped head */
   | { k: 'hammer'; u: number; w: number; len: number; h: number; col: string }
   /** a leafy or spiky appendage at (u, v) with an angle in degrees (90 = straight up) */
@@ -110,6 +110,12 @@ export interface ArtSpec {
   gill?: { u: number; n?: number; h?: number };
   /** swim style: side-to-side amplitude, how many waves fit along the body, and an up-down wave for serpents */
   swim?: { amp?: number; waves?: number; yamp?: number };
+  /** what the skin is like: scales that catch the light (default), smooth (sharks, catfish, eels) or bony plates */
+  skin?: 'scaly' | 'smooth' | 'plated';
+  /** scale size: 1 is normal, 2 is twice as big (tarpon, carp), 0.6 very fine (trout) */
+  scale?: number;
+  /** a faint line of pores along the flank; on for scaly fish unless switched off */
+  line?: boolean;
   /** shininess 0..1: adds a bright highlight band */
   shine?: number;
 }

@@ -1,0 +1,155 @@
+// More of the open ocean: mahi-mahi, tuna, billfish, jacks, opah and three sharks
+import { S, bars, body, bot, even, pec, pelv, spots, stripe, tail, top, wing, zone } from '../../art/parts.ts';
+import type { Fin } from '../../art/spec.ts';
+import type { Entry } from '../species.ts';
+
+/** Finlets: the row of little fins behind a tuna's back and belly fins. */
+const finlets = (at: 'top' | 'bot', col: string): Fin => ({ at, u: [0.7, 0.96], h: even(0.03, 0.035, 0.03, 0.02), sweep: 0.9, spikes: 7, notch: 0.9, col });
+
+export const blue: Entry[] = [
+  {
+    id: 'mahi-mahi', name: 'Mahi-mahi', sci: 'Coryphaena hippurus', types: ['LUMEN', 'GLIDE'], kind: 'Colour Shifter',
+    water: 'OCEAN', salt: 'SALT', m: 2.1, kg: 40,
+    dex: 'It flashes gold, green and blue when excited and fades within minutes of dying. It can spawn at four months old and rarely lives past five years.',
+    base: [78, 90, 62, 92, 66, 116], abil: ['burst-swimmer', 'schooling'],
+    learn: 'glimmer leap-strike quick-dart photophore-flash wing-slap updraft flash-fin starfield sail-slash prism-beam breach',
+    hook: { at: 'blue', bait: 'skirt minnow squid', time: 'day dawn', where: 'Warm oceans worldwide', tip: 'Find anything that floats: weed, a log, a crate. Keep one hooked fish in the water and the school stays.' },
+    art: {
+      px: 90, back: '#1c8c78', side: '#e0c838', belly: '#f8e870', split: [0.45, -0.4], shine: 0.7, scale: 0.4,
+      top: S(0.1, 0.17, 0.165, 0.14, 0.105, 0.06, 0.028), bot: S(0.05, 0.085, 0.1, 0.1, 0.08, 0.048, 0.025), wid: S(0.04, 0.06, 0.07, 0.065, 0.048, 0.026, 0.014),
+      pats: [spots('#2880c0', 22, 0.2, { v0: -0.6, seed: 5 }), zone('#50b858', 0.02, 0.24, { v0: 0.1, v1: 0.6 })],
+      fins: [top(0.12, 0.96, [0.06, 0.12, 0.12, 0.1, 0.08, 0.05], '#2868c0', { rays: 28, edge: '#1c4890', edgeW: 0.1 }), bot(0.5, 0.96, [0.05, 0.07, 0.06, 0.04], '#c8c848', { rays: 16 }), tail(0.44, [0.3, 0.07, 0.3], '#d8c840', { rays: 8 }), pec(0.23, -0.35, 0.15, '#70b888', { rays: 4 }), pelv(0.26, 0.14, '#4890b0')],
+      eye: { u: 0.1, v: -0.1, r: 0.024, iris: '#f0e8a0' }, mouth: { u: 0.09, v: -0.5, open: 6, in: '#c88878' }, gill: { u: 0.21, h: 0.7 },
+    },
+  },
+  {
+    id: 'wahoo', name: 'Wahoo', sci: 'Acanthocybium solandri', types: ['GLIDE', 'HUNTER'], kind: 'Blue Streak',
+    water: 'OCEAN', salt: 'SALT', m: 2.5, kg: 83,
+    dex: 'A hooked wahoo was once clocked at 77 km an hour. Its teeth close like scissors and snip smaller fish cleanly in half.',
+    base: [72, 114, 62, 50, 58, 132], abil: ['burst-swimmer', 'ambusher'],
+    learn: 'leap-strike quick-nip fin-nip wing-slap updraft bullet-dart slingjaw sail-slash stalk death-roll dive-bomb',
+    hook: { at: 'blue', bait: 'skirt cut minnow', time: 'dawn dusk day', where: 'Warm oceans worldwide', tip: 'Troll fast on a wire leader along drop-offs. The first run can empty half your reel.' },
+    art: {
+      skin: 'smooth', px: 96, back: '#205078', side: '#88b0c0', belly: '#e8f0f0', split: [0.45, -0.5], shine: 0.9, ...body('pike', 0.082, 0.062),
+      pats: [bars('#285c90', 16, 0.2, 0.96, 0.42, { v0: -0.6, wob: 0.3 })],
+      fins: [top(0.26, 0.6, [0.06, 0.07, 0.06, 0.04, 0.02], '#3068a0', { spikes: 16, notch: 0.3 }), top(0.62, 0.68, [0.08, 0.05, 0.02], '#3068a0'), bot(0.63, 0.69, [0.08, 0.05, 0.02], '#6890a8'), finlets('top', '#3068a0'), finlets('bot', '#6890a8'), tail(0.28, [0.16, 0.07, 0.16], '#285878', { rays: 6 }), pec(0.25, -0.15, 0.09, '#4878a0', { rays: 3 }), pelv(0.28, 0.06, '#88a8b8')],
+      eye: { u: 0.15, v: 0.25, r: 0.015, iris: '#e0d890', mood: 'fierce' }, mouth: { u: 0.14, v: -0.05, open: 9, teeth: 9, tooth: 0.014, in: '#905058' }, gill: { u: 0.22, h: 0.75 }, swim: { amp: 0.035, waves: 1 },
+    },
+  },
+  {
+    id: 'yellowfin-tuna', name: 'Yellowfin Tuna', sci: 'Thunnus albacares', types: ['GLIDE', 'SCHOOL'], kind: 'Golden Sickle',
+    water: 'OCEAN', salt: 'SALT', m: 2.4, kg: 200,
+    dex: 'Called ahi in Hawaii. Big ones often travel under pods of dolphins, and no one is quite sure what either side gets out of it.',
+    base: [92, 106, 76, 58, 68, 124], abil: ['never-stops', 'schooling'],
+    learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft bullet-dart flash-turn sail-slash school-rush breach',
+    hook: { at: 'blue', bait: 'minnow squid skirt', time: 'dawn day dusk', where: 'Warm oceans worldwide', tip: 'Toss live sardines to bring the school up, then drift one with no weight at all.' },
+    art: {
+      px: 92, back: '#203c70', side: '#a8b8c0', belly: '#f0f0ec', split: [0.4, -0.5], shine: 0.9, scale: 0.4, ...body('tuna', 0.145, 0.115),
+      pats: [stripe('#e8c838', 0.32, 0.12, { from: 0.06 })],
+      fins: [top(0.32, 0.48, [0.1, 0.06, 0.02], '#d8b830', { spikes: 7, notch: 0.3 }), top(0.54, 0.66, [0.3, 0.08, 0.02], '#f0cc30', { sweep: 1.3 }), bot(0.58, 0.69, [0.3, 0.08, 0.02], '#f0cc30', { sweep: 1.3 }), finlets('top', '#f8d830'), finlets('bot', '#f8d830'), tail(0.48, [0.24, 0.06, 0.24], '#7c7c50', { rays: 6 }), pec(0.27, 0, 0.26, '#404c60', { rays: 3, fan: 0.1 }), pelv(0.32, 0.08, '#d8c868')],
+      eye: { u: 0.1, v: 0.2, r: 0.027, iris: '#e8e0b0' }, mouth: { u: 0.08, v: -0.2 }, gill: { u: 0.25, h: 0.75 }, swim: { amp: 0.03, waves: 0.8 },
+    },
+  },
+  {
+    id: 'giant-trevally', name: 'Giant Trevally', sci: 'Caranx ignobilis', types: ['BRAWL', 'GLIDE'], kind: 'Reef Gangster',
+    water: 'REEF', salt: 'BOTH', m: 1.7, kg: 80,
+    dex: 'At one atoll in the Seychelles it leaps out of the water and snatches birds in mid-air, judging their speed as it swims below.',
+    base: [96, 122, 86, 48, 72, 104], apex: true, abil: ['steadfast', 'ambusher'],
+    learn: 'tail-smack leap-strike lip-lock wing-slap updraft hook-shake hammer-pin gill-flare ramming-speed breach dive-bomb',
+    hook: { at: 'reef blue', bait: 'topwater minnow jig', time: 'dawn dusk', where: 'Indian and Pacific Oceans', tip: 'Rip a big popper across the reef edge with the drag locked down, and hang on.' },
+    art: {
+      px: 92, back: '#58646c', side: '#b0bcc0', belly: '#e8ecec', split: [0.5, -0.5], shine: 0.75, scale: 0.6,
+      top: S(0.05, 0.13, 0.185, 0.2, 0.15, 0.06, 0.024), bot: S(0.045, 0.085, 0.12, 0.15, 0.12, 0.05, 0.024), wid: S(0.045, 0.08, 0.105, 0.105, 0.07, 0.032, 0.022),
+      pats: [spots('#30383c', 26, 0.18, { v0: -0.2, seed: 6 })],
+      fins: [top(0.34, 0.46, [0.04, 0.07, 0.03], '#5c686c', { spikes: 5, notch: 0.4 }), top(0.48, 0.92, [0.15, 0.07, 0.05, 0.04, 0.02], '#4c585c', { rays: 13, sweep: 0.9 }), bot(0.54, 0.92, [0.13, 0.07, 0.05, 0.04, 0.02], '#5c686c', { rays: 11, sweep: 0.9 }), tail(0.44, [0.28, 0.09, 0.28], '#4c585c', { rays: 8 }), pec(0.28, -0.25, 0.24, '#8c989c', { rays: 4, fan: 0.3 }), pelv(0.33, 0.09, '#a0acac')],
+      eye: { u: 0.12, v: 0.15, r: 0.026, iris: '#e8dca0', mood: 'fierce' }, mouth: { u: 0.13, v: -0.35, open: 9, in: '#a87070' }, gill: { u: 0.25, h: 0.72 },
+    },
+  },
+  {
+    id: 'opah', name: 'Opah', sci: 'Lampris guttatus', types: ['VENT', 'LUMEN'], kind: 'Warm Heart',
+    water: 'OCEAN', salt: 'SALT', m: 2, kg: 270,
+    dex: 'The first fish found to be warm all over, heart included. It heats its blood by flapping its fins, which makes it sharp in the cold deep.',
+    base: [108, 78, 86, 110, 92, 84], edge: [30, 'The only fish known to keep its whole body warm.'], abil: ['firegill', 'never-stops'],
+    learn: 'ember-spit glimmer throat-flare photophore-flash heat-current scald-tackle starfield hot-blood-rush vent-eruption prism-beam black-smoker',
+    hook: { at: 'blue', bait: 'squid minnow', time: 'day', where: 'Mild and warm oceans', tip: 'Never targeted, always a surprise. It takes squid set deep for tuna and swordfish.' },
+    art: {
+      skin: 'smooth', px: 84, back: '#405c90', side: '#c87070', belly: '#e08878', split: [0.5, -0.6], shine: 0.6, ...body('disc', 0.32, 0.09, 0.3),
+      pats: [spots('#f0f0f4', 13, 0.26, { seed: 4 })],
+      fins: [top(0.32, 0.92, [0.24, 0.07, 0.05, 0.05, 0.04], '#e84830', { rays: 14, sweep: 1.1 }), bot(0.52, 0.92, [0.05, 0.07, 0.06, 0.04], '#e84830', { rays: 10 }), tail(0.42, [0.24, 0.12, 0.24], '#e84830', { rays: 8 }), pec(0.36, -0.05, 0.27, '#e85038', { rays: 5, fan: 0.3, out: 0.5 }), pelv(0.44, 0.22, '#e84830', { fan: 0.15 })],
+      eye: { u: 0.13, v: 0.12, r: 0.036, iris: '#f0c850' }, mouth: { u: 0.05, v: -0.05, lip: '#e84830' }, gill: { u: 0.27, h: 0.6 },
+    },
+  },
+  {
+    id: 'swordfish', name: 'Swordfish', sci: 'Xiphias gladius', types: ['ARMOR', 'VENT'], kind: 'Deep Duelist',
+    water: 'OCEAN', salt: 'SALT', m: 4.55, kg: 650,
+    dex: 'A special muscle heats its eyes and brain, so it can track fast squid in cold, dark water. Adults have no teeth and no scales.',
+    base: [98, 124, 88, 62, 72, 108], apex: true, abil: ['firegill', 'burst-swimmer'],
+    learn: 'scale-bash ember-spit bill-slash bullet-dart throat-flare crush-depth scald-tackle chrome-rush sail-slash hot-blood-rush plate-slam',
+    hook: { at: 'blue deep', bait: 'squid cut glow', time: 'night', where: 'All but the coldest oceans', tip: 'Drift squid with a light stick at night, or sink one half a kilometre down by day.' },
+    art: {
+      skin: 'smooth', px: 100, back: '#3c3848', side: '#706878', belly: '#c8c0c0', split: [0.35, -0.5], shine: 0.6, ...body('tuna', 0.115, 0.1),
+      fins: [top(0.2, 0.36, [0.22, 0.12, 0.04], '#484454', { sweep: 1 }), top(0.88, 0.92, [0.03, 0.02], '#484454'), bot(0.58, 0.68, [0.12, 0.06, 0.02], '#585064', { sweep: 0.9 }), tail(0.5, [0.24, 0.06, 0.24], '#403c4c', { rays: 6 }), pec(0.25, -0.75, 0.17, '#585064', { rays: 3, fan: 0.1, lift: -0.5 })],
+      extras: [{ k: 'bill', len: 0.42, h: 0.02, w: 0.026, col: '#544c5c', v: 0.1 }],
+      eye: { u: 0.085, v: 0.1, r: 0.034, iris: '#7898d0' }, mouth: { u: 0.11, v: -0.35, open: 6, in: '#a87078' }, gill: { u: 0.2, h: 0.75 }, swim: { amp: 0.035, waves: 0.8 },
+    },
+  },
+  {
+    id: 'blue-marlin', name: 'Blue Marlin', sci: 'Makaira nigricans', types: ['GLIDE', 'TIDE'], kind: 'Ocean Royalty',
+    water: 'OCEAN', salt: 'SALT', m: 5, kg: 636,
+    dex: 'The giant of fishing stories. Females grow up to four times heavier than males, so every record marlin is a female.',
+    base: [108, 128, 80, 62, 72, 114], apex: true, abil: ['burst-swimmer', 'apex-stare'],
+    learn: 'leap-strike tide-slap bill-slash wing-slap riptide updraft sail-slash wave-ram breach rogue-wave dive-bomb',
+    hook: { at: 'blue', bait: 'skirt minnow cut', time: 'day', where: 'Warm Atlantic', tip: 'Troll skirted lures along the edge of the blue water and look for a bill behind the splash. Then let it go.' },
+    art: {
+      skin: 'smooth', px: 100, back: '#1c3c88', side: '#5c88c0', belly: '#f0f4f4', split: [0.3, -0.35], shine: 0.7,
+      top: S(0.02, 0.075, 0.125, 0.13, 0.09, 0.045, 0.02), bot: S(0.02, 0.06, 0.1, 0.12, 0.085, 0.04, 0.018), wid: S(0.02, 0.055, 0.08, 0.08, 0.055, 0.026, 0.014),
+      pats: [bars('#78b8e0', 14, 0.22, 0.92, 0.28, { v0: -0.4 })],
+      fins: [top(0.15, 0.68, [0.12, 0.17, 0.06, 0.045, 0.04, 0.03], '#20409c', { rays: 18, sweep: 0.7 }), top(0.86, 0.91, [0.04, 0.03, 0.02], '#20409c'), bot(0.6, 0.7, [0.12, 0.05, 0.02], '#3458a0', { sweep: 0.8 }), tail(0.52, [0.24, 0.06, 0.24], '#1c3880', { rays: 7 }), pec(0.23, -0.6, 0.2, '#34549c', { rays: 3, fan: 0.1 }), pelv(0.27, 0.16, '#34549c', { fan: 0.02 })],
+      extras: [{ k: 'bill', len: 0.3, h: 0.018, col: '#3c5078', v: 0.2 }],
+      eye: { u: 0.09, v: 0.1, r: 0.02, iris: '#e8d890', mood: 'fierce' }, mouth: { u: 0.12, v: -0.3, open: 7, in: '#a87078' }, gill: { u: 0.2, h: 0.75 }, swim: { amp: 0.035, waves: 0.8 },
+    },
+  },
+  {
+    id: 'common-thresher', name: 'Common Thresher', sci: 'Alopias vulpinus', types: ['GLIDE', 'BRAWL'], kind: 'Whip Master',
+    water: 'OCEAN', salt: 'SALT', m: 5.7, kg: 348,
+    dex: 'Its tail is as long as the rest of it. It cracks it over its head like a whip and stuns several fish with one blow.',
+    base: [86, 118, 72, 60, 72, 114], edge: [20, 'Its tail is a whip as long as the rest of it.'], abil: ['sandpaper-skin', 'slipstream'],
+    learn: 'tail-smack leap-strike wing-slap startle updraft counter-thrash sail-slash hammer-pin breach ramming-speed dive-bomb',
+    hook: { at: 'blue', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
+    art: {
+      skin: 'smooth', px: 100, back: '#3c3c58', side: '#6c6c88', belly: '#f0f0f0', split: [0.3, -0.2], shine: 0.45,
+      top: S(0.025, 0.085, 0.125, 0.135, 0.095, 0.05, 0.028), bot: S(0.025, 0.08, 0.12, 0.13, 0.085, 0.045, 0.026), wid: S(0.03, 0.08, 0.1, 0.1, 0.065, 0.032, 0.018),
+      fins: [top(0.4, 0.53, [0.06, 0.16, 0.05], '#48486a', { sweep: 0.65 }), top(0.82, 0.86, [0.02, 0.03], '#48486a'), bot(0.84, 0.88, [0.02, 0.03], '#6c6c88'), tail(0.5, [0.12, 0.1, 0.05, 0.2, 0.42, 0.62], '#48486a', { lift: 0.24 }), wing(0.26, 0.3, '#48486a'), { at: 'side', u: [0.6, 0.66], v: -0.8, h: [[0, 0.09], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#6c6c88' }],
+      eye: { u: 0.085, v: 0.2, r: 0.03, iris: '#c0c8d8' }, mouth: { u: 0.075, v: -0.45, open: 5, in: '#a86870' }, gill: { u: 0.22, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.8 },
+    },
+  },
+  {
+    id: 'shortfin-mako', name: 'Shortfin Mako', sci: 'Isurus oxyrinchus', types: ['HUNTER', 'GLIDE'], kind: 'Blue Bullet',
+    water: 'OCEAN', salt: 'SALT', m: 4.45, kg: 505,
+    dex: 'The fastest shark alive. It runs warm like a tuna, eats swordfish, and leaps high into the air when hooked.',
+    base: [82, 128, 70, 52, 62, 136], apex: true, abil: ['never-stops', 'blood-frenzy'],
+    learn: 'quick-nip leap-strike fin-nip wing-slap slingjaw blood-scent updraft sail-slash death-roll breach feeding-frenzy',
+    hook: { at: 'blue', bait: 'cut minnow', time: 'day dawn', where: 'Mild and warm oceans worldwide', tip: 'Endangered, and off limits in many waters. Anglers tag and release it with heavy wire and circle hooks.' },
+    art: {
+      skin: 'smooth', px: 98, back: '#24448c', side: '#4c74b8', belly: '#f8f8f8', split: [0.25, -0.12], shine: 0.6,
+      top: S(0.008, 0.055, 0.1, 0.12, 0.085, 0.042, 0.022), bot: S(0.008, 0.055, 0.1, 0.12, 0.08, 0.038, 0.02), wid: S(0.012, 0.06, 0.09, 0.095, 0.06, 0.03, 0.026),
+      fins: [top(0.4, 0.52, [0.05, 0.14, 0.05], '#2c4c94', { sweep: 0.65 }), top(0.84, 0.88, [0.015, 0.025], '#2c4c94'), bot(0.85, 0.89, [0.015, 0.025], '#4c74b8'), tail(0.46, [0.19, 0.13, 0.05, 0.05, 0.15, 0.22], '#2c4c94', { lift: 0.02 }), wing(0.28, 0.2, '#2c4c94'), { at: 'side', u: [0.62, 0.67], v: -0.8, h: [[0, 0.06], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#4c74b8' }],
+      eye: { u: 0.1, v: 0.1, r: 0.026, iris: '#283048', mood: 'fierce' }, mouth: { u: 0.13, v: -0.45, open: 12, teeth: 7, tooth: 0.022, in: '#a85860' }, gill: { u: 0.2, n: 5, h: 0.55 }, swim: { amp: 0.035, waves: 0.8 },
+    },
+  },
+  {
+    id: 'tiger-shark', name: 'Tiger Shark', sci: 'Galeocerdo cuvier', types: ['HUNTER', 'ARMOR'], kind: 'Trash Can Shark',
+    water: 'OCEAN', salt: 'SALT', m: 5.5, kg: 807,
+    dex: 'It will try anything: turtles, licence plates, tyres. Its saw-edged teeth cut right through a sea turtle\'s shell.',
+    base: [116, 124, 86, 54, 78, 80], apex: true, abil: ['apex-stare', 'sandpaper-skin'],
+    learn: 'quick-nip scale-bash fin-nip tide-slap slingjaw blood-scent bullet-dart death-roll chrome-rush implosion-gulp feeding-frenzy',
+    hook: { at: 'blue reef', bait: 'cut dive', time: 'night dusk', where: 'Warm coasts worldwide', tip: 'It hunts close to shore after dark. Most countries that allow fishing for it ask for release.' },
+    art: {
+      skin: 'smooth', px: 100, back: '#586058', side: '#8c948c', belly: '#f4f4ec', split: [0.35, -0.15], shine: 0.35,
+      top: S(0.045, 0.085, 0.11, 0.125, 0.09, 0.048, 0.024), bot: S(0.03, 0.075, 0.11, 0.125, 0.085, 0.04, 0.022), wid: S(0.07, 0.11, 0.12, 0.115, 0.07, 0.034, 0.016),
+      pats: [bars('#40483f', 13, 0.26, 0.98, 0.42, { v0: -0.1, wob: 0.25 })],
+      fins: [top(0.36, 0.5, [0.05, 0.13, 0.05], '#606860', { sweep: 0.7 }), top(0.74, 0.8, [0.02, 0.04, 0.02], '#606860', { sweep: 0.7 }), bot(0.75, 0.81, [0.02, 0.04, 0.02], '#8c948c', { sweep: 0.7 }), tail(0.4, [0.13, 0.11, 0.05, 0.06, 0.21, 0.3], '#606860', { lift: 0.06, bars: { col: '#40483f', n: 3 } }), wing(0.26, 0.21, '#606860'), { at: 'side', u: [0.6, 0.66], v: -0.8, h: [[0, 0.07], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#8c948c' }],
+      eye: { u: 0.09, v: 0.3, r: 0.019, iris: '#e0e0c0', slit: true, mood: 'fierce' }, mouth: { u: 0.11, v: -0.45, open: 12, teeth: 6, tooth: 0.017, in: '#a85860' }, gill: { u: 0.2, n: 5, h: 0.42 }, swim: { amp: 0.045, waves: 0.9 },
+    },
+  },
+];

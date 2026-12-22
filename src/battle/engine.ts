@@ -473,7 +473,7 @@ export class Battle {
     if (!down) yield* this.snack(f);
 
     if (m.hp > 0 && move.recoil && !(this.abil(s).noRecoil && move.type)) {
-      yield* this.lose(s, total * move.recoil, 'recoil');
+      yield* this.lose(s, (move === FLOP ? maxHp(m) : total) * move.recoil, 'recoil'); // Flop costs a quarter of full HP, so no battle goes on for ever
       yield { t: 'msg', text: `${this.name(s)} was hurt by the impact!` };
     }
     if (m.hp > 0 && this.item(s)?.rage) yield* this.lose(s, maxHp(m) / 10, 'rage');

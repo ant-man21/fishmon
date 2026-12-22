@@ -2,11 +2,15 @@
 // move cards and the full summary of one fish.
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
+import { SPOT_BY, TACKLE_BY, TIMES, TIME_INFO } from '../data/tackle.ts';
+import { RARITY, rarity, sizeText, waysOf, weightText, type Caught } from '../battle/fishing.ts';
+import { tackleIcon } from '../gfx/shore.ts';
+import { records } from '../save.ts';
 import { MOVES, describe, type Move } from '../data/moves.ts';
 import { TYPE_INFO } from '../data/types.ts';
-import { DEX, NATURES, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
+import { NATURES, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
 import { backdrop, bands } from '../gfx/backdrop.ts';
-import type { Water } from '../data/species.ts';
+import type { Species, Water } from '../data/species.ts';
 import { fish, icon } from '../gfx/sprites.ts';
 import { text, wrap } from '../gfx/font.ts';
 import { DIM, INK, TINY, badge, box, canvas, clipped, face, g, hot, hpBar, label, outline, panel, scrolled, statusBadge, tiny, view, width, type Rect } from '../gfx/ui.ts';
@@ -121,7 +125,8 @@ export function summary(m: Mon, r: Rect, sc: Scroll, t: number): void {
     if (m.st) statusBadge(m.st, tx + 62, y + 49);
     const f = m.lv >= 100 ? 1 : (m.xp - xpFor(m.lv)) / (xpFor(m.lv + 1) - xpFor(m.lv));
     tiny('XP', tx, y + 62); g.fillStyle = '#c8d4d8'; g.fillRect(tx + 11, y + 63, w - 133, 3); g.fillStyle = '#4890d8'; g.fillRect(tx + 11, y + 63, Math.round((w - 133) * Math.max(0, Math.min(1, f))), 3);
-    tiny(s.kind, tx, y + 72);
+    const size = m as Partial<Caught>;
+    tiny(size.m && size.kg ? `${sizeText(size.m)}, ${weightText(size.kg)}` : s.kind, tx, y + 72);
     y += 88;
     const lines = [...wrap(ab.text, w - 12), ...(it ? wrap(it.text, w - 12) : [])], la = wrap(ab.text, w - 12).length, ph = 14 + lines.length * 9 + (it ? 13 : 0) + 3;
     panel({ x, y, w, h: ph });
@@ -137,7 +142,32 @@ export function summary(m: Mon, r: Rect, sc: Scroll, t: number): void {
   });
   sc.run(r, H);
 }
-export const nameOf = (id: string): string => DEX[id].name;
+/** How to catch one: bait, time, place, and a tip. Returns its height. */
+export function catchCard(f: Species, x: number, y: number, w: number): number {
+  const k = waysOf(f), rec = records[f.id], y0 = y, col = TYPE_INFO[f.types[0]].col;
+  panel({ x, y, w, h: 28 }, col);
+  tiny(RARITY[rarity(f)], x + 7, y + 7, INK);
+  tiny(rec?.caught ? `${rec.caught} CAUGHT` : 'NOT CAUGHT YET', x + w - 7, y + 7, rec?.caught ? '#2c7c58' : DIM, { align: 'right' });
+  tiny(rec?.m ? `YOUR BIGGEST: ${sizeText(rec.m)}, ${weightText(rec.kg ?? 0)}` : `RECORD: ${sizeText(f.m)}, ${weightText(f.kg)}`, x + 7, y + 17, '#2c6c98');
+  y += 32;
+  const rows = Math.ceil(k.bait.length / 2), half = (w - 12) / 2;
+  panel({ x, y, w, h: 14 + rows * 16 });
+  tiny('IT TAKES, BEST FIRST', x + 7, y + 6);
+  k.bait.forEach((b, i) => { const X = x + 7 + (i % 2) * half, Y = y + 13 + (i >> 1) * 16; tackleIcon(b, X, Y); label(TACKLE_BY[b].name, X + 16, Y + 3, INK); });
+  y += 18 + rows * 16;
+  panel({ x, y, w, h: 30 });
+  tiny('IT FEEDS AT', x + 7, y + 6);
+  const tw = (w - 14 - 9) / 4;
+  TIMES.forEach((t, i) => { const on = k.time.includes(t); box({ x: x + 7 + i * (tw + 3), y: y + 14, w: tw, h: 11 }, on ? TIME_INFO[t].col : '#d0d4cc', on ? INK : '#a8b0b0', { round: 1 }); tiny(TIME_INFO[t].name, x + 7 + i * (tw + 3) + tw / 2, y + 17, on ? '#ffffff' : '#a0a8a8', { align: 'center' }); });
+  y += 34;
+  for (const [name, txt] of [['FISHING SPOTS', k.at.map((s) => SPOT_BY[s].name).join(', ')], ['IN THE REAL WORLD', f.hook.where], ['TIP', f.hook.tip]] as const) {
+    const l = wrap(txt, w - 14);
+    panel({ x, y, w, h: 18 + l.length * 9 });
+    tiny(name, x + 7, y + 6); l.forEach((s, i) => label(s, x + 7, y + 15 + i * 9, INK));
+    y += 22 + l.length * 9;
+  }
+  return y - y0;
+}
 /** The space under the page heading, centred and no wider than asked. */
 export function area(maxW = 320, foot = 0): Rect {
   const v = view, y = v.top + 27, w = Math.min(v.w - v.left - v.right - 8, maxW);

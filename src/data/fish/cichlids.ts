@@ -1,14 +1,15 @@
-// Firemouth > Oscar > Peacock Bass (cichlid family, Cichlidae)
+// Firemouth, Oscar, Peacock Bass (cichlid family, Cichlidae)
 import { S, bot, pec, pelv, tail, top } from '../../art/parts.ts';
-import type { Species } from '../species.ts';
+import type { Entry } from '../species.ts';
 
-export const cichlids: Species[] = [
+export const cichlids: Entry[] = [
   {
-    id: 'firemouth', no: 4, name: 'Firemouth', sci: 'Thorichthys meeki', types: ['VENT'], kind: 'Flare',
+    id: 'firemouth', name: 'Firemouth', sci: 'Thorichthys meeki', types: ['VENT'], kind: 'Flare',
     water: 'RIVER', salt: 'FRESH', m: 0.17, kg: 0.1,
     dex: 'When a rival comes close it drops its jaw and puffs out a bright red throat. Most of the time that ends the argument.',
-    base: [43, 49, 43, 62, 50, 60], abil: ['firegill'], evo: { to: 'oscar', lv: 16 },
+    base: [43, 49, 43, 62, 50, 60], abil: ['firegill'],
     learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@18 scald-tackle@23 sear@27 black-smoker@33',
+    hook: { at: 'jungle', bait: 'net worm', time: 'day', where: 'Mexico, Belize and Guatemala', tip: 'Look for parents flaring red throats at anything that comes near their fry.' },
     art: {
       px: 58, back: '#5a7088', side: '#8aa0a8', belly: '#e8402c', split: [0.45, -0.18], shine: 0.35,
       top: S(0.025, 0.1, 0.19, 0.225, 0.18, 0.095, 0.06), bot: S(0.03, 0.095, 0.155, 0.175, 0.145, 0.085, 0.055), wid: S(0.02, 0.06, 0.085, 0.085, 0.06, 0.035, 0.015),
@@ -18,11 +19,12 @@ export const cichlids: Species[] = [
     },
   },
   {
-    id: 'oscar', no: 5, name: 'Oscar', sci: 'Astronotus ocellatus', types: ['VENT'], kind: 'Smoulder',
-    water: 'RIVER', salt: 'FRESH', m: 0.45, kg: 1.6,
+    id: 'oscar', name: 'Oscar', sci: 'Astronotus ocellatus', types: ['VENT'], kind: 'Smoulder',
+    water: 'RIVER', salt: 'FRESH', m: 0.46, kg: 1.6,
     dex: 'The ringed spot by its tail looks like an eye. It may fool fin-nipping piranhas into biting the wrong end.',
-    base: [68, 72, 64, 74, 64, 62], abil: ['firegill', 'steadfast'], evo: { to: 'peacock-bass', lv: 35 },
+    base: [68, 72, 64, 74, 64, 62], abil: ['firegill', 'steadfast'],
     learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 sonic-grunt@39 vent-eruption@46',
+    hook: { at: 'jungle', bait: 'minnow worm cricket', time: 'day', where: 'Amazon basin, and now Florida canals', tip: 'It was let loose in south Florida, where anglers catch it on worms and small baits.' },
     art: {
       px: 74, back: '#2c2e30', side: '#383a38', belly: '#5a4a34', split: [0.55, -0.55], shine: 0.2,
       top: S(0.04, 0.125, 0.2, 0.235, 0.21, 0.13, 0.08), bot: S(0.045, 0.115, 0.17, 0.2, 0.18, 0.115, 0.075), wid: S(0.035, 0.08, 0.105, 0.105, 0.08, 0.045, 0.02),
@@ -32,12 +34,13 @@ export const cichlids: Species[] = [
     },
   },
   {
-    id: 'peacock-bass', no: 6, name: 'Peacock Bass', sci: 'Cichla temensis', types: ['VENT', 'BRAWL'], kind: 'Fire Crown',
-    water: 'RIVER', salt: 'FRESH', m: 1.0, kg: 13,
+    id: 'peacock-bass', name: 'Peacock Bass', sci: 'Cichla temensis', types: ['VENT', 'BRAWL'], kind: 'Fire Crown',
+    water: 'RIVER', salt: 'FRESH', m: 0.99, kg: 13,
     dex: 'Not a bass at all but the biggest cichlid in the Americas. Nesting males grow a hump on the forehead and attack anything that comes near.',
-    base: [84, 106, 76, 86, 75, 97], abil: ['firegill', 'blood-frenzy'],
+    base: [84, 106, 76, 86, 75, 97], apex: true, abil: ['firegill', 'blood-frenzy'],
     learn: 'tail-smack@1 ember-spit@1 quick-nip@6 throat-flare@10 gill-flare@14 lip-lock@16 scald-tackle@23 sear@27 black-smoker@33 ramming-speed@40 hot-blood-rush@47 vent-eruption@54',
     extra: 'slingjaw wave-ram stalk weedbed-ambush',
+    hook: { at: 'jungle', bait: 'topwater crank minnow jig', time: 'dawn day', where: 'Orinoco and Negro river basins', tip: 'It hunts by sight in full daylight and smashes big topwater lures.' },
     art: {
       px: 90, back: '#5c7a30', side: '#d0b840', belly: '#f08830', split: [0.45, -0.45], shine: 0.4,
       top: S(0.035, 0.105, 0.195, 0.19, 0.155, 0.095, 0.06), bot: S(0.05, 0.1, 0.145, 0.165, 0.135, 0.08, 0.055), wid: S(0.04, 0.08, 0.105, 0.1, 0.075, 0.04, 0.02),

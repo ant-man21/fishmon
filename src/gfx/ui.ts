@@ -33,12 +33,14 @@ let focus = '', useKeys = false, scrollBy = 0, fling = 0;
 let seen: { id: string; r: Rect }[] = [], last: { id: string; r: Rect }[] = [];
 let anyTap = false;
 let backKey = false;
+/** The action key is down; a press began this frame, and where. */
+let keyDown = false, press: { x: number; y: number } | null = null;
 const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * view.w, y: ((e.clientY - r.top) / r.height) * view.h }; };
 canvas.addEventListener('pointerdown', (e) => {
   if (ptr.down) return;
   const p = local(e);
   Object.assign(ptr, p, { down: true, sx: p.x, sy: p.y, moved: false, id: e.pointerId });
-  useKeys = false; fling = 0;
+  useKeys = false; fling = 0; press = p;
   canvas.setPointerCapture(e.pointerId);
   e.preventDefault();
 });
@@ -73,13 +75,14 @@ window.addEventListener('keydown', (e) => {
       }
     }
     e.preventDefault();
-  } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') { if (!e.repeat) { keyClick = true; anyTap = true; } e.preventDefault(); }
+  } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') { if (!e.repeat) { keyClick = true; anyTap = true; keyDown = true; press = { x: view.w / 2, y: view.h / 2 }; } e.preventDefault(); }
   else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'x') backKey = true;
 });
+window.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'z') keyDown = false; });
 
 export function beginFrame(): void { last = seen; seen = []; muted = false; }
 export function endFrame(): void {
-  click = null; keyClick = false; scrollBy = 0; anyTap = false; backKey = false;
+  click = null; keyClick = false; scrollBy = 0; anyTap = false; backKey = false; press = null;
   if (!ptr.down) fling *= 0.93;
   if (Math.abs(fling) < 0.1) fling = 0;
 }
@@ -91,6 +94,11 @@ let muted = false;
 export const mute = (b: boolean): void => { muted = b; };
 /** A finger is resting on the screen. */
 export const held = (): boolean => ptr.down && !ptr.moved;
+/** For quick reactions: a press that began this very frame inside a rectangle, and whether one is being kept up. */
+export const pressed = (r: Rect): boolean => press !== null && hit(press, r);
+export const pressing = (): boolean => ptr.down || keyDown;
+/** Forget the finger that is on the screen now, so lifting it does not press what comes next. */
+export function dropTouch(): void { ptr.down = false; ptr.id = -1; keyDown = false; }
 /** Any tap this frame that no button took. */
 export function tapped(): boolean { const t = anyTap; anyTap = false; return t; }
 export const goBack = (): boolean => { const b = backKey; backKey = false; return b; };
@@ -169,11 +177,12 @@ export function clipped(r: Rect, f: () => void): void {
   g.save(); g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip(); f(); g.restore();
 }
 /** The usual page heading with a back button. Returns true when going back. */
-export function header(title: string, col = '#2c6c98'): boolean {
+export function header(title: string, col = '#2c6c98', back = true): boolean {
   const h = view.top + 22;
   g.fillStyle = col; g.fillRect(0, 0, view.w, h);
   g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0, h - 2, view.w, 1);
   g.fillStyle = INK; g.fillRect(0, h - 1, view.w, 1);
   label(title, view.w / 2, view.top + 7, '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' });
+  if (!back) return false;
   return button('back', { x: view.left + 4, y: view.top + 3, w: 32, h: 16 }, 'BACK', { tiny: true, col: '#50647c' }) || goBack();
 }

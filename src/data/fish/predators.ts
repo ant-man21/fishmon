@@ -1,14 +1,15 @@
-// Northern Pike > Muskellunge (Esocidae), and the Alligator Gar
+// Northern Pike, Muskellunge (Esocidae), and the Alligator Gar
 import { S, bot, pec, pelv, tail, top } from '../../art/parts.ts';
-import type { Species } from '../species.ts';
+import type { Entry } from '../species.ts';
 
-export const predators: Species[] = [
+export const predators: Entry[] = [
   {
-    id: 'northern-pike', no: 20, name: 'Northern Pike', sci: 'Esox lucius', types: ['HUNTER'], kind: 'Weed Wolf',
-    water: 'LAKE', salt: 'FRESH', m: 1.2, kg: 20,
+    id: 'northern-pike', name: 'Northern Pike', sci: 'Esox lucius', types: ['HUNTER'], kind: 'Weed Wolf',
+    water: 'LAKE', salt: 'FRESH', m: 1.4, kg: 28,
     dex: 'All its fins are at the back, like the flights of an arrow. It can hit top speed from a dead stop.',
-    base: [66, 86, 58, 46, 52, 78], abil: ['ambusher'], evo: { to: 'muskellunge', lv: 32 },
+    base: [66, 86, 58, 46, 52, 78], apex: true, abil: ['ambusher'],
     learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 weedbed-ambush@17 slingjaw@23 stalk@29 lightless-lunge@35 death-roll@41',
+    hook: { at: 'lake ice', bait: 'spinner minnow crank', time: 'dawn day', where: 'Northern lakes of America, Europe and Asia', tip: 'Throw flashy lures along the weeds. It bites under the ice too.' },
     art: {
       px: 88, back: '#44582c', side: '#7a8c44', belly: '#ece8c8', split: [0.45, -0.55], shine: 0.4,
       top: S(0.015, 0.03, 0.06, 0.085, 0.085, 0.07, 0.038), bot: S(0.022, 0.035, 0.06, 0.08, 0.08, 0.06, 0.035), wid: S(0.03, 0.038, 0.055, 0.065, 0.06, 0.04, 0.016),
@@ -18,12 +19,13 @@ export const predators: Species[] = [
     },
   },
   {
-    id: 'muskellunge', no: 21, name: 'Muskellunge', sci: 'Esox masquinongy', types: ['HUNTER', 'BRAWL'], kind: 'Ten Thousand Casts',
-    water: 'LAKE', salt: 'FRESH', m: 1.5, kg: 31,
+    id: 'muskellunge', name: 'Muskellunge', sci: 'Esox masquinongy', types: ['HUNTER', 'BRAWL'], kind: 'Ten Thousand Casts',
+    water: 'LAKE', salt: 'FRESH', m: 1.8, kg: 31,
     dex: 'Anglers call the musky the fish of ten thousand casts. It will follow a lure right to the boat, look at you, and leave.',
-    base: [90, 125, 76, 48, 70, 96], abil: ['ambusher', 'elusive'],
+    base: [90, 125, 76, 48, 70, 96], apex: true, abil: ['ambusher', 'elusive'],
     learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 weedbed-ambush@17 slingjaw@23 stalk@29 lightless-lunge@33 hook-shake@38 death-roll@43 ramming-speed@49 feeding-frenzy@56',
     extra: 'spiny-dorsal wave-ram kelp-cutter',
+    hook: { at: 'lake', bait: 'crank topwater spinner minnow', time: 'dawn dusk', where: 'Great Lakes region and nearby rivers', tip: 'Known as the fish of ten thousand casts. Many strike right beside the boat.' },
     art: {
       px: 98, back: '#6a6a3c', side: '#b0ac74', belly: '#f0ecd4', split: [0.45, -0.5], shine: 0.5,
       top: S(0.015, 0.035, 0.068, 0.09, 0.09, 0.07, 0.038), bot: S(0.025, 0.042, 0.066, 0.085, 0.082, 0.06, 0.035), wid: S(0.034, 0.042, 0.06, 0.07, 0.062, 0.042, 0.016),
@@ -33,14 +35,15 @@ export const predators: Species[] = [
     },
   },
   {
-    id: 'alligator-gar', no: 22, name: 'Alligator Gar', sci: 'Atractosteus spatula', types: ['ARMOR', 'ANCIENT'], kind: 'Plated Relic',
-    water: 'RIVER', salt: 'BOTH', m: 2.4, kg: 137,
+    id: 'alligator-gar', name: 'Alligator Gar', sci: 'Atractosteus spatula', types: ['ARMOR', 'ANCIENT'], kind: 'Plated Relic',
+    water: 'RIVER', salt: 'BOTH', m: 2.6, kg: 137,
     dex: 'Its diamond scales are coated in ganoine, close to tooth enamel. It gulps air at the surface and has barely changed in 100 million years.',
-    base: [96, 106, 102, 50, 72, 46], abil: ['plated-scales', 'living-fossil'],
+    base: [96, 106, 102, 50, 72, 46], apex: true, abil: ['plated-scales', 'living-fossil'],
     learn: 'relic-nip@1 scale-bash@1 mud-puff@7 harden-scales@12 slingjaw@18 serpent-coil@25 bottom-burrow@31 plate-slam@38 death-roll@44 primeval-rage@51',
     extra: 'seabed-slam startle wave-ram feeding-frenzy',
+    hook: { at: 'river', bait: 'cut minnow', time: 'day dusk', where: 'Lower Mississippi and Gulf Coast rivers', tip: 'Bring a big chunk of fish and patience. Hooks slip off its bony mouth.' },
     art: {
-      px: 98, back: '#4c5438', side: '#7c8054', belly: '#dcd8b4', split: [0.35, -0.6], shine: 0.5,
+      skin: 'plated', scale: 1.3, px: 98, back: '#4c5438', side: '#7c8054', belly: '#dcd8b4', split: [0.35, -0.6], shine: 0.5,
       top: S(0.014, 0.022, 0.045, 0.08, 0.08, 0.065, 0.045), bot: S(0.02, 0.026, 0.045, 0.078, 0.078, 0.06, 0.04), wid: S(0.032, 0.034, 0.055, 0.07, 0.062, 0.045, 0.02), sq: 2.5,
       pats: [{ k: 'scales', col: '#5a6040', n: 24, from: 0.3, to: 0.97, v0: -0.6, v1: 1 }, { k: 'blotch', col: '#3c4430', scale: 13, cover: 0.25, from: 0.7, v0: -0.4 }],
       fins: [top(0.78, 0.9, [0.05, 0.1, 0.04], '#6c5c38', { rays: 5 }), bot(0.76, 0.88, [0.05, 0.1, 0.04], '#6c5c38', { rays: 5 }), tail(0.22, [0.12, 0.17, 0.13], '#6c5c38', { rays: 7, spots: { col: '#3c3424', n: 4, r: 0.26 } }), pec(0.32, -0.7, 0.09, '#7c6c44', { rays: 3 }), pelv(0.55, 0.08, '#7c6c44', { rays: 3 })],

@@ -1,6 +1,6 @@
 import { refreshMusic } from '../audio.ts';
 import { TINY, text, wrap } from '../gfx/font.ts';
-import { TRIANGLES, TYPES, TYPE_INFO, eff1, type Type } from '../data/types.ts';
+import { TRIANGLES, TYPES, TYPE_INFO, WHY, eff1, type Type } from '../data/types.ts';
 import { DIM, INK, badge, button, clipped, g, header, hot, label, outline, panel, tiny, view } from '../gfx/ui.ts';
 import { records, saveRecords, saveSettings, settings, totals } from '../save.ts';
 import { mix } from '../art/color.ts';
@@ -29,7 +29,7 @@ export class OptionsScene implements Scene {
     row('SOUND EFFECTS', ['ON', 'OFF'], settings.sound ? 0 : 1, (i) => { settings.sound = i === 0; });
     row('MUSIC', ['ON', 'OFF'], settings.music ? 0 : 1, (i) => { settings.music = i === 0; refreshMusic(); });
     row('BATTLE SPEED', ['RELAXED', 'NORMAL', 'FAST'], settings.speed, (i) => { settings.speed = i; });
-    row('SHOW X2 AND X1/2 ON MOVES', ['ON', 'OFF'], settings.hints ? 0 : 1, (i) => { settings.hints = i === 0; });
+    row('SHOW STRONG AND WEAK MOVES', ['ON', 'OFF'], settings.hints ? 0 : 1, (i) => { settings.hints = i === 0; });
     if (y + 22 < r.y + r.h) {
       if (!this.sure) { if (button('clear', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, 'CLEAR RECORDS', { tiny: true, col: '#50647c' })) this.sure = true; }
       else if (button('clear2', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, 'TAP AGAIN TO CLEAR', { tiny: true, col: '#b8485c' })) { this.sure = false; for (const k of Object.keys(records)) delete records[k]; totals.won = totals.lost = totals.best = 0; saveRecords(); }
@@ -63,20 +63,25 @@ export class TypesScene implements Scene {
         if (h.hit) this.sel = t;
       });
       y += Math.ceil(16 / per) * 17 + 3;
-      const rows: [string, Type[]][] = [
-        ['ITS MOVES HIT HARD (X2)', TYPES.filter((d) => eff1(T, d) === 2)],
-        ['ITS MOVES HIT SOFTLY (X1/2)', TYPES.filter((d) => eff1(T, d) === 0.5)],
-        ['ITS MOVES DO NOTHING TO', TYPES.filter((d) => eff1(T, d) === 0)],
-        ['IT IS WEAK TO (X2)', TYPES.filter((a) => eff1(a, T) === 2)],
-        ['IT RESISTS (X1/2)', TYPES.filter((a) => eff1(a, T) === 0.5)],
-        ['IT IGNORES (X0)', TYPES.filter((a) => eff1(a, T) === 0)],
-      ].filter((x) => x[1].length) as [string, Type[]][];
-      const n = Math.floor((w - 12) / 41), about = wrap(TYPE_INFO[T].about, w - 14), h = 20 + about.length * 9 + rows.reduce((s, [, l]) => s + 10 + Math.ceil(l.length / n) * 11, 0);
+      const hits = (e: number) => TYPES.filter((d) => eff1(T, d) === e), takes = (e: number) => TYPES.filter((a) => eff1(a, T) === e);
+      // the strong and useless matchups come with their reason, the others are just listed
+      const rows: { name: string; l: Type[]; why?: string[][] }[] = [
+        { name: 'ITS MOVES HIT HARD (X2)', l: hits(2), why: [] }, { name: 'ITS MOVES DO NOTHING TO', l: hits(0), why: [] }, { name: 'ITS MOVES HIT SOFTLY (X1/2)', l: hits(0.5) },
+        { name: 'IT IS WEAK TO (X2)', l: takes(2), why: [] }, { name: 'IT IGNORES (X0)', l: takes(0), why: [] }, { name: 'IT RESISTS (X1/2)', l: takes(0.5) },
+      ].filter((x) => x.l.length);
+      for (const q of rows) if (q.why) q.why = q.l.map((t) => wrap(WHY[q.name.startsWith('ITS') ? `${T}>${t}` : `${t}>${T}`].toUpperCase(), w - 60, TINY));
+      const n = Math.floor((w - 12) / 41), about = wrap(TYPE_INFO[T].about, w - 14), tall = (q: string[]) => Math.max(11, q.length * 7 + 3);
+      const h = 22 + about.length * 9 + rows.reduce((s, q) => s + 13 + (q.why ? q.why.reduce((k, x) => k + tall(x), 0) : Math.ceil(q.l.length / n) * 11), 0);
       panel({ x: r.x, y, w, h }, C);
       label(T, r.x + 7, y + 6, mix(C, '#101830', 0.25));
       about.forEach((s, i) => label(s, r.x + 7, y + 17 + i * 9, INK));
       let yy = y + 19 + about.length * 9;
-      for (const [name, l] of rows) { tiny(name, r.x + 7, yy + 1); yy += 9; l.forEach((t, i) => badge(t, r.x + 7 + (i % n) * 41, yy + Math.floor(i / n) * 11)); yy += Math.ceil(l.length / n) * 11 + 1; }
+      for (const q of rows) {
+        tiny(q.name, r.x + 7, yy + 2, DIM); yy += 10;
+        if (q.why) q.why.forEach((x, i) => { badge(q.l[i], r.x + 7, yy); x.forEach((s, k) => tiny(s, r.x + 51, yy + 2 + k * 7, INK)); yy += tall(x); });
+        else { q.l.forEach((t, i) => badge(t, r.x + 7 + (i % n) * 41, yy + Math.floor(i / n) * 11)); yy += Math.ceil(q.l.length / n) * 11; }
+        yy += 3;
+      }
       y += h + 4;
       panel({ x: r.x, y, w, h: 58 });
       tiny('ROCK, PAPER, SCISSORS: EACH BEATS THE NEXT', r.x + 7, y + 6);

@@ -44,6 +44,26 @@ const CHART: Record<Type, { x2: Type[]; half: Type[]; zero?: Type[] }> = {
   SCHOOL: { x2: ['ANCIENT', 'BRAWL'], half: ['REEF', 'ARMOR', 'VENT'], zero: ['ABYSS'] }, // many small beat one big; nothing to follow in the dark
 };
 
+/** Why each strong (x2) or useless (x0) matchup works the way it does: `attacker>defender`. */
+export const WHY: Record<string, string> = {
+  'TIDE>VENT': 'Water puts out heat', 'TIDE>SILT': 'Currents wash mud away', 'TIDE>REEF': 'Waves break coral',
+  'KELP>TIDE': 'Kelp forests calm the waves', 'KELP>SILT': 'Roots hold the mud still', 'KELP>REEF': 'Weeds overgrow coral',
+  'VENT>KELP': 'Heat kills kelp', 'VENT>FROST': 'Heat melts ice', 'VENT>ARMOR': 'Hot plates burn the wearer', 'VENT>VENOM': 'Heat breaks venom down',
+  'VOLT>TIDE': 'Water carries the shock', 'VOLT>GLIDE': 'Lightning hits what leaps', 'VOLT>ARMOR': 'Metal carries the shock', 'VOLT>SILT': 'Mud swallows the shock',
+  'FROST>KELP': 'Ice scrapes weeds away', 'FROST>SILT': 'Mud freezes solid', 'FROST>GLIDE': 'Wet wings ice up', 'FROST>ANCIENT': 'Old bloodlines feel the cold',
+  'VENOM>KELP': 'Poison withers weeds', 'VENOM>SCHOOL': 'It spreads through a crowd', 'VENOM>BRAWL': 'Hit a spine and it hits back', 'VENOM>TIDE': 'Poison taints water', 'VENOM>ARMOR': 'Spines cannot pierce plate',
+  'ABYSS>HUNTER': 'You cannot hunt what you cannot see', 'ABYSS>ANCIENT': 'The dark is older still', 'ABYSS>ABYSS': 'Only the deep knows the deep',
+  'LUMEN>ABYSS': 'Light beats the dark', 'LUMEN>BRAWL': 'A flash dazzles a fighter', 'LUMEN>VENOM': 'Bright colours give poison away',
+  'ARMOR>REEF': 'Plate grinds coral down', 'ARMOR>LUMEN': 'Chrome throws the light back', 'ARMOR>SCHOOL': 'A bill slashes through a shoal',
+  'SILT>VENT': 'Mud smothers fire', 'SILT>VOLT': 'Mud grounds electricity', 'SILT>ARMOR': 'Heavy plate sinks in mud', 'SILT>VENOM': 'Mud soaks up poison', 'SILT>REEF': 'Silt chokes coral', 'SILT>GLIDE': 'Mud cannot reach the air',
+  'REEF>GLIDE': 'No room to spread wings', 'REEF>VENT': 'Rock walls hold the heat in', 'REEF>FROST': 'Rock cracks ice', 'REEF>HUNTER': 'Prey hides where big jaws do not fit',
+  'HUNTER>LUMEN': 'A glow gives you away', 'HUNTER>SCHOOL': 'A shoal is a buffet', 'HUNTER>KELP': 'Weeds are where hunters wait',
+  'BRAWL>ARMOR': 'Hard rams crack plate', 'BRAWL>REEF': 'Hard rams smash rock', 'BRAWL>FROST': 'Hard rams shatter ice', 'BRAWL>HUNTER': 'Fighters do not run away', 'BRAWL>ABYSS': 'It cannot hit what it cannot see',
+  'GLIDE>KELP': 'It flies over the tangle', 'GLIDE>BRAWL': 'Fighters cannot reach it', 'GLIDE>SILT': 'It strikes the bottom from above',
+  'ANCIENT>ANCIENT': 'Legends know each other', 'ANCIENT>HUNTER': 'It outlived every hunter',
+  'SCHOOL>ANCIENT': 'Many small beat one big', 'SCHOOL>BRAWL': 'Too many to fight at once', 'SCHOOL>ABYSS': 'A shoal scatters in the dark',
+};
+
 /** The three rock-paper-scissors loops worth learning first. */
 export const TRIANGLES: [Type, Type, Type][] = [['TIDE', 'VENT', 'KELP'], ['LUMEN', 'ABYSS', 'HUNTER'], ['REEF', 'GLIDE', 'BRAWL']];
 

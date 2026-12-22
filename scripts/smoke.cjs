@@ -1,5 +1,6 @@
-// Plays the built game in a real browser, by tapping: every page, a full quick
-// battle (closed and reopened half-way), a streak with evolutions, and offline.
+// Plays the built game in a real browser, by tapping: every page, catching a fish
+// and beating a rival, a full quick battle (closed and reopened half-way), a
+// streak with new moves and trades, and offline.
 //   npm run build && npm run test:smoke        (needs Playwright with Chromium)
 // Add --shots to keep screenshots in sheets/.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
@@ -12,7 +13,6 @@ const server = http.createServer((q, r) => {
   if (!u.startsWith('/fishmon/') || !f.startsWith(DIST) || !fs.existsSync(f)) { r.writeHead(404).end(); return; }
   r.writeHead(200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' }).end(fs.readFileSync(f));
 });
-const YOUNG = [['bluegill', 15], ['firemouth', 15], ['brook-trout', 15]];
 let failed = 0;
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-')); // names of the parts to run, or all
 const ok = (name, good, more = '') => { console.log(`${good ? 'ok  ' : 'FAIL'} ${name}${more ? `  (${more})` : ''}`); if (!good) failed++; };
@@ -34,7 +34,8 @@ async function open(br, size, opts = {}) {
 async function pages(br, name, size) {
   const t = await open(br, size), { tap, p, wait, shot } = t;
   await wait('menu-Fishdex'); await shot(`${name}-title`);
-  await tap('menu-Fishdex'); await tap('f-SALT'); await tap('f-ALL'); await tap('dex-bluegill'); await tap('tab-STATS'); await tap('tab-MOVES'); await tap('tab-INFO'); await tap('turn'); await tap('next'); await shot(`${name}-entry`); await tap('back'); await tap('back');
+  await tap('menu-Fishdex'); await tap('f-SALT'); await tap('f-ALL'); await tap('dex-bluegill'); await tap('tab-CATCH'); await shot(`${name}-catch-tab`); await tap('tab-STATS'); await tap('tab-MOVES'); await tap('tab-INFO'); await tap('turn'); await tap('next'); await shot(`${name}-entry`); await tap('back'); await tap('back');
+  await tap('menu-Go fishing'); await shot(`${name}-spots`); await tap('spot-pond'); await tap('tackle'); await shot(`${name}-tackle`); await tap('bait-cricket'); await tap('time'); await tap('until-dusk'); await shot(`${name}-water`); await tap('here'); await tap('f-bluegill'); await tap('back'); await tap('back'); await tap('rival'); await shot(`${name}-rival`); await tap('team'); await tap('back'); await tap('back'); await tap('back'); await tap('mine'); await tap('back'); await tap('back');
   await tap('menu-types'); await tap('t-LUMEN'); await tap('back');
   await tap('menu-options'); await tap('BATTLE SPEED2'); await tap('MUSIC1'); await tap('back');
   await tap('menu-Quick battle'); await tap('FISH EACH-6'); await tap('mine-1'); await tap('swap'); await tap('back'); await tap('mine-2-a'); await tap('reroll'); await shot(`${name}-setup`); await tap('back');
@@ -59,7 +60,7 @@ async function fight(t, stopAfter = 1e9) {
       const ids = ['move-0', 'move-1', 'move-2', 'move-3', 'flop'], open = [];
       for (const id of ids) if (await at(id)) open.push(id);
       if (open.length) { const was = await turns(); await tap(open[(n * 7 + 1) % open.length]); await p.waitForFunction((x) => (window.fishmon.scene().save?.log.length ?? 1e9) > x, was, { timeout: 8000 }); n++; }
-    } else if (s === 'switch') { for (let i = 0; i < 6; i++) if (await at(`mon-${i}-a`)) { await tap(`mon-${i}-a`); break; } }
+    } else if (s === 'switch') { for (let i = 0; i < 6; i++) if (await at(`mon-${i}-a`)) { const was = await turns(); await tap(`mon-${i}-a`); await p.waitForFunction((x) => (window.fishmon.scene().save?.log.length ?? 1e9) > x, was, { timeout: 8000 }); break; } }
     else await p.waitForTimeout(20);
   }
   throw new Error('battle never ended');
@@ -83,35 +84,70 @@ async function quick(br, name, size) {
   await t.cx.close();
 }
 
+/** Fish about to gain a level that brings a move, and far enough ahead of the first rivals to win with any buttons. */
+const READY = [['northern-pike', 28], ['largemouth-bass', 28], ['brown-trout', 28]];
+const ready = (list, extra = {}) => list.map(([sp, lv], i) => ({ sp, lv, nat: 0, iv: [31, 31, 31, 31, 31, 31 - i], moves: ['quick-nip', 'tail-smack'].map((id) => ({ id, pp: 40 })), abil: 'steadfast', item: null, hp: 300, st: null, stT: 0, xp: (lv + 1) ** 3 - 1, ...extra }));
+
+/** Catch a fish by playing it properly, then beat the first rival and move on to the next spot. */
+async function fishing(br, name, size) {
+  const t = await open(br, size), { p, tap, at, wait, shot } = t;
+  await tap('menu-Go fishing'); await tap('spot-pond');
+  let caught = false, casts = 0;
+  const sc = () => p.evaluate(() => { const s = window.fishmon.scene(); return { phase: s.phase, run: s.fight?.running, pull: s.fight?.tension }; });
+  for (const end = Date.now() + 40000; Date.now() < end && !caught;) {
+    await tap('cast'); casts++;
+    let s = await sc();
+    while (s.phase === 'wait') { await p.waitForTimeout(15); s = await sc(); }
+    if (s.phase !== 'bite') continue;
+    const b = await wait('act');
+    await p.mouse.move(b[0], b[1]); await p.mouse.down();
+    await p.waitForFunction(() => window.fishmon.scene().phase !== 'bite');
+    let down = true;
+    for (s = await sc(); s.phase === 'fight'; s = await sc()) { const want = !s.run && s.pull < 0.7; if (want !== down) { down = want; await (want ? p.mouse.down() : p.mouse.up()); } await p.waitForTimeout(10); }
+    if (down) await p.mouse.up();
+    caught = await wait('keep', 1500).then(() => true, () => false);
+  }
+  await p.waitForTimeout(700); await shot(`${name}-caught`); await tap('keep'); await wait('cast');
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1')));
+  const a = await saved(), rec = await p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.records.v1')));
+  ok(`${name}: a fish bites, fights, is landed and kept`, caught && a.team.length === 1 && rec[a.team[0].sp].caught >= 1 && !t.errors.length, `${casts} casts ${t.errors.slice(0, 3).join(' | ')}`);
+  await p.evaluate((team) => { const k = 'fishmon.angler.v1', s = JSON.parse(localStorage.getItem(k)); s.team = team; localStorage.setItem(k, JSON.stringify(s)); }, ready(READY, { m: 0.5, kg: 2, at: 'pond' }));
+  await p.reload(); await p.waitForFunction(() => window.fishmon?.scene());
+  await tap('menu-Go fishing'); await tap('spot-pond'); await tap('rival'); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60);
+  await fight(t); await rate(p, 1);
+  let learned = 0;
+  for (const end = Date.now() + 15000; Date.now() < end && !(await at('next'));) { if (await p.evaluate(() => window.fishmon.busy())) { await p.waitForTimeout(20); continue; } if (await at('no')) { learned++; await tap('old-0'); } else if (await at('ok')) { learned++; await tap('ok'); } await p.waitForTimeout(40); }
+  await shot(`${name}-won`); await tap('next'); await wait('cast');
+  const z = await saved();
+  ok(`${name}: beating a rival teaches moves, gives tackle and opens the next spot`, z.beat.pond === 1 && z.spot === 'creek' && z.tackle.includes('spinner') && learned > 0 && !t.errors.length, `${learned} moves ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
 async function streak(br) {
   const t = await open(br, [390, 844]), { p, tap, at, wait, shot } = t;
   await tap('menu-Streak');
   for (const i of [0, 1, 2]) await tap(`d-${i}-a`);
   await tap('go'); await wait('fight');
-  // three fish a whisker away from evolving, so evolution and move learning must happen
-  await p.evaluate((y) => { window.young = y; }, YOUNG);
-  await p.evaluate(() => { const k = 'fishmon.streak.v1', s = JSON.parse(localStorage.getItem(k)); s.team.forEach((m, i) => { const [sp, lv] = window.young[i]; Object.assign(m, { sp, lv, xp: lv ** 3 + (((lv + 1) ** 3 - lv ** 3) * 0.99 | 0), iv: [31, 31, 31, 31, 31, 31 - i], hp: 100 }); }); localStorage.setItem(k, JSON.stringify(s)); });
+  await p.evaluate((team) => { const k = 'fishmon.streak.v1', s = JSON.parse(localStorage.getItem(k)); s.team = team; localStorage.setItem(k, JSON.stringify(s)); }, ready(READY));
   await p.reload(); await p.waitForFunction(() => window.fishmon?.scene());
   await tap('menu-Streak');
-  let evolved = 0, learned = 0, joined = 0, battles = 0;
+  let learned = 0, joined = 0, traded = 0, battles = 0;
   const end = Date.now() + 50000;
   while (Date.now() < end && battles < 3) {
     await rate(p, 1);
-    if (await at('fight')) { await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); battles++; }
-    for (let i = 0; i < 400; i++) { // evolutions, new moves, new friends
+    if (await at('fight')) { await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); await rate(p, 6); battles++; }
+    for (let i = 0; i < 400; i++) { // new moves, new fish
       if (await p.evaluate(() => window.fishmon.busy())) { await p.waitForTimeout(20); continue; }
       if ((await at('fight')) || (await at('fresh'))) break;
-      const evo = await p.evaluate(() => window.fishmon.scene().stage);
-      if (evo === 'change' && !evolved) { await shot('evolving'); }
-      if (evo === 'after') { evolved++; await shot('evolved'); await p.waitForTimeout(150); await p.touchscreen.tap(195, 300); await p.waitForTimeout(500); }
-      else if (await at('no')) { learned++; await tap('old-0'); } else if (await at('ok')) { learned++; await tap('ok'); }
-      else if (await at('j-0-a')) { joined++; await tap('j-0-a'); }
-      else { await rate(p, 6); await p.waitForTimeout(40); }
+      if (await at('no')) { learned++; await tap('old-0'); } else if (await at('ok')) { learned++; await tap('ok'); }
+      else if (await at('swap-1-a')) { traded++; await tap('swap-1-a'); }
+      else if (await at('j-0-a')) { if (!joined) await shot('offer'); joined++; await tap('j-0-a'); }
+      else await p.waitForTimeout(40);
     }
     if (await at('fresh')) break;
   }
   await shot('streak');
-  ok('streak: battles, evolution, new moves and new fish', battles > 0 && evolved >= 3 && learned > 0 && joined > 0 && !t.errors.length, `${battles} battles, ${evolved} evolved, ${learned} moves, ${joined} joined ${t.errors.slice(0, 3).join(' | ')}`);
+  ok('streak: battles, new moves, new fish and trades', battles === 3 && learned > 0 && joined >= 3 && traded > 0 && !t.errors.length, `${battles} battles, ${learned} moves, ${joined} taken, ${traded} traded ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 
@@ -131,7 +167,7 @@ async function offline(br) {
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No build found. Run: npm run build'); process.exit(1); }
   await new Promise((r) => server.listen(0, r));
-  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
+  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
   await Promise.all(Object.entries(jobs).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => ok(n, false, e.message.split('\n')[0]))));
   await br.close(); server.close();
   console.log(`${failed ? `${failed} failed` : 'all passed'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

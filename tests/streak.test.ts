@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FISH } from '../src/data/dex.ts';
-import { makeMon, maxHp, spec } from '../src/battle/mon.ts';
-import { before, canEvolve, draft, evolve, family, foeCount, foes, offers, toLearn } from '../src/battle/streak.ts';
+import { bst, makeMon, maxHp, spec } from '../src/battle/mon.ts';
+import { draft, foeCount, foes, learn, offers, roomFor, toLearn } from '../src/battle/streak.ts';
 
-test('the draft offers six different young fish with moves', () => {
+test('the draft offers six different small fish with moves', () => {
   for (let seed = 0; seed < 300; seed++) {
     const d = draft(seed);
     assert.equal(new Set(d.map((m) => m.sp)).size, 6);
-    assert.ok(d.every((m) => m.moves.length >= 2 && !before(spec(m))), `seed ${seed}`);
-    assert.ok(d.filter((m) => spec(m).evo).length >= 4, `seed ${seed}: most can evolve`);
+    assert.ok(d.every((m) => m.moves.length >= 2 && bst(spec(m)) <= 400 && !spec(m).legend), `seed ${seed}`);
   }
 });
 test('every battle of a long streak has a full rival team', () => {
@@ -20,21 +18,25 @@ test('every battle of a long streak has a full rival team', () => {
     assert.ok(f.team.every((m) => m.moves.length > 0 && m.hp === maxHp(m)));
   }
 });
-test('new fish on offer are never relatives of the team', () => {
-  for (let seed = 0; seed < 200; seed++) { const t = draft(seed).slice(0, 3); const kin = new Set(t.flatMap((m) => family(spec(m)).map((s) => s.id))), o = offers(t, seed, 1); assert.equal(o.length, 3); assert.ok(o.every((m) => !kin.has(m.sp))); }
+test('fish on offer are new to the team and get better with the wins', () => {
+  const mean = (l: number[]) => l.reduce((a, b) => a + b) / l.length, at = (lv: number, wins: number) => mean(Array.from({ length: 200 }, (_, seed) => {
+    const t = draft(seed).slice(0, 3).map((m) => makeMon(m.sp, lv)), o = offers(t, seed, wins);
+    assert.equal(o.length, 3);
+    assert.ok(o.every((m) => !t.some((x) => x.sp === m.sp)));
+    return mean(o.map((m) => bst(spec(m))));
+  }));
+  const early = at(13, 1), mid = at(24, 7), late = at(50, 20);
+  assert.ok(early + 30 < mid && mid + 30 < late, `${early} ${mid} ${late}`);
 });
-test('every evolution line can be raised to its last form', () => {
-  for (const s of FISH.filter((f) => f.evo && !before(f))) {
-    const m = makeMon(s.id, 5), end = family(s).at(-1)!;
-    for (let lv = 6; lv <= 100; lv++) { m.lv = lv; const to = canEvolve(m); if (to) evolve(m, to); }
-    assert.equal(m.sp, end.id);
-    assert.ok(spec(m).abil.includes(m.abil));
-    assert.ok(m.hp > 0 && m.hp <= maxHp(m));
-  }
+test('the team grows from three to six, then only trades', () => {
+  const t = (n: number) => draft(1).slice(0, n);
+  assert.deepEqual([roomFor(t(3), 1), roomFor(t(4), 2), roomFor(t(4), 3), roomFor(t(5), 6), roomFor(t(6), 20)], [true, false, true, true, false]);
 });
 test('moves are offered once, in the levels just gained', () => {
   const m = makeMon('bluegill', 13);
   m.lv = 26;
   assert.deepEqual(toLearn(m, 13), ['lip-lock', 'root-drain', 'bait-ball']);
   assert.deepEqual(toLearn(m, 26), []);
+  learn(m, 'lip-lock', 0);
+  assert.ok(!toLearn(m, 13).includes('lip-lock'));
 });

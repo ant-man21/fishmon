@@ -16,9 +16,9 @@ if (!FISH.some((f) => f.id === like)) stop(`There is no fish called ${like}.`);
 const dir = 'src/data/fish/', file = readdirSync(dir).find((f) => readFileSync(dir + f, 'utf8').includes(`id: '${like}'`))!, src = readFileSync(dir + file, 'utf8');
 const from = src.lastIndexOf('\n  {\n', src.indexOf(`id: '${like}'`)) + 1, to = src.indexOf('\n  },\n', from) + 6, q = (s: string) => s.replace(/'/g, "\\'");
 let entry = src.slice(from, to)
-  .replace(/id: '[^']*', no: \d+, name: '(?:[^'\\]|\\.)*', sci: '[^']*'/, () => `id: '${id}', no: ${FISH.length + 1}, name: '${q(name)}', sci: '${q(sci)}'`)
+  .replace(/id: '[^']*', name: '(?:[^'\\]|\\.)*', sci: '[^']*'/, () => `id: '${id}', name: '${q(name)}', sci: '${q(sci)}'`)
   .replace(/dex: ('(?:[^'\\]|\\.)*'|"[^"]*"),/, "dex: 'TODO: one or two true and surprising facts, 40 to 190 letters.',")
-  .replace(/ evo: \{[^}]*\},/, '').replace(/ legend: true,/, '');
-entry = `  // TODO ${name}: copied from ${like}. Change types, kind, water, m, kg, dex, base, abil, learn and art.\n${entry}`;
+  .replace(/ legend: true,/, '').replace(/ apex: true,/, '').replace(/ edge: \[[^\]]*\],/, '');
+entry = `  // TODO ${name}: copied from ${like}. Change types, kind, water, salt, m, kg, dex, base, abil, learn, hook and art.\n${entry}`;
 writeFileSync(dir + file, src.slice(0, to) + entry + src.slice(to));
-console.log(`Added ${name} as number ${FISH.length + 1} in ${dir}${file}, copied from ${like}.\nNext: edit it, then npm run sheet -- ${id}, then npm test.`);
+console.log(`Added ${name} in ${dir}${file}, copied from ${like}.\nNext: edit it, then npm run sheet -- ${id}, then npm test.`);

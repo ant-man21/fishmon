@@ -43,9 +43,16 @@ export function stats(m: Mon): Stats {
 export const maxHp = (m: Mon): number => stats(m)[0];
 export const xpFor = (lv: number): number => lv ** 3;
 
-/** [level, move id] pairs, in order */
+/** [level, move id] pairs, in order. Moves without a level: two to start with, the rest spread evenly up to LAST_MOVE. */
+const LAST_MOVE = 52, sets = new Map<string, [number, string][]>();
 export function learnset(s: Species): [number, string][] {
-  return s.learn.trim().split(/\s+/).map((x) => { const [id, lv] = x.split('@'); return [+lv, id]; });
+  let l = sets.get(s.id);
+  if (!l) {
+    const a = s.learn.trim().split(/\s+/);
+    l = a.map((x, i) => { const [id, lv] = x.split('@'); return [lv ? +lv : i < 2 ? 1 : Math.round(1 + ((LAST_MOVE - 1) * (i - 1)) / (a.length - 2)), id]; });
+    sets.set(s.id, l);
+  }
+  return l;
 }
 export const extraMoves = (s: Species): string[] => (s.extra ? s.extra.trim().split(/\s+/) : []);
 

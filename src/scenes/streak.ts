@@ -1,17 +1,17 @@
-// Streak: raise one team through battle after battle. Fish gain levels, learn
-// moves and evolve along the way; the first loss ends it.
-import { MOVES } from '../data/moves.ts';
+// Streak: take one team through battle after battle. Fish gain levels and learn
+// moves, and after every win you may trade up; the first loss ends it.
 import { spec, type Mon } from '../battle/mon.ts';
-import { JOIN_AFTER, canEvolve, draft, evolve, foeSmarts, foes, learn, offers, rest, toLearn } from '../battle/streak.ts';
-import { INK, button, g, header, hot, label, outline, panel, box, tiny, view, clipped } from '../gfx/ui.ts';
+import { grown } from '../battle/fishing.ts';
+import { draft, foeSmarts, foes, offers, rest, roomFor } from '../battle/streak.ts';
+import { INK, button, g, header, label, panel, box, tiny, view } from '../gfx/ui.ts';
 import { loadStreak, saveRecords, saveStreak, totals, type BattleSave, type Streak } from '../save.ts';
 import { sfx } from '../audio.ts';
 import { wrap } from '../gfx/font.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
-import { EvolveScene } from './evolve.ts';
+import { grow } from './learn.ts';
 import { TitleScene } from './title.ts';
-import { Scroll, area, drawIcon, faceOff, monRow, moveCard, pageBg, summary } from './widgets.ts';
+import { Scroll, area, drawIcon, faceOff, monRow, pageBg, summary } from './widgets.ts';
 
 export function resumeStreak(b: BattleSave): void { go(new BattleScene(b, after), true); }
 function fight(s: Streak): void {
@@ -23,77 +23,16 @@ function after(o: Outcome): void {
   const s = loadStreak();
   if (!s) { go(new TitleScene()); return; }
   if (!o.won) { s.done = true; saveStreak(s); go(new StreakScene()); return; }
-  s.grew = o.team.flatMap((m) => { const old = s.team.find((x) => x.sp === m.sp && x.iv.join() === m.iv.join()); return old && m.lv > old.lv ? [{ i: o.team.indexOf(m), from: old.lv }] : []; });
+  s.grew = grown(s.team, o.team);
   rest(o.team);
   s.team = o.team;
   s.wins++;
-  if (JOIN_AFTER.includes(s.wins) && s.team.length < 6) s.picks = 1;
+  s.picks = 1;
   totals.best = Math.max(totals.best, s.wins);
   saveRecords(); saveStreak(s);
-  grow();
+  learnThen(s);
 }
-/** One thing at a time: evolutions and new moves. Saved after each, so nothing is lost. */
-export function grow(): void {
-  const s = loadStreak(), x = s?.grew?.[0];
-  if (!s || !x) { go(new StreakScene()); return; }
-  const m = s.team[x.i], to = x.kept ? null : canEvolve(m);
-  if (to) {
-    go(new EvolveScene(m.sp, to, (yes) => {
-      if (yes) { x.from = Math.min(x.from, spec(m).evo!.lv - 1); evolve(m, to); rest([m]); } else x.kept = true;
-      saveStreak(s); grow();
-    }, true));
-    return;
-  }
-  const id = toLearn(m, x.from).find((q) => !x.skip?.includes(q));
-  if (id) {
-    go(new LearnScene(m, id, (slot) => {
-      if (slot >= 0) learn(m, id, slot);
-      (x.skip ??= []).push(id); // settled either way
-      saveStreak(s); grow();
-    }));
-    return;
-  }
-  s.grew!.shift(); saveStreak(s); grow();
-}
-
-/** Four moves is the limit: which one goes? */
-class LearnScene implements Scene {
-  private t = 0;
-  private sc = new Scroll();
-  private m: Mon;
-  private id: string;
-  private done: (slot: number) => void;
-  constructor(m: Mon, id: string, done: (slot: number) => void) { this.m = m; this.id = id; this.done = done; sfx('level'); }
-  frame(dt: number): void {
-    this.t += dt;
-    pageBg(this.t, '#58a878', '#1c4c60');
-    header('New move', '#2c7c58');
-    const r = area(320, 28), free = this.m.moves.length < 4, nm = spec(this.m).name;
-    let H = 0;
-    clipped(r, () => {
-      const y0 = r.y - Math.round(this.sc.y), w = r.w - 5;
-      let y = y0;
-      const line = wrap(free ? `${nm} learned ${MOVES[this.id].name}!` : `${nm} wants to learn ${MOVES[this.id].name}, but it already knows four moves.`, w - 48), h = Math.max(32, 12 + line.length * 10);
-      panel({ x: r.x, y, w, h }); drawIcon(this.m.sp, r.x + 6, y + h / 2 - 12, this.t); line.forEach((s, i) => label(s, r.x + 42, y + 7 + i * 10, INK));
-      y += h + 4;
-      y += moveCard(MOVES[this.id], r.x, y, w) + 6;
-      if (!free) {
-        tiny('TAP THE MOVE TO REPLACE', r.x + 2, y, '#ffffff'); y += 9;
-        this.m.moves.forEach((v, i) => {
-          const ch = moveCard(MOVES[v.id], r.x, y, w, { draw: false }), q = { x: r.x, y, w, h: ch }, hit = hot(`old-${i}`, q, r);
-          moveCard(MOVES[v.id], r.x, y, w);
-          if (hit.held || hit.focus) outline(q);
-          if (hit.hit) { sfx('level'); this.done(i); }
-          y += ch + 3;
-        });
-      }
-      H = y - y0;
-    });
-    this.sc.run(r, H);
-    if (free ? button('ok', { x: r.x, y: r.y + r.h + 4, w: r.w, h: 24 }, 'Great!', { col: '#48a068' }) : button('no', { x: r.x, y: r.y + r.h + 4, w: r.w, h: 24 }, 'Keep the old moves', { col: '#687890' })) this.done(free ? this.m.moves.length : -1);
-  }
-}
-
+const learnThen = (s: Streak): void => grow(s, () => saveStreak(s), () => go(new StreakScene()));
 export class StreakScene implements Scene {
   menu = true;
   music = 'calm';
@@ -103,6 +42,8 @@ export class StreakScene implements Scene {
   private pool: Mon[] = [];
   private chosen: Mon[] = [];
   private look: Mon | null = null;
+  /** the fish on offer that will take someone's place */
+  private trade: Mon | null = null;
   private sc = new Scroll();
   private sure = false;
   constructor() {
@@ -112,18 +53,18 @@ export class StreakScene implements Scene {
   frame(dt: number): void {
     this.t += dt;
     const s = this.s;
-    if (s?.grew?.length && !this.look) { this.s = null; grow(); return; } // the app closed part-way through
+    if (s?.grew?.length && !this.look) { this.s = null; learnThen(s); return; } // the app closed part-way through
     pageBg(this.t, '#58a878', '#1c4c60');
     const back = header(this.look ? spec(this.look).name : s ? (s.done ? 'Streak over' : `Streak: ${s.wins} won`) : 'New streak', '#2c7c58');
     if (this.look) { if (back) { this.look = null; this.sc.y = 0; } else summary(this.look, area(320), this.sc, this.t); return; }
-    if (back) { go(new TitleScene()); return; }
+    if (back) { if (this.trade) this.trade = null; else go(new TitleScene()); return; }
     if (!s) this.draft(); else if (s.done) this.over(s); else if (s.picks) this.join(s); else this.camp(s);
   }
   private open(m: Mon): void { this.look = m; this.sc.y = 0; }
   private intro(lines: string, y: number, x: number, w: number): number { const l = wrap(lines, w - 14); panel({ x, y, w, h: 11 + l.length * 10 }, '#48a068'); l.forEach((q, i) => label(q, x + 7, y + 7 + i * 10, INK)); return y + 15 + l.length * 10; }
 
   private draft(): void {
-    const r = area(view.land ? 420 : 320, 30), y = this.intro('Pick three young fish. They keep growing, learning and evolving until you lose.', r.y, r.x, r.w), cols = view.land ? 2 : 1, rows = 6 / cols, rh = Math.min(42, Math.floor((r.y + r.h - y) / rows) - 3), w = Math.floor((r.w - (cols - 1) * 4) / cols);
+    const r = area(view.land ? 420 : 320, 30), y = this.intro('Pick three small fish. Every win brings the chance to trade up to a better one.', r.y, r.x, r.w), cols = view.land ? 2 : 1, rows = 6 / cols, rh = Math.min(42, Math.floor((r.y + r.h - y) / rows) - 3), w = Math.floor((r.w - (cols - 1) * 4) / cols);
     this.pool.forEach((m, i) => {
       const on = this.chosen.includes(m), hit = monRow(`d-${i}`, { x: r.x + (i % cols) * (w + 4), y: y + Math.floor(i / cols) * (rh + 3), w, h: rh }, m, { t: this.t + i, plain: true, on, act: on ? 'PICKED' : 'PICK', actOff: !on && this.chosen.length >= 3 });
       if (hit === 'act') { if (on) this.chosen = this.chosen.filter((x) => x !== m); else this.chosen.push(m); }
@@ -154,15 +95,18 @@ export class StreakScene implements Scene {
     y += 33;
     if (button('drop', { x: x + w / 2 - 50, y, w: 100, h: 13 }, this.sure ? 'TAP AGAIN TO END IT' : 'START OVER', { tiny: true, col: this.sure ? '#b8485c' : '#50647c' })) { if (this.sure) { s.done = true; saveStreak(s); } else this.sure = true; }
   }
+  /** After a win: take one of three fish, in place of one of yours once the team is full for now. */
   private join(s: Streak): void {
-    const r = area(320, 24);
-    let y = this.intro(`${s.wins} ${s.wins === 1 ? 'win' : 'wins'}! A new fish wants to join. Who will it be?`, r.y, r.x, r.w);
-    this.pool.forEach((m, i) => {
-      const hit = monRow(`j-${i}`, { x: r.x, y, w: r.w, h: 40 }, m, { t: this.t + i, plain: true, act: 'JOIN' });
-      if (hit === 'act') { s.team.push(m); s.picks = 0; saveStreak(s); sfx('level'); }
+    const r = area(view.land ? 420 : 320, 30), room = roomFor(s.team, s.wins), t = this.trade, list = t ? s.team : this.pool, cols = view.land ? 2 : 1;
+    const won = `${s.wins} ${s.wins === 1 ? 'win' : 'wins'}!`, y = this.intro(t ? `Who makes room for ${spec(t).name}?` : room ? `${won} One of these fish can join your team.` : `${won} You can trade one of your fish for one of these.`, r.y, r.x, r.w);
+    const rows = Math.ceil(list.length / cols), rh = Math.min(42, Math.floor((r.y + r.h - y) / rows) - 3), w = Math.floor((r.w - (cols - 1) * 4) / cols), done = () => { s.picks = 0; this.trade = null; saveStreak(s); sfx('level'); };
+    list.forEach((m, i) => {
+      const hit = monRow(`${t ? 'swap' : 'j'}-${i}`, { x: r.x + (i % cols) * (w + 4), y: y + Math.floor(i / cols) * (rh + 3), w, h: rh }, m, { t: this.t + i, plain: true, act: t ? 'TRADE' : room ? 'JOIN' : 'TAKE' });
       if (hit === 'row') this.open(m);
-      y += 43;
+      if (hit !== 'act') return;
+      if (t) { s.team[i] = t; done(); } else if (room) { s.team.push(m); done(); } else this.trade = m;
     });
+    if (button('keep', { x: r.x, y: r.y + r.h + 4, w: r.w, h: 26 }, t ? 'Look at the others again' : 'Keep my team as it is', { col: '#687890' })) { if (t) this.trade = null; else { s.picks = 0; saveStreak(s); } }
   }
   private over(s: Streak): void {
     const r = area(280), best = s.wins >= totals.best && s.wins > 0;

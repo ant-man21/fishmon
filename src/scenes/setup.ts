@@ -31,7 +31,7 @@ export class SetupScene implements Scene {
   private roll(): Mon[] { const t = randomTeam(settings.size, this.rng); t.forEach((m) => icon(m.sp)); return t; }
   private reroll(i: number): void {
     const t = this.teams[0], s = this.rng.pick(FISH.filter((f) => !t.some((m) => m.sp === f.id)));
-    t[i] = randomMon(s, fairLevel(s, 50), this.rng);
+    t[i] = randomMon(s, fairLevel(s), this.rng);
   }
 
   frame(dt: number): void {

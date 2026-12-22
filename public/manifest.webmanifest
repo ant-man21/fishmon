@@ -1,7 +1,7 @@
 {
   "name": "Fishmon",
   "short_name": "Fishmon",
-  "description": "Turn-based battles with real fish: 16 types, evolutions and a Fishdex.",
+  "description": "Catch real fish, build a team and battle: 150 species, 16 types and a Fishdex.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

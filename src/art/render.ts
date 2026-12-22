@@ -144,7 +144,7 @@ export interface RenderOpts {
   h?: number;
 }
 
-const SIZES: Record<View, [number, number]> = { front: [104, 80], back: [120, 92], icon: [32, 24], side: [104, 72] };
+const SIZES: Record<View, [number, number]> = { front: [120, 92], back: [136, 106], icon: [32, 24], side: [120, 84] };
 const fits = new WeakMap<ArtSpec, Record<string, { s: number; cx: number; cy: number }>>();
 
 export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
@@ -275,9 +275,10 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     return place(u, y, z * side);
   };
   const addFin = (f: Fin, fi: number) => {
-    const h = curve(f.h), NT = f.spikes ? Math.max(24, f.spikes * 4) : 22, NS = 5;
+    const h = curve(f.h), NT = f.spikes ? Math.max(24, f.spikes * 4) : Math.max(22, (f.rays ?? 0) * 4), NS = 5;
+    const scallop = f.rays && !f.spikes && f.rays > 3 ? (f.at === 'tail' ? 0.05 : 0.09) : 0;
     const saw = (t: number) => {
-      if (!f.spikes) return 1;
+      if (!f.spikes) return scallop ? 1 - scallop * (1 - Math.abs(Math.sin(Math.PI * t * f.rays!)) ** 0.5) : 1;
       const x = t * f.spikes - Math.floor(t * f.spikes);
       return 1 - (f.notch ?? 0.4) * (x < 0.25 ? 1 - x / 0.25 : (x - 0.25) / 0.75);
     };
@@ -357,15 +358,22 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     else if (e.k === 'bill') {
       const y = cornerY(e.v ?? 0.1, 0.02), rows: Vert[][] = [];
       for (let i = 0; i <= 10; i++) {
-        const k = i / 10, r = e.h * (1 - k * 0.92), row: Vert[] = [];
+        const k = i / 10, r = e.h * (1 - k * 0.92), rz = e.w ? e.w * (1 - k ** 4 * 0.8) * (1 - k * 0.35) : r, row: Vert[] = [];
         for (let j = 0; j <= 8; j++) {
           const a = (j / 8) * TAU;
-          row.push({ p: place(0.03, y + Math.sin(a) * r - (e.drop ?? 0) * k * k, Math.cos(a) * r, -e.len * k), u: 0, v: 0, s: k, t: 0 });
+          // a flat saw is turned a little toward us, or it would be seen edge-on
+          const dy = Math.sin(a) * r, dz = Math.cos(a) * rz, c = e.w ? Math.cos(0.9) : 1, q = e.w ? Math.sin(0.9) : 0;
+          row.push({ p: place(0.03, y + dy * c - dz * q - (e.drop ?? 0) * k * k, dz * c + dy * q, -e.len * k), u: 0, v: 0, s: k, t: 0 });
         }
         rows.push(row);
       }
       smooth(rows);
       grid(rows, () => e.col, PART.extra);
+      for (let i = 0; i < (e.teeth ?? 0); i++) for (const side of [1, -1]) {
+        const k = 0.12 + 0.86 * (i / (e.teeth! - 1)), z = (e.w ?? e.h) * (1 - k ** 4 * 0.8) * (1 - k * 0.35), w = e.len * 0.018;
+        const at = (d: number, x: number) => place(0.03, y - side * d * Math.sin(0.9), side * d * Math.cos(0.9), -e.len * k + x);
+        flatShape([at(z * 0.8, w), at(z + e.len * 0.085, -w), at(z * 0.8, -w)], '#f4f0e0', 1.1);
+      }
     } else if (e.k === 'hammer') {
       const rows: Vert[][] = [], y = cornerY(0.15, e.u);
       for (let i = -12; i <= 12; i++) {
@@ -427,7 +435,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
       if (t.part === PART.body) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
     }
     for (const l of lines) if (!l.test) for (const p of l.pts) { const [x, y] = project(p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const px = opts.px ?? (view === 'icon' ? 27 : view === 'back' ? spec.px * 1.22 : spec.px), m = view === 'icon' ? 1 : 3;
+    const px = opts.px ?? (view === 'icon' ? 28 : view === 'back' ? spec.px * 1.38 : spec.px * 1.16), m = view === 'icon' ? 1 : 3;
     const want = px / Math.max(x1 - x0, (y1 - y0) * 1.05);
     const s = Math.min(want, (W - m * 2) / (x1 - x0), (H - m * 2) / (y1 - y0));
     fit = { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
@@ -466,16 +474,36 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     }
   }
   // colour only what ended up visible
+  const skin = spec.skin ?? ((spec.gill?.n ?? 1) > 1 ? 'smooth' : 'scaly'), gu = spec.gill?.u ?? mu + 0.12, bright = spec.shine ?? 0.3;
+  const cell = S / ((view === 'back' ? 4.6 : 4) * (spec.scale ?? 1)); // scales along the body
+  /** How the skin catches the light at one spot: scales, the gill cover, the cheek. */
+  const relief = (u: number, v: number): number => {
+    if (view === 'icon') return 0;
+    if (u < gu) { // the head is one hard plate with a rounded cheek
+      const k = (gu - u) / Math.max(0.05, gu - mu * 0.6);
+      return (k < 0.45 ? 0.13 * (1 - k / 0.45) : 0) - (v < -0.1 && k > 0.45 ? 0.07 : 0);
+    }
+    if (skin === 'smooth') return 0;
+    const y = v * aspect * cell, row = Math.floor(y), x = u * cell + (row & 1) * 0.5, fx = x - Math.floor(x), fy = (y - row) * 2 - 1;
+    const rim = fx - (0.94 - 0.42 * fy * fy); // each scale ends in a curve toward the tail
+    const fade = Math.min(1, (u - gu) * 12, (1.02 - u) * 7) * (v < -0.55 ? 0.35 : 1);
+    if (skin === 'plated') return (rim > -0.18 ? -0.34 : 0.1) * fade;
+    return (rim > -0.16 ? -0.2 : fx < 0.45 ? 0.1 + bright * 0.12 : 0.02) * fade;
+  };
   for (let i = 0; i < tb.length; i++) {
     if (tb[i] < 0) continue;
     const t = tris[tb[i]], w0 = wa[i], w1 = wb[i], w2 = 1 - w0 - w1;
     const u = t.a.u * w0 + t.b.u * w1 + t.c.u * w2, v = t.a.v * w0 + t.b.v * w1 + t.c.v * w2;
     const s = t.a.s * w0 + t.b.s * w1 + t.c.s * w2, tt = t.a.t * w0 + t.b.t * w1 + t.c.t * w2;
-    cb[i] = idOf(t.paint(u, v, s, tt));
+    const skinCol = t.paint(u, v, s, tt);
+    cb[i] = idOf(skinCol);
+    if (t.part === PART.body || t.part === PART.jaw) { if (skinCol !== maw) lb[i] += relief(u, v); }
     if (t.flat !== undefined) {
-      lb[i] = t.part === PART.fin ? 0.5 + (s > 0.8 ? 0.2 : 0) - (s < 0.14 ? 0.3 : 0) : 0.55 * t.flat;
-      const rays = rayOf.get(t.det);
-      if (rays) { const f = tt * rays - Math.floor(tt * rays); if (f < 0.34 && s < 0.93) lb[i] -= 0.34; }
+      if (t.part === PART.fin) { // dark at the root, thin and bright toward the tip, with a lit side to every ray
+        lb[i] = 0.52 + 0.42 * s * s - (s < 0.2 ? 0.34 * (1 - s / 0.2) : 0);
+        const rays = rayOf.get(t.det);
+        if (rays) { const f = tt * rays - Math.floor(tt * rays); if (f < 0.3) lb[i] -= 0.4 - s * 0.12; else if (f > 0.62 && s > 0.3) lb[i] += 0.2; }
+      } else lb[i] = 0.55 * t.flat;
     }
   }
 
@@ -560,7 +588,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
           if (test && !seenAt(r)) continue;
           const x = Math.floor(r[0]), y = Math.floor(r[1]), o = y * W + x;
           if (c) put(x, y, c);
-          else if (pc[o] && x >= 0 && x < W) put(x, y, ramps[pc[o]][Math.max(0, sh[o] - darken)]);
+          else if (pc[o] && x >= 0 && x < W) put(x, y, ramps[pc[o]][Math.max(0, Math.min(5, sh[o] - darken))]);
         }
       }
       last = p;
@@ -574,7 +602,9 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     if (pc[o]) continue;
     const nb = [y < H - 1 ? o + W : -1, x < W - 1 ? o + 1 : -1, x > 0 ? o - 1 : -1, y > 0 ? o - W : -1];
     const i = nb.findIndex((q) => q >= 0 && pc[q]);
-    if (i >= 0) outline.push([o, ramps[pc[nb[i]]][0]]);
+    if (i < 0) continue;
+    const r = ramps[pc[nb[i]]], lit = i === 0 && !(x > 0 && pc[o - 1] && x < W - 1 && pc[o + 1]) && view !== 'icon';
+    outline.push([o, lit ? [(r[0][0] * 3 + r[1][0] * 2) / 5, (r[0][1] * 3 + r[1][1] * 2) / 5, (r[0][2] * 3 + r[1][2] * 2) / 5] : r[0]]);
   }
   for (const [o, c] of outline) put(o % W, (o / W) | 0, c);
   for (const l of lines) strokes(l.pts, ramp(l.col)[l.shade], 0, l.test);
@@ -587,6 +617,13 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
       const pts: V3[] = [], gh = g.h ?? 0.6;
       for (let k = 0; k <= 12; k++) { const v = gh - (k / 12) * gh * 1.9; pts.push(surf(g.u + i * 0.028 + (g.n && g.n > 1 ? 0 : 0.035 * Math.cos((v / gh) * 1.4)), v, side)); }
       strokes(pts, null, 2, true);
+      if ((g.n ?? 1) === 1) strokes(pts.slice(2, -3).map((p) => [p[0] - 1.35 / S, p[1], p[2]]), null, -1, true);
+    }
+    // the lateral line: a row of pores along the flank
+    if (g && skin === 'scaly' && spec.line !== false && view !== 'icon' && !spec.spine) {
+      const pts: V3[] = [], from = g.u + 0.05;
+      for (let k = 0; k <= 26; k++) { const u = from + (0.96 - from) * (k / 26); pts.push(surf(u, 0.24 - 0.2 * Math.sin((k / 26) * 1.6), side)); }
+      for (let k = 0; k < 26; k += 2) strokes(pts.slice(k, k + 2), null, 1, true);
     }
     // mouth line
     if (view !== 'icon' && open < 0.1) {

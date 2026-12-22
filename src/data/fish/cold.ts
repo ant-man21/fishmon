@@ -1,0 +1,106 @@
+// Cold clean water: trout, salmon, grayling and burbot
+import { barbel, blotch, body, bot, pec, pelv, spots, stripe, tail, top, zone } from '../../art/parts.ts';
+import type { Entry } from '../species.ts';
+
+export const cold: Entry[] = [
+  {
+    id: 'brown-trout', name: 'Brown Trout', sci: 'Salmo trutta', types: ['TIDE', 'HUNTER'], kind: 'Wary Hunter',
+    water: 'RIVER', salt: 'BOTH', m: 1.4, kg: 50,
+    dex: 'Big ones turn into night hunters that eat other trout, frogs and even mice. No two have the same pattern of spots.',
+    base: [74, 88, 66, 76, 70, 90], abil: ['elusive', 'tide-surge'],
+    learn: 'tide-slap quick-nip jet-spit riptide undertow startle slingjaw wave-ram stalk upstream-surge feeding-frenzy',
+    hook: { at: 'trout', bait: 'fly spinner minnow worm', time: 'dusk night dawn', where: 'Europe and western Asia, stocked worldwide', tip: 'The wariest trout. Stay low, fish at dusk, and swing a big streamer for the giants.' },
+    art: {
+      scale: 0.7, px: 80, back: '#6c5428', side: '#c89c48', belly: '#f4e4b0', split: [0.45, -0.5], shine: 0.5, ...body('trout', 0.145, 0.085, 0.14),
+      pats: [spots('#38281c', 14, 0.27, { v0: 0, ring: '#e0c078', seed: 3 }), spots('#d83c28', 9, 0.17, { v0: -0.4, v1: 0.25, ring: '#ecd49c', from: 0.26, seed: 11 })],
+      fins: [top(0.42, 0.57, [0.11, 0.1, 0.05], '#a08040', { rays: 6, spots: { col: '#48341c', n: 5, r: 0.22 } }), top(0.78, 0.82, [0.04, 0.05], '#c87040'), bot(0.68, 0.79, [0.1, 0.07, 0.04], '#c89c48', { rays: 4 }), tail(0.32, [0.17, 0.14, 0.17], '#a08040', { rays: 7 }), pec(0.25, -0.5, 0.13, '#d0a050', { rays: 4 }), pelv(0.5, 0.1, '#d0a050')],
+      eye: { u: 0.1, v: 0.35, r: 0.028, iris: '#e8b848', mood: 'fierce' }, mouth: { u: 0.15, v: -0.12, open: 5, in: '#c07868' }, gill: { u: 0.23, h: 0.7 },
+    },
+  },
+  {
+    id: 'cutthroat-trout', name: 'Cutthroat Trout', sci: 'Oncorhynchus clarkii', types: ['TIDE'], kind: 'Red Slash',
+    water: 'RIVER', salt: 'BOTH', m: 0.99, kg: 18.6,
+    dex: 'Named for the red slashes under its jaw. It is the native trout of the Rocky Mountains and the state fish of seven states.',
+    base: [66, 68, 62, 76, 66, 80], abil: ['tide-surge', 'slipstream'],
+    learn: 'tide-slap fin-tap jet-spit quick-dart riptide leap-strike undertow downpour wave-ram silver-scatter rogue-wave',
+    hook: { at: 'trout', bait: 'fly spinner cricket worm', time: 'day dawn dusk', where: 'Western North America', tip: 'Not fussy. A floating grasshopper fly on a mountain creek in August is hard to beat.' },
+    art: {
+      scale: 0.7, px: 78, back: '#6c7038', side: '#d0b468', belly: '#f0d8a0', split: [0.45, -0.5], shine: 0.5, ...body('trout', 0.138, 0.085, 0.13),
+      pats: [stripe('#e0886c', 0, 0.3, { from: 0.1, wob: 0.06 }), spots('#28241c', 24, 0.27, { v0: 0, from: 0.45, seed: 5 }), spots('#28241c', 22, 0.2, { v0: 0.3, from: 0.1, to: 0.5, seed: 6 }), zone('#e82c1c', 0.06, 0.24, { v0: -0.92, v1: -0.62 })],
+      fins: [top(0.42, 0.57, [0.1, 0.1, 0.05], '#a08c4c', { spots: { col: '#28241c', n: 5, r: 0.2 }, rays: 5 }), top(0.78, 0.82, [0.04, 0.05], '#988448'), bot(0.68, 0.8, [0.1, 0.07, 0.04], '#d88c58', { rays: 4 }), tail(0.33, [0.19, 0.13, 0.19], '#a89450', { rays: 7, spots: { col: '#28241c', n: 7, r: 0.2 } }), pec(0.25, -0.5, 0.13, '#e09458', { rays: 4 }), pelv(0.5, 0.1, '#e09458')],
+      eye: { u: 0.1, v: 0.35, r: 0.029, iris: '#e8c050' }, mouth: { u: 0.14, v: -0.12 }, gill: { u: 0.22, h: 0.7 },
+    },
+  },
+  {
+    id: 'lake-trout', name: 'Lake Trout', sci: 'Salvelinus namaycush', types: ['FROST', 'HUNTER'], kind: 'Cold Giant',
+    water: 'LAKE', salt: 'FRESH', m: 1.5, kg: 32.6,
+    dex: 'The biggest char in the world. It grows slowly in icy depths and can live more than 60 years.',
+    base: [96, 92, 76, 70, 78, 72], apex: true, abil: ['ice-blood', 'ambusher'],
+    learn: 'cold-snap quick-nip fin-nip numbing-cold undertow slingjaw antifreeze ice-fin stalk brinicle floe-crash',
+    hook: { at: 'ice', bait: 'jig minnow spinner cut', time: 'dawn day', where: 'Deep lakes of Canada and the northern USA', tip: 'In summer go very deep with a heavy spoon. In spring they cruise the shallows.' },
+    art: {
+      scale: 0.6, px: 86, back: '#4c5c4c', side: '#8c9880', belly: '#f0ece0', split: [0.45, -0.45], shine: 0.45, ...body('trout', 0.135, 0.09, 0.14),
+      pats: [spots('#dce0c8', 19, 0.27, { v0: -0.5, seed: 8 })],
+      fins: [top(0.42, 0.56, [0.1, 0.1, 0.05], '#64745c', { rays: 5, spots: { col: '#ccd0b8', n: 5, r: 0.2 } }), top(0.78, 0.82, [0.04, 0.05], '#64745c'), bot(0.67, 0.79, [0.1, 0.07, 0.04], '#d0885c', { rays: 4, edge: '#f4f4ec' }), tail(0.37, [0.23, 0.1, 0.23], '#64745c', { rays: 8, spots: { col: '#ccd0b8', n: 7, r: 0.2 } }), pec(0.25, -0.5, 0.13, '#d0885c', { rays: 4, edge: '#f4f4ec' }), pelv(0.5, 0.1, '#d0885c', { edge: '#f4f4ec' })],
+      eye: { u: 0.1, v: 0.35, r: 0.025, iris: '#e0d078' }, mouth: { u: 0.16, v: -0.12, open: 6, teeth: 4, tooth: 0.014, in: '#c0a0a0' }, gill: { u: 0.24, h: 0.7 },
+    },
+  },
+  {
+    id: 'arctic-grayling', name: 'Arctic Grayling', sci: 'Thymallus arcticus', types: ['FROST', 'GLIDE'], kind: 'Sail Dancer',
+    water: 'RIVER', salt: 'FRESH', m: 0.76, kg: 3.8,
+    dex: 'The male folds his huge spotted fin over the female as they spawn. Fresh from the water it is said to smell of thyme.',
+    base: [64, 60, 58, 78, 74, 94], abil: ['ice-blood', 'slipstream'],
+    learn: 'cold-snap leap-strike jet-spit numbing-cold wing-slap updraft hail-front air-glide brinicle sail-slash spray-gale',
+    hook: { at: 'trout ice', bait: 'fly spinner cricket', time: 'day dusk', where: 'Alaska, northern Canada and Siberia', tip: 'It rises to almost any small dry fly drifting down a clear northern river.' },
+    art: {
+      px: 76, back: '#505c74', side: '#98a0b4', belly: '#e8e4e4', split: [0.45, -0.5], shine: 0.7, ...body('trout', 0.14, 0.08, 0.125),
+      pats: [spots('#28304c', 17, 0.2, { v0: 0, from: 0.24, to: 0.55, seed: 4 }), stripe('#b098c8', -0.05, 0.25, { from: 0.24 })],
+      fins: [top(0.26, 0.62, [0.12, 0.2, 0.24, 0.27, 0.16], '#7468a0', { rays: 14, sweep: 0.5, spots: { col: '#e07898', n: 9, r: 0.26 }, edge: '#e08898', edgeW: 0.12 }), top(0.8, 0.84, [0.03, 0.04], '#6c7084'), bot(0.7, 0.8, [0.09, 0.06, 0.03], '#8c84a0', { rays: 4 }), tail(0.34, [0.2, 0.1, 0.2], '#787c98', { rays: 7 }), pec(0.25, -0.5, 0.12, '#b0a068', { rays: 4 }), pelv(0.45, 0.13, '#a878a8', { rays: 4 })],
+      eye: { u: 0.09, v: 0.3, r: 0.032, iris: '#e8d060' }, mouth: { u: 0.08, v: -0.1 }, gill: { u: 0.21, h: 0.7 },
+    },
+  },
+  {
+    id: 'sockeye-salmon', name: 'Sockeye Salmon', sci: 'Oncorhynchus nerka', types: ['TIDE', 'BRAWL'], kind: 'Crimson Runner',
+    water: 'RIVER', salt: 'BOTH', m: 0.84, kg: 7.7,
+    dex: 'Silver at sea, it turns bright red with a green head to spawn. The red comes from the krill it ate, moved from flesh to skin.',
+    base: [78, 98, 72, 66, 66, 92], abil: ['tide-surge', 'steadfast'],
+    learn: 'tide-slap tail-smack fin-tap undertow lip-lock riptide hook-shake wave-ram gill-flare upstream-surge ramming-speed',
+    hook: { at: 'trout', bait: 'fly spinner', time: 'dawn day', where: 'North Pacific, Alaska to Japan', tip: 'It eats plankton and rarely bites. Drift a small fly along the bottom at the level of its mouth.' },
+    art: {
+      px: 82, back: '#c0281c', side: '#d83c28', belly: '#e87058', split: [0.45, -0.6], shine: 0.5,
+      top: [[0, 0.02], [0.08, 0.08], [0.2, 0.135], [0.32, 0.185], [0.45, 0.165], [0.65, 0.115], [0.85, 0.065], [1, 0.045]], bot: [[0, 0.035], [0.08, 0.075], [0.2, 0.115], [0.4, 0.13], [0.6, 0.11], [0.8, 0.065], [1, 0.042]], wid: [[0, 0.025], [0.1, 0.065], [0.35, 0.085], [0.7, 0.055], [1, 0.018]],
+      pats: [zone('#587840', 0, 0.23, { lean: -0.3 }), zone('#dce0c0', 0.02, 0.2, { v0: -1, v1: -0.45 })],
+      fins: [top(0.44, 0.58, [0.1, 0.09, 0.05], '#a82820', { rays: 5 }), top(0.79, 0.83, [0.04, 0.05], '#6c7840'), bot(0.67, 0.8, [0.1, 0.07, 0.04], '#b02c20', { rays: 5 }), tail(0.34, [0.2, 0.11, 0.2], '#7c8048', { rays: 8 }), pec(0.25, -0.5, 0.13, '#8c5c38', { rays: 4 }), pelv(0.5, 0.1, '#a84030')],
+      eye: { u: 0.11, v: 0.3, r: 0.024, iris: '#e8d868', mood: 'fierce' }, mouth: { u: 0.16, v: -0.15, open: 14, teeth: 6, tooth: 0.02, in: '#4c3830' }, gill: { u: 0.23, h: 0.7 },
+    },
+  },
+  {
+    id: 'atlantic-salmon', name: 'Atlantic Salmon', sci: 'Salmo salar', types: ['TIDE', 'GLIDE'], kind: 'The Leaper',
+    water: 'RIVER', salt: 'BOTH', m: 1.5, kg: 46,
+    dex: 'Its Latin name means leaper. It clears waterfalls over three metres high, and unlike Pacific salmon it can spawn more than once.',
+    base: [84, 100, 72, 72, 72, 104], abil: ['tide-surge', 'burst-swimmer'],
+    learn: 'tide-slap leap-strike fin-tap riptide wing-slap undertow updraft wave-ram sail-slash upstream-surge breach',
+    hook: { at: 'trout', bait: 'fly spinner shrimp', time: 'dawn dusk', where: 'North Atlantic and its rivers', tip: 'The classic fly-rod prize. When it takes, count to three before you lift the rod.' },
+    art: {
+      scale: 0.7, px: 88, back: '#3c5468', side: '#c0ccd4', belly: '#f8f8f4', split: [0.4, -0.5], shine: 0.95, ...body('trout', 0.13, 0.085, 0.13),
+      pats: [spots('#20282c', 14, 0.18, { v0: 0.05, seed: 9 })],
+      fins: [top(0.42, 0.56, [0.12, 0.1, 0.04], '#5c7080', { rays: 5 }), top(0.79, 0.83, [0.04, 0.05], '#5c7080'), bot(0.68, 0.79, [0.1, 0.07, 0.03], '#98a8b0', { rays: 4 }), tail(0.38, [0.23, 0.12, 0.23], '#4c6070', { rays: 8 }), pec(0.24, -0.5, 0.13, '#8c9ca8', { rays: 4 }), pelv(0.49, 0.09, '#a8b4bc')],
+      eye: { u: 0.095, v: 0.32, r: 0.024, iris: '#e0dcb0' }, mouth: { u: 0.13, v: -0.15, open: 5, in: '#c08080' }, gill: { u: 0.21, h: 0.7 },
+    },
+  },
+  {
+    id: 'burbot', name: 'Burbot', sci: 'Lota lota', types: ['FROST', 'SILT'], kind: 'Ice Eel',
+    water: 'LAKE', salt: 'FRESH', m: 1.5, kg: 34,
+    dex: 'The only cod that lives in fresh water. It spawns in midwinter under the ice, a hundred fish at a time in a writhing ball.',
+    base: [92, 74, 70, 68, 74, 52], abil: ['ice-blood', 'thick-slime'],
+    learn: 'cold-snap mud-puff quick-nip whisker-sweep numbing-cold antifreeze bottom-burrow ice-fin vacuum-maw brinicle seabed-slam',
+    hook: { at: 'ice', bait: 'cut minnow glow jig', time: 'night', where: 'Cold lakes and rivers across the far north', tip: 'Fish at night through the ice, tight to the bottom. The meat is called poor man\'s lobster.' },
+    art: {
+      skin: 'smooth', px: 86, back: '#5c4c28', side: '#a08848', belly: '#ecdcb0', split: [0.4, -0.5], shine: 0.35, pitch: 4, ...body('cat', 0.092, 0.095, 0.095),
+      pats: [blotch('#3c3018', 18, 0.5, { v0: -0.6, seed: 2 })],
+      fins: [top(0.36, 0.45, [0.05, 0.07, 0.03], '#7c6838', { rays: 4 }), top(0.47, 0.97, [0.05, 0.07, 0.07, 0.05], '#7c6838', { rays: 18, bars: { col: '#4c3c1c', n: 2 } }), bot(0.52, 0.97, [0.04, 0.06, 0.06, 0.04], '#a08c50', { rays: 16 }), tail(0.18, [0.08, 0.13, 0.08], '#7c6838', { rays: 6 }), pec(0.25, -0.2, 0.12, '#907840', { rays: 5, fan: 1 }), pelv(0.21, 0.09, '#b8a068', { fan: 0 })],
+      extras: [barbel(0.05, -0.95, -0.02, -0.07, '#c0a868', 0)],
+      eye: { u: 0.11, v: 0.55, r: 0.018, iris: '#d8c068' }, mouth: { u: 0.11, v: -0.15, open: 5, in: '#b87870' }, gill: { u: 0.23, h: 0.65 },
+    },
+  },
+];

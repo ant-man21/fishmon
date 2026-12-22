@@ -1,6 +1,6 @@
 # Adding a fish
 
-A fish is one block of data in `src/data/fish/`. Nothing else has to change: the sprites, Fishdex page, random teams, streaks and evolution scenes all come from that block.
+A fish is one block of data in `src/data/fish/`. Nothing else has to change: the sprites, Fishdex page, strength, fishing spots, random teams and streaks all come from that block.
 
 ## Steps
 
@@ -9,10 +9,11 @@ A fish is one block of data in `src/data/fish/`. Nothing else has to change: the
    npm run new-fish -- "Yellow Perch" "Perca flavescens" --like smallmouth-bass
    ```
    This adds a block marked `TODO` with the next Fishdex number.
-2. **Fill in the facts.** Look them up; do not guess. `m` and `kg` are the length and weight of a large adult.
+2. **Fill in the facts.** Look them up; do not guess. `m` and `kg` are the biggest on record, and `kg` decides how strong the fish is.
 3. **Shape the art** and look at it: `npm run sheet -- yellow-perch` writes `sheets/some.png` with the front, back and icon. Repeat until it is recognisable by its outline alone.
-4. **Choose types, stats and moves** (below).
-5. **Check it.** `npm test` catches typos, missing moves and art that runs off the canvas. `npm run balance` shows win rates; aim for 42% to 58%.
+4. **Say how it is caught** in `hook`: spots, baits, feeding times, a true tip (below).
+5. **Choose types, stats and moves** (below).
+6. **Check it.** `npm test` catches typos, missing moves and art that runs off the canvas. Then run `npm run balance -- --tune`: it finds the level at which the new fish wins about half its random battles and writes `src/battle/levels.ts`.
 
 A new family can have its own file. List it in `src/data/dex.ts`.
 
@@ -20,7 +21,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 
 - Real species only, with the correct scientific name. The Fishdex fact must be true.
 - Types come from how the fish lives. A flatfish is SILT, an electric eel is VOLT.
-- An evolution line joins related or look-alike species, small to large. The last form has the highest stat total.
+- There are no evolutions. Players trade up by catching something better.
 - The name shown has at most 20 letters.
 
 ## Fields
@@ -30,23 +31,41 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 | `types` | One or two of the 16 types in `src/data/types.ts` |
 | `kind` | Short label. The Fishdex shows "Weedbed Fish" for `Weedbed` |
 | `water` | POND, RIVER, LAKE, REEF, COAST, OCEAN, DEEP or POLAR. Sets the arena and Fishdex background |
-| `base` | HP, Attack, Defense, Sp. Atk, Sp. Def, Speed. Totals: young 300 to 390, middle 395 to 425, final or single 460 to 560, legendary 580 to 595 |
+| `m`, `kg` | Record length (width for rays) and weight. The weight sets the stat total |
+| `base` | HP, Attack, Defense, Sp. Atk, Sp. Def, Speed. Only the proportions count; the total comes from `src/data/power.ts` |
+| `apex` | `true` for a top predator of its own water: a bonus on top of its size |
+| `edge` | `[points, 'reason']` when something real makes it stronger or weaker than its size, such as venom. The Fishdex shows the reason |
+| `hook` | How it is caught. See below |
 | `abil` | One or two ids from `src/data/abilities.ts`. Random teams pick one |
-| `evo` | `{ to: 'largemouth-bass', lv: 34 }` |
-| `learn` | `move@level` in order. Needs something at level 1 and an attack of each of its types |
+| `learn` | Moves in the order it learns them, spread evenly over the levels. `move@level` fixes a level. Needs an attack of each of its types |
 | `extra` | Moves it can only have on random teams |
 | `legend` | Rarer, and at most one on a random team |
 
-Smaller fish get higher levels on random teams (`fairLevel` in `src/battle/teams.ts`), so a goldfish can still fight a shark.
+### Strength
+
+`power.ts` turns weight into a stat total on a curve that rises fast for small fish and flattens for giants: a guppy is near 155, a bluegill 320, a largemouth bass 420, a pike 460, a great white 600. `apex` and `edge` are added to that. Keep `edge` for things that really change who wins, and say what it is. Only random battles even fish out, by level. Everywhere else a guppy is a guppy.
+
+### `hook`
+
+| Field | Meaning |
+|---|---|
+| `at` | Spot ids from `SPOTS` in `src/data/tackle.ts`, separated by spaces |
+| `bait` | Tackle ids, best first. Use `net` for fish too small for a hook and `dive` for those that should not be caught |
+| `time` | `dawn day dusk night`, only those when it feeds. Leave out for any time |
+| `where` | Where it lives in the real world |
+| `tip` | One true tip from anglers or divers |
+| `rare` | 1 common to 4 trophy. Worked out from its strength if left out |
 
 ## Art
 
 `u` runs along the body from the snout (0) to the tail root (1). `v` runs from belly (-1) to back (+1). Heights and widths are fractions of body length. `src/art/spec.ts` lists every option with a comment.
 
 - `px`: sprite length. About 40 for tiny fish, 60 to 75 for most, 88 for giants.
-- `top`, `bot`, `wid`: the outline above and below the centre line, and the half-width. `S(...)` takes seven values at 0, .08, .2, .4, .6, .8 and 1. **Get this right first.** It does most of the work.
+- `...body('bass', height, width)` gives the whole outline from a ready-made shape: `bass`, `trout`, `disc`, `drum`, `cat`, `pike`, `tuna`, `shark`, `eel`, `cod`, `flat` or `head`. `ray({...})` builds a whole ray.
+- `top`, `bot`, `wid`: the same outline by hand, above and below the centre line, and the half-width. `S(...)` takes seven values at 0, .08, .2, .4, .6, .8 and 1. **Get this right first.** It does most of the work.
+- `skin`: `scaly` (default), `smooth` (sharks, catfish, eels) or `plated`. `scale` is the size of the scales. `line: false` hides the line along the flank.
 - `back`, `side`, `belly`, `split`: three colours and the heights where they change.
-- `pats`: `bars`, `stripe`, `spots`, `blotch`, `scales`, `dot`, `zone`. Later ones cover earlier ones.
+- `pats`: `bars(...)`, `stripe(...)`, `spots(...)`, `blotch(...)`, `dot(...)`, `zone(...)` from `parts.ts`. Later ones cover earlier ones.
 - `fins`: `top`, `bot`, `tail`, `pec`, `pelv` from `src/art/parts.ts`. `spikes` and `notch` make a spiny edge, `rays` draws rays.
 - `extras`: whiskers, lure, bill, hammer head, leaves, spines, lump, horns.
 - `spine`: bends the body. Eels and seahorses need it.

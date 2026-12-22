@@ -2,24 +2,24 @@
 import { ABILITIES } from '../data/abilities.ts';
 import { FISH } from '../data/dex.ts';
 import { MOVES } from '../data/moves.ts';
+import { APEX, sizePower } from '../data/power.ts';
 import type { Species } from '../data/species.ts';
 import { TYPES, TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bst, extraMoves, learnset } from '../battle/mon.ts';
-import { family } from '../battle/streak.ts';
+import { sizeText, weightText } from '../battle/fishing.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { backdrop } from '../gfx/backdrop.ts';
 import { fish, silhouette, trim } from '../gfx/sprites.ts';
 import type { View } from '../art/render.ts';
-import { DIM, INK, badge, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
+import { DIM, INK, badge, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, type Rect } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
 import { records } from '../save.ts';
 import { go, type Scene } from './app.ts';
-import { EvolveScene } from './evolve.ts';
 import { TitleScene } from './title.ts';
-import { Scroll, area, drawIcon, moveCard, pageBg, statBars } from './widgets.ts';
+import { Scroll, area, catchCard, drawIcon, moveCard, pageBg, statBars } from './widgets.ts';
 
 const num = (n: number) => String(n).padStart(3, '0');
-const FILTERS = ['ALL', 'FRESH', 'SALT', 'EVOLVES'] as const;
+const FILTERS = ['ALL', 'FRESH', 'SALT', 'CAUGHT'] as const;
 const keep = { y: 0, filter: 0 };
 
 export class DexScene implements Scene {
@@ -31,11 +31,11 @@ export class DexScene implements Scene {
   frame(dt: number): void {
     this.t += dt;
     pageBg(this.t, '#c86878', '#5c2850');
-    const back = header('Fishdex', '#a83c50'), a = area(420), beat = FISH.filter((f) => records[f.id]?.beat).length;
-    const list = FISH.filter((f) => [true, f.salt !== 'SALT', f.salt !== 'FRESH', family(f).length > 1][keep.filter]);
+    const back = header('Fishdex', '#a83c50'), a = area(420), got = FISH.filter((f) => records[f.id]?.caught).length;
+    const list = FISH.filter((f) => [true, f.salt !== 'SALT', f.salt !== 'FRESH', !!records[f.id]?.caught][keep.filter]);
     const fw = Math.floor((a.w - 9) / 4);
     FILTERS.forEach((f, i) => { if (button(`f-${f}`, { x: a.x + i * (fw + 3), y: a.y, w: fw, h: 16 }, f, { tiny: true, col: i === keep.filter ? '#d8703c' : '#80506c' })) { keep.filter = i; this.sc.y = 0; } });
-    tiny(`${list.length} FISH, ${beat} OF ${FISH.length} BEATEN`, a.x + 1, a.y + 20, '#ffffff');
+    tiny(`${list.length} FISH, ${got} OF ${FISH.length} CAUGHT`, a.x + 1, a.y + 20, '#ffffff');
     const r: Rect = { ...a, y: a.y + 28, h: a.h - 28 }, per = Math.max(4, Math.floor((r.w - 4) / 54)), cw = Math.floor((r.w - 4 - (per - 1) * 3) / per), ch = 50;
     clipped(r, () => {
       const y0 = r.y - Math.round(this.sc.y);
@@ -47,7 +47,7 @@ export class DexScene implements Scene {
         g.fillStyle = TYPE_INFO[f.types[0]].col; g.fillRect(q.x + 1, q.y + 2, cw - 2, 3);
         if (f.types[1]) { g.fillStyle = TYPE_INFO[f.types[1]].col; g.fillRect(q.x + (cw >> 1), q.y + 2, cw - 1 - (cw >> 1), 3); }
         tiny(num(f.no), q.x + 3, q.y + 7);
-        if (rec?.beat) { g.fillStyle = '#e8a020'; g.fillRect(q.x + cw - 8, q.y + 7, 5, 3); g.fillRect(q.x + cw - 7, q.y + 10, 3, 1); }
+        if (rec?.caught) hookMark(q.x + cw - 8, q.y + 7);
         drawIcon(f.id, q.x + (cw - 32) / 2, q.y + 10, 0);
         const nm = wrap(f.name, cw - 3, TINY).slice(0, 2);
         nm.forEach((s, k) => tiny(s, q.x + cw / 2, q.y + (nm.length > 1 ? 34 + k * 6 : 38), INK, { align: 'center' }));
@@ -60,15 +60,10 @@ export class DexScene implements Scene {
     if (back) go(new TitleScene());
   }
 }
-/** Long names lose their first words, which are usually the describing ones. */
-function short(s: string, w: number): string {
-  let t = s;
-  while (width(t, TINY) > w && t.includes(' ')) t = t.slice(t.indexOf(' ') + 1);
-  while (width(t, TINY) > w) t = t.slice(0, -1);
-  return t;
-}
+/** A little hook: you have caught one. */
+function hookMark(x: number, y: number): void { g.fillStyle = '#d8703c'; g.fillRect(x + 3, y, 1, 5); g.fillRect(x + 1, y + 5, 2, 1); g.fillRect(x, y + 3, 1, 2); g.fillRect(x + 2, y, 3, 1); }
 
-const TABS = ['INFO', 'STATS', 'MOVES'] as const;
+const TABS = ['INFO', 'CATCH', 'STATS', 'MOVES'] as const;
 export class EntryScene implements Scene {
   menu = true;
   private t = 0;
@@ -77,7 +72,8 @@ export class EntryScene implements Scene {
   private tab = 0;
   private face = 0;
   private sc = new Scroll();
-  constructor(f: Species, list: Species[], tab = 0) { this.f = f; this.list = list; this.tab = tab; }
+  private leave: () => void;
+  constructor(f: Species, list: Species[], tab = 0, leave: () => void = () => go(new DexScene())) { this.f = f; this.list = list; this.tab = tab; this.leave = leave; }
   private show(f: Species): void { this.f = f; this.sc.y = 0; this.t = 0; trim(new Set([f.id])); cry(f.id, f.m); }
   frame(dt: number): void {
     this.t += dt;
@@ -102,23 +98,24 @@ export class EntryScene implements Scene {
     if (hot('cry', { x: pic.x + 40, y: pic.y + 20, w: pic.w - 80, h: pic.h - 44 }).hit) cry(f.id, f.m);
 
     const right: Rect = land ? { x: pic.x + pic.w + 5, y: a.y, w: a.w - pic.w - 5, h: a.h } : { x: a.x, y: pic.y + pic.h + 4, w: a.w, h: a.h - pic.h - 4 };
-    const tw = Math.floor((right.w - 6) / 3);
+    const tw = Math.floor((right.w - 9) / 4);
     TABS.forEach((n, i) => { if (button(`tab-${n}`, { x: right.x + i * (tw + 3), y: right.y, w: tw, h: 17 }, n, { tiny: true, col: i === this.tab ? '#d8703c' : '#80506c' })) { this.tab = i; this.sc.y = 0; } });
     const r: Rect = { ...right, y: right.y + 20, h: right.h - 20 };
     let H = 0;
-    clipped(r, () => { const y0 = r.y - Math.round(this.sc.y); H = [this.info, this.stats, this.moves][this.tab].call(this, r.x, y0, r.w - 5, r) - y0; });
+    clipped(r, () => { const y0 = r.y - Math.round(this.sc.y); H = [this.info, this.how, this.stats, this.moves][this.tab].call(this, r.x, y0, r.w - 5) - y0; });
     this.sc.run(r, H);
-    if (back) go(new DexScene());
+    if (back) this.leave();
   }
 
-  private info(x: number, y: number, w: number, clip: Rect): number {
+  private how(x: number, y: number, w: number): number { return y + catchCard(this.f, x, y, w); }
+  private info(x: number, y: number, w: number): number {
     const { f } = this, txt = wrap(f.dex, w - 14), rec = records[f.id], h = 42 + txt.length * 9;
     panel({ x, y, w, h }, TYPE_INFO[f.types[0]].col);
     label(`${f.kind} Fish`, x + 7, y + 6, INK);
     tiny(f.sci, x + 7, y + 17);
     tiny({ FRESH: 'FRESHWATER', SALT: 'SALTWATER', BOTH: 'FRESH AND SALT' }[f.salt], x + w - 7, y + 8, '#2c6c98', { align: 'right' });
-    tiny(`UP TO ${f.m < 1 ? `${Math.round(f.m * 100)} CM` : `${f.m} M`}, ${f.kg < 1 ? `${Math.round(f.kg * 1000)} G` : `${f.kg.toLocaleString('en')} KG`}`, x + 7, y + 26, INK);
-    tiny(`USED ${rec?.used ?? 0}   BEATEN ${rec?.beat ?? 0}`, x + w - 7, y + 17, DIM, { align: 'right' });
+    tiny(`UP TO ${sizeText(f.m)}, ${weightText(f.kg)}`, x + 7, y + 26, INK);
+    tiny(`USED ${rec?.used ?? 0}  BEATEN ${rec?.beat ?? 0}`, x + w - 7, y + 17, DIM, { align: 'right' });
     txt.forEach((s, i) => label(s, x + 7, y + 36 + i * 9, INK));
     y += h + 4;
     // how big it is next to a diver (or a hand, for little ones)
@@ -133,24 +130,6 @@ export class EntryScene implements Scene {
       g.drawImage(silhouette(c, '#d8703c'), b.x, b.y, b.w, b.h, Math.round(x + 12 + rw + (w - 24 - rw - fw) / 2), Math.round(base - 4 - (42 - 4 + fh) / 2), fw, fh);
     }
     y += 66;
-    const fam = family(f);
-    if (fam.length > 1) {
-      panel({ x, y, w, h: 66 });
-      tiny('EVOLUTION', x + 7, y + 6);
-      const st = (w - 10) / fam.length;
-      fam.forEach((s, i) => {
-        const q: Rect = { x: Math.round(x + 5 + i * st), y: y + 13, w: Math.floor(st), h: 34 }, h2 = hot(`fam-${s.id}`, q, clip);
-        if (s === f) { g.fillStyle = '#d4ecf4'; g.fillRect(q.x + 2, q.y, q.w - 4, 34); }
-        drawIcon(s.id, q.x + (st - 32) / 2, q.y + 1, this.t + i);
-        tiny(short(s.name, st - 4), q.x + st / 2, q.y + 27, INK, { align: 'center' });
-        if (i) { const lv = fam[i - 1].evo!.lv; label('>', q.x - 2, q.y + 9, '#d8703c'); tiny(`LV${lv}`, q.x, q.y + 19, '#d8703c', { align: 'center' }); }
-        if (h2.focus) outline(q);
-        if (h2.hit && s !== f) this.show(s);
-      });
-      const i = fam.indexOf(f), [p, q] = f.evo ? [f, fam[i + 1]] : [fam[i - 1], f];
-      if (button('watch', { x: x + w / 2 - 50, y: y + 49, w: 100, h: 14 }, 'WATCH IT EVOLVE', { tiny: true, col: '#8868b0', clip })) go(new EvolveScene(p.id, q.id, () => go(new EntryScene(q, this.list.includes(q) ? this.list : FISH))));
-      y += 70;
-    }
     return y;
   }
   private stats(x: number, y: number, w: number): number {
@@ -159,6 +138,15 @@ export class EntryScene implements Scene {
     statBars(f.base, x + 7, y + 6, w - 16, 150);
     tiny('TOTAL', x + 7, y + 69); tiny(String(bst(f)), x + 55, y + 69, INK, { align: 'right' });
     y += 84;
+    const why: [string, string][] = [[String(sizePower(f.kg)), `for its size: up to ${weightText(f.kg).toLowerCase()}`]];
+    if (f.apex) why.push([`+${APEX}`, 'Top predator of its own water']);
+    if (f.edge) why.push([`${f.edge[0] > 0 ? '+' : ''}${f.edge[0]}`, f.edge[1]]);
+    const text = why.map(([, t]) => wrap(t, w - 42)), wh = 18 + text.reduce((n, l) => n + l.length * 9 + 2, 0);
+    panel({ x, y, w, h: wh });
+    tiny('WHERE ITS STRENGTH COMES FROM', x + 7, y + 6);
+    let wy = y + 15;
+    why.forEach(([n], i) => { tiny(n, x + 27, wy + 1, n.startsWith('-') ? '#b83828' : '#2c7c58', { align: 'right' }); text[i].forEach((q, k) => label(q, x + 33, wy + k * 9, INK)); wy += text[i].length * 9 + 2; });
+    y += wh + 4;
     for (const id of f.abil) { const ab = ABILITIES[id], l = wrap(ab.text, w - 14); panel({ x, y, w, h: 18 + l.length * 9 }); tiny('ABILITY', x + 7, y + 6); label(ab.name, x + 42, y + 5, '#2c6c98'); l.forEach((s, i) => label(s, x + 7, y + 15 + i * 9, INK)); y += 21 + l.length * 9; }
     const all = TYPES.map((t) => [t, effectiveness(t, f.types)] as const), n = Math.floor((w - 12) / 41);
     for (const [name, l] of [['TAKES EXTRA FROM', all.filter((e) => e[1] > 1)], ['TAKES LESS FROM', all.filter((e) => e[1] < 1 && e[1] > 0)], ['TAKES NOTHING FROM', all.filter((e) => e[1] === 0)]] as const) {

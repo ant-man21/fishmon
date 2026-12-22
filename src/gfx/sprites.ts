@@ -86,7 +86,7 @@ export function trim(keep: Set<string>): void {
 }
 
 const sil = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>();
-/** The same shape filled with one colour, for flashes, shadows and evolution. */
+/** The same shape filled with one colour, for flashes and shadows. */
 export function silhouette(c: HTMLCanvasElement, col: string): HTMLCanvasElement {
   let m = sil.get(c);
   if (!m) sil.set(c, (m = new Map()));

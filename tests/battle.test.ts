@@ -71,6 +71,12 @@ test('experience raises levels', () => {
   play(b, [[M(), M()], [M(), M()], [M(), M()], [M(), M()]]);
   assert.ok(a.lv > 12 || a.xp > 12 ** 3);
 });
+test('two fish with no moves left still finish the battle', () => {
+  const empty = () => { const m = makeMon('white-sturgeon', 43, { item: 'krill-ration' }); for (const v of m.moves) v.pp = 0; return m; };
+  const b = new Battle([empty()], [empty()], { seed: 3 });
+  play(b, Array.from({ length: 20 }, () => [M(), M()] as Answer));
+  assert.ok(b.over !== null);
+});
 test('two thousand random battles all finish with a winner and sane numbers', () => {
   const rng = new Rng(77);
   let turns = 0;

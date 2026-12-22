@@ -1,15 +1,16 @@
 // Small and colourful: betta, clownfish and garibaldi, puffers, wrasses, seahorses, mandarin, lionfish
 import { S, bot, even, pec, pelv, tail, top } from '../../art/parts.ts';
-import type { Species } from '../species.ts';
+import type { Entry } from '../species.ts';
 
-export const reef: Species[] = [
+export const reef: Entry[] = [
   {
-    id: 'betta', no: 23, name: 'Betta', sci: 'Betta splendens', types: ['BRAWL'], kind: 'Fighting',
+    id: 'betta', name: 'Betta', sci: 'Betta splendens', types: ['BRAWL'], kind: 'Fighting',
     water: 'POND', salt: 'FRESH', m: 0.065, kg: 0.003,
     dex: 'The Siamese fighting fish. Fathers blow a raft of bubbles, tuck the eggs inside and catch any that fall out. It can breathe air.',
-    base: [66, 118, 70, 52, 72, 110], abil: ['steadfast', 'blood-frenzy'],
+    base: [66, 118, 70, 52, 72, 110], edge: [70, 'Fights any rival it sees, for hours if it must.'], abil: ['steadfast', 'blood-frenzy'],
     learn: 'tail-smack@1 fin-tap@1 quick-dart@6 gill-flare@11 lip-lock@16 bubble-nest@22 spiny-dorsal@28 flash-fin@34 counter-thrash@40 ramming-speed@47',
     extra: 'sail-slash scald-tackle slingjaw kelp-cutter',
+    hook: { at: 'far', bait: 'net cricket', time: 'dawn day', where: 'Rice fields and ponds of Thailand', tip: 'It breathes air, so look in still, shallow water full of plants.' },
     art: {
       px: 76, back: '#28388c', side: '#3858d0', belly: '#4878e8', split: [0.4, -0.5], shine: 0.8,
       top: S(0.03, 0.075, 0.105, 0.115, 0.1, 0.075, 0.06), bot: S(0.03, 0.075, 0.115, 0.125, 0.11, 0.08, 0.06), wid: S(0.025, 0.055, 0.07, 0.07, 0.05, 0.03, 0.015),
@@ -19,11 +20,12 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'clownfish', no: 24, name: 'Clownfish', sci: 'Amphiprion ocellaris', types: ['REEF'], kind: 'Anemone',
+    id: 'clownfish', name: 'Clownfish', sci: 'Amphiprion ocellaris', types: ['REEF'], kind: 'Anemone',
     water: 'REEF', salt: 'SALT', m: 0.11, kg: 0.05,
     dex: 'Every clownfish hatches male. The biggest in the anemone is the female, and when she dies the next in line changes sex and takes over.',
-    base: [52, 50, 52, 50, 56, 60], abil: ['toxin-eater'], evo: { to: 'garibaldi', lv: 22 },
+    base: [52, 50, 52, 50, 56, 60], edge: [75, 'Lives inside a stinging anemone that guards it.'], abil: ['toxin-eater'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 lip-lock@15 coral-beam@20 rockfall@25 spiny-dorsal@31',
+    hook: { at: 'reef', bait: 'net', time: 'day', where: 'Eastern Indian Ocean and western Pacific', tip: 'Find the anemone and you find the fish.' },
     art: {
       px: 56, back: '#e86818', side: '#f88828', belly: '#fca848', split: [0.6, -0.5], shine: 0.4,
       top: S(0.035, 0.115, 0.17, 0.195, 0.17, 0.1, 0.07), bot: S(0.035, 0.11, 0.165, 0.19, 0.16, 0.095, 0.065), wid: S(0.03, 0.075, 0.095, 0.095, 0.07, 0.04, 0.02),
@@ -33,12 +35,13 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'garibaldi', no: 25, name: 'Garibaldi', sci: 'Hypsypops rubicundus', types: ['REEF', 'BRAWL'], kind: 'Red Shirt',
-    water: 'COAST', salt: 'SALT', m: 0.35, kg: 1.2,
+    id: 'garibaldi', name: 'Garibaldi', sci: 'Hypsypops rubicundus', types: ['REEF', 'BRAWL'], kind: 'Red Shirt',
+    water: 'COAST', salt: 'SALT', m: 0.36, kg: 1.2,
     dex: "California's state marine fish. The male grooms a patch of red algae for a nest and will charge at divers many times his size.",
-    base: [82, 110, 80, 58, 76, 84], abil: ['steadfast', 'toxin-eater'],
+    base: [82, 110, 80, 58, 76, 84], edge: [50, 'Chases off anything near its nest, divers too.'], abil: ['steadfast', 'toxin-eater'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@6 anemone-shelter@10 lip-lock@15 gill-flare@19 coral-crunch@25 spiny-dorsal@31 rockfall@36 atoll-crash@43 ramming-speed@50',
     extra: 'scald-tackle kelp-cutter sonic-grunt',
+    hook: { rare: 3, at: 'kelp', bait: 'dive', time: 'day', where: 'Southern California and Baja California', tip: 'California\'s state marine fish. Taking one is illegal, so look but don\'t hook.' },
     art: {
       px: 74, back: '#f07818', side: '#fc9020', belly: '#fcb040', split: [0.55, -0.55], shine: 0.35,
       top: S(0.03, 0.125, 0.22, 0.25, 0.2, 0.105, 0.065), bot: S(0.035, 0.11, 0.18, 0.21, 0.175, 0.1, 0.06), wid: S(0.03, 0.08, 0.105, 0.105, 0.075, 0.04, 0.018),
@@ -48,13 +51,14 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'green-spotted-puffer', no: 26, name: 'Spotted Puffer', sci: 'Dichotomyctere nigroviridis', types: ['VENOM'], kind: 'Pocket Balloon',
-    water: 'RIVER', salt: 'BOTH', m: 0.15, kg: 0.1,
+    id: 'green-spotted-puffer', name: 'Spotted Puffer', sci: 'Dichotomyctere nigroviridis', types: ['VENOM'], kind: 'Pocket Balloon',
+    water: 'RIVER', salt: 'BOTH', m: 0.17, kg: 0.1,
     dex: 'Its genome is one of the smallest of any animal with a backbone, about an eighth the size of yours.',
-    base: [50, 46, 60, 54, 52, 40], abil: ['toxic-skin'], evo: { to: 'porcupinefish', lv: 24 },
+    base: [50, 46, 60, 54, 52, 40], edge: [100, 'Puffs up and carries a poison that keeps hunters away.'], abil: ['toxic-skin'],
     learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 coral-crunch@27 toxic-shallows@32',
+    hook: { at: 'far', bait: 'net shrimp', time: 'day', where: 'River mouths of South and Southeast Asia', tip: 'It loves snails. Its beak never stops growing, so it needs hard food.' },
     art: {
-      px: 54, back: '#7cb828', side: '#a8d038', belly: '#f8f8f0', split: [0.35, -0.1], shine: 0.4,
+      skin: 'smooth', px: 54, back: '#7cb828', side: '#a8d038', belly: '#f8f8f0', split: [0.35, -0.1], shine: 0.4,
       top: S(0.045, 0.12, 0.185, 0.205, 0.16, 0.085, 0.05), bot: S(0.045, 0.115, 0.205, 0.24, 0.175, 0.08, 0.045), wid: S(0.045, 0.12, 0.185, 0.2, 0.14, 0.06, 0.02),
       pats: [{ k: 'spots', col: '#1c2818', n: 7.5, r: 0.31, v0: -0.05, from: 0.08, seed: 5 }],
       fins: [top(0.7, 0.8, [0.1, 0.11, 0.05], '#c8d868', { rays: 3 }), bot(0.71, 0.8, [0.08, 0.09, 0.04], '#c8d868', { rays: 3 }), tail(0.22, [0.17, 0.2, 0.17], '#c8c868', { rays: 6 }), pec(0.36, 0, 0.14, '#d8e088', { rays: 4, fan: 1 })],
@@ -62,14 +66,15 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'porcupinefish', no: 27, name: 'Porcupinefish', sci: 'Diodon hystrix', types: ['VENOM', 'ARMOR'], kind: 'Spine Ball',
-    water: 'REEF', salt: 'SALT', m: 0.7, kg: 2.8,
+    id: 'porcupinefish', name: 'Porcupinefish', sci: 'Diodon hystrix', types: ['VENOM', 'ARMOR'], kind: 'Spine Ball',
+    water: 'REEF', salt: 'SALT', m: 0.91, kg: 2.8,
     dex: 'When something tries to swallow it, it gulps water until it is a ball twice its size, and every spine stands straight out.',
-    base: [86, 76, 126, 74, 90, 38], abil: ['thorn-coat', 'toxic-skin'],
+    base: [86, 76, 126, 74, 90, 38], edge: [140, 'Swells into a ball of spines, full of poison. Even sharks think twice.'], abil: ['thorn-coat', 'toxic-skin'],
     learn: 'spine-jab@1 jet-spit@1 tetrodotoxin@8 harden-scales@12 toxic-mucus@17 anemone-shelter@22 venom-spines@27 toxic-shallows@32 plate-slam@37 counter-thrash@43 mucus-cocoon@48',
     extra: 'coral-crunch chrome-rush red-tide',
+    hook: { at: 'reef', bait: 'crab shrimp squid', time: 'night', where: 'Warm seas worldwide', tip: 'It comes out at night to crush crabs, snails and urchins.' },
     art: {
-      px: 72, back: '#8c7850', side: '#c0aa74', belly: '#f8f4e4', split: [0.35, -0.2], shine: 0.35,
+      skin: 'smooth', px: 72, back: '#8c7850', side: '#c0aa74', belly: '#f8f4e4', split: [0.35, -0.2], shine: 0.35,
       top: S(0.06, 0.16, 0.255, 0.29, 0.24, 0.11, 0.05), bot: S(0.06, 0.16, 0.29, 0.34, 0.27, 0.11, 0.045), wid: S(0.07, 0.17, 0.27, 0.3, 0.24, 0.09, 0.025),
       pats: [{ k: 'spots', col: '#4c3c28', n: 9, r: 0.2, v0: 0, from: 0.1, seed: 3 }],
       fins: [top(0.8, 0.9, [0.1, 0.11, 0.05], '#c8b480', { rays: 3 }), bot(0.82, 0.9, [0.08, 0.09, 0.04], '#c8b480', { rays: 3 }), tail(0.18, [0.14, 0.17, 0.14], '#c8b480', { rays: 5 }), pec(0.4, 0.1, 0.16, '#d8c890', { rays: 5, fan: 1.1, out: 0.5 })],
@@ -78,11 +83,12 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'cleaner-wrasse', no: 28, name: 'Cleaner Wrasse', sci: 'Labroides dimidiatus', types: ['REEF', 'SCHOOL'], kind: 'Reef Doctor',
+    id: 'cleaner-wrasse', name: 'Cleaner Wrasse', sci: 'Labroides dimidiatus', types: ['REEF', 'SCHOOL'], kind: 'Reef Doctor',
     water: 'REEF', salt: 'SALT', m: 0.14, kg: 0.03,
     dex: 'Big fish line up to have it pick off their parasites. It is one of very few animals to pass the mirror test for recognising itself.',
-    base: [48, 46, 48, 58, 68, 80], abil: ['shed-slime'], evo: { to: 'humphead-wrasse', lv: 28 },
+    base: [48, 46, 48, 58, 68, 80], edge: [100, 'Swims into the mouths of sharks and comes out unharmed.'], abil: ['shed-slime'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@5 cleaning-station@10 swarm@15 coral-beam@20 flash-turn@25 bait-ball@30 silver-scatter@35',
+    hook: { at: 'reef', bait: 'net dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Look for big fish waiting in line to be cleaned.' },
     art: {
       px: 66, back: '#48a8f0', side: '#70c4f8', belly: '#f4f8fc', split: [0.5, -0.45], shine: 0.5,
       top: S(0.018, 0.055, 0.08, 0.09, 0.08, 0.065, 0.05), bot: S(0.018, 0.055, 0.08, 0.09, 0.08, 0.065, 0.05), wid: S(0.018, 0.045, 0.06, 0.06, 0.045, 0.03, 0.015),
@@ -92,12 +98,13 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'humphead-wrasse', no: 29, name: 'Humphead Wrasse', sci: 'Cheilinus undulatus', types: ['REEF', 'VENOM'], kind: 'Reef Giant',
-    water: 'REEF', salt: 'SALT', m: 1.8, kg: 180,
+    id: 'humphead-wrasse', name: 'Humphead Wrasse', sci: 'Cheilinus undulatus', types: ['REEF', 'VENOM'], kind: 'Reef Giant',
+    water: 'REEF', salt: 'SALT', m: 2.3, kg: 190,
     dex: 'One of the few animals that eats the poisonous crown-of-thorns starfish, it helps keep whole reefs alive. No two have the same face markings.',
     base: [120, 106, 94, 62, 90, 45], abil: ['toxin-eater', 'hard-head'],
     learn: 'pebble-flick@1 fin-tap@1 quick-dart@5 cleaning-station@10 swarm@15 urchin-field@20 coral-crunch@28 venom-spines@33 mucus-cocoon@38 wave-ram@43 atoll-crash@49',
     extra: 'seabed-slam reef-wall toxic-shallows plate-slam',
+    hook: { rare: 4, at: 'reef', bait: 'dive', time: 'day', where: 'Reefs of the Indian and Pacific Oceans', tip: 'Endangered. Curious ones swim right up to divers.' },
     art: {
       px: 94, back: '#1f8c88', side: '#34b0a0', belly: '#7cd0a8', split: [0.5, -0.5], shine: 0.4,
       top: [[0, 0.035], [0.07, 0.11], [0.15, 0.225], [0.24, 0.245], [0.4, 0.215], [0.6, 0.18], [0.8, 0.12], [1, 0.08]], bot: S(0.05, 0.1, 0.145, 0.175, 0.155, 0.11, 0.075), wid: S(0.04, 0.085, 0.115, 0.11, 0.08, 0.045, 0.02),
@@ -107,13 +114,14 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'lined-seahorse', no: 30, name: 'Lined Seahorse', sci: 'Hippocampus erectus', types: ['KELP'], kind: 'Seagrass Rider',
-    water: 'COAST', salt: 'SALT', m: 0.17, kg: 0.02,
+    id: 'lined-seahorse', name: 'Lined Seahorse', sci: 'Hippocampus erectus', types: ['KELP'], kind: 'Seagrass Rider',
+    water: 'COAST', salt: 'SALT', m: 0.18, kg: 0.02,
     dex: 'The father carries the eggs in a pouch and gives birth. It holds on to seagrass with its tail because it is a very poor swimmer.',
-    base: [47, 42, 62, 60, 56, 44], abil: ['elusive'], evo: { to: 'leafy-seadragon', lv: 26 },
+    base: [47, 42, 62, 60, 56, 44], edge: [40, 'Wears rings of bony armour.'], abil: ['elusive'],
     learn: 'weed-whip@1 jet-spit@1 tangle@7 countershade@12 root-drain@17 bubble-nest@22 green-water@27 kelp-curtain@32',
+    hook: { at: 'flats', bait: 'net', time: 'day', where: 'Western Atlantic coasts', tip: 'It holds on to seagrass with its tail and hopes you miss it.' },
     art: {
-      px: 80, back: '#c08828', side: '#e0b048', belly: '#f4dc98', split: [0.35, -0.35], shine: 0.35, yaw: -4,
+      skin: 'smooth', px: 80, back: '#c08828', side: '#e0b048', belly: '#f4dc98', split: [0.35, -0.35], shine: 0.35, yaw: -4,
       spine: [[-0.24, 0.62], [-0.1, 0.69], [0.02, 0.72], [0.09, 0.66], [0.08, 0.55], [0.03, 0.42], [0.03, 0.26], [0.09, 0.1], [0.1, -0.06], [0.03, -0.18], [-0.07, -0.2], [-0.11, -0.13], [-0.06, -0.08]],
       top: [[0, 0.012], [0.09, 0.014], [0.13, 0.042], [0.2, 0.046], [0.27, 0.032], [0.36, 0.04], [0.48, 0.045], [0.58, 0.03], [0.75, 0.016], [1, 0.006]],
       bot: [[0, 0.014], [0.09, 0.016], [0.13, 0.034], [0.2, 0.035], [0.27, 0.036], [0.36, 0.06], [0.48, 0.07], [0.57, 0.034], [0.75, 0.016], [1, 0.006]],
@@ -125,14 +133,15 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'leafy-seadragon', no: 31, name: 'Leafy Seadragon', sci: 'Phycodurus eques', types: ['KELP', 'ANCIENT'], kind: 'Drifting Weed',
+    id: 'leafy-seadragon', name: 'Leafy Seadragon', sci: 'Phycodurus eques', types: ['KELP', 'ANCIENT'], kind: 'Drifting Weed',
     water: 'COAST', salt: 'SALT', m: 0.35, kg: 0.1,
     dex: 'The leaves are only for disguise. It moves with tiny see-through fins, so it looks like a scrap of drifting seaweed.',
-    base: [76, 58, 92, 112, 102, 66], abil: ['elusive', 'shed-slime'],
+    base: [76, 58, 92, 112, 102, 66], edge: [60, 'Looks so much like seaweed that hunters pass it by.'], abil: ['elusive', 'shed-slime'],
     learn: 'weed-whip@1 jet-spit@1 tangle@7 countershade@12 root-drain@17 bubble-nest@22 green-water@26 kelp-curtain@31 ancestral-pulse@36 dazzle-display@42 bloom-burst@48',
     extra: 'spore-cloud fossil-force prism-beam',
+    hook: { rare: 3, at: 'kelp', bait: 'dive', time: 'day', where: 'Southern Australia only', tip: 'Fully protected. Divers look for the piece of weed that swims.' },
     art: {
-      px: 92, back: '#a8882c', side: '#d8b848', belly: '#ece0a0', split: [0.4, -0.35], shine: 0.35,
+      skin: 'smooth', px: 92, back: '#a8882c', side: '#d8b848', belly: '#ece0a0', split: [0.4, -0.35], shine: 0.35,
       spine: [[-0.52, 0.24], [-0.38, 0.27], [-0.27, 0.27], [-0.2, 0.17], [-0.1, 0.06], [0.04, 0.1], [0.18, 0.06], [0.32, -0.02], [0.46, 0.0], [0.58, 0.08]],
       top: [[0, 0.01], [0.13, 0.012], [0.18, 0.03], [0.24, 0.028], [0.31, 0.02], [0.42, 0.05], [0.54, 0.05], [0.64, 0.02], [1, 0.007]],
       bot: [[0, 0.011], [0.13, 0.013], [0.18, 0.024], [0.24, 0.024], [0.31, 0.024], [0.42, 0.05], [0.54, 0.055], [0.64, 0.022], [1, 0.007]],
@@ -149,14 +158,15 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'mandarin-dragonet', no: 32, name: 'Mandarinfish', sci: 'Synchiropus splendidus', types: ['LUMEN', 'VENOM'], kind: 'Painted',
+    id: 'mandarin-dragonet', name: 'Mandarinfish', sci: 'Synchiropus splendidus', types: ['LUMEN', 'VENOM'], kind: 'Painted',
     water: 'REEF', salt: 'SALT', m: 0.07, kg: 0.01,
     dex: 'Most blue animals only look blue by tricks of light. The mandarinfish is one of the very few with real blue pigment. It has no scales, just bitter slime.',
-    base: [66, 50, 70, 116, 86, 94], abil: ['toxic-skin', 'big-brain'],
+    base: [66, 50, 70, 116, 86, 94], edge: [90, 'Covered in foul, toxic slime that hunters spit out.'], abil: ['toxic-skin', 'big-brain'],
     learn: 'glimmer@1 spine-jab@1 toxic-mucus@8 countershade@13 photophore-flash@18 fan-display@23 necrotize@28 prism-beam@34 dazzle-display@40 red-tide@46',
     extra: 'coral-beam starfield hypnotic-lure ember-spit',
+    hook: { rare: 3, at: 'reef', bait: 'net', time: 'dusk', where: 'Western Pacific reefs', tip: 'Pairs rise out of the coral rubble to court just after sunset.' },
     art: {
-      px: 66, back: '#1c60d8', side: '#2878e8', belly: '#38b0e0', split: [0.5, -0.5], shine: 0.3, pitch: 6,
+      skin: 'smooth', px: 66, back: '#1c60d8', side: '#2878e8', belly: '#38b0e0', split: [0.5, -0.5], shine: 0.3, pitch: 6,
       top: S(0.035, 0.095, 0.13, 0.13, 0.105, 0.08, 0.055), bot: S(0.035, 0.09, 0.115, 0.115, 0.1, 0.075, 0.05), wid: S(0.05, 0.11, 0.125, 0.105, 0.08, 0.05, 0.02),
       pats: [{ k: 'blotch', col: '#f88020', scale: 11, cover: 0.47, from: 0.22, v0: -0.85, seed: 8 }, { k: 'zone', col: '#30b890', from: 0, to: 0.22, v1: 0.1 }, { k: 'spots', col: '#f8c030', n: 12, r: 0.24, from: 0.03, to: 0.24, v0: -0.8, v1: 0.1, seed: 2 }],
       fins: [top(0.26, 0.42, [0.26, 0.17, 0.08], '#f08028', { spikes: 4, notch: 0.4, bars: { col: '#2060d8', n: 2 }, sweep: 0.7 }), top(0.46, 0.8, [0.14, 0.17, 0.15, 0.1], '#2c78e8', { rays: 7, edge: '#f88020', edgeW: 0.3 }), bot(0.52, 0.82, [0.1, 0.13, 0.1], '#2c78e8', { rays: 6, edge: '#f88020', edgeW: 0.3 }), tail(0.38, [0.22, 0.27, 0.22], '#f08028', { rays: 7, edge: '#2060d8', edgeW: 0.25 }), pec(0.28, 0.1, 0.18, '#38a8e0', { rays: 5, fan: 1.1, out: 0.5 }), pelv(0.24, 0.26, '#30b890', { fan: 0.8, out: 0.55, lift: -0.45, rays: 5, edge: '#f88020', edgeW: 0.25 })],
@@ -164,12 +174,13 @@ export const reef: Species[] = [
     },
   },
   {
-    id: 'red-lionfish', no: 33, name: 'Red Lionfish', sci: 'Pterois volitans', types: ['VENOM', 'VENT'], kind: 'Fire Fan',
-    water: 'REEF', salt: 'SALT', m: 0.38, kg: 1.1,
+    id: 'red-lionfish', name: 'Red Lionfish', sci: 'Pterois volitans', types: ['VENOM', 'VENT'], kind: 'Fire Fan',
+    water: 'REEF', salt: 'SALT', m: 0.46, kg: 1.4,
     dex: 'Thirteen venomous spines run down its back. Released into the Atlantic, where nothing knows to fear it, it has overrun reefs from Florida to Brazil.',
-    base: [76, 78, 82, 112, 82, 64], abil: ['searing-spines', 'apex-stare'],
+    base: [76, 78, 82, 112, 82, 64], edge: [130, 'Eighteen venomous spines. Hardly anything dares to eat it.'], abil: ['searing-spines', 'apex-stare'],
     learn: 'spine-jab@1 ember-spit@1 fan-display@8 toxic-mucus@14 sear@19 throat-flare@24 venom-spines@29 black-smoker@35 red-tide@41 vent-eruption@48',
     extra: 'necrotize scald-tackle implosion-gulp toxic-shallows',
+    hook: { at: 'reef', bait: 'dive minnow net', time: 'dawn dusk', where: 'Indo-Pacific, now invading the Atlantic', tip: 'It seldom takes a hook. In the Atlantic, divers spear it to protect reefs.' },
     art: {
       px: 84, back: '#a83028', side: '#d84c38', belly: '#f4d8c0', split: [0.5, -0.5], shine: 0.3,
       top: S(0.035, 0.095, 0.145, 0.15, 0.125, 0.08, 0.055), bot: S(0.04, 0.1, 0.135, 0.14, 0.115, 0.075, 0.05), wid: S(0.04, 0.085, 0.105, 0.09, 0.065, 0.035, 0.018),

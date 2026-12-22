@@ -1,9 +1,9 @@
 // How far does a streak go? The computer plays both sides: node scripts/streaks.ts [runs] [player level 0-2]
 import { bestSwitch, chooseAI } from '../src/battle/ai.ts';
 import { Battle, type Answer } from '../src/battle/engine.ts';
-import { DEX, bst, spec, type Mon } from '../src/battle/mon.ts';
+import { bst, spec, type Mon } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
-import { JOIN_AFTER, canEvolve, draft, evolve, foeLevel, foeSmarts, foes, learn, offers, rest, toLearn } from '../src/battle/streak.ts';
+import { draft, foeLevel, foeSmarts, foes, learn, offers, rest, roomFor, toLearn } from '../src/battle/streak.ts';
 import { MOVES } from '../src/data/moves.ts';
 
 const runs = +(process.argv[2] ?? 60), smarts = +(process.argv[3] ?? 1), reached: number[] = [], gap: Record<number, number[]> = {};
@@ -20,11 +20,11 @@ for (let n = 0; n < runs; n++) {
     wins++;
     rest(team);
     team.forEach((m, i) => {
-      for (let to = canEvolve(m); to; to = canEvolve(m)) { from[i] = Math.min(from[i], spec(m).evo!.lv - 1); evolve(m, to); }
       for (const id of toLearn(m, from[i])) { if (m.moves.length < 4) learn(m, id); else { const w = m.moves.map((v) => worth(m, v.id)), k = w.indexOf(Math.min(...w)); if (worth(m, id) > w[k]) learn(m, id, k); } }
       rest([m]);
     });
-    if (JOIN_AFTER.includes(wins)) team.push(offers(team, seed, wins).sort((a, b) => bst(DEX[b.sp]) - bst(DEX[a.sp]))[0]);
+    const best = offers(team, seed, wins).sort((a, b) => bst(spec(b)) - bst(spec(a)))[0], low = team.reduce((a, b) => (bst(spec(b)) < bst(spec(a)) ? b : a));
+    if (roomFor(team, wins)) team.push(best); else if (bst(spec(best)) > bst(spec(low))) team[team.indexOf(low)] = best;
     if (wins >= 25) break; // far enough
   }
   reached.push(wins);

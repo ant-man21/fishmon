@@ -6,7 +6,8 @@ import { fish, icon, silhouette } from '../gfx/sprites.ts';
 import { backdrop } from '../gfx/backdrop.ts';
 import { INK, button, g, tiny, view } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
-import { loadBattle, loadStreak, totals } from '../save.ts';
+import { loadBattle, loadStreak, records, totals } from '../save.ts';
+import { SpotsScene, resumeRival } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { DexScene } from './dex.ts';
 import { OptionsScene, TypesScene } from './options.ts';
@@ -60,12 +61,14 @@ export class TitleScene implements Scene {
     }
     const ly = v.top + (land ? 12 : Math.max(10, Math.round(v.h * 0.07)));
     g.drawImage(logo, Math.round(px - logo.width / 2), Math.round(ly + Math.sin(this.t * 1.3) * 2));
-    tiny('BATTLES WITH REAL FISH', px, ly + 54, '#ffffff', { align: 'center', shadow: INK });
+    tiny('CATCH AND BATTLE REAL FISH', px, ly + 54, '#ffffff', { align: 'center', shadow: INK });
 
     const items: [string, string, string, () => void][] = [];
-    if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => (this.quick!.mode === 'streak' ? resumeStreak(this.quick!) : resumeQuick(this.quick!))]);
+    if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival })[this.quick!.mode](this.quick!)]);
+    const got = FISH.filter((f) => records[f.id]?.caught).length;
+    items.push(['Go fishing', got ? `${got} OF ${FISH.length} CAUGHT` : 'CATCH A TEAM OF YOUR OWN', '#e09828', () => go(new SpotsScene())]);
     items.push(['Quick battle', 'RANDOM TEAMS', '#3c88c8', () => go(new SetupScene())]);
-    items.push(['Streak', this.streak && !this.streak.done ? `${this.streak.wins} WON SO FAR` : totals.best ? `BEST ${totals.best}` : 'RAISE AND EVOLVE A TEAM', '#48a068', () => go(new StreakScene())]);
+    items.push(['Streak', this.streak && !this.streak.done ? `${this.streak.wins} WON SO FAR` : totals.best ? `BEST ${totals.best}` : 'HOW FAR CAN ONE TEAM GO?', '#48a068', () => go(new StreakScene())]);
     items.push(['Fishdex', `${FISH.length} FISH`, '#c85870', () => go(new DexScene())]);
     const small = 24, gap = 4, room = land ? v.h - v.top - v.bottom - 12 : v.h - floor - 20 - v.bottom, bh = Math.min(38, Math.floor((room - small - gap * items.length) / items.length));
     const mx = Math.round(land ? cw + (v.w - v.right - cw - menuW) / 2 : (v.w - menuW) / 2);

@@ -282,3 +282,19 @@ export function describe(m: Move): string {
   if (m.shake) t.push('Shakes off traps, tangles and hazards.');
   return t.join(' ') || 'A straightforward attack.';
 }
+
+/** The gist in a few words, for move buttons: how hard it hits and what else it does. */
+export function brief(m: Move): string {
+  const names = (b: Boosts) => { const k = Object.keys(b) as Stat[]; return k.length === 5 ? 'all stats' : k.map((x) => STAT_NAME[x]).join(', '); };
+  const ILL: Record<Status, string> = { brn: 'burn', frz: 'freeze', par: 'paralyze', psn: 'poison', tox: 'badly poison', slp: 'send to sleep' };
+  const change = (b: Boosts, who: string, may = '') => { const n = Object.values(b)[0]!; return `${may ? `may ${n > 0 ? 'raise' : 'lower'}` : n > 0 ? 'raises' : 'lowers'} ${who} ${names(b)}`; };
+  if (m.counter) return 'Returns double the hurt';
+  if (m.pow) {
+    const p = m.pow * (m.hits ? 2.9 : 1), hit = p <= 45 ? 'Light hit' : p <= 72 ? 'Good hit' : p <= 95 ? 'Big hit' : 'Huge hit', x = m.sec, sure = x?.ch === 100;
+    const fx = m.ambush ? 'first if foe attacks' : m.charge ? 'takes 2 turns' : m.pri && m.pri > 0 ? 'goes first' : m.drain ? 'heals you' : m.trap ? 'traps' : m.pivot ? 'then swap' : m.phaze ? 'forces a swap' : m.hex ? 'x2 if foe is ill'
+      : x ? (x.st ? `may ${ILL[x.st]}` : x.conf ? 'may confuse' : x.foe ? change(x.foe, 'foe', sure ? '' : 'may') : change(x.self!, 'your', sure ? '' : 'may')) : m.recoil ? 'hurts you too' : m.self ? change(m.self, 'your') : m.flinch ? 'may flinch' : m.crit ? 'often critical' : m.hits ? `${m.hits[0]}-${m.hits[1]} times` : m.pri && m.pri < 0 ? 'goes last' : m.shake ? 'shakes off traps' : m.acc === 0 ? 'never misses' : '';
+    return fx ? `${hit}, ${fx}` : hit;
+  }
+  const t = m.guard ? 'Blocks this turn' : m.rest ? 'Sleep 2 turns, full HP' : m.heal ? `Heals ${m.heal * 100}% HP` : m.st ? `Will ${ILL[m.st]} the foe` : m.conf ? 'Confuses the foe' : m.seed ? 'Drains HP every turn' : m.weather ? `Brings ${WEATHER_NAME[m.weather]}` : m.hazard ? `Trap: ${m.hazard === 'urchin' ? 'hurts' : 'poisons'} on entry` : m.screen ? `Halves ${m.screen === 'P' ? 'physical' : 'special'} hits` : m.phaze ? 'Forces the foe to swap' : m.cure ? 'Cures the whole team' : m.self ? change(m.self, 'your') : m.foe ? change(m.foe, 'foe') : m.shake ? 'Shakes off traps' : describe(m);
+  return t[0].toUpperCase() + t.slice(1);
+}

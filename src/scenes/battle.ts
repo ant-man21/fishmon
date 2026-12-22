@@ -2,7 +2,7 @@
 // event at a time, and collects the player's choices.
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
-import { MOVES, STAT_NAME, WEATHER_NAME, type Move, type Stat } from '../data/moves.ts';
+import { MOVES, STAT_NAME, WEATHER_NAME, brief, type Move, type Stat } from '../data/moves.ts';
 import type { Water } from '../data/species.ts';
 import { TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bestSwitch, chooseAI } from '../battle/ai.ts';
@@ -55,7 +55,7 @@ export class BattleScene implements Scene {
     this.save = save;
     this.onEnd = onEnd;
     const teams = JSON.parse(JSON.stringify(save.teams)) as [Mon[], Mon[]];
-    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode === 'streak' });
+    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode !== 'quick' });
     this.stage = new Stage(save.arena as Water);
     this.ai = new Rng(save.seed ^ 0x5bd1e995 ^ save.log.length * 7919);
     trim(new Set(teams.flat().map((m) => m.sp)));
@@ -258,7 +258,7 @@ export class BattleScene implements Scene {
   private drawBox(s: Side): void {
     const m = this.b.mon(s), x = this.shown[s], st = this.stage, land = view.land;
     if (x.on <= 0) return;
-    const sp = spec(m), xp = this.save.mode === 'streak' && s === 0, w = 112, h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
+    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = 112, h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
     const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - 34)) : st.h - h - (land ? 5 : 14);
     box({ x: bx + 1, y: by + 2, w, h }, 'rgba(20,28,60,0.35)', 'rgba(20,28,60,0.35)');
     box({ x: bx, y: by, w, h }, '#f8f8e8', INK, { lo: '#d0d4b8' });
@@ -293,7 +293,7 @@ export class BattleScene implements Scene {
     const foe = this.b.mon(1);
     if (foe.hp <= 0) return null;
     const e = effectiveness(m.type, spec(foe).types);
-    return e === 0 ? ['NO EFFECT', '#303848'] : e >= 4 ? ['x4', '#d83020'] : e > 1 ? ['x2', '#e06028'] : e <= 0.25 ? ['x1/4', '#506080'] : e < 1 ? ['x1/2', '#506080'] : null;
+    return e === 0 ? ['NO EFFECT', '#303848'] : e >= 4 ? ['STRONG x4', '#d83020'] : e > 1 ? ['STRONG', '#e06028'] : e <= 0.25 ? ['VERY WEAK', '#506080'] : e < 1 ? ['WEAK', '#506080'] : null;
   }
   private drawMoves(r: Rect, land: boolean): void {
     const m = this.b.mon(0), ok = this.asking === 'turn' ? this.b.usable(0) : [], gap = 3;
@@ -307,13 +307,14 @@ export class BattleScene implements Scene {
       const q = { x: Math.round(r.x + (land ? 0 : (i % 2) * (bw + gap))), y: Math.round(r.y + (land ? i : i >> 1) * (bh + gap)), w: Math.floor(bw), h: Math.floor(bh) };
       const h = on ? hot(`move-${i}`, q) : { hit: false, held: false, focus: false }, d = h.held ? 1 : 0;
       box({ ...q, y: q.y + d, h: q.h - d }, on ? col : mix(col, '#58687c', 0.72), h.focus ? '#ffffff' : INK, { hi: on ? 'rgba(255,255,255,0.4)' : undefined, lo: d ? undefined : 'rgba(0,0,0,0.25)' });
-      const a = on ? 1 : 0.55, y = q.y + d + (bh > 30 ? 6 : 4);
+      const a = on ? 1 : 0.55, y = q.y + d + (bh > 30 ? 5 : 3);
       g.globalAlpha = a;
       text(g, mv.name, q.x + 6, y, '#ffffff', { shadow: 'rgba(16,20,44,0.5)' });
-      tiny(mv.type ?? 'FLOP', q.x + 6, q.y + d + bh - 11, 'rgba(255,255,255,0.9)');
+      if (bh > 30) wrap(brief(mv), q.w - 10, TINY).slice(0, bh > 44 ? 2 : 1).forEach((s, k) => tiny(s, q.x + 6, y + 11 + k * 7, 'rgba(255,255,255,0.82)')); // what it does, in a few words
+      tiny(mv.type ?? 'FLOP', q.x + 6, q.y + d + bh - 11, '#ffffff');
       tiny(`PP ${v.pp}`, q.x + q.w - 6, q.y + d + bh - 11, v.pp <= 2 ? '#f8d060' : 'rgba(255,255,255,0.9)', { align: 'right' });
       const e = on ? this.hint(mv) : null;
-      if (e) { const w = width(e[0], TINY) + 4, X = q.x + Math.round((q.w - w) / 2) + 6; g.fillStyle = '#ffffff'; g.fillRect(X - 1, q.y + d + bh - 14, w + 2, 9); g.fillStyle = e[1]; g.fillRect(X, q.y + d + bh - 13, w, 7); tiny(e[0], X + 2, q.y + d + bh - 12, '#ffffff'); }
+      if (e) { const w = width(e[0], TINY) + 4, X = bh > 30 ? q.x + Math.round((q.w - w) / 2) + 5 : q.x + q.w - w - 5; const Y = bh > 30 ? q.y + d + bh - 14 : q.y + d + 3; g.fillStyle = '#ffffff'; g.fillRect(X - 1, Y, w + 2, 9); g.fillStyle = e[1]; g.fillRect(X, Y + 1, w, 7); tiny(e[0], X + 2, Y + 2, '#ffffff'); }
       g.globalAlpha = 1;
       if (h.focus) outline(q);
       if (h.hit) this.pick = { k: 'move', i };
