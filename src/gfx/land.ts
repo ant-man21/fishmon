@@ -1,216 +1,315 @@
-// The walkable map from above, in the same colours and light as the fishing
-// scenes. The ground and the water are painted once; trees, buildings and
-// reeds are cut-outs that the walker can pass in front of and behind.
-import { DECKS, MAP, PATHS, POND, THINGS, pondDepth, riverDepth, riverHalf, riverX, rnd, type Kind, type Thing } from '../data/world.ts';
+// The walkable map in tiles of 16 pixels, drawn the way handheld games of
+// generations 3 to 5 did it. So that everything belongs together, all of it
+// follows the same rules: only colours from `P`, light from the upper left,
+// flat steps of shade without speckles, one dark outline round whatever stands
+// up, and a shadow of darker grass under it.
+import { COLS, ROWS, TILE, tile, under } from '../data/world.ts';
 import type { Time } from '../data/tackle.ts';
-import { mix } from '../art/color.ts';
-import { C, Pix, T, blend, dither, hash, stamp, type Grade, type Tones } from './pix.ts';
-import { AIR, SEA, pine, tree } from './scenery.ts';
+import { C, Pix, stamp, type Grade } from './pix.ts';
 
-/** Seen from above there is far more green, and the sunset of the fishing scenes would turn it brown. */
-export const LIGHT: Record<Time, Grade> = { ...AIR, dawn: [0.98, 0.92, 0.84, 14, 4, 10], dusk: [0.86, 0.8, 0.84, 10, -6, 28] };
+/** The whole palette, each row from light to dark. `ink` is the outline. */
+const P = {
+  ink: '#28304c',
+  grass: ['#b0e078', '#8ccc60', '#6cb454', '#48944c', '#2c6c48'],
+  sun: ['#9cd86c'],
+  leaf: ['#a4dc68', '#6cbc50', '#40984c', '#287048', '#1c4c40'],
+  path: ['#fcecc0', '#f0d8a0', '#d8b478', '#b08858'],
+  wood: ['#f0c888', '#d09c60', '#a87048', '#744c3c'],
+  water: ['#e8fcfc', '#a0e4f0', '#68c4e4', '#48a4d4', '#3484bc', '#28649c'],
+  red: ['#fca890', '#ec7060', '#c84850', '#8c3048'],
+  wall: ['#fffcec', '#f4e8cc', '#d8c4a4', '#a89484'],
+  stone: ['#f4f4ec', '#d0d4d8', '#a0a8b8', '#707890'],
+  gold: ['#fcf0a0', '#f8d050', '#e0a038'],
+  pink: ['#ffe4ec', '#fca4bc', '#e46c94'],
+};
+const paints = new Map(Object.values(P).filter((r): r is string[] => typeof r !== 'string').map((r) => [r, r.map(C)]));
+const at = (row: string[], i: number): number => paints.get(row)![i];
+const INKY = C(P.ink), W = COLS * TILE, H = ROWS.length * TILE;
+/** The light of the hour, laid over the whole map alike. */
+export const LIGHT: Record<Time, Grade> = { dawn: [1, 0.95, 0.92, 6, 2, 8], day: [1, 1, 1, 0, 0, 0], dusk: [0.96, 0.88, 0.85, 6, 2, 16], night: [0.42, 0.5, 0.74, 2, 8, 26] };
 
-const { w: W, h: H } = MAP;
-const LAT = Float32Array.from({ length: 4096 }, (_, i) => rnd(i, 77));
-/** Smooth randomness over an area, 0 to 1. */
-function cloudy(x: number, y: number): number {
-  const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), at = (i: number, j: number) => LAT[(((yi + j) & 63) << 6) | ((xi + i) & 63)];
-  return (at(0, 0) * (1 - a) + at(1, 0) * a) * (1 - b) + (at(0, 1) * (1 - a) + at(1, 1) * a) * b;
+// ---- shapes made of tiles, with round corners ----
+type Mask = (cx: number, cy: number) => boolean;
+/** Marks the pixels of a shape. Corners that stick out are cut round by `r`, corners that go in are filled by `q`. */
+function shape(m: Mask, r: number, q: number): Uint8Array {
+  const d = new Uint8Array(W * H), on = ROWS.map((_, y) => Array.from({ length: COLS }, (_c, x) => m(x, y))), get = (x: number, y: number) => on[y]?.[x] ?? m(x, y);
+  for (let cy = 0; cy < ROWS.length; cy++) for (let cx = 0; cx < COLS; cx++) for (let c = 0; c < 4; c++) { // a quarter of a tile at a time
+    const right = c & 1, low = c >> 1, h = get(cx + (right ? 1 : -1), cy), k = get(cx, cy + (low ? 1 : -1)), me = on[cy][cx];
+    if (!me && !(h && k)) continue;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { // counted from the corner
+      const a = i + 0.5, b = j + 0.5;
+      if (me ? h || k || a >= r || b >= r || Math.hypot(r - a, r - b) <= r : a < q && b < q && Math.hypot(q - a, q - b) > q) d[(cy * 16 + (low ? 15 - j : j)) * W + cx * 16 + (right ? 15 - i : i)] = 1;
+    }
+  }
+  return d;
 }
-const WATER: Record<string, string[]> = { pond: ['#a8c890', '#74b08c', '#4c9880', '#387f74', '#286c68', '#1c5c5c'], creek: ['#c4e8d0', '#8cd4c8', '#5cb4b0', '#48a0a4', '#388c98', '#2c7888'] };
-/** Deep enough for the darkest water. */
-const DEEP: Record<string, number> = { pond: 62, creek: 44 };
-/** How much of the bank you see where the land is behind the water. */
-const BANK = 6;
+/** An outline round everything painted so far. */
+function outline(p: Pix, c = INKY): Pix {
+  const s = p.d.slice(), get = (x: number, y: number) => x >= 0 && y >= 0 && x < p.w && y < p.h && s[y * p.w + x];
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (!s[y * p.w + x] && (get(x - 1, y) || get(x + 1, y) || get(x, y - 1) || get(x, y + 1))) p.d[y * p.w + x] = c;
+  return p;
+}
 
-/** ground with holes where the water is, the water, and the foam along the shore in a few frames */
-export interface Land { ground: HTMLCanvasElement; water: HTMLCanvasElement; foam: HTMLCanvasElement[]; time: Time }
-interface Raw { ground: Pix; water: Pix; foam: Pix[] }
+// ---- things that stand up ----
+/** A leafy crown in tiers like roof tiles, the lowest first: [bottom edge, half the width, height] of each. */
+function crown(p: Pix, cx: number, tiers: [number, number, number][]): void {
+  tiers.forEach(([yb, hw, th], n) => {
+    for (let x = -hw; x <= hw; x++) {
+      const u = x / (hw + 0.5), ph = (((x + (n % 2) * 4 + 400) % 8) + 8) % 8, bump = [0, 2, 3, 3, 3, 3, 2, 0][ph], bottom = yb - Math.round(u * u * 5) + bump - 3, top = yb - Math.round(th * Math.sqrt(1 - u * u));
+      for (let y = top; y <= bottom; y++) {
+        const e = bottom - y;
+        let t = e < 1 ? 3 : e < 3 ? 2 : 1;
+        if (e >= 3 && e < 6 && ph > 1 && ph < 5 && u < 0.5) t = 0; // each clump catches the light
+        if (u > 0.55) t = Math.min(3, t + 1);
+        p.dot(cx + x, y, at(P.leaf, t));
+      }
+    }
+  });
+}
+const pics = new Map<string, Pix>();
+function tree(): Pix {
+  const p = new Pix(34, 46);
+  for (let y = 36; y < 45; y++) for (let x = 0; x < 6; x++) p.dot(14 + x, y, at(P.wood, x < 1 ? 1 : x < 4 ? 2 : 3));
+  p.rect(13, 43, 1, 2, at(P.wood, 2)); p.rect(20, 43, 1, 2, at(P.wood, 3)); p.rect(14, 38, 6, 2, at(P.wood, 3));
+  crown(p, 17, [[39, 15, 16], [32, 14, 15], [25, 12, 14], [18, 9, 13]]);
+  return outline(p, at(P.leaf, 4));
+}
+function bush(): Pix { const p = new Pix(18, 18); crown(p, 9, [[17, 7, 9], [12, 6, 9]]); return outline(p, at(P.leaf, 4)); }
+const TALL = '.l...l../.lm.lm.l/llm.lmlm/lmmlmmmd/lmmmmmmd/dmmmmmd./.ddddd..';
+function grass(): Pix { const p = new Pix(16, 18), c = { l: P.leaf[0], m: P.leaf[1], d: P.leaf[3] }; for (const [x, y] of [[0, 2], [8, 2], [0, 10], [8, 10]]) stamp(p, TALL, c, x, y); return p; }
+/** Two frames of nodding flowers. */
+function flowers(v: number): Pix {
+  const p = new Pix(16, 16), red = v < 2, sway = v % 2, c = red ? { a: P.red[1], b: P.red[0], y: P.gold[1], g: P.grass[3] } : { a: P.pink[0], b: '#ffffff', y: P.gold[1], g: P.grass[3] }, m = '.ab./abya/.aa./.g../ggg.';
+  for (const [x, y, s] of [[1, 1, 0], [10, 0, 1], [6, 6, 1], [1, 10, 1], [11, 10, 0]]) { stamp(p, '.gg./gggg', { g: P.grass[2] }, x, y + 4); stamp(p, m, c, x + (sway === s ? 0 : 1) * (y % 2 ? 1 : 0), y - (sway === s ? 0 : 1) + 1); }
+  return p;
+}
+function corn(): Pix {
+  const p = new Pix(18, 24);
+  stamp(p, `
+......ab......
+.....abbc.....
+.....ybbz.....
+.....yybz.....
+.....yyzz.....
+.....yyzz.....
+.ll..yyzz..ll.
+labl.yyzz.labc
+.lab.yyzz.abc.
+..labbzzbabc..
+ll.labbbbbc.ll
+labl.abbb.labc
+.labbabbbabbc.
+..cabbbbbbbc..
+...ccabbbcc...
+.....cccc.....`, { y: P.gold[1], z: P.gold[2], l: P.leaf[0], a: P.leaf[1], b: P.leaf[1], c: P.leaf[2] }, 2, 6);
+  return outline(p, at(P.leaf, 4));
+}
+function sign(): Pix {
+  const p = new Pix(18, 18);
+  p.rect(8, 11, 3, 6, at(P.wood, 2)); p.rect(10, 11, 1, 6, at(P.wood, 3));
+  p.rect(2, 2, 14, 10, at(P.wood, 1)); p.rect(2, 2, 14, 1, at(P.wood, 0)); p.rect(2, 2, 1, 10, at(P.wood, 0)); p.rect(2, 11, 14, 1, at(P.wood, 2));
+  for (const [y, w] of [[5, 9], [8, 6]]) p.rect(5, y, w, 1, at(P.wood, 3));
+  return outline(p);
+}
+function fence(v: number): Pix { // 0 middle, 1 left end, 2 right end
+  const p = new Pix(16, 18), a = v === 1 ? 7 : 0, b = v === 2 ? 9 : 16;
+  for (const y of [7, 12]) { p.rect(a, y, b - a, 2, at(P.wall, 1)); p.rect(a, y + 2, b - a, 1, at(P.wall, 3)); p.rect(a, y - 1, b - a, 1, INKY); p.rect(a, y + 3, b - a, 1, INKY); }
+  const post = new Pix(16, 18); post.rect(6, 3, 4, 14, at(P.wall, 1)); post.rect(6, 3, 1, 14, at(P.wall, 0)); post.rect(9, 3, 1, 14, at(P.wall, 2)); post.rect(6, 15, 4, 2, at(P.wall, 2)); post.rect(7, 2, 2, 1, at(P.wall, 0)); p.put(outline(post), 0, 0);
+  return p;
+}
+function rock(): Pix {
+  const p = new Pix(18, 18);
+  stamp(p, `
+.....aaaaa......
+...aaabbbbbb....
+..aabbbbbbbbcc..
+.aabbbbbbbbbccc.
+.abbbbbbbbbcccc.
+abbbbbbbbbbccccd
+abbbbbbbbbcccccd
+abbbbbbbccccccdd
+bbbbccccccccccdd
+bccccccccccccddd
+.ccccccccccdddd.
+..ddddddddddddd.`, { a: P.stone[0], b: P.stone[1], c: P.stone[2], d: P.stone[3] }, 1, 3);
+  return outline(p);
+}
+function lily(v: number): Pix {
+  const p = new Pix(18, 16);
+  stamp(p, `
+...bbbbbb....
+.bbaaaaaabb..
+baaaaaaabb...
+baaaaabb.....
+baaaaaabbbbb.
+bbaaaaaaaabb.
+.cbbbbbbbbbc.
+...ccccccc...`, { a: P.leaf[0], b: P.leaf[1], c: P.leaf[2] }, 3, 5);
+  outline(p, at(P.water, 5));
+  if (v) stamp(p, '..a../.aba./abbba/cbybc/.ccc.', { a: P.pink[0], b: P.pink[1], c: P.pink[2], y: P.gold[1] }, 9, 3);
+  return p;
+}
+function reeds(): Pix {
+  const p = new Pix(18, 30);
+  stamp(p, `
+...........w....
+....w.....wv....
+...wv.....wv....
+...wv.....wv....
+...wv.....wv....
+...wv......b....
+....b......b....
+....b......b....
+....b......b..a.
+....b...a..b..a.
+....b...a..b..a.
+.a..b...a..b..a.
+.a..b...a..b..a.
+.a..b...a..b.ab.
+.ab.b..ab..b.ab.
+..b.b..ab..b.b..
+..ab.b.b.a.bab..
+...b.bab.ab.bb..
+...ab.bbab.bb...
+....bbbcbbbbc...
+....cbccbcbc....`, { w: P.wood[1], v: P.wood[2], a: P.leaf[0], b: P.leaf[1], c: P.leaf[2] }, 1, 7);
+  const s = p.d.slice(); // only the outside gets the outline, so the stalks stay apart
+  outline(p, at(P.leaf, 4));
+  for (let y = 0; y < p.h; y++) for (let x = 1; x < p.w - 1; x++) if (!s[y * p.w + x] && s[y * p.w + x - 1] && s[y * p.w + x + 1]) p.d[y * p.w + x] = at(P.leaf, 3);
+  return p;
+}
+/** The farmhouse: six tiles wide, its door between the third and the fourth. `lit` has light in the windows. */
+function house(lit: boolean): Pix {
+  const p = new Pix(100, 90), wall = 52, eave = 50;
+  p.rect(6, wall, 88, 36, at(P.wall, 1)); p.rect(6, wall, 2, 36, at(P.wall, 0)); p.rect(90, wall, 4, 36, at(P.wall, 2));
+  for (let y = wall + 7; y < 86; y += 5) p.rect(8, y, 82, 1, at(P.wall, 2)); // boards
+  p.rect(6, 84, 88, 4, at(P.stone, 2)); p.rect(6, 84, 88, 1, at(P.stone, 1)); for (let x = 12; x < 92; x += 10) p.rect(x, 85, 1, 3, at(P.stone, 3));
+  p.rect(6, wall, 88, 4, at(P.wall, 3)); // the shadow of the roof
+  const win = (x: number) => { p.rect(x, 61, 16, 15, INKY); p.rect(x + 1, 62, 14, 13, at(P.wall, 0)); p.rect(x + 2, 63, 12, 11, C(lit ? P.gold[1] : P.water[3])); for (let i = 0; i < 5; i++) p.rect(x + 3 + i, 69 - i, 2, 1, C(lit ? P.gold[0] : P.water[1])); p.rect(x + 7, 63, 2, 11, at(P.wall, 0)); p.rect(x + 2, 68, 12, 1, at(P.wall, 0)); p.rect(x - 1, 76, 18, 2, at(P.wood, 1)); p.rect(x - 1, 78, 18, 1, INKY); };
+  win(15); win(69);
+  p.rect(40, 58, 20, 30, INKY); p.rect(41, 59, 18, 29, at(P.wood, 1)); p.rect(41, 59, 18, 1, at(P.wood, 0)); p.rect(43, 62, 14, 26, at(P.wood, 2)); p.rect(43, 62, 14, 1, at(P.wood, 3)); p.rect(49, 63, 1, 25, at(P.wood, 3)); p.rect(45, 65, 3, 8, C(lit ? P.gold[1] : P.water[2])); p.rect(51, 65, 3, 8, C(lit ? P.gold[1] : P.water[2])); p.rect(54, 77, 2, 2, at(P.gold, 1));
+  // the roof: rows of shingles, each lit along its upper edge, wider towards the eave
+  for (let y = 6; y < eave + 3; y++) {
+    const row = Math.floor((y - 6) / 6), j = (y - 6) % 6, o = Math.max(0, Math.round((26 - (y - 6)) * 0.42)), l = 2 + o, w = 96 - o * 2;
+    for (let i = 0; i < w; i++) { const x = l + i, seam = (x + (row % 2) * 5) % 10 === 0; p.dot(x, y, at(P.red, y < 8 ? 0 : y > eave ? 3 : j === 5 ? 3 : (seam && j > 0) ? 2 : j === 0 || (j === 1 && (x + (row % 2) * 5) % 10 < 5) ? 0 + (x > 78 ? 1 : 0) : x > 80 ? 2 : 1)); }
+  }
+  p.rect(70, 1, 11, 13, at(P.stone, 1)); p.rect(78, 1, 3, 13, at(P.stone, 2)); p.rect(69, 0, 13, 3, at(P.stone, 0)); p.rect(69, 2, 13, 1, at(P.stone, 3)); for (const y of [6, 10]) p.rect(70, y, 11, 1, at(P.stone, 2));
+  return outline(p);
+}
+const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, l: lily, r: reeds, H: (v) => house(v === 1) };
+const cut = new Map<string, HTMLCanvasElement>();
+/** A thing on a tile, in the light of the hour. Its feet are at the bottom of the picture, one pixel below the tile. */
+export function thing(kind: string, v: number, time: Time): HTMLCanvasElement {
+  const key = `${kind}${v}`, id = `${time}${key}`;
+  let c = cut.get(id);
+  if (!c) {
+    let p = pics.get(key); if (!p) pics.set(key, (p = MAKE[kind](v)));
+    if (cut.size > 90) cut.clear();
+    cut.set(id, (c = p.canvas(LIGHT[time])));
+    if (kind === 'H' && v === 1) { const q = c.getContext('2d')!; q.fillStyle = P.gold[1]; for (const [x, y, w, h] of [[17, 63, 5, 5], [24, 63, 5, 5], [17, 69, 5, 5], [24, 69, 5, 5], [71, 63, 5, 5], [78, 63, 5, 5], [71, 69, 5, 5], [78, 69, 5, 5], [45, 65, 3, 8], [51, 65, 3, 8]]) q.fillRect(x, y, w, h); }
+  }
+  return c;
+}
+
+// ---- the ground ----
+/** ground with holes where the water shows, what lies deep in the water, and the foam along the shore in two frames */
+export interface Land { ground: HTMLCanvasElement; deep: HTMLCanvasElement; foam: HTMLCanvasElement[]; time: Time }
+interface Raw { ground: Pix; deep: Pix; foam: Pix[] }
 let raw: Raw | null = null, last: Land | null = null, job: Generator<void, Raw> | null = null;
 
 /** Painted in small pieces, so it can be done quietly while the title shows. */
-function* paintGround(): Generator<void, Raw> {
-  const ground = new Pix(W, H), water = new Pix(W, H), foam = [0, 1, 2, 3].map(() => new Pix(W, H)), D = new Float32Array(W * H).fill(-40), way = new Float32Array(W * H).fill(99), wood = new Float32Array(W * H);
-  /** the patches in grass and paths are only a little lighter or darker than the rest */
-  const calm = (t: Tones, k: number): Tones => [t[0], t[1], blend(t[3], t[2], k), t[3], blend(t[3], t[4], k * 0.9), t[5]], g = calm(T('#78b04c'), 0.5), forest = calm(T('#549048'), 0.55), e = calm(T('#d0a870'), 0.45), mud = T('#94704c'), rimmed = T('#d0a870')[2], gravel = T('#b8ac90'), soil = T('#8c6440');
+function* paint(): Generator<void, Raw> {
+  const ground = new Pix(W, H), deep = new Pix(W, H), foam = [new Pix(W, H), new Pix(W, H)], edge = (x: number, y: number) => Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x));
+  const wet: Mask = (x, y) => (y < 0 || y >= ROWS.length ? under(x, Math.max(0, Math.min(ROWS.length - 1, y))) : under(x, y)), all = (x: number, y: number) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) return false; return true; };
+  const water = shape(wet, 8, 5); yield;
+  const low = shape(all, 7, 5); yield;
+  const way = shape((x, y) => '#SB'.includes(tile(x, y)) && !(tile(x, y) === 'S' && tile(x - 1, y) !== '#') || (tile(x, y) === 'D' && x < 9), 6, 5); yield;
+  const soil = shape((x, y) => tile(x, y) === 'c', 5, 4); yield;
+  const light = shape((x, y) => '*+'.includes(tile(x, y)), 6, 5); yield; // brighter where flowers grow
+  const shade = new Uint8Array(W * H), dark = (cx: number, cy: number, rx: number, ry: number) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / (rx + 0.5)) ** 2 + (y / (ry + 0.5)) ** 2 <= 1) shade[edge(cx + x, cy + y)] = 1; };
+  for (let y = 0; y < ROWS.length; y++) for (let x = 0; x < COLS; x++) {
+    const k = tile(x, y), X = x * 16, Y = y * 16;
+    if (k === 'T' && x % 2 === 0 && y % 2 === 0) dark(X + 18, Y + 28, 15, 5);
+    if (k === 'b') dark(X + 9, Y + 13, 8, 3); if (k === 'S') dark(X + 9, Y + 15, 6, 2);
+    if (k === 'F') for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) shade[edge(X + i, Y + 14 + j)] = 1;
+    if (k === 'H') for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { shade[edge(X + i + 3, Y + j + 3)] = 1; }
+  }
+  yield;
   for (let y = 0; y < H; y++) {
-    const cx = riverX(y), hw = riverHalf(y) + 12;
-    for (let x = Math.max(0, Math.floor(cx - hw)); x < Math.min(W, cx + hw); x++) D[y * W + x] = riverDepth(x, y);
-    if (Math.abs(y - POND.y) < POND.ry * 1.35) for (let x = 60; x < 440; x++) D[y * W + x] = Math.max(D[y * W + x], pondDepth(x, y));
-    if (y % 24 === 0) yield;
-  }
-  for (const l of PATHS) for (let i = 1; i < l.length; i++) {
-    const [ax, ay] = l[i - 1], [bx, by] = l[i], dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy;
-    for (let y = Math.max(0, Math.min(ay, by) - 16); y < Math.min(H, Math.max(ay, by) + 16); y++) for (let x = Math.max(0, Math.min(ax, bx) - 16); x < Math.min(W, Math.max(ax, bx) + 16); x++) {
-      const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / q)), d = Math.hypot(x - ax - dx * k, y - ay - dy * k);
-      if (d < way[y * W + x]) way[y * W + x] = d;
+    if (y % 16 === 0) yield;
+    for (let x = 0; x < W; x++) {
+      const n = y * W + x, u = x & 15, v = y & 15, even = ((x >> 4) + (y >> 4)) & 1;
+      if (water[n]) {
+        let up = 0; while (up < 12 && water[edge(x, y - up - 1)] && y - up > 0) up++;
+        let side = 0; while (side < 5 && water[edge(x - side - 1, y)] && water[edge(x + side + 1, y)]) side++;
+        let down = 0; while (down < 5 && water[edge(x, y + down + 1)]) down++;
+        if (up < 6) { ground.d[n] = up === 0 ? at(P.grass, 4) : at(P.wood, up === 1 ? 3 : up < 4 ? 1 : up < 5 ? 2 : 3); if (up > 1 && up < 5 && (x + up * 3) % 9 === 0) ground.d[n] = at(P.wood, 2); continue; } // the bank under the far side
+        if (side < 2 || down < 1) { ground.d[n] = side < 1 || down < 1 ? at(P.wood, 3) : at(P.wood, 1); continue; }
+        if (low[n]) deep.d[n] = at(P.water, 4); else deep.d[n] = up < 9 ? at(P.water, 5) : at(P.water, 3);
+        for (let f = 0; f < 2; f++) { const w = Math.floor((x + f * 8) / 8) % 2; if ((up === 8 + w && up < 10) || (up > 8 && side === 2 + (Math.floor((y + f * 8) / 8) % 2)) || (up > 8 && side > 1 && down === 1 + w)) foam[f].d[n] = at(P.water, 0); }
+        continue;
+      }
+      let c = light[n] ? at(P.sun, 0) : at(P.grass, 1);
+      // the same two tufts on every other tile
+      const tuft = (a: number, b: number) => (v === b && (u === a || u === a + 4)) || (v === b + 1 && (u === a + 1 || u === a + 3)) || (v === b + 2 && u === a + 2);
+      if (even ? tuft(2, 3) || tuft(9, 10) : tuft(6, 6)) c = at(P.grass, 2);
+      if (shade[n]) c = at(P.grass, 3);
+      if (way[n]) {
+        const top = !way[edge(x, y - 1)], top2 = !way[edge(x, y - 2)], lft = !way[edge(x - 1, y)], rgt = !way[edge(x + 1, y)], bot = !way[edge(x, y + 1)];
+        c = at(P.path, top || lft || rgt || bot ? 3 : top2 ? 2 : 1);
+        if (c === at(P.path, 1)) { if (even ? (u === 4 && v === 5) || (u === 11 && v === 12) : u === 9 && v === 3) c = at(P.path, 2); else if (even ? (u === 5 && v === 5) || (u > 9 && u < 13 && v === 4) : (u > 2 && u < 7 && v === 10)) c = at(P.path, 0); }
+        if (shade[n] && c !== at(P.path, 3)) c = at(P.path, 2);
+      } else if (soil[n]) {
+        const rim = !soil[edge(x, y - 1)] || !soil[edge(x, y + 1)] || !soil[edge(x - 1, y)] || !soil[edge(x + 1, y)];
+        c = at(P.wood, rim ? 3 : v < 3 ? 3 : v < 11 ? 1 : 2);
+      } else if (way[edge(x, y + 1)] && x % 5 < 2) c = at(P.grass, 3); // blades that lean over the path
+      if (tile(x >> 4, y >> 4) === '"') c = at(P.grass, 3);
+      ground.d[n] = c;
     }
-    yield;
-  }
-  // the grass is darker and cooler under the trees
-  for (const t of THINGS) if (t.kind === 'oak' || t.kind === 'pine' || t.kind === 'birch') for (let j = -26; j < 24; j++) for (let i = -30; i < 30; i++) { const x = t.x + i, y = t.y + j; if (x >= 0 && y >= 0 && x < W && y < H) wood[y * W + x] += Math.max(0, 1 - Math.hypot(i / 30, j / 24)) * 0.8; }
-  const seen = new Int16Array(W).fill(-99), lut = Object.fromEntries(Object.entries(WATER).map(([k, v]) => [k, Array.from({ length: 11 }, (_, i) => { const p = (i / 10) * 5, a = Math.min(4, Math.floor(p)); return C(mix(v[a], v[a + 1], p - a)); })]));
-  yield;
-  for (let y = 0; y < H; y++) { if (y % 6 === 0) yield; for (let x = 0; x < W; x++) {
-    const at = y * W + x, d = D[at], creek = x > 440, r = dither(x, y);
-    if (d <= 0) {
-      seen[x] = y;
-      const n = cloudy(x / 34, y / 26) * 0.62 + cloudy(x / 9 + 30, y / 7) * 0.38, f = Math.min(1, wood[at]), dark = f > 0.42 + r * 0.3 ? forest : g;
-      let c = dark[n + (r - 0.5) * 0.12 < 0.36 ? 2 : n + (r - 0.5) * 0.12 < 0.66 ? 3 : 4];
-      const p = way[at] + (cloudy(x / 7, y / 7 + 9) - 0.5) * 6;
-      if (p < 9.5) { const m = cloudy(x / 12 + 5, y / 8) + (r - 0.5) * 0.3; c = p > 8.2 ? rimmed : m < 0.36 ? e[2] : m > 0.7 ? e[4] : e[3]; if (rnd(x, y) > 0.988) c = e[1]; } else if (p < 10.8) c = dark[2];
-      if (x > 288 && x < 432 && y > 124 && y < 240) { const q = (y - 124 + (cloudy(x / 8, y / 8) - 0.5) * 3 + 27) % 27; c = soil[q < 5 ? 4 : q < 14 ? 3 : q < 22 ? 2 : 1]; }
-      const rim = creek ? 7 + cloudy(x / 10, y / 10) * 9 - 4 : 3.5 + cloudy(x / 8, y / 8) * 3;
-      if (d > -rim) { const b = creek ? gravel : mud, m = cloudy(x / 3, y / 3 + 7); c = d > -1.2 ? b[2] : b[m > 0.66 ? 4 : m < 0.3 ? 2 : 3]; }
-      ground.d[at] = c;
-      continue;
-    }
-    const gap = y - seen[x];
-    if (gap <= BANK) { const b = creek ? T('#94846c') : mud; ground.d[at] = b[gap <= 1 ? 4 : gap <= 3 ? 3 : gap <= 5 ? 2 : 1]; if (rnd(x >> 1, y) > 0.86) ground.d[at] = b[gap <= 3 ? 4 : 1]; continue; }
-    const s = creek ? 'creek' : 'pond', k = Math.min(10, Math.max(0, (d / DEEP[s]) * 10 + (cloudy(x / 14, y / 11 + 20) - 0.5) * 2.6 + r - 0.5));
-    let c = lut[s][Math.round(k)];
-    if (!creek) { const m = cloudy(x / 9 + 11, y / 6); if (d < 30 && m > 0.62) c = blend(c, C('#3c7c50'), 0.35); }
-    if (gap < BANK + 5) c = blend(c, C('#183c4c'), 0.34); // the shadow of the bank
-    water.d[at] = c;
-    const near = Math.min(d, gap - BANK), wob = cloudy(x / 9, y / 9) * 6.28;
-    foam.forEach((q, i) => { const a = Math.sin(wob * 2 + (i / 4) * 6.2832), line = 1.5 + a * 0.8; if (near < line) q.d[at] = 0xd8ffffff; else if (near > 3.4 + a && near < 4.3 + a && cloudy(x / 5, y / 5) > 0.42) q.d[at] = 0x66ffffff; });
-  } }
-  yield;
-  // stones on the bed of the creek, seen through the shallows
-  for (let j = 0; j * 6 < H; j++) for (let i = 0; i < 22; i++) {
-    const y = j * 6 + rnd(i, j) * 6, x = riverX(y) + (i - 11) * 6 + rnd(i, j + 99) * 6, d = D[Math.round(y) * W + Math.round(x)];
-    if (!(d > 3) || rnd(i, j + 200) > (d < 18 ? 0.75 : 0.22)) continue;
-    const stone = T(['#a8a090', '#8c9490', '#b89c78', '#74808c'][Math.floor(rnd(i, j + 300) * 4)]), rr = 1.6 + rnd(i, j + 400) * 2.2, k = Math.min(0.85, 0.3 + d / 40), p = new Pix(12, 10);
-    p.blob(6, 5, rr * 1.25, rr, stone, { rough: 0.1, tex: 0.1 });
-    for (let b = 0; b < 10; b++) for (let a = 0; a < 12; a++) { const c = p.d[b * 12 + a], X = Math.round(x) + a - 6, Y = Math.round(y) + b - 5; if (c && water.at(X, Y)) water.dot(X, Y, blend(c, water.at(X, Y), k)); }
   }
   yield;
-  // tufts, clover and small stones
-  const tuft = (x: number, y: number, t: Tones, n: number) => { for (let q = 0; q < n; q++) { const hh = 2 + ((q * 7 + x) % 3), X = x + q * 2 - n; for (let j = 0; j < hh; j++) ground.dot(X + (j > 1 ? (q % 2 ? 1 : -1) : 0), y - j, t[j === hh - 1 ? 5 : j ? 4 : 2]); } };
-  for (let j = 0; j * 11 < H; j++) for (let i = 0; i * 13 < W; i++) {
-    const x = Math.round((i + rnd(i, j)) * 13), y = Math.round((j + rnd(i, j + 50)) * 11), at = Math.min(H - 1, y) * W + Math.min(W - 1, x), r = rnd(i, j + 100), field = x > 282 && x < 440 && y > 118 && y < 250;
-    if (D[at] > -11 || field) continue;
-    if (way[at] < 11) { if (r > 0.8) { ground.dot(x, y, e[1]); ground.dot(x + 1, y, e[4]); ground.dot(x, y - 1, e[5]); } continue; }
-    if (r < 0.5) tuft(x, y, wood[at] > 0.5 ? forest : g, 2 + Math.floor(r * 6));
-    else if (r > 0.86 && cloudy(x / 40 + 3, y / 40) > 0.5) { const c = ['#fcfcf4', '#f8dc58', '#f09cc0', '#a8a0f0'][Math.floor(rnd(x >> 5, y >> 5) * 4)]; ground.dot(x, y + 1, g[1]); ground.rect(x - 1, y, 3, 1, C(c)); ground.rect(x, y - 1, 1, 3, C(c)); ground.dot(x, y, C('#f0a830')); }
+  // decks over the water
+  for (let y = 0; y < ROWS.length; y++) for (let x = 0; x < COLS; x++) {
+    const k = tile(x, y), X = x * 16, Y = y * 16;
+    if (k !== 'D' && k !== 'B') continue;
+    const first = tile(x, y - 1) !== k, end = tile(x, y + 1) !== k, lft = tile(x - 1, y) !== k, rgt = tile(x + 1, y) !== k;
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const seam = i % 8 === 7; ground.dot(X + i, Y + j, at(P.wood, seam ? 3 : i % 8 === 0 ? 0 : (first && j < 2) ? 0 : 1)); }
+    for (const i of [3, 11]) { ground.dot(X + i, Y + 3, at(P.wood, 3)); ground.dot(X + i, Y + 12, at(P.wood, 3)); }
+    if (first) ground.rect(X, Y, 16, 1, INKY);
+    if (end) { ground.rect(X, Y + 13, 16, 3, at(P.wood, 2)); ground.rect(X, Y + 15, 16, 1, INKY); if (under(x, y + 1)) { ground.rect(X, Y + 16, 16, 2, at(P.water, 5)); if (x % 2) { ground.rect(X + 3, Y + 16, 4, 5, at(P.wood, 2)); ground.rect(X + 2, Y + 16, 1, 5, INKY); ground.rect(X + 7, Y + 16, 1, 5, INKY); ground.rect(X + 3, Y + 21, 4, 1, INKY); } } }
+    if (k === 'D' && lft) ground.rect(X, Y, 1, 16, INKY); if (k === 'D' && rgt) ground.rect(X + 15, Y, 1, 16, INKY);
   }
   yield;
-  // grass hangs over the edge of the bank
-  for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) { const a = y * W + x; if (D[a] > 0 && D[a - W] <= 0 && ground.d[a] && x < 440) for (let j = 0; j < 1 + rnd(x, 5) * 3; j++) ground.dot(x, y + j, g[j ? 2 : 4]); if (D[a] <= 0 && D[a - W] > 0 && x < 440) for (let j = 1; j < rnd(x, 8) * 4; j++) ground.dot(x, y - j, g[j > 1 ? 5 : 4]); }
-  for (const t of THINGS) { const s = SHADE[t.kind]; if (s) for (let j = -s[1]; j <= s[1]; j++) for (let i = -s[0]; i <= s[0]; i++) if ((i / s[0]) ** 2 + (j / s[1]) ** 2 <= 1) { const x = t.x + i + 3, y = t.y + j - 1, c = ground.at(x, y); if (c) ground.dot(x, y, blend(c, C('#1c3c50'), 0.32)); } }
-  for (const d of DECKS) deck(ground, d.kind, d.x, d.y, d.w, d.h, D);
-  for (const t of THINGS) { const key = `${t.kind}${t.v}`; if (!pics.has(key)) { pics.set(key, LOOK[t.kind](t.v)); yield; } }
-  return { ground, water, foam };
+  for (const [k, v] of [['T', 0], ['b', 0], ['"', 0], ['*', 0], ['*', 1], ['+', 0], ['+', 1], ['H', 0], ['o', 0], ['r', 0]] as const) { const key = `${k}${v}`; if (!pics.has(key)) pics.set(key, MAKE[k](v)); }
+  return { ground, deep, foam };
 }
-/** Half width and half height of the shadow on the ground. */
-const SHADE: Partial<Record<Kind, [number, number]>> = { oak: [17, 7], birch: [12, 5], pine: [12, 5], bush: [11, 5], stump: [8, 4], barn: [50, 10], silo: [14, 7], mill: [12, 6], hay: [13, 6], tent: [22, 8], cow: [15, 4], sign: [7, 3] };
-
-function deck(p: Pix, kind: 'dock' | 'bridge', x: number, y: number, w: number, h: number, D: Float32Array): void {
-  if (kind === 'dock') {
-    const t = T('#a87c50'), d = T('#7c5838'), shade = C('#183c4c');
-    for (let i = 6; i < w; i++) for (let j = 0; j < 7; j++) { const X = x + i, Y = y + h + 3 + j; if (D[Y * W + X] > 0) p.dot(X, Y, 0); }
-    for (let i = 26; i < w; i += 21) { p.limb(x + i, y + h, x + i, y + h + 9, 4, 4, d); p.limb(x + i, y - 5, x + i, y + 2, 4, 4, d); p.rect(x + i - 2, y - 6, 4, 1, d[5]); }
-    p.rect(x, y + h, w, 3, t[1]); p.rect(x, y + h + 2, w, 1, d[1]);
-    for (let i = 0; i < w; i++) { const n = Math.floor(i / 5), s = (i % 5 === 4 ? 1 : i % 5 === 0 ? 4 : 3); for (let j = 0; j < h; j++) p.dot(x + i, y + j, t[s === 3 && rnd(n, j >> 2) > 0.82 ? 2 : j === 0 ? 5 : s]); }
-    for (let i = 2; i < w; i += 5) { p.dot(x + i, y + 2, d[1]); p.dot(x + i, y + h - 3, d[1]); }
-    void shade;
-    return;
-  }
-  // a stone footbridge with wooden rails; the near rail is a cut-out in front of the walker
-  const s = T('#a8a098'), v = T('#6c5038');
-  for (let i = 0; i < w; i++) {
-    const X = x + i, up = Math.round(Math.sin((i / (w - 1)) * Math.PI) * 4);
-    for (let j = 0; j < h; j++) p.dot(X, y + j - up, s[j === 0 ? 4 : (i + (j >> 2) * 5) % 11 === 0 || j % 5 === 4 ? 2 : rnd(i >> 2, j >> 2) > 0.8 ? 4 : 3]);
-    for (let j = 0; j < 13; j++) { const u = ((i - 8) % 36) - 18, arch = j > 3 && i > 10 && i < w - 10 && Math.hypot(u / 13, (j - 13) / 9) < 1; if (!arch) p.dot(X, y + h + j - up, s[j < 2 ? 4 : (i + (j >> 1) * 3) % 6 === 0 ? 1 : 2]); }
-    if (i % 12 === 2) p.rect(X, y - 10 - up, 2, 10, v[2]);
-    p.dot(X, y - 10 - up, v[4]); p.dot(X, y - 9 - up, v[2]);
-  }
-}
-/** The near rail of the bridge. */
-function rail(): Pix { const w = 122, p = new Pix(w, 18), v = T('#6c5038'); for (let i = 0; i < w; i++) { const up = Math.round(Math.sin((i / (w - 1)) * Math.PI) * 4); if (i % 12 === 2) p.rect(i, 6 - up, 2, 11, v[3]); p.dot(i, 5 - up, v[5]); p.dot(i, 6 - up, v[3]); p.dot(i, 7 - up, v[1]); } return p; }
-
-// ---- cut-outs ----
-/** A dark edge, so a crown stands out from the crown behind it. */
-function edged(p: Pix, c: number): Pix {
-  const src = p.d.slice();
-  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const i = y * p.w + x; if (src[i] && (!(src[i + 1] ?? 0) || !(src[i + p.w] ?? 0) || !(src[i - 1] ?? 0) || !(src[i - p.w] ?? 0))) p.d[i] = c; }
-  return p;
-}
-/** Every picture has its foot in the middle of the bottom row. */
-const pic = (w: number, h: number, f: (p: Pix, x: number, y: number) => void): Pix => { const p = new Pix(w, h); f(p, w >> 1, h - 2); return p; };
-const LEAVES = ['#5c9c3c', '#4c8c44', '#6ca840'], NEEDLES = ['#2c6c50', '#3c7c50', '#34745c'];
-const COW = '...kk........................../..kwwk......kkkkkkkkkkkkkkk..../.kwwwkk..kkkwwwnnnnwwwwwwwkk.../kwknwwwkkwwwwwnnnnnnwwwwnnwwk../kwwnwwwwwwwwwwnnnnnnwwwnnnwwkk./kppwwwwwwwwwwwwnnnnwwwwnnnwwkwk/kpppwwkkwwwwwwwwwwwwwwwwnwwwkwk/.kkkkk..kwwwwwwwwwwwwwwwwwwwkwk/........kwwwwwwwwwwwwwwwwwwk.kk/........kwwwwwwwwwwwwwwwwwwk.n./.........kwwwwwwwwwwpppwwwk..n./.........kwwkkkkkkkkppkkwwk..../.........kwwk..kwk..kwk.kwwk.../.........kwwk..kwk..kwk.kwwk.../.........kwwk..kwk..kwk.kwwk.../.........kkkk..kkk..kkk.kkkk...';
-const CCOW = [{ k: '#2c2434', w: '#f4f0e8', n: '#4c3c40', p: '#e8a0a0' }, { k: '#2c2434', w: '#b87848', n: '#f4e8d8', p: '#e8a0a0' }];
-const LOOK: Record<Kind, (v: number) => Pix> = {
-  oak: (v) => edged(pic(54, 58, (p, x, y) => tree(p, x, y, 48 + (v % 3) * 3, T(LEAVES[v % 3]), T('#7c5838'), v * 5 + 3, 1.3)), C('#24503c')),
-  birch: (v) => edged(pic(40, 54, (p, x, y) => { tree(p, x, y, 46 + v * 3, T(v % 2 ? '#8cb848' : '#78b040'), T('#e8e4d8'), v * 7 + 2, 1); for (let j = 0; j < 4; j++) p.rect(x - 1 + (j % 2), y - 3 - j * 4, 2, 1, C('#4c4848')); }), C('#386038')),
-  pine: (v) => edged(pic(36, 56, (p, x, y) => { p.limb(x, y, x, y - 8, 4, 3, T('#6c4c38')); pine(p, x, y - 5, 45 + v * 3, T(NEEDLES[v % 3])); }), C('#183c3c')),
-  bush: (v) => edged(pic(30, 22, (p, x, y) => { const t = T(v ? '#6ca840' : '#4c9048'); for (const [a, b, r] of [[-6, -5, 7], [6, -5, 7], [0, -9, 8]]) p.blob(x + a, y + b, r, r * 0.75, t, { rough: 0.25, tex: 0.4, seed: a + v }); if (v) for (let i = 0; i < 7; i++) p.rect(x - 9 + rnd(i, 3) * 18, y - 13 + rnd(i, 4) * 10, 2, 2, C('#e84c5c')); }), C('#24503c')),
-  rock: (v) => pic(34, 24, (p, x, y) => { const t = T(['#98a098', '#a49c94', '#8c9490'][v % 3]); if (v) p.blob(x + 6, y - 3, 7, 5, t, { rough: 0.15, tex: 0.14, floor: y }); p.blob(x - 2, y - 6, 11, 8 + v, t, { rough: 0.16, tex: 0.16, grain: 2, floor: y }); for (let i = -9; i < 5; i++) for (let j = 0; j < 9; j++) { const Y = y - 16 - v + j; if (p.at(x + i, Y)) { if (hash(i, v) > 0.3) { p.dot(x + i, Y, C('#84b050')); p.dot(x + i, Y + 1, C('#5c9040')); } break; } } }),
-  reeds: (v) => pic(26, 30, (p, x, y) => { const t = T('#7ca048'), u = T('#5c8840'); for (let i = 0; i < 11; i++) { const X = x - 9 + i * 1.9, h = 12 + hash(i, v) * 13, l = (hash(i, v + 4) - 0.5) * 6; p.limb(X, y, X + l, y - h, 1, 1, i % 2 ? t : u); if (i % 3 === 1) p.rect(X + l - 0.5, y - h, 2, 5, C('#6c4428')); } }),
-  lily: (v) => pic(22, 14, (p, x, y) => { const r = 6 + (v % 2) * 2, t = T('#58a450'); for (let j = -4; j <= 4; j++) for (let i = -r; i <= r; i++) { const q = (i / r) ** 2 + (j / 4) ** 2; if (q <= 1 && !(i > 0 && Math.abs(j - i * 0.2) < 0.9 + i * 0.1)) p.dot(x + i, y - 5 + j, q > 0.72 && j > 0 ? t[1] : j < -1 ? t[4] : t[3]); } if (v === 0) { p.rect(x - 4, y - 8, 5, 3, C('#f890b8')); p.rect(x - 3, y - 9, 3, 4, C('#fcc8dc')); p.rect(x - 2, y - 7, 1, 1, C('#f8e078')); } }),
-  stump: () => pic(20, 14, (p, x, y) => { const t = T('#8c6440'); p.limb(x, y, x, y - 6, 13, 12, t); p.blob(x, y - 7, 6.4, 3, T('#d0a870'), { rough: 0.03, tex: 0 }); p.blob(x, y - 7, 3, 1.4, T('#a87c50'), { rough: 0, tex: 0 }); }),
-  hay: (v) => pic(26, 20, (p, x, y) => { const t = T('#dcb450'); p.blob(x, y - 7, 11, 8, t, { rough: 0.05, tex: 0.5, floor: y }); for (let r = 2; r < 7; r += 2) for (let a = 0; a < 20; a++) p.dot(x - 3 + Math.cos(a * 0.314) * r * 0.8, y - 7 + Math.sin(a * 0.314) * r, t[r % 4 ? 2 : 4]); void v; }),
-  corn: (v) => pic(148, 30, (p, x, y) => { const t = T('#78b83c'), u = T('#5ca03c'); for (let i = 0; i < 24; i++) { const X = Math.round(x - 69 + i * 6 + rnd(i, v + 3) * 2), h = 18 + rnd(i, v) * 6, q = i % 2 ? t : u; p.limb(X, y, X, y - h, 2, 1, q); for (let j = 3; j < h; j += 5) for (const s of [-1, 1]) for (let k = 1; k < 6; k++) { const Y = y - j - (k < 4 ? k : 6 - k) - (s > 0 ? 2 : 0) - (i % 3); p.dot(X + s * k, Y, q[s < 0 ? 4 : 3]); p.dot(X + s * k, Y + 1, q[k > 3 ? 1 : 2]); } if ((i + v) % 2) { p.rect(X + 1, y - h * 0.62, 2, 5, C('#f0c840')); p.dot(X + 1, y - h * 0.62, C('#fce890')); } p.rect(X, y - h - 2, 1, 3, C('#d8c070')); } }),
-  rail: () => pic(18, 14, (p, x, y) => { const w = T('#f0e8d8'); p.rect(x - 8, y - 8, 16, 2, w[3]); p.rect(x - 8, y - 6, 16, 1, w[1]); p.rect(x - 8, y - 4, 16, 1, w[3]); p.rect(x - 8, y - 3, 16, 1, w[1]); p.rect(x - 1, y - 11, 3, 12, w[4]); p.rect(x + 1, y - 11, 1, 12, w[2]); p.rect(x - 1, y - 12, 3, 1, w[5]); }),
-  post: () => pic(6, 14, (p, x, y) => p.limb(x, y, x, y - 11, 3, 3, T('#f0e8d8'))),
-  sign: (v) => pic(20, 22, (p, x, y) => { const t = T('#b07c48'), d = T('#7c5838'); p.limb(x, y, x, y - 8, 3, 3, d); p.rect(x - 8, y - 18, 17, 11, d[0]); p.rect(x - 7, y - 17, 15, 9, t[3]); p.rect(x - 7, y - 17, 15, 1, t[5]); p.rect(x - 7, y - 9, 15, 1, t[2]); stamp(p, v ? '.ww..ww../w..ww..w./........./.ww..ww../w..ww..w.' : '..www..w/.wwwwwww/wwkwwww./.wwwwwww/..www..w', { w: v ? '#a8e8f0' : '#f4ece0', k: '#38405c' }, x - 4, y - 15); }),
-  mill: () => pic(28, 62, (p, x, y) => { const t = T('#a4acb8'); for (const s of [-1, 1]) { p.limb(x + s * 8, y, x + s * 2, y - 52, 2, 1, t); } for (let j = 0; j < 5; j++) { const q = 7.4 - j * 1.1, Y = y - 4 - j * 10; p.limb(x - q, Y, x + q, Y, 1, 1, t); p.limb(x - q, Y, x + q - 1, Y - 9, 1, 1, T('#7c8494')); } p.rect(x - 2, y - 56, 5, 5, t[1]); }),
-  silo: () => pic(30, 66, (p, x, y) => { const t = T('#a4b0bc'), r = T('#c84438'); for (let i = -11; i <= 11; i++) { const k = i / 11, b = Math.sqrt(1 - k * k), c = k < -0.7 ? 3 : k < -0.2 ? 4 : k < 0.45 ? 3 : 2; for (let j = 0; j < 46; j++) p.dot(x + i, y - 3 + b * 3 - j, t[j % 9 === 0 ? Math.max(1, c - 1) : c]); for (let j = 0; j < 12 * b + 1; j++) p.dot(x + i, y - 49 + b * 3 - j, r[j < 1 ? 1 : c === 4 ? 4 : c]); } p.rect(x - 1, y - 62, 3, 3, r[1]); }),
-  barn: () => pic(100, 92, (p, x, y) => {
-    const r = T('#c84438'), s = T('#8494a4'), w = C('#f4ece0'), half = 42, wall = 30, up = 30, top = (i: number) => { const u = Math.abs(i) / half; return u < 0.5 ? 24 - u * 16 : 16 - (u - 0.5) * 30; };
-    for (let j = up; j >= 0; j--) for (let i = -half - 3; i <= half + 3; i++) { const Y = y - wall - top(i) - j, c = i < 0 ? (j % 5 === 0 ? 3 : 4) : j % 5 === 0 ? 1 : 2; for (let q = 0; q < 3; q++) p.dot(x + i, Y + q, s[c]); } // the roof goes back from us
-    for (let i = -half; i <= half; i++) { const t = wall + top(i); for (let j = 0; j < t; j++) p.dot(x + i, y - j, r[(i + 60) % 5 === 0 ? 2 : i > half - 5 ? 2 : j > t - 4 ? 2 : 3]); for (let q = 0; q < 3; q++) p.dot(x + i, y - t + q, q < 2 ? w : r[1]); }
-    p.rect(x - half, y - wall + 1, half * 2 + 1, 1, r[1]); p.rect(x - 14, y - 25, 29, 26, w); for (const q of [-12, 2]) { p.rect(x + q, y - 23, 12, 24, r[2]); for (let j = 0; j < 23; j++) { p.rect(x + q + (j / 23) * 10, y - 22 + j, 2, 1, w); p.rect(x + q + 10 - (j / 23) * 10, y - 22 + j, 2, 1, w); } }
-    p.rect(x - 6, y - 46, 13, 11, w); p.rect(x - 4, y - 44, 9, 8, C('#4c2430')); p.rect(x - 4, y - 38, 9, 2, C('#dcb450')); for (const q of [-33, 23]) { p.rect(x + q, y - 22, 11, 10, w); p.rect(x + q + 2, y - 20, 7, 6, C('#5878a0')); p.rect(x + q + 5, y - 20, 1, 6, w); }
-  }),
-  tent: () => pic(50, 36, (p, x, y) => { const t = T('#e87040'), k = T('#d85838'); for (let j = 0; j < 30; j++) { const q = j / 30, l = q * 17, r = q * 17; for (let i = -l; i <= r; i++) p.dot(x - 4 + i, y - 29 + j, Math.abs(i) < q * 6 ? C(j > 8 ? '#38304c' : '#4c4060') : t[i < -l + 2 ? 5 : i < 0 ? 4 : 3]); for (let i = r; i < r + 12 - q * 3; i++) p.dot(x - 4 + i, y - 29 + j, k[i > r + 9 - q * 3 ? 1 : j % 9 === 0 ? 1 : 2]); } p.rect(x - 5, y - 31, 2, 3, C('#f4ece0')); }),
-  fire: () => pic(20, 12, (p, x, y) => { const s = T('#98a098'), l = T('#7c5838'); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.28; p.blob(x + Math.cos(a) * 7, y - 4 + Math.sin(a) * 3.4, 2.2, 1.8, s, { rough: 0.1, tex: 0.1 }); } p.limb(x - 4, y - 3, x + 4, y - 5, 2, 2, l); p.limb(x + 4, y - 3, x - 4, y - 5, 2, 2, l); }),
-  boat: () => pic(46, 22, (p, x, y) => { const t = T('#a06c40'), b = T('#3c78a8'); for (let j = 0; j < 14; j++) for (let i = -20; i <= 20; i++) { const u = Math.abs(i) / 20, y0 = 2 + u ** 3 * 3, y1 = 13 - u ** 4 * 7; if (j < y0 || j > y1) continue; const rim = j < y0 + 1.2 || (j > y1 - 5 && j < y1 - 3.4), hull = j >= y1 - 3.4; p.dot(x + i, y - 13 + j, rim ? t[5] : hull ? b[j > y1 - 1 ? 1 : i < -8 ? 4 : 3] : t[(i + 60) % 12 < 3 ? 4 : j < y0 + 3 ? 1 : 2]); } }),
-  cow: (v) => pic(34, 19, (p) => stamp(p, COW, CCOW[v % 2], 1, 1, v > 1)),
-  flowers: (v) => pic(30, 20, (p, x, y) => { const c = [['#f8dc58', '#fcf4b0'], ['#f07898', '#fcc0d0'], ['#9c8cf0', '#d8d0fc']][v % 3], g = T('#5c9c40'); for (let i = 0; i < 15; i++) { const X = x - 12 + rnd(i, v) * 24, Y = y - rnd(i, v + 9) * 13; p.rect(X, Y - 2, 1, 3, g[2]); p.rect(X - 1, Y - 4, 3, 1, C(c[0])); p.rect(X, Y - 5, 1, 3, C(c[0])); p.dot(X, Y - 4, C(c[1])); } }),
-};
-const pics = new Map<string, Pix>(), cut = new Map<string, HTMLCanvasElement>();
-export function thing(kind: Kind | 'bridge', v: number, time: Time): HTMLCanvasElement {
-  const key = `${kind}${v}`, id = `${time}${key}`;
-  let c = cut.get(id);
-  if (!c) { let p = pics.get(key); if (!p) pics.set(key, (p = kind === 'bridge' ? rail() : LOOK[kind](v))); if (cut.size > 120) cut.clear(); cut.set(id, (c = p.canvas(kind === 'lily' || kind === 'reeds' || kind === 'boat' ? mild(time) : LIGHT[time]))); }
-  return c;
-}
-const mild = (t: Time): Grade => LIGHT[t].map((v, i) => (v + SEA[t][i]) / 2) as Grade;
-
 /** Paint for a few milliseconds, if there is anything left to paint. */
 export function work(ms: number): void {
   if (raw) return;
-  const j = (job ??= paintGround());
+  const j = (job ??= paint());
   for (const end = performance.now() + ms; !raw && performance.now() < end;) { const r = j.next(); if (r.done) { raw = r.value; job = null; } }
 }
 /** The whole map in the light of the hour. */
 export function land(time: Time): Land {
   if (last?.time === time) return last;
   while (!raw) work(1e9);
-  return (last = { time, ground: raw.ground.canvas(LIGHT[time]), water: raw.water.canvas(SEA[time]), foam: raw.foam.map((f) => f.canvas(time === 'night' ? [0.5, 0.6, 0.8, 0, 0, 0] : time === 'dusk' ? [1, 0.8, 0.8, 0, 0, 0] : undefined)) });
+  const G = LIGHT[time];
+  return (last = { time, ground: raw.ground.canvas(G), deep: raw.deep.canvas(G), foam: raw.foam.map((f) => f.canvas(G)) });
 }
-export type { Thing };
 
-/** Light streaks that run down the river, and the glitter on the pond. Both repeat every `N` pixels. */
-export const N = 96;
-/** The shadow of a cloud: a few overlapping rounds with a speckled rim. */
-let shades: HTMLCanvasElement[] = [];
-export function cloudShade(i: number): HTMLCanvasElement {
-  shades = shades.length ? shades : [0, 1, 2].map((n) => { const p = new Pix(190, 96), o = Array.from({ length: 7 }, (_, j) => [44 + j * 17 + rnd(j, n) * 8, 48 + (rnd(j, n + 9) - 0.5) * 26, 26 + rnd(j, n + 20) * 20]); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const d = Math.max(...o.map(([a, b, r]) => 1 - Math.hypot((x - a) / r, (y - b) / (r * 0.7)))); if (d > dither(x, y) * 0.16) p.dot(x, y, 0x26402810); } return p.canvas(); });
-  return shades[i % 3];
-}
-let flows: { river: HTMLCanvasElement; glint: HTMLCanvasElement[] } | null = null;
-export function moving(): { river: HTMLCanvasElement; glint: HTMLCanvasElement[] } {
-  if (flows) return flows;
-  const r = new Pix(N * 2, N + 4);
-  for (let i = 0; i < 70; i++) { const x = Math.floor(rnd(i, 1) * N * 2), y = Math.floor(rnd(i, 2) * N), L = 5 + rnd(i, 3) * 13, a = rnd(i, 4) > 0.3; for (let j = 0; j < L; j++) { const e = Math.sin((j / L) * 3.1416), X = x + Math.round(Math.sin((y + j) * 0.196) * 1.4); r.dot(X, (y + j) % N, ((Math.round((a ? 95 : 60) * e) << 24) | (a ? 0xffffff : 0x604820)) >>> 0); } }
-  for (let y = 0; y < 4; y++) for (let x = 0; x < N * 2; x++) r.dot(x, N + y, r.at(x, y)); // so a strip can run over the end
-  const glint = Array.from({ length: 8 }, (_, f) => {
-    const p = new Pix(N, N), ph = (f / 8) * 6.2832, q = 6.2832 / N;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = Math.sin((x * 3 + Math.sin(y * q * 3 + ph) * 9) * q + ph) + Math.sin((y * 5 - x * 2) * q - ph + Math.sin(x * q * 2 - ph) * 1.3); if (Math.abs(v) < 0.1) p.dot(x, y, 0x3cffffff); }
-    return p.canvas();
-  });
-  return (flows = { river: r.canvas(), glint });
+const waves = new Map<string, HTMLCanvasElement[]>();
+/** Little waves in a square of 32 pixels that repeats, four frames of them. On the pond they rock, down the river they run. */
+export function ripple(run: boolean, time: Time): HTMLCanvasElement[] {
+  const key = `${run}${time}`;
+  let r = waves.get(key);
+  if (!r) {
+    r = [0, 1, 2, 3].map((f) => {
+      const p = new Pix(32, 32), dot = (x: number, y: number, c: number) => p.dot((x + 32) % 32, (y + 32) % 32, c), a = at(P.water, 2), b = at(P.water, 1);
+      if (run) for (const [x, y, n] of [[3, 2, 7], [11, 17, 9], [19, 7, 6], [27, 22, 8], [7, 26, 5]]) for (let j = 0; j < n; j++) dot(x + (j === 0 ? 1 : 0), y + j + f * 8, j < 2 ? b : a);
+      else for (const [x, y] of [[2, 4], [18, 12], [6, 21], [23, 28]]) { const s = [0, 1, 2, 1][f]; for (let i = 0; i < 7; i++) dot(x + i + s, y + (i === 0 || i === 6 ? 1 : 0), i > 1 && i < 5 ? b : a); for (let i = 0; i < 4; i++) dot(x + 8 + i + s, y + 1 + (i === 3 ? -1 : 0), a); }
+      return p.canvas(LIGHT[time]);
+    });
+    waves.set(key, r);
+  }
+  return r;
 }

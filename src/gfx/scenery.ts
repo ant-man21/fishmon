@@ -166,13 +166,25 @@ function backhills(u: Under, h: number, freq: number, seed: number, fog: number)
 const SHELLS: [string, Record<string, string>][] = [['.o.o./oooo./ooooo/.ooo.', { o: '#e88c58' }], ['..s../.sws./swsws/.sss.', { s: '#d8b08c', w: '#f8ece0' }], ['.kpk./kpPpk/.kkk.', { k: '#3c2848', p: '#6c4880', P: '#a878b8' }], ['kk../kwwk/.kk.', { k: '#8c7860', w: '#e8dcc8' }]];
 function litter(u: Under, which: number[], n: number, seed: number): void { for (let i = 0; i < n; i++) { const [m, c] = SHELLS[which[i % which.length]], x = hash(i, seed) * u.w; stamp(u.p, m, c, x, u.floor(x) + 4 + hash(i, seed + 1) * (u.h - u.bed - 12)); } }
 
+/** The floor of a battle: flat bands that grow towards you, a few short strokes in even rows, and nothing else, so the fish stand out. */
+function calmFloor(u: Under): void {
+  const { p, look } = u, H = u.h - u.bed, sand = look.ground === 'sand', near = sand ? '#c08048' : '#30283c', band = [mix(look.floor, look.water[1], 0.42), mix(look.floor, look.water[1], 0.2), mix(look.floor, '#ffffff', sand ? 0.16 : 0.1), look.floor, mix(look.floor, near, sand ? 0.12 : 0.09), mix(look.floor, near, sand ? 0.24 : 0.18)].map(C), ends = [0.035, 0.1, 0.34, 0.64, 0.88, 9];
+  const lo = C(mix(look.floor, near, sand ? 0.4 : 0.3)), hi = C(mix(look.floor, '#ffffff', sand ? 0.5 : 0.26));
+  for (let x = 0; x < u.w; x++) { const y0 = u.floor(x); for (let y = y0; y < u.h; y++) { const k = (y - y0) / H + (dither(x, y) - 0.5) * 0.035; p.dot(x, y, y === y0 ? C(mix(look.floor, look.water[0], 0.5)) : band[ends.findIndex((e) => k < e)]); } }
+  for (let j = 0, y = 7; y < H; j++) { // ripples: a shadow with a light lip
+    const k = y / H, L = Math.round((sand ? 6 : 4) + k * (sand ? 13 : 8)), gap = L * (sand ? 3.4 : 5);
+    for (let i = -1; i * gap < u.w; i++) { const x = Math.round((i + (j % 2) * 0.5 + (hash(i, j) - 0.5) * 0.3) * gap); if (hash(i, j + 50) > 0.75) continue; for (let q = 0; q < L; q++) { const e = Math.round(Math.sin((q / (L - 1)) * 3.1416) * (0.7 + k * 1.3)), Y = u.floor(x) + Math.round(y) - e; p.dot(x + q, Y, lo); if (q > 0 && q < L - 1) p.dot(x + q, Y - 1, hi); if (k > 0.5 && q > 1 && q < L - 2) p.dot(x + q, Y + 1, lo); } }
+    y += 5 + k * 13;
+  }
+}
 function paintFloor(u: Under): void {
   const { p, look } = u, t = T(look.floor), H = u.h - u.bed;
   if (look.ground === 'none') return;
+  if (u.wide) { calmFloor(u); return; }
   for (let x = 0; x < u.w; x++) { const y0 = u.floor(x); for (let y = y0; y < u.h; y++) {
     const k = (y - y0) / H, top = y - y0;
     let c = top < 1 ? 5 : top < 2 ? 4 : 3;
-    if (look.ground === 'sand' && top > 2) { const r = !u.wide ? (y + noise(x * 0.09, 3) * 7 + Math.sin(x * 0.16 + y * 0.3)) / (3 + k * 3.4) : (Math.max(H, 90) / 9) * Math.log(1 + k * 3) + noise(x * 0.055 + k * 2, 3) * 1.1 + Math.sin(x * 0.09 + k * 7) * 0.22, f = r - Math.floor(r); c = f < 0.24 ? 4 : f > 0.76 ? 2 : 3; if (hash(x, y) > 0.985) c = 1; }
+    if (look.ground === 'sand' && top > 2) { const r = (y + noise(x * 0.09, 3) * 7 + Math.sin(x * 0.16 + y * 0.3)) / (3 + k * 3.4), f = r - Math.floor(r); c = f < 0.24 ? 4 : f > 0.76 ? 2 : 3; if (hash(x, y) > 0.985) c = 1; }
     if (look.ground === 'mud' && top > 1) { const e = 2.5 + noise(x * 0.12, 5) * 4, m = 9 + noise(x * 0.06, 8) * 7; c = top < e ? 4 : top < m ? 3 : dither(x, y) < (top - m) / (H * 1.1) ? 2 : 3; }
     if (look.ground === 'stones' && top > 1) c = 1;
     p.dot(x, y, k > 0.72 + dither(x, y) * 0.3 ? t[Math.max(1, c - 1)] : t[c]);
@@ -500,21 +512,21 @@ function beam(bed: number): HTMLCanvasElement {
 
 // ---- battles ----
 /** Where a spot looks different from down there: the open sea gets a seamount to fight on, the deep has no daylight. */
-const DOWN: Record<string, Partial<Look>> = { blue: { ground: 'sand', floor: '#5484b4' }, deep: { water: ['#2c4c88', '#14285c', '#080e24'], rays: 0, floor: '#343e60' } };
+const DOWN: Record<string, Partial<Look>> = {
+  creek: { ground: 'mud', floor: '#b8a880' }, trout: { ground: 'mud', floor: '#bcb494' }, kelp: { ground: 'mud', floor: '#7c8468' }, ice: { ground: 'mud', floor: '#b4d0e0' },
+  blue: { ground: 'mud', floor: '#5484b4' }, deep: { water: ['#2c4c88', '#14285c', '#080e24'], rays: 0, floor: '#343e60' },
+};
 const TUFT: Record<string, string[]> = { pond: ['#6cac48', '#8cbc50'], creek: ['#6cac50', '#509c58'], lake: ['#5ca448', '#7cb04c'], pier: ['#5ca058', '#74ac50'], trout: ['#58a468', '#74b05c'], river: ['#80984c', '#68883c'], flats: ['#58b058', '#74c060'], jungle: ['#6cac44', '#8cac40'], reef: ['#68c070', '#e87c98'], far: ['#78b04c', '#98b04c'], kelp: ['#a85c64', '#7c9c4c'], ice: ['#a86c7c', '#c08890'] };
-/** A raised patch of the floor for a fish to fight on. */
+/** The round of brighter ground a fish fights on, in clean rings like the platforms of handheld games. */
 function pad(u: Under, x: number, y: number, rx: number, ry: number): void {
-  const { p, look } = u, stone = look.ground === 'stones', base = stone ? mix(look.floor, '#b4b0a4', 0.5) : look.ground === 'mud' ? mix(look.floor, look.water[0], 0.24) : mix(look.floor, '#ffffff', 0.14), t = T(base), d = T(mix(base, look.water[2], 0.42)), high = 6, dark = C(mix(look.water[2], '#081020', 0.5));
-  const edge = (i: number) => 1 + (noise(i * 0.22, x) - 0.5) * (stone ? 0.16 : 0.08), inside = (i: number, j: number, k = 1) => (i / rx) ** 2 + (j / ry) ** 2 < k * edge(i);
-  for (let j = -ry - 2; j <= ry + high + 5; j++) for (let i = -rx - 6; i <= rx + 6; i++) {
-    const X = x + i, Y = y + j;
-    if (inside(i, j)) {
-      const rim = !inside(i - 1, j - 2), low = !inside(i + 1, j + 2), r = (j + noise(i * 0.09 + 40, 3) * 5) / 4.5, wave = look.ground === 'sand' ? (r - Math.floor(r) < 0.26 ? 1 : r - Math.floor(r) > 0.78 ? -1 : 0) : noise(i * 0.13 + 9, Math.floor(j / 3)) + dither(X, Y) * 0.4 > 1.02 ? 1 : noise(i * 0.16 + 30, Math.floor(j / 2)) + dither(X, Y) * 0.3 < 0.3 ? -1 : 0;
-      p.dot(X, Y, t[rim ? 5 : low ? 3 : Math.max(2, Math.min(5, 4 + (wave < 0 ? -1 : 0) + (wave > 0 && i < 0 ? 1 : 0)))]);
-    } else if (j > 0 && inside(i, Math.max(0, j - high))) p.dot(X, Y, d[noise(i * 0.4, 6) > 0.62 ? 3 : i > rx * 0.4 || dither(X, Y) < (j / (ry + high)) * 0.5 ? 1 : 2]);
-    else if (inside(i * 0.95, j - high, 1.12) && dither(X, Y) < 0.75) p.dot(X, Y, blend(p.at(X, Y), dark, 0.42));
+  const { p, look } = u, sand = look.ground === 'sand', base = mix(look.floor, sand ? '#ffffff' : mix(look.water[0], '#ffffff', 0.6), sand ? 0.18 : 0.26), under = mix(look.floor, '#28304c', 0.34), side = C(under), foot = C(mix(under, '#28304c', 0.4)), rim = C(mix(base, '#ffffff', 0.55)), dark = C('#28304c'), ring = [mix(base, look.floor, 0.55), base, mix(base, '#ffffff', 0.16), mix(base, '#ffffff', 0.3)].map(C), high = 4;
+  const r = (i: number, j: number) => (i / rx) ** 2 + (j / ry) ** 2;
+  for (let j = -ry - 1; j <= ry + high + 4; j++) for (let i = -rx - 4; i <= rx + 4; i++) {
+    const X = x + i, Y = y + j, q = r(i, j);
+    if (q < 1) p.dot(X, Y, r(i, j - 1.5) >= 1 && j < 0 ? rim : q > 0.8 ? ring[0] : q > 0.5 ? ring[1] : q > 0.2 ? ring[2] : ring[3]);
+    else if (j > 0 && r(i, j - high) < 1) p.dot(X, Y, r(i, j - high + 1.2) >= 1 ? foot : side);
+    else if (((i - 1) / (rx + 3)) ** 2 + ((j - high) / (ry + 2)) ** 2 < 1) p.dot(X, Y, blend(p.at(X, Y), dark, 0.24));
   }
-  for (let i = 0; i < 9; i++) { const a = hash(i, x) * 6.2832, q = 0.35 + hash(i, x + 1) * 0.5; p.blob(x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q, 1.2 + hash(i, 5) * 1.4, 0.9 + hash(i, 6) * 0.7, T(mix(base, i % 2 ? '#ffffff' : look.water[2], 0.25)), { rough: 0.1, tex: 0.1 }); }
 }
 /** The water of a spot with the floor stretching towards you. `pads` is where the two fish fight: middle, half width, half height. */
 export function arena(id: string, w: number, h: number, bed: number, pads: [number, number, number, number][] = []): Water {
@@ -531,10 +543,10 @@ export function arena(id: string, w: number, h: number, bed: number, pads: [numb
   u.grade = [1, 1, 1, 0, 0, 0];
   if (big) {
     const clear = (x: number, y: number, m: number) => pads.every(([a, b, rx, ry]) => ((x - a) / (rx + m)) ** 2 + ((y - b) / (ry + m)) ** 2 > 1), H = h - bed;
-    for (let i = 0; i < 26; i++) { const q = 0.08 + hash(i, 61) * 0.86, x = hash(i, 62) * w, y = bed + q * H, r = 1.6 + q * 5 * hash(i, 63); if (clear(x, y, r + 5)) p.blob(x, y, r * 1.4, r, T(mix(look.floor, i % 3 ? '#8c9090' : W[2], 0.35)), { rough: 0.16, tex: 0.14 }); }
+    for (let i = 0; i < 7; i++) { const q = 0.08 + hash(i, 61) * 0.86, x = hash(i, 62) * w, y = bed + q * H, r = 1.6 + q * 5 * hash(i, 63); if (clear(x, y, r + 5)) p.blob(x, y, r * 1.4, r, T(mix(look.floor, i % 3 ? '#8c9090' : W[2], 0.35)), { rough: 0.16, tex: 0.14 }); }
     for (const [x, y, rx, ry] of pads) pad(u, x, y, rx, ry);
     if (TUFT[id]) {
-      for (let i = 0; i < 13; i++) { const q = 0.12 + (i / 13) * 0.8, x = hash(i, 71) * w, y = bed + q * H; if (clear(x, y, 12) && clear(x, y - 12, 8)) plant(u, 'grass', x, (7 + q * 11) * (0.8 + hash(i, 72) * 0.5), TUFT[id][i % 2], 0, u.plants, Math.round(y)); }
+      for (let i = 0; i < 9; i++) { const q = 0.12 + (i / 9) * 0.8, x = hash(i, 71) * w, y = bed + q * H; if (clear(x, y, 12) && clear(x, y - 12, 8)) plant(u, 'grass', x, (7 + q * 11) * (0.8 + hash(i, 72) * 0.5), TUFT[id][i % 2], 0, u.plants, Math.round(y)); }
       for (const [x, y, rx, ry] of pads) for (const [a, s] of [[-0.98, 1], [-0.84, 0.7], [0.93, 0.85]] as const) plant(u, 'grass', x + rx * a, (9 + ry * 0.4) * s, TUFT[id][s === 1 ? 0 : 1], 0, u.plants, Math.round(y + ry * 0.35 * s + 2));
     }
   }

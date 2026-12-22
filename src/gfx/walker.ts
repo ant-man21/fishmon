@@ -82,7 +82,8 @@ const LEGS = { down: [`
 ..kOok..kook....
 ..kOOOk.koooK...
 ...kkk...kkk....`] };
-const COL = { ...MAN, N: '#4c3028', K: MAN.k };
+/** The same outline as everything else on the map; a sleeve in front of the body gets a softer one. */
+const COL = { ...MAN, N: '#4c3028', k: '#28304c', K: '#28304c' }, SLEEVE = { ...COL, k: '#8c3048' };
 const cache = new Map<string, HTMLCanvasElement>();
 /** Sixteen by twenty-five pixels, feet at the bottom. `step` 0 stands, 1 to 4 is a walk. */
 export function walker(dir: Dir, step: number, G: Grade, key: string): HTMLCanvasElement {
@@ -90,15 +91,12 @@ export function walker(dir: Dir, step: number, G: Grade, key: string): HTMLCanva
   let c = cache.get(id);
   if (c) return c;
   const side = dir === 'left' || dir === 'right', v = side ? 'side' : dir, flip = dir === 'left', f = step === 1 ? 1 : step === 3 ? 2 : 0, up = f ? 1 : 0, p = new Pix(30, 40), x = 7, y = 14;
-  const put = (m: string, dx: number, dy: number, mirror = flip) => stamp(p, m, COL, x + dx, y + dy, mirror);
-  const w = f === 1 ? 1 : f === 2 ? -1 : 0, legs = LEGS[side ? 'side' : 'down'][f], arm = (dx: number, dy: number) => put(ARM, dx, dy, false);
-  const rod = () => { const s = flip ? -1 : 1, X = x + 8 + (side ? -4 * s : dir === 'up' ? 5 : -6), Y = y + 15 - up; for (let i = 0; i < 24; i++) { const a = X + (side ? -s * i * 0.28 : (dir === 'up' ? 1 : -1) * i * 0.2), b = Y - i; p.dot(a, b, i % 9 === 7 ? 0xffc0e8f8 : i < 6 ? 0xff28344c : 0xff408ce0); if (i < 14) p.dot(a + 1, b, 0xff302438); } };
-  if (!side && dir === 'down') rod();
+  const put = (m: string, dx: number, dy: number, mirror = flip, col = COL) => stamp(p, m, col, x + dx, y + dy, mirror);
+  const w = f === 1 ? 1 : f === 2 ? -1 : 0, legs = LEGS[side ? 'side' : 'down'][f], arm = (dx: number, dy: number, col = COL) => put(ARM, dx, dy, false, col);
   put(legs, 0, 20);
   if (side) { arm(7 - 1 - w * 3 * (flip ? -1 : 1), 14 - up); put(BODY.side, 0, 14 - up); }
   else put(BODY[v as 'down' | 'up'], 0, 14 - up);
-  if (side) arm(6 + w * 3 * (flip ? -1 : 1), 14 - up); else { arm(1, 14 - up + (w > 0 ? -1 : 0)); arm(12, 14 - up + (w < 0 ? -1 : 0)); }
-  if (dir === 'up' || side) rod();
+  if (side) arm(6 + w * 3 * (flip ? -1 : 1), 14 - up, SLEEVE); else { arm(1, 14 - up + (w > 0 ? -1 : 0)); arm(12, 14 - up + (w < 0 ? -1 : 0)); }
   put(FACE[v], 0, 7 - up + 3); put(HAT, 0, 3 - up);
   c = p.canvas(G); if (cache.size > 90) cache.clear(); cache.set(id, c);
   return c;
