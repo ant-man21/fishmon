@@ -49,7 +49,7 @@ export class SpotsScene implements Scene {
         const b = open ? hot(`spot-${s.id}`, q, top) : null, [n, all] = caughtAt(s);
         box(q, !open ? '#90a0ac' : b!.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
         const c = spotThumb(s.id, 58, 40);
-        if (!open) g.globalAlpha = 0.3; g.drawImage(c, q.x + 3, q.y + 3); g.globalAlpha = 1;
+        if (!open) g.globalAlpha = 0.3; if (c) g.drawImage(c, q.x + 3, q.y + 3); g.globalAlpha = 1;
         label(open ? s.name : '???', q.x + 67, q.y + 6, INK);
         if (open) {
           tiny(s.about, q.x + 67, q.y + 17, DIM);
@@ -238,7 +238,7 @@ class RivalDoneScene implements Scene {
     const l = wrap(!won ? `${s.rival} wins. Your fish still learned from it. Catch stronger ones, or fish at a different time, and try again.` : all ? 'You beat every rival from the farm pond to the deep. Now find every fish there is!' : `You beat ${s.rival}!`, r.w - 16);
     panel({ x: r.x, y, w: r.w, h: 13 + l.length * 10 }); l.forEach((q, i) => label(q, r.x + 8, y + 8 + i * 10, INK)); y += 18 + l.length * 10;
     for (const k of won?.gift ?? []) { const d = wrap(TACKLE_BY[k].about, r.w - 40, TINY); panel({ x: r.x, y, w: r.w, h: 22 + d.length * 7 }, '#d8a030'); tackleIcon(k, r.x + 9, y + 9); label(`New: ${TACKLE_BY[k].name}`, r.x + 30, y + 7, INK); d.forEach((q, i) => tiny(q, r.x + 30, y + 18 + i * 7, DIM)); y += 26 + d.length * 7; }
-    if (won?.next) { panel({ x: r.x, y, w: r.w, h: 48 }, '#48a068'); g.drawImage(spotThumb(won.next.id, 58, 40), r.x + 4, y + 4); label('New spot open!', r.x + 68, y + 8, '#2c7c58'); label(won.next.name, r.x + 68, y + 20, INK); tiny(won.next.about, r.x + 68, y + 32, DIM); y += 53; }
+    if (won?.next) { panel({ x: r.x, y, w: r.w, h: 48 }, '#48a068'); const pic = spotThumb(won.next.id, 58, 40); if (pic) g.drawImage(pic, r.x + 4, y + 4); label('New spot open!', r.x + 68, y + 8, '#2c7c58'); label(won.next.name, r.x + 68, y + 20, INK); tiny(won.next.about, r.x + 68, y + 32, DIM); y += 53; }
     const st = Math.min(44, r.w / Math.max(1, a.team.length));
     a.team.forEach((m, i) => { const x = r.x + (r.w - st * a.team.length) / 2 + i * st; g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(Math.round(x + 1), y, Math.round(st - 2), 38); drawIcon(m.sp, x + (st - 32) / 2, y + 3, this.t + i); tiny(`LV${m.lv}`, x + st / 2, y + 30, '#ffffff', { align: 'center' }); });
     y += 44;

@@ -5,9 +5,10 @@ import { Rng } from '../battle/rng.ts';
 import { sfx } from '../audio.ts';
 import type { Species } from '../data/species.ts';
 import { SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, TIME_INFO, type Spot } from '../data/tackle.ts';
-import { curve, diver, rod, shore, tackleIcon, tint } from '../gfx/shore.ts';
+import { CAST, angler, bobber, curve, diver, lamps, line, seat, shoreBack, shoreFront, swimmer, tackleIcon, waveAt, type Painted } from '../gfx/shore.ts';
+import { Spray, ring } from '../gfx/splash.ts';
 import { TINY, wrap } from '../gfx/font.ts';
-import { fish, icon, silhouette } from '../gfx/sprites.ts';
+import { fish, icon } from '../gfx/sprites.ts';
 import { DIM, INK, box, button, clipped, dropTouch, g, header, hot, label, mute, outline, panel, pressed, pressing, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
 import { FishHereScene, MyFishScene, RivalScene, SpotsScene } from './angler.ts';
@@ -22,9 +23,13 @@ const WORDS: Record<'rod' | 'net' | 'dive', Words> = {
   net: { cast: 'Dip the net', wait: 'Wading in quietly...', bite: 'There is one!', tap: 'NOW!', hold: 'HOLD TO CREEP UP', stop: 'IT LOOKS UP! STOP!', early: 'Too soon! You scared it away.', late: 'Too slow! It darted off.', snap: 'It saw you coming and fled. Stop when it looks up.', slack: 'It wandered off.', bar: 'ALARM' },
   dive: { cast: 'Dive in', wait: 'Swimming along...', bite: 'Something is here!', tap: 'SAY HELLO!', hold: 'HOLD TO SWIM CLOSER', stop: 'IT IS NERVOUS! STOP!', early: 'Too soon! It turned away.', late: 'Too slow! It swam off.', snap: 'You scared it away. Stop when it gets nervous.', slack: 'It lost interest and swam off.', bar: 'FEAR' },
 };
-type Phase = 'idle' | 'wait' | 'work' | 'bite' | 'fight';
-/** seconds for a lure to fly out and settle */
-const FLIGHT = 0.85;
+type Phase = 'idle' | 'wait' | 'work' | 'bite' | 'fight' | 'land';
+/** seconds for the cast, until a lure has settled */
+const FLIGHT = 1.05;
+/** seconds in the air when a hooked fish leaps, and when it comes in */
+const LEAP = 0.85, HAUL = 0.8;
+/** Fish that really jump when hooked. */
+const leaper = (s: Species): boolean => s.types.includes('GLIDE') || /leap-strike|breach/.test(s.learn);
 
 export class WaterScene implements Scene {
   music = 'calm';
@@ -52,6 +57,12 @@ export class WaterScene implements Scene {
   private sc = new Scroll();
   private click = 0;
   private wasRunning = false;
+  /** splashes and bubbles; which way the hooked fish faces (1 towards the rod); time since its last leap */
+  private fx = new Spray();
+  private face = 1;
+  private leap = 9;
+  /** what the picture showed a moment ago, to notice what happens */
+  private was = { ct: 0, pops: 0, k: 0, phase: 'idle' as Phase, trail: 0 };
   constructor(msg = '') { const all = here(this.spot.id); this.msg = msg || `${this.spot.about}. ${all.filter((f) => records[f.id]?.caught).length} of ${all.length} kinds caught here.`; for (const f of all) icon(f.id); }
   get menu(): boolean { return this.phase === 'idle'; }
   private get way(): 'rod' | 'net' | 'dive' { return this.a.bait === 'net' || this.a.bait === 'dive' ? this.a.bait : 'rod'; }
@@ -64,18 +75,18 @@ export class WaterScene implements Scene {
     const act = TACKLE_BY[a.bait].action;
     this.work = act ? new Work(act, this.s ? rarity(this.s) : 0, rng) : null;
     this.phase = act ? 'work' : 'wait'; this.pt = this.ct = 0; this.nib = 0;
-    this.wait = this.s ? 1.6 + rng.next() * 2.6 : 3.4;
-    this.nibbles = this.way === 'rod' && this.s ? Array.from({ length: rng.int(0, 2) }, () => 0.7 + rng.next() * (this.wait - 1.3)) : [];
+    this.wait = this.s ? 1.9 + rng.next() * 2.6 : 3.6;
+    this.nibbles = this.way === 'rod' && this.s ? Array.from({ length: rng.int(0, 2) }, () => 1.1 + rng.next() * (this.wait - 1.7)) : [];
     const all = here(a.spot), f = rng.pick(all.filter((x) => !records[x.id]?.caught).concat(rng.pick(all)));
     this.tip = `${f.name}: ${f.hook.tip}`;
     this.msg = act ? act.how : WORDS[this.way].wait;
-    sfx('slash'); setTimeout(() => sfx('splash'), 260);
+    setTimeout(() => sfx('slash'), CAST.back * 1000); setTimeout(() => sfx('splash'), CAST.land * 1000);
   }
   /** Have the pictures of the fish drawn before it shows up. */
   private ready(): void { if (this.s) for (let f = 0; f < 8; f += 1) fish(this.s.id, 'side', f / 8); }
   private hook(): void {
     const { work, way } = this;
-    this.phase = 'fight'; this.pt = 0; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : 1); this.work = null;
+    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : 1); this.work = null;
     this.msg = `${WORDS[way].bite} ${way === 'rod' ? 'Hold to reel, let go when it runs.' : 'Hold to get closer, stop when it notices.'}`; sfx('splash');
   }
   /** One moment of working a lure. */
@@ -92,7 +103,8 @@ export class WaterScene implements Scene {
     if (e === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, w.quality); this.phase = 'bite'; this.pt = 0; this.msg = act.hold ? 'It blew up on it! Wait until it has it...' : act.style === 'steady' ? 'It hit! Keep reeling!' : WORDS.rod.bite; sfx(act.hold ? 'splash' : 'bite'); }
     else if (e === 'in') { const near = this.s ? `Something followed the ${TACKLE_BY[a.bait].name}, then turned away.` : ''; this.lose(this.s ? `${near} ${w.advice}`.trim() : advice(a), 'shrink'); }
   }
-  private lose(msg: string, snd = 'down'): void { this.work = null; this.phase = 'idle'; this.a.clock += CAST_MINUTES; saveAngler(this.a); this.msg = msg; this.fight = null; sfx(snd); }
+  /** The cast is over. The finger may still be down, on the spot where the cast button comes back. */
+  private lose(msg: string, snd = 'down'): void { dropTouch(); this.work = null; this.phase = 'idle'; this.a.clock += CAST_MINUTES; saveAngler(this.a); this.msg = msg; this.fight = null; sfx(snd); }
   private step(dt: number, water: Rect): void {
     this.pt += dt; this.ct += dt; this.nib = Math.max(0, this.nib - dt);
     const w = WORDS[this.way], tap = pressed(water);
@@ -112,10 +124,10 @@ export class WaterScene implements Scene {
     } else if (this.phase === 'fight') {
       const f = this.fight!, on = pressing(), r = f.step(dt, on);
       if (on && (this.click += dt) > 0.07) { this.click = 0; sfx('type'); }
-      if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) sfx('splash'); }
-      if (r === 'in') { const { a, c } = this; a.clock += CAST_MINUTES; saveAngler(a); dropTouch(); this.fight = null; this.phase = 'idle'; sfx('level'); go(new CatchScene(a, c!)); }
-      else if (r !== 'on') { dropTouch(); this.lose(r === 'snap' ? w.snap : w.slack, r === 'snap' ? 'weak' : 'down'); }
-    }
+      if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (this.way === 'rod' && leaper(this.s!) && f.line < 0.92 && Math.random() < 0.75) this.leap = 0; } }
+      if (r === 'in') { this.a.clock += CAST_MINUTES; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
+      else if (r !== 'on') this.lose(r === 'snap' ? w.snap : w.slack, r === 'snap' ? 'weak' : 'down');
+    } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!)); }
   }
 
   frame(dt: number): void {
@@ -125,7 +137,7 @@ export class WaterScene implements Scene {
     const msgH = 47, ctl = land ? 0 : 50 + grow, tabs = 28, W = v.w - side, H = v.h - msgH - (land ? Math.min(v.bottom, 6) : ctl + tabs + Math.max(v.bottom, 4)), top = v.top + 22, left = land ? v.left : 0;
     this.step(dt, { x: 0, y: top, w: v.w, h: v.h - top });
     if (over) mute(true);
-    this.draw(W, H, top, left);
+    this.draw(W, H, top, left, dt);
     g.fillStyle = '#28405c'; g.fillRect(0, H, v.w, v.h - H); if (side) g.fillRect(W, 0, side, v.h);
 
     // the message box doubles as a place to learn while you wait
@@ -149,8 +161,8 @@ export class WaterScene implements Scene {
     if (idle) { if (button('cast', cb, w.cast, { col: '#d8703c' })) this.throw(); }
     else {
       const f = this.fight, warn = !!f && (f.running || f.tension > 0.78), cue = this.ct < FLIGHT ? null : wk?.cue, holdOn = this.phase === 'bite' && this.pt < (this.work?.act.hold ?? 0);
-      const [txt, col] = this.phase === 'wait' || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && this.work?.act.style === 'steady' ? ['KEEP REELING!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [warn ? w.stop : w.hold, warn ? '#c83838' : '#48a068'];
-      if (this.phase !== 'wait') hot('act', cb);
+      const [txt, col] = this.phase === 'wait' || this.phase === 'land' || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && this.work?.act.style === 'steady' ? ['KEEP REELING!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [warn ? w.stop : w.hold, warn ? '#c83838' : '#48a068'];
+      if (this.phase !== 'wait' && this.phase !== 'land') hot('act', cb);
       box(cb, col, this.phase === 'bite' && !holdOn && Math.floor(this.t * 12) % 2 ? '#ffffff' : INK, { hi: 'rgba(255,255,255,0.35)', lo: (f || wk) && pressing() ? undefined : 'rgba(0,0,0,0.25)' });
       label(txt, cb.x + cb.w / 2, cb.y + cb.h / 2 - 4 + ((f || wk) && pressing() ? 1 : 0), '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' });
     }
@@ -166,12 +178,12 @@ export class WaterScene implements Scene {
     const back = header(spot.name, '#2c6c98');
     const clock = `${TIME_INFO[time].name.toUpperCase()} ${clockText(a.clock)}`, kw = width(clock, TINY) + 10;
     box({ x: v.w - v.right - kw - 4, y: v.top + 4, w: kw, h: 14 }, TIME_INFO[time].col, INK); tiny(clock, v.w - v.right - kw + 1, v.top + 9, '#ffffff');
-    if (over) { mute(false); this.popup(); } else if (back) { if (idle) go(new SpotsScene()); else this.lose('You reeled in and tried again later.', 'shrink'); }
+    if (over) { mute(false); this.popup(); } else if (back) { if (idle) go(new SpotsScene()); else if (this.phase !== 'land') this.lose('You reeled in and tried again later.', 'shrink'); }
   }
 
   /** Where the lure is: it comes back as you work it, and moves the way its kind does. */
   private swim(w: Work, x0: number, x1: number, surf: number, deep: number): [number, number] {
-    const { t, lure } = this, { style, deep: d } = w.act, bed = surf + deep * 0.74, live = this.phase === 'work' && this.ct > FLIGHT, sink = Math.min(1, Math.max(0, (this.ct - 0.35) / 0.5));
+    const { t, lure } = this, { style, deep: d } = w.act, bed = surf + deep * 0.74, live = this.phase === 'work' && this.ct > FLIGHT, sink = Math.min(1, Math.max(0, (this.ct - CAST.land) / 0.45));
     let x = x0 + (x1 - x0) * w.out, y = surf + (bed - surf) * d;
     if (style === 'steady') y += (0.5 - w.k) * (bed - surf) * (d > 0.55 ? -0.35 : 0.3) * (d < 0.1 ? 0.3 : 1) + Math.sin(t * (6 + w.k * 14)) * 1.2;
     if (style === 'pop') { const s = w.pops ? w.k * 2.2 : 0; x += Math.max(0, 0.14 - s) * 40; y += d ? (w.pops % 2 ? -1 : 1) * Math.max(0, 0.3 - s) * 22 + Math.min(10, s * (d < 0.32 ? 6 : 2)) : 0; }
@@ -183,84 +195,112 @@ export class WaterScene implements Scene {
     return [lure[0], lure[1]];
   }
   private bend(w: Work): number { return w.act.style === 'pop' ? (w.pops && w.k < 0.08 ? 0.34 : 0.04) : w.act.style === 'drift' ? w.k * 0.12 : pressing() && this.ct > FLIGHT ? 0.2 : 0.05; }
+  /** Something flying from the rod to the water. */
+  private flying(p: Painted, tip: [number, number], x1: number, put: (x: number, y: number) => void): boolean {
+    if (this.ct >= CAST.land) return false;
+    if (this.ct < CAST.fly) { const x = tip[0] - 1, y = tip[1] + 9; line(tip, [x, y], 0, p.surf); put(x, y); return true; }
+    const k = (this.ct - CAST.fly) / (CAST.land - CAST.fly), x = tip[0] + (x1 - tip[0]) * k, y = tip[1] + (p.surf - tip[1]) * k * k - Math.sin(k * 3.1416) * 17;
+    line(tip, [x, y], 6 * k, p.surf);
+    for (let i = 1; i < 4; i++) { const q = Math.max(0, k - i * 0.05); g.globalAlpha = 0.5 - i * 0.12; g.fillStyle = '#ffffff'; g.fillRect(Math.round(tip[0] + (x1 - tip[0]) * q), Math.round(tip[1] + (p.surf - tip[1]) * q * q - Math.sin(q * 3.1416) * 17), 2, 1); } g.globalAlpha = 1;
+    put(x, y);
+    return true;
+  }
   /** The line, the lure on the end of it, and rings where it breaks the surface. */
-  private line(w: Work, tip: [number, number], at: [number, number], surf: number): void {
-    const { t, a } = this, k = Math.min(1, this.ct / 0.35), { style, deep } = w.act;
-    if (k < 1) { const x = tip[0] + (at[0] - tip[0]) * k, y = tip[1] + (surf - tip[1]) * k - Math.sin(k * 3.1) * 24; curve(tip, [x, y], 9 * k, 'rgba(255,255,255,0.75)'); tackleIcon(a.bait, x - 6, y - 6); return; }
-    curve(tip, [at[0] - 5, at[1]], style === 'drift' ? 4 + w.k * 22 : pressing() && style !== 'pop' ? 1 : 7, style === 'drift' && w.k > w.act.hi ? '#ffb060' : 'rgba(255,255,255,0.75)');
-    g.save(); g.translate(Math.round(at[0]), Math.round(at[1])); g.scale(-1, 1); tackleIcon(a.bait, -6, -6); g.restore(); // nose to the rod
-    if (deep < 0.1) {
-      const s = style === 'pop' ? (w.pops ? w.k * 2.2 : 9) : (t * 1.4) % 1.2;
-      if (s < 1.4) for (let i = 0; i < 2; i++) { const r = 4 + s * 15 + i * 5; g.fillStyle = `rgba(255,255,255,${Math.max(0, 0.75 - s * 0.55)})`; g.fillRect(Math.round(at[0] - r), surf + 1, 4, 1); g.fillRect(Math.round(at[0] + r - 4), surf + 1, 4, 1); }
-      if (style === 'pop' && s < 0.35) for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(Math.round(at[0] - 9 + i * 3.4), Math.round(surf - Math.sin((s / 0.35) * 3.1) * (4 + (i % 3) * 3)), 1, 2); }
-    }
-    if (style === 'hop' && w.k < 0.04) { g.fillStyle = 'rgba(230,220,190,0.45)'; for (let i = 0; i < 4; i++) g.fillRect(Math.round(at[0] - 8 + i * 5), Math.round(at[1] + 5 - (i % 2)), 2, 1); }
+  private retrieve(p: Painted, w: Work, tip: [number, number], at: [number, number]): void {
+    const { t, a, fx, was } = this, { style, deep } = w.act, { surf } = p;
+    if (this.flying(p, tip, at[0], (x, y) => tackleIcon(a.bait, x - 6, y - 6))) return;
+    const y = deep < 0.1 ? at[1] + waveAt(p, at[0], t) : at[1], reel = pressing() && style !== 'pop', wag = style === 'steady' && this.phase === 'work' ? Math.sin(t * (6 + w.k * 14)) * 0.16 : style === 'pop' && w.pops && w.k < 0.1 ? 0.5 : style === 'hop' ? -w.k * 0.7 : 0;
+    line(tip, [at[0] - 5, y], style === 'drift' ? 4 + w.k * 22 : reel ? 1 : 7, surf, style === 'drift' && w.k > w.act.hi ? '#ffb060' : '#ffffff');
+    if (deep >= 0.1 && this.ct > FLIGHT) { const k = Math.max(0, Math.min(1, (surf - tip[1]) / Math.max(1, y - tip[1]))), x = tip[0] + (at[0] - 5 - tip[0]) * k; g.fillStyle = '#ffffff'; ring(x, surf, 2 + ((t * 5) % 3), reel ? 0.8 : 0.4); }
+    g.save(); g.translate(Math.round(at[0]), Math.round(y)); g.scale(-1, 1); if (wag) g.rotate(-wag); tackleIcon(a.bait, -6, -6); g.restore(); // nose to the rod
+    if (this.phase !== 'work' || this.ct < FLIGHT) return;
+    if (style === 'pop' && w.pops && (w.pops !== was.pops || w.k < was.k - 0.05)) { if (deep < 0.1) fx.splash(at[0] - 5, 1.1); else for (let i = 0; i < 4; i++) fx.bubble(at[0] + i * 2, y); }
+    if (style === 'hop' && w.k < 0.05 && was.k >= 0.05) fx.puff(at[0], p.bed - 1, '#e8dcb8', 8);
+    if (style === 'steady' && reel && (was.trail -= w.k) < 0) { was.trail = 5; if (deep < 0.1) fx.splash(at[0] + 3, 0.4); else fx.bubble(at[0] + 6, y, 1); }
+    if (deep < 0.1 && style !== 'pop' && Math.floor(t * 1.6) !== Math.floor((t - 0.02) * 1.6)) fx.ring(at[0], 6);
   }
 
   /** The water, whatever swims in it, and the line. */
-  private draw(W: number, H: number, top: number, left: number): void {
-    const { t, a, spot, way } = this, time = timeAt(a.clock), all = here(spot.id), { surf, hand } = shore(spot, time, W, H, top, t, left), deep = H - surf;
-    const shadow = (id: string, x: number, y: number, big: boolean, right: boolean, al: number, ph = t) => {
-      const c = big ? fish(id, 'side', ph) : icon(id);
-      if (!c) return;
-      const q = silhouette(c, spot.water === 'DEEP' ? '#04060f' : '#102848');
-      g.globalAlpha = al; g.save(); g.translate(Math.round(x), Math.round(y)); if (right) g.scale(-1, 1); g.drawImage(q, -(c.width >> 1), -(c.height >> 1)); g.restore(); g.globalAlpha = 1;
+  private draw(W: number, H: number, top: number, left: number, dt: number): void {
+    const { t, a, spot, way, fx, was, phase } = this, time = timeAt(a.clock), all = here(spot.id), f = this.fight, s = this.s, work = this.work, on = phase !== 'idle';
+    g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+    const p = shoreBack(spot, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' ? 0.6 : 0), { surf } = p, deep = H - surf, hand = seat(p).hand, seen = !!s && !!records[s.id]?.caught;
+    fx.surf = surf; fx.step(dt); if (phase !== was.phase) was.trail = 0; else if (this.nib > 0) was.trail = Math.min(was.trail, 0.2);
+    const big = !!s && (rarity(s) >= 3 || s.m > 1.4), heft = !s ? 1 : Math.max(1, Math.min(4, 1.5 + Math.log10(s.kg + 0.1) * 0.9));
+    const swim = (id: string, x: number, y: number, z: boolean, face: number, haze: number, al: number, ph: number, turn = 0): number => {
+      const c = z ? fish(id, 'side', ph) ?? icon(id) : icon(id);
+      if (c) swimmer(c, x, y, { face, haze, al, col: p.edge[3], t: ph, turn, wriggle: z ? 0 : 1.7 });
+      return c ? c.width / 2 : 12;
     };
     clipped({ x: 0, y: surf + 2, w: W, h: deep - 2 }, () => {
-      for (let i = 0; i < 4; i++) { // locals passing by
-        const f = all[(i * 5 + Math.floor((t * 0.03 + i * 0.27) % 97)) % all.length], k = (t * (0.028 + i * 0.006) + i * 0.27) % 1, right = i % 2 === 0;
-        shadow(f.id, right ? k * (W + 60) - 30 : W + 30 - k * (W + 60), surf + deep * (0.3 + i * 0.17) + Math.sin(t + i * 2) * 3, false, right, 0.3);
+      for (let i = 0; i < 4; i++) { // locals passing by: the kinds you have caught show their colours
+        const q = all[(i * 5 + Math.floor((t * 0.03 + i * 0.27) % 97)) % all.length], k = (t * (0.028 + i * 0.006) + i * 0.27) % 1, right = i % 2 === 0, known = !!records[q.id]?.caught;
+        swim(q.id, right ? k * (W + 60) - 30 : W + 30 - k * (W + 60), surf + deep * (0.24 + i * 0.14) + Math.sin(t + i * 2) * 3, false, right ? -1 : 1, known ? 0.35 : 1, known ? 0.8 : 0.34, t + i);
       }
     });
-    const on = this.phase !== 'idle', f = this.fight, pull = f ? 0.25 + f.tension * 0.75 : this.phase === 'bite' ? 0.35 : this.work ? this.bend(this.work) : 0, sink = Math.min(1, this.ct / 1.1);
-    const work = this.work, x0 = hand[0] + 52, home: [number, number] = work ? this.swim(work, x0, W - 50, surf, deep) : [Math.min(W - 40, Math.max(hand[0] + 62, W * 0.6)), surf + deep * 0.5];
-    const s = this.s, big = !!s && (rarity(s) >= 3 || s.m > 1.4);
-    let tip: [number, number] | null = null;
-    if (way === 'rod') tip = rod(hand, pull);
+    const pull = f ? 0.25 + f.tension * 0.75 : phase === 'bite' ? 0.35 : work ? this.bend(work) : phase === 'land' ? 0.5 : 0, sink = Math.min(1, Math.max(0, (this.ct - CAST.land) / 0.7));
+    const x0 = hand[0] + 52, home: [number, number] = work ? this.swim(work, x0, W - 50, surf, deep) : [Math.min(W - 40, Math.max(hand[0] + 62, W * 0.6)), surf + deep * 0.5];
+    if (on && was.ct < CAST.land && this.ct >= CAST.land) fx.splash(way === 'rod' ? home[0] : hand[0] + (way === 'net' ? 44 : 34), way === 'dive' ? 3.4 : way === 'net' ? 1.4 : 1);
+
     // the fish on its way in, or fighting
-    let at: [number, number] = [home[0], home[1]], mouth: [number, number] | null = null;
+    let at: [number, number] = [home[0], home[1]], mouth: [number, number] | null = null, over = false;
     if (f && s) {
-      at = [hand[0] + 52 + (W - 50 - hand[0] - 52) * f.line + Math.sin(t * 3) * 3, surf + 16 + (deep * 0.62 - 16) * f.line + Math.sin(t * 7) * (f.running ? 4 : 1.5)];
-      shadow(s.id, at[0], at[1], big, f.running, 0.92, t * (f.running ? 3 : 1.6));
-      mouth = [at[0] + (f.running ? 1 : -1) * (big ? 40 : 13), at[1]];
-      if (f.running) for (let i = 0; i < 7; i++) { const k = (t * 1.8 + i / 7) % 1; g.fillStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; g.fillRect(Math.round(at[0] - 10 + i * 5 - k * 22), Math.round(surf + 3 - Math.sin(k * 3.1) * 14), 2, 2); }
+      at = [x0 + (W - 50 - x0) * f.line + Math.sin(t * 3) * 3, surf + 16 + (deep * 0.62 - 16) * f.line + Math.sin(t * 7) * (f.running ? 4 : 1.5)];
+      this.face += Math.max(-dt * 9, Math.min(dt * 9, (f.running ? -1 : 1) - this.face));
+      const lk = (this.leap += dt) / LEAP; let turn = 0;
+      if (lk < 1) { const up = Math.sin(Math.min(1, lk * 1.02) * 3.1416), peak = 20 + heft * 5; over = up > 0.18; at[1] = over ? surf - (up - 0.18) * peak : at[1] + (surf - at[1]) * (up / 0.18); turn = (0.5 - lk) * 1.9; this.face = 1; if (lk - dt / LEAP < 0.06 && lk >= 0.06) fx.splash(at[0], heft); if (lk - dt / LEAP < 0.94 && lk >= 0.94) { fx.splash(at[0], heft + 0.6); sfx('splash'); } if (over && Math.random() < 0.5) fx.splash(at[0], 0.05); }
+      const half = over ? ((big ? fish(s.id, 'side', t * 3) : null) ?? icon(s.id))?.width! / 2 || 12 : swim(s.id, at[0], at[1], big, this.face, seen ? 0.3 * f.line : 0.08 + 0.75 * f.line ** 1.6, 1, t * (f.running ? 3 : 1.6), turn);
+      mouth = [at[0] - this.face * (half - 3 || 10), at[1]];
+      if (over) mouth = [at[0] - (half - 4) * Math.cos(turn), at[1] - (half - 4) * Math.sin(turn)];
+      if (f.running && !over && (was.trail -= dt) < 0) { was.trail = 0.16; fx.splash(at[0] + (Math.random() - 0.5) * 12, at[1] - surf < 34 ? heft * 0.5 : 0.3); fx.bubble(at[0] - this.face * 9, at[1]); }
     } else if (s && work && this.ct > FLIGHT) {
-      const n = this.phase === 'bite' ? 1 : work.interest, gap = big ? 46 : 18, sway = Math.sin(t * 2.3) * 3 * (1 - n);
-      at = [home[0] + gap + 6 + (1 - n) * 64, Math.max(surf + (big ? 24 : 9), home[1] + (1 - n) * 16) + sway];
-      if (n > 0.02) shadow(s.id, at[0], at[1], big, false, 0.12 + 0.68 * n, t * (1 + n));
-    } else if (s && (this.phase === 'bite' || (this.phase === 'wait' && this.pt > this.wait - 1.3))) {
-      const k = this.phase === 'bite' ? 1 : Math.max(0, 1 - (this.wait - this.pt) / 1.3), gap = big ? 46 : 18;
-      at = [home[0] + gap + (1 - k) * 90, home[1]];
-      shadow(s.id, at[0], at[1], big, false, 0.35 + 0.5 * k, t);
+      const n = phase === 'bite' ? 1 : work.interest, gap = big ? 46 : 18, lunge = phase === 'bite' ? Math.max(0, 1 - this.pt * 6) * 9 : 0;
+      at = [home[0] + gap + 6 + (1 - n) * 64 + lunge, Math.max(surf + (big ? 24 : 9), home[1] + (1 - n) * 16) + Math.sin(t * 2.3) * 3 * (1 - n)];
+      if (n > 0.02) swim(s.id, at[0], at[1], big, 1, seen ? 0.55 : 0.92, 0.12 + 0.78 * n, t * (1 + n));
+    } else if (s && (phase === 'bite' || (phase === 'wait' && this.pt > this.wait - 1.3))) {
+      const k = phase === 'bite' ? 1 : Math.max(0, 1 - (this.wait - this.pt) / 1.3), gap = big ? 46 : 18;
+      at = [home[0] + gap + (1 - k) * (1 - k) * 90, home[1] + (1 - k) * 12];
+      swim(s.id, at[0], at[1], big, 1, seen ? 0.5 : 0.9, 0.35 + 0.5 * k, t * (1.6 - k * 0.4));
     }
-    if (way === 'rod' && tip) {
-      if (!on) curve(tip, [tip[0] + 1, tip[1] + 14], 0, 'rgba(255,255,255,0.7)');
-      else if (f && mouth) curve(tip, mouth, 0, f.tension > 0.78 && Math.floor(t * 14) % 2 ? '#ff6050' : '#ffffff');
-      else if (work) this.line(work, tip, home, surf);
-      else {
-        const k = Math.min(1, this.ct / 0.35), x = tip[0] + (home[0] - tip[0]) * k, under = this.phase === 'bite', y = this.phase === 'wait' && k < 1 ? tip[1] + (surf - tip[1]) * k - Math.sin(k * 3.1) * 24 : surf;
-        const dip = under ? 7 + Math.sin(t * 30) : this.nib > 0 ? 3 : Math.sin(t * 2) * 0.8, hy = surf + (home[1] - surf) * (k < 1 ? 0 : sink);
-        curve(tip, [x, y], 9 * k, 'rgba(255,255,255,0.75)');
-        if (k >= 1) { curve([home[0], surf], [home[0], hy], 0, 'rgba(255,255,255,0.5)'); tackleIcon(a.bait, home[0] - 7, hy - 4); }
-        g.fillStyle = INK; g.fillRect(Math.round(x) - 3, Math.round(y + dip) - 5, 6, 8); g.fillStyle = '#f04838'; g.fillRect(Math.round(x) - 2, Math.round(y + dip) - 4, 4, 3); g.fillStyle = '#ffffff'; g.fillRect(Math.round(x) - 2, Math.round(y + dip) - 1, 4, 3);
-        if (this.nib > 0 || under) for (let i = 1; i < 3; i++) { g.fillStyle = 'rgba(255,255,255,0.6)'; const r = i * 5 + ((t * 20) % 5); g.fillRect(Math.round(x - r), surf + 1, 3, 1); g.fillRect(Math.round(x + r - 3), surf + 1, 3, 1); }
+    if (phase === 'bite' && was.phase !== 'bite') { fx.star(home[0], home[1]); for (let i = 0; i < 6; i++) fx.bubble(home[0] + 4, home[1]); if (work && work.act.deep < 0.12) fx.splash(home[0], heft); }
+
+    const tip = angler(p, t, { way, cast: on ? this.ct : 99, pull, reel: (phase === 'fight' || phase === 'work') && pressing() && this.ct > FLIGHT && work?.act.style !== 'pop', on: on && !(way === 'dive' && this.ct < 0.12) && phase !== 'land', fight: phase === 'fight', happy: phase === 'land' });
+    if (way === 'rod') {
+      if (!on) { line(tip, [tip[0] + Math.sin(t * 1.7) * 1.4, tip[1] + 14], 0, surf); tackleIcon(a.bait, tip[0] + Math.sin(t * 1.7) * 1.4 - 6, tip[1] + 11); }
+      else if (f && mouth) { const hard = f.tension > 0.78, hum = hard ? Math.sin(t * 60) * 1.5 : 0; line(tip, mouth, hum, surf, hard && Math.floor(t * 14) % 2 ? '#ff6050' : '#ffffff'); if (!over) { const k = Math.max(0, Math.min(1, (surf - tip[1]) / Math.max(1, mouth[1] - tip[1]))); g.fillStyle = '#ffffff'; ring(tip[0] + (mouth[0] - tip[0]) * k, surf, 2 + ((t * 9) % 4), 0.8); } }
+      else if (work) this.retrieve(p, work, tip, home);
+      else if (phase !== 'land' && !this.flying(p, tip, home[0], (x, y) => { bobber(x, y, this.ct * 9); tackleIcon(a.bait, x - 7, y + 4); })) {
+        const x = home[0], under = phase === 'bite', y = surf + waveAt(p, x, t) + (under ? 8 + Math.sin(t * 30) * 1.5 : this.nib > 0 ? 3 + Math.sin(t * 24) : 0), hy = surf + (home[1] - surf) * sink;
+        line(tip, [x, y - 6], under ? 0 : 9, surf); line([x, y + 4], [x, hy], 0, surf); tackleIcon(a.bait, x - 7, hy - 4 + Math.sin(t * 1.8));
+        bobber(x, y, under ? 0.3 : Math.sin(t * 1.4) * 0.12 + (this.nib > 0 ? Math.sin(t * 26) * 0.25 : 0));
+        if ((was.trail -= dt) < 0) { was.trail = under ? 0.14 : this.nib > 0 ? 0.2 : 1.5; fx.ring(x, under ? 13 : this.nib > 0 ? 10 : 6); if (under) fx.splash(x, 0.4); }
       }
     }
     if (way === 'net') {
-      const k = f ? 1 - f.line : 0, x = on ? hand[0] + 34 : hand[0] + 22, y = on ? surf + 8 + k * 6 : hand[1] - 12;
-      curve([hand[0], hand[1]], [x, y], on ? -4 : 0, '#8c6844', 2);
-      for (let i = 0; i < 20; i++) { const an = (i / 20) * 6.283; g.fillStyle = '#d8dce8'; g.fillRect(Math.round(x + 9 + Math.cos(an) * 9), Math.round(y + Math.sin(an) * 4), 2, 1); }
-      for (let j = 1; j < 11; j++) { const ww = Math.round(9 * Math.sqrt(1 - (j / 11) ** 2)); g.fillStyle = j % 2 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.2)'; for (let i = -ww; i <= ww; i += 2) g.fillRect(Math.round(x + 10 + i + (j % 2)), Math.round(y + j), 1, 1); }
+      const k = f ? 1 - f.line : phase === 'land' ? 1 : 0, dip = on ? Math.min(1, this.ct / CAST.land) : 0, x = hand[0] + 20 + dip * 14, y = (hand[1] - 14) * (1 - dip) + (surf + 6 + k * 6) * dip - (phase === 'land' ? Math.min(1, this.pt * 3) * 26 : 0);
+      curve([hand[0] - 5, hand[1] + 2], [x, y], on ? -4 : 0, '#3c2820', 3); curve([hand[0] - 5, hand[1] + 2], [x, y], on ? -4 : 0, '#b07c48', 1);
+      for (let j = 1; j < 12; j++) { const ww = Math.round(10 * Math.sqrt(1 - (j / 12) ** 2)); for (let i = -ww; i <= ww; i++) if ((i + j) % 3 === 0 || (i - j + 60) % 3 === 0) { g.fillStyle = 'rgba(240,248,252,0.6)'; g.fillRect(Math.round(x + 10 + i + Math.sin(t * 2 + j * 0.3) * j * 0.1), Math.round(y + j), 1, 1); } }
+      for (let i = 0; i < 26; i++) { const an = (i / 26) * 6.283; g.fillStyle = Math.sin(an) > 0 ? '#e8ecf4' : '#98a4b8'; g.fillRect(Math.round(x + 10 + Math.cos(an) * 10), Math.round(y + Math.sin(an) * 4), 2, 1); }
     }
     if (way === 'dive' && on) {
-      const k = f ? 1 : sink, x = hand[0] - 10 + k * 14, y = surf + 6 + (deep * 0.4) * k + Math.sin(t * 2) * 2;
-      diver(x, y);
-      for (let i = 0; i < 4; i++) { const q = (t * 0.7 + i / 4) % 1; g.fillStyle = `rgba(255,255,255,${0.7 * (1 - q)})`; g.fillRect(Math.round(x + 22 + Math.sin(i * 3 + t) * 3), Math.round(y - 2 - q * (y - surf)), 2, 2); }
+      const j = Math.min(1, this.ct / CAST.land), k = f ? 1 : sink, x = hand[0] - 14 + j * 34 + (f ? (1 - f.line) * 8 : 0), y = j < 1 ? hand[1] - 6 + (surf - hand[1] + 6) * j - Math.sin(j * 3.1416) * 15 : surf + 6 + deep * 0.4 * k + Math.sin(t * 2) * 2;
+      if (this.ct > 0.12) diver(x, y, t, j < 1 ? 0.3 + j * 0.8 : 0.9 * (1 - k));
+      if (j === 1 && (was.trail -= dt) < 0) { was.trail = 0.32; fx.bubble(x + 23, y - 1); if (Math.random() < 0.5) fx.bubble(x + 25, y - 3, 1); }
     }
-    tint(time, W, H);
-    if (work && this.phase === 'work' && work.wordAge < 0.9 && this.ct > FLIGHT) tiny(work.word, home[0], Math.max(surf - 8, home[1] - 16) - work.wordAge * 10, work.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
-    if (this.phase === 'bite') { const y = way === 'rod' && !(work && work.act.deep > 0.1) ? surf - 26 : home[1] - 34, x = Math.round(home[0]); box({ x: x - 7, y, w: 14, h: 17 }, '#f8f8e8'); label('!', x, y + 5, '#e03020', { align: 'center' }); }
-    if (f || (work && this.phase === 'work')) {
+    shoreFront(p, t);
+    if (f && s && over) { const lk = this.leap / LEAP; swim(s.id, at[0], at[1], big, 1, 0, 1, t * 3, (0.5 - lk) * 1.9); }
+    if (phase === 'land' && s) { // out of the water and into the angler's arms
+      const k = Math.min(1, this.pt / HAUL), x = x0 + (hand[0] + 6 - x0) * k, y = surf + 6 + (hand[1] - 4 - surf - 6) * k - Math.sin(k * 3.1416) * (30 + heft * 3);
+      if (was.phase !== 'land') { fx.splash(x0, heft + 1); fx.splash(x0 + 8, heft); }
+      if (Math.random() < 0.6) fx.splash(x, 0.05);
+      if (way === 'dive') swim(s.id, hand[0] + 44 - k * 6, surf + 6 + deep * 0.4 + Math.sin(t * 4) * 3, big, 1, 0, 1, t * 1.6);
+      else { if (way === 'rod') line(tip, [x, y], 0, surf); swim(s.id, x, y, big, 1, 0, 1, t * 3, 0.9 - k * 1.5); }
+      if (k > 0.75) { g.globalAlpha = (k - 0.75) * 3; g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    }
+    fx.draw(); lamps(p, t);
+    if (work && phase === 'work' && work.wordAge < 0.9 && this.ct > FLIGHT) tiny(work.word, home[0], Math.max(surf - 8, home[1] - 16) - work.wordAge * 10, work.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
+    if (phase === 'bite') { const k = Math.min(1, this.pt / 0.14), y = Math.round((way === 'rod' && !(work && work.act.deep > 0.1) ? surf - 30 : home[1] - 36) + (1 - k) * 8 - Math.abs(Math.sin(this.pt * 11)) * 3 * k), x = Math.round(home[0]), hh = Math.max(5, Math.round(17 * k)); box({ x: x - 7, y: y + 17 - hh, w: 14, h: hh }, '#f8f8e8'); g.fillStyle = '#f8f8e8'; g.fillRect(x - 2, y + 16, 4, 2); g.fillStyle = INK; g.fillRect(x - 1, y + 18, 2, 1); if (k === 1) label('!', x, y + 5, '#e03020', { align: 'center' }); }
+    if (f || (work && phase === 'work')) {
       const bw = Math.min(W - left - 16, 190), x = Math.round(left + (W - left - bw) / 2), y = top + 5, X = x + 33, L = bw - 40, px = (k: number) => Math.round(L * Math.max(0, Math.min(1, k)));
       const bar = (yy: number, name: string, k: number, col: string) => { tiny(name, x + 6, yy + 1, INK); g.fillStyle = INK; g.fillRect(X - 1, yy, L + 2, 7); g.fillStyle = '#5a6478'; g.fillRect(X, yy + 1, L, 5); g.fillStyle = col; g.fillRect(X, yy + 1, px(k), 5); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(X, yy + 1, px(k), 1); };
       box({ x, y, w: bw, h: 26 }, '#f8f8e8', INK);
@@ -276,6 +316,8 @@ export class WaterScene implements Scene {
         bar(y + 14, 'FISH', work.interest, work.interest > 0.75 ? '#e84838' : '#f0b830');
       }
     }
+    g.restore();
+    was.ct = this.ct; was.phase = phase; was.pops = work?.pops ?? 0; was.k = work?.k ?? 0;
   }
 
   /** Choosing tackle, or resting until another time of day. */

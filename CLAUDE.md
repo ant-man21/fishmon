@@ -23,7 +23,7 @@ Turn-based battles between real fish, in the style of third-generation handheld 
 - `src/data/`: types (with a reason for each matchup), moves, abilities, items, `tackle.ts` (spots, rivals, baits, times), `power.ts` (weight to strength), and one file per fish family in `fish/`. Data only.
 - `src/art/`: turns an `ArtSpec` into sprites. `render.ts` is a small 3D renderer that outputs pixel art; there are no image files.
 - `src/battle/`: rules without drawing. `engine.ts` is a generator that yields events and asks for choices. Same seed and same choices give the same battle; saves depend on that. `fishing.ts` (bites, the fight, the tank, rivals), `lure.ts` (how a lure is worked, from the `action` in `tackle.ts`), `ai.ts`, `teams.ts`, `streak.ts`. `levels.ts` is written by `npm run balance -- --tune`.
-- `src/gfx/`: canvas toolkit: `ui.ts` (input, buttons, safe areas), `font.ts`, `sprites.ts` (worker and cache), `backdrop.ts`, `shore.ts` (fishing scenery and tackle icons).
+- `src/gfx/`: canvas toolkit: `ui.ts` (input, buttons, safe areas), `font.ts`, `sprites.ts` (worker and cache), `backdrop.ts`. For fishing: `pix.ts` (a pixel painter: lit blobs, tones, dithering), `scenery.ts` (each spot's look, painted once per time of day; a new spot needs a recipe here), `shore.ts` (what moves on top: waves, plants, wildlife, lights, the angler; also tackle icons), `splash.ts` (drops, rings, bubbles).
 - `src/scenes/`: one file per screen. `stage.ts` has the move animations, `water.ts` the fishing, `angler.ts` the spots, tank and rivals.
 - `scripts/`: `sheet`, `balance`, `streaks`, `new-fish`, `icons`, `smoke.cjs`.
 
