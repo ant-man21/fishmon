@@ -2,7 +2,9 @@
 // streak and a battle in progress. Plain JSON in localStorage, under one key each.
 import type { Answer } from './battle/engine.ts';
 import { newAngler, type Angler, type Grew } from './battle/fishing.ts';
-import { DEX, type Mon } from './battle/mon.ts';
+import { DEX, restore, type Mon } from './battle/mon.ts';
+import { ABILITIES } from './data/abilities.ts';
+import { ITEMS } from './data/items.ts';
 import { MOVES } from './data/moves.ts';
 import { SPOT_BY, TACKLE_BY } from './data/tackle.ts';
 
@@ -37,22 +39,32 @@ export function recordCatch(id: string, m: number, kg: number): 'new' | 'best' |
 }
 
 /** A battle can be rebuilt by replaying its choices, so closing the app never loses one. */
-export interface BattleSave { mode: 'quick' | 'streak' | 'rival'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; log: Answer[]; /** fishing spot, for a rival */ spot?: string }
+export interface BattleSave { mode: 'quick' | 'streak' | 'rival'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; log: Answer[]; /** fishing spot, for a rival */ spot?: string; rules?: string }
 /** An update may drop or rename a fish or move; a save that mentions one is let go rather than crashing. */
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
-export function loadBattle(): BattleSave | null { const b = load<BattleSave | null>('battle', null); return b && b.teams.every(known) ? b : null; }
-export const saveBattle = (b: BattleSave | null): void => store('battle', b);
+/** Changes whenever an update changes what fish, moves, abilities or items do. */
+export const RULES = ((): string => {
+  const text = JSON.stringify([Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS]);
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+})();
+/** Replaying old choices under new rules would give a different battle, so one from before such an update is dropped. */
+export function loadBattle(): BattleSave | null { const b = load<BattleSave | null>('battle', null); return b && b.rules === RULES && b.teams.every(known) ? b : null; }
+export const saveBattle = (b: BattleSave | null): void => store('battle', b && { ...b, rules: RULES });
+/** Fish rest between battles, so a saved team starts at full health, also when an update changed its stats. */
+const rested = <T extends Mon>(team: T[]): T[] => { team.forEach(restore); return team; };
 
 export interface Streak { team: Mon[]; wins: number; seed: number; /** a trade is on offer before the next battle */ picks: number; done?: boolean;
   /** fish that gained levels last battle and may still have a new move coming */
   grew?: Grew[] }
-export function loadStreak(): Streak | null { const s = load<Streak | null>('streak', null); return s && known(s.team) ? s : null; }
+export function loadStreak(): Streak | null { const s = load<Streak | null>('streak', null); if (!s || !known(s.team)) return null; rested(s.team); return s; }
 export const saveStreak = (s: Streak | null): void => store('streak', s);
 
 /** Fishing progress. Fish or tackle that no longer exist are left out. */
 export function loadAngler(): Angler {
   const a = load<Angler>('angler', newAngler()), ok = (m: Mon) => known([m]);
-  a.team = a.team.filter(ok); a.tank = a.tank.filter(ok); a.tackle = a.tackle.filter((t) => TACKLE_BY[t]);
+  a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = a.tackle.filter((t) => TACKLE_BY[t]);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   if (!a.tackle.includes(a.bait)) a.bait = a.tackle[0];
   return a;
