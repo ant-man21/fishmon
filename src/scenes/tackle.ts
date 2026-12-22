@@ -1,9 +1,9 @@
 // The tackle box, in two steps: what goes on the line, then how it is rigged.
 // The second step only asks what fits: a hook for bait and soft lures, a size
 // for lures, a wire leader for anything with a line.
-import { TACKLE, TACKLE_BY, HOOKS, SHELVES, SIZES, SPOTS, WIRE, shelfOf, type HookId, type Shelf, type Size, type Tackle } from '../data/tackle.ts';
+import { TACKLE, TACKLE_BY, HOOKS, RODS, SHELVES, SIZES, SPOTS, WIRE, shelfOf, type HookId, type Shelf, type Size, type Tackle } from '../data/tackle.ts';
 import { chum } from '../battle/bag.ts';
-import { bestBait, chummed, count, fits, here, hookOf, hooksFor, keen, sizeOf, stays, takes, timeAt, waysOf, wired, type Angler } from '../battle/fishing.ts';
+import { bestBait, chummed, count, fits, here, hookOf, hooksFor, keen, needs, rodOf, sizeOf, stays, takes, timeAt, waysOf, wired, type Angler } from '../battle/fishing.ts';
 import { placeOf } from '../data/places.ts';
 import { sfx } from '../audio.ts';
 import { TINY, wrap } from '../gfx/font.ts';
@@ -43,10 +43,11 @@ export class TackleScene implements Scene {
     if (this.pick) { if (hooksFor(k.id).length) a.hook = rig.hook; if (k.action) a.size = rig.size; a.wire = rig.wire; }
     saveAngler(a); sfx('tick'); go(new WaterScene(`${k.name}. ${k.action?.how ?? k.about}`));
   }
-  /** Fish at this place that take it, and how many of them feed now. */
-  private takers(k: Tackle, size: Size): [number, number] {
-    const { a } = this, p = placeOf(a.spot, a.place?.[a.spot]), all = here(a.spot).filter((f) => stays(f, p) >= 0.6 && waysOf(f).bait.includes(k.id) && (!k.action || fits(f, size)));
-    return [all.length, all.filter((f) => keen(f, k.id, timeAt(a.clock)) >= 0.6).length];
+  /** Fish at this place that take it and are within reach, how many of them feed now, and the rod the next one asks for. */
+  private takers(k: Tackle, size: Size): [number, number, number] {
+    const { a } = this, p = placeOf(a.spot, a.place?.[a.spot]), any = here(a.spot).filter((f) => stays(f, p) >= 0.6 && waysOf(f).bait.includes(k.id) && (!k.action || fits(f, size)));
+    const all = any.filter((f) => k.kind === 'GEAR' || needs(f) <= rodOf(a)), far = any.filter((f) => !all.includes(f)).map(needs);
+    return [all.length, all.filter((f) => keen(f, k.id, timeAt(a.clock)) >= 0.6).length, far.length ? Math.min(...far) : 0];
   }
   frame(dt: number): void {
     this.t += dt;
@@ -62,7 +63,7 @@ export class TackleScene implements Scene {
     const rigged = [on.kind === 'LURE' ? SIZES[sizeOf(a)].name : '', on.kind === 'GEAR' ? '' : !hooksFor(on.id).length ? 'its own hooks' : `${hk} hook`, wired(a) ? 'wire' : ''].filter(Boolean).join(', ');
     // what is on the line now
     const top: Rect = { x: r.x, y: r.y, w: r.w, h: 28 }, change = on.kind !== 'GEAR';
-    panel(top, '#c87838'); tackleIcon(on.id, top.x + 8, top.y + 8, sizeOf(a)); label(on.name, top.x + 28, top.y + 6, INK); tiny(`ON YOUR LINE${rigged ? `: ${cap(rigged)}` : ''}`, top.x + 28, top.y + 17, '#a05820');
+    panel(top, '#c87838'); tackleIcon(on.id, top.x + 8, top.y + 8, sizeOf(a)); label(on.name, top.x + 28, top.y + 6, INK); tiny(on.kind === 'GEAR' ? 'READY TO USE' : cap(`${RODS[rodOf(a) - 1].name}, ${rigged}`), top.x + 28, top.y + 17, '#a05820');
     if (change && button('rig', { x: top.x + top.w - 50, y: top.y + 5, w: 44, h: 18 }, hooksFor(on.id).length ? 'HOOK' : 'SIZE', { tiny: true, col: '#d8703c' })) this.open(on);
     TABS.forEach((k, i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y + 32, w: tw, h: 19 }, SHELVES[k].name, { tiny: true, col: this.kind === k ? '#d8703c' : '#48688c' })) { this.kind = k; this.sc.y = 0; } });
     const other = shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 55 + note.length * 8;
@@ -71,13 +72,13 @@ export class TackleScene implements Scene {
     const rank = (id: string): number => (count(a, id) > 0 ? 0 : a.tackle.includes(id) ? 1 : 2), list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
     clipped(q, () => {
       list.forEach((k, i) => {
-        const own = a.tackle.includes(k.id), n = count(a, k.id), has = n > 0, c: Rect = { x: q.x + (i % cols) * (w + 4), y: q.y - Math.round(this.sc.y) + Math.floor(i / cols) * (h + 3), w, h }, b = has ? hot(`bait-${k.id}`, c, q) : null, [all, now] = own ? this.takers(k, a.size ?? 1) : [0, 0], from = SPOTS.find((s) => s.gift.includes(k.id));
+        const own = a.tackle.includes(k.id), n = count(a, k.id), has = n > 0, c: Rect = { x: q.x + (i % cols) * (w + 4), y: q.y - Math.round(this.sc.y) + Math.floor(i / cols) * (h + 3), w, h }, b = has ? hot(`bait-${k.id}`, c, q) : null, [all, now, far] = own ? this.takers(k, a.size ?? 1) : [0, 0, 0], from = SPOTS.find((s) => s.gift.includes(k.id));
         box(c, !has ? '#a8b4bc' : k.id === a.bait ? '#bce4f0' : b!.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
         if (!has) g.globalAlpha = 0.5; tackleIcon(k.id, c.x + 8, c.y + h / 2 - 7); g.globalAlpha = 1;
         label(k.name, c.x + 29, c.y + 6, INK);
         if (has && k.id === best) { const bx = c.x + 34 + width(k.name); box({ x: bx, y: c.y + 5, w: 41, h: 9 }, '#d8703c', INK, { round: 1 }); tiny('BEST NOW', bx + 21, c.y + 7, '#ffffff', { align: 'center' }); }
         if (own) tiny(n > 1e6 ? 'NEVER RUNS OUT' : has ? `${n} LEFT` : 'NONE LEFT', c.x + w - 7, c.y + 7, !has ? '#a03828' : n < 4 && k.kind !== 'GEAR' && this.kind !== 'LURE' ? '#c05028' : DIM, { align: 'right' });
-        tiny(own && !has ? (k.kind === 'BAIT' ? 'GATHER SOME, OR BUY IT IN THE SHOP' : 'THE SHOP SELLS IT') : own ? (all ? `${all === 1 ? '1 KIND HERE TAKES' : `${all} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : 'NOTHING HERE TAKES IT') : k.kind === 'GEAR' ? `BEAT ${cap(from?.rival ?? '')} TO GET IT` : `IN THE SHOP ONCE YOU BEAT ${cap(from?.rival ?? '')}`, c.x + 29, c.y + 19, has && now ? '#2c7c58' : '#a05038');
+        tiny(own && !has ? (k.kind === 'BAIT' ? 'GATHER SOME, OR BUY IT IN THE SHOP' : 'THE SHOP SELLS IT') : own ? (all ? `${all === 1 ? '1 KIND HERE TAKES' : `${all} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : far ? `HERE IT TAKES A ${cap(RODS[far - 1].name)}` : 'NOTHING HERE TAKES IT') : k.kind === 'GEAR' ? `BEAT ${cap(from?.rival ?? '')} TO GET IT` : `IN THE SHOP ONCE YOU BEAT ${cap(from?.rival ?? '')}`, c.x + 29, c.y + 19, has && now ? '#2c7c58' : '#a05038');
         if (b?.focus) outline(c);
         if (b?.hit) this.open(k);
       });

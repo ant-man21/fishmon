@@ -1,7 +1,7 @@
 // The fishing view in motion: clouds, waves, wildlife, weeds and light over the
 // scenery that scenery.ts paints, and the angler with rod, line and catch.
 // Also the little pictures of baits and lures.
-import { TACKLE_BY, type Size, type Time } from '../data/tackle.ts';
+import { RODS, TACKLE_BY, type Size, type Time } from '../data/tackle.ts';
 import { mix } from '../art/color.ts';
 import { Pix, dither, graded, hash, stamp, type Grade } from './pix.ts';
 import { AIR, LIT_AIR, SEA, SUN, SWAY, type Life, type Plant } from './nature.ts';
@@ -203,18 +203,18 @@ kOOOOOk
 .kkkkk.`;
 /** Seconds: the rod swings back, then the lure flies, then it lands. */
 export const CAST = { back: 0.3, fly: 0.4, land: 0.8 };
-export interface Pose { way: Way; /** time since the cast, or a big number */ cast: number; pull: number; reel: boolean; /** the line is out */ on: boolean; fight: boolean; happy?: boolean; /** with a net: where its hoop is */ hoop?: [number, number]; /** colour of the water, for what is below it */ sea?: string }
+export interface Pose { way: Way; /** which one, 1 is the first */ rod: number; /** time since the cast, or a big number */ cast: number; pull: number; reel: boolean; /** the line is out */ on: boolean; fight: boolean; happy?: boolean; /** with a net: where its hoop is */ hoop?: [number, number]; /** colour of the water, for what is below it */ sea?: string }
 /** Where the angler sits and holds the rod when nothing happens. */
 export function seat(p: Painted): { x: number; y: number; hand: [number, number] } { const s = p.look.stand, x = p.left + (s === 'boat' ? 11 : 14), y = p.surf - (s === 'dock' ? 11 : s === 'boat' ? 6 : s === 'ice' ? 12 : 8); return { x, y, hand: [x + 18, y - 10] }; }
 /** Draws the stand and the angler. Returns the tip of the rod. */
 export function angler(p: Painted, t: number, o: Pose): [number, number] {
-  const { time, look, surf } = p, G = time === 'night' ? LIT_AIR : AIR[time], c = (q: string) => graded(q, G), s = seat(p), boat = look.stand === 'boat', bob = boat ? Math.round(waveAt(p, p.left + 26, t) * 0.8) : 0, y = s.y + bob, gone = o.way === 'dive' && o.on;
+  const { time, look, surf } = p, G = time === 'night' ? LIT_AIR : AIR[time], c = (q: string) => graded(q, G), s = seat(p), rod = RODS[o.rod - 1], boat = look.stand === 'boat', bob = boat ? Math.round(waveAt(p, p.left + 26, t) * 0.8) : 0, y = s.y + bob, gone = o.way === 'dive' && o.on;
   const pic = (m: string) => art(m, MAN, time, G), base = () => g.drawImage(p.stand, 0, surf - 34 + bob);
   if (!boat) base();
   // the cast: back over the shoulder, then a whip forward
   const k = o.cast, wind = k < CAST.back ? Math.sin((k / CAST.back) * 1.57) : k < CAST.fly ? 1 - (k - CAST.back) / (CAST.fly - CAST.back) : 0, over = k >= CAST.fly && k < 1.1 ? Math.sin(((k - CAST.fly) / 0.7) * 3.1416) : 0;
   const reach = o.hoop ? Math.max(0, Math.min(1, (o.hoop[0] - s.x - 50) / 110)) : 0, lean = Math.round(o.hoop ? reach * 4 - o.pull * 5 : o.fight ? -1 - o.pull * 1.6 : -wind * 2 + over * 2), breath = Math.sin(t * 2.2) > 0.2 ? 0 : 1, x = s.x, hop = o.happy ? Math.round(Math.abs(Math.sin(t * 9)) * 2) : 0, hand: [number, number] = [s.hand[0] - wind * 10 + over * 3 - (o.fight ? 2 + o.pull * 3 : 0), y - 10 - wind * 9 - over * 2 - (o.fight ? 1 + o.pull * 4 : 0) - hop * 3 + (breath && !o.fight ? 1 : 0)];
-  const ang = -0.66 - wind * 1.7 + over * 0.42 - (o.fight ? 0.3 : 0), tip: [number, number] = [hand[0] + Math.cos(ang) * 33 + o.pull * 5, hand[1] + Math.sin(ang) * 33 + o.pull * 18];
+  const ang = -0.66 - wind * 1.7 + over * 0.42 - (o.fight ? 0.3 : 0), tip: [number, number] = [hand[0] + Math.cos(ang) * rod.len + o.pull * 5, hand[1] + Math.sin(ang) * rod.len + o.pull * 18];
   if (!gone) {
     if (look.stand === 'ice') { px(c('#586078'), x + 1, y, 11, 2); px(c('#3c4458'), x + 2, y + 2, 2, 3); px(c('#3c4458'), x + 9, y + 2, 2, 3); }
     if (!boat) for (const q of [1, 0]) { const kick = look.stand === 'ice' ? 0 : Math.round(Math.sin(t * 1.9 + q * 2.2) * 1.4); g.globalAlpha = 1; const L = pic(SHIN); g.drawImage(L, 0, 0, 7, 8, x + 16 + kick - q * 3, y - 1 + (look.stand === 'ice' ? -2 : 0), 7, look.stand === 'ice' ? 7 : 8); }
@@ -230,7 +230,7 @@ export function angler(p: Painted, t: number, o: Pose): [number, number] {
   if (o.way === 'rod') {
     const crank = o.reel ? t * 15 : 0.6, rx = hand[0] + 5, ry = hand[1] + 3, b = -3 - o.pull * 8 + wind * 3;
     curve([hand[0] - 6 * Math.cos(ang), hand[1] - 6 * Math.sin(ang)], [hand[0] + 2, hand[1]], 0, c('#4c3428'), 2);
-    curve([hand[0], hand[1] + 1], [tip[0], tip[1] + 1], b, c('#382430')); curve(hand, tip, b, c('#e08c40')); for (const q of [0.45, 0.72, 1]) px(c('#f8e8c0'), hand[0] + (tip[0] - hand[0]) * q, hand[1] + (tip[1] - hand[1]) * q + 4 * q * (1 - q) * b);
+    curve([hand[0], hand[1] + 1], [tip[0], tip[1] + 1], b, c('#382430')); if (o.rod > 3) { const m: [number, number] = [hand[0] + (tip[0] - hand[0]) * 0.55, hand[1] + (tip[1] - hand[1]) * 0.55 + b * 0.5]; curve([hand[0], hand[1] - 1], [m[0], m[1] - 1], b * 0.4, c(mix(rod.col, '#ffffff', 0.35))); } curve(hand, tip, b, c(rod.col)); for (const q of [0.45, 0.72, 1]) px(c('#f8e8c0'), hand[0] + (tip[0] - hand[0]) * q, hand[1] + (tip[1] - hand[1]) * q + 4 * q * (1 - q) * b);
     px(c('#2c2434'), rx - 2, ry - 2, 4, 5); px(c('#2c2434'), rx - 3, ry - 1, 6, 3); px(c('#c8d4e0'), rx - 2, ry - 1, 4, 3); px(c('#7c8ca0'), rx - 1, ry, 2, 1); px(c('#2c2434'), rx - 1 + Math.cos(crank) * 3, ry + Math.sin(crank) * 3, 2, 2);
     const w: [number, number] = o.reel ? [rx - 1 + Math.cos(crank) * 2, ry + 1 + Math.sin(crank) * 2] : [hand[0] + 1, hand[1] + 1]; // the near arm works the reel
     curve([x + 5 + lean, y - 11 + breath], w, 4, c('#2c2434'), 4); curve([x + 5 + lean, y - 10 + breath], [w[0], w[1] + 1], 4, c('#e4604c'), 2); px(c('#2c2434'), w[0] - 1, w[1] - 1, 4, 4); px(c('#f4b88c'), w[0], w[1], 2, 2);
@@ -314,6 +314,7 @@ const TACKLE_ART: Record<string, string> = {
   wire: '.##/#..#/.##/...#/...##/....#/.....#/.....##/......#.k/.......###/.......k#k',
   chum: '..ooooooo/.orrwrrrwo/.o+rrrrrro/.#++++++o/.#+++###o/.#++###oo/..#++##o/..#++##o/..######',
   coin: '...#####/..#++++##/.#++###+##/.#+#.oo.#o/.#+#oo#.#o/.#+##ooo#o/.#+######o/..##+###o/...#oooo',
+  rod: '.........#/........#./.......#../......+#../.....#.../....+#.../...#...../..##kk../.oo.kwk./oo...k../o',
   dive: '..........k/.........k/.#######.k/#wwwwwww#k/#w+++++w#k/#w++#++w#k/#ww#.#ww#k/.##...##.k/.........k/........kk',
 };
 const EXTRA: Record<string, string> = { plain: '#c4ccd8', weedless: '#c4ccd8', circle: '#e0b048', wire: '#b0b8c4', chum: '#6890b8', coin: '#f4c838' };
@@ -332,9 +333,9 @@ export function tackleIcon(id: string, x: number, y: number, size: Size = 1): vo
   const key = id + size;
   let c = drawn.get(key);
   if (!c) {
-    const main = TACKLE_BY[id]?.col ?? EXTRA[id], col: Record<string, string> = { G: '#58b048', '#': main, o: mix(main, '#201830', 0.45), '+': mix(main, '#ffffff', 0.45), k: INK, g: '#a0a8b8', r: '#e04848', w: '#ffffff' }, n = [8, 11, 17][size];
+    const kind = /^rod\d$/.test(id) ? 'rod' : id, main = kind === 'rod' ? RODS[+id[3] - 1].col : TACKLE_BY[id]?.col ?? EXTRA[id], col: Record<string, string> = { G: '#58b048', '#': main, o: mix(main, '#201830', 0.45), '+': mix(main, '#ffffff', 0.45), k: INK, g: '#a0a8b8', r: '#e04848', w: '#ffffff' }, n = [8, 11, 17][size];
     c = document.createElement('canvas'); c.width = c.height = n + 2;
-    const q = c.getContext('2d')!, art = TACKLE_ART[id].split('/'), rows = size === 1 ? art : resize(art, n), at = (i: number, j: number) => rows[j]?.[i] !== undefined && rows[j][i] !== '.';
+    const q = c.getContext('2d')!, art = TACKLE_ART[kind].split('/'), rows = size === 1 ? art : resize(art, n), at = (i: number, j: number) => rows[j]?.[i] !== undefined && rows[j][i] !== '.';
     for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const v = rows[j]?.[i]; if (at(i, j)) { q.fillStyle = col[v]; q.fillRect(i + 1, j + 1, 1, 1); } else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { q.fillStyle = INK; q.fillRect(i + 1, j + 1, 1, 1); } }
     drawn.set(key, c);
   }

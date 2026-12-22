@@ -255,9 +255,9 @@ async function waters(br, name, size) {
   await tap('tackle'); await tap('shop'); await tap('tab-sell'); await tap('old-0'); await tap('old-1'); await shot(`${name}-sell`); await tap('sell');
   if ((await saved(p)).tank.length === 6) await tap('sell'); // it asks again when a rare one is among them
   await tap('old-0'); await tap('bait'); if ((await saved(p)).tank.length === 4) await tap('bait');
-  const c = await saved(p); await tap('tab-bait'); await tap('buy-corn');
+  const c = await saved(p); await tap('tab-bait'); await tap('buy-corn'); await tap('tab-rod'); await tap('buy-rod'); await shot(`${name}-rod`);
   const d = await saved(p); await tap('back'); await tap('back');
-  ok(`${name}: old fish become coins and bait, and coins buy bait`, c.coins > b.coins && c.stock.cut > 0 && c.tank.length === 3 && d.stock.corn === c.stock.corn + 10 && d.coins === c.coins - 6 && !t.errors.length, `${b.coins}, ${c.coins}, ${d.coins} coins ${t.errors.slice(0, 3).join(' | ')}`);
+  ok(`${name}: old fish become coins and bait, and coins buy bait and a better rod`, c.coins > b.coins && c.stock.cut > 0 && c.tank.length === 3 && d.stock.corn === c.stock.corn + 10 && d.coins === c.coins - 66 && d.rod === 2 && !t.errors.length, `${b.coins}, ${c.coins}, ${d.coins} coins, rod ${d.rod} ${t.errors.slice(0, 3).join(' | ')}`);
   await tap('rival'); await tap('duel-0'); await shot(`${name}-foe`); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60);
   await fight(t, 1);
   await p.reload(); await p.waitForFunction(() => window.fishmon?.scene()); // close the app half-way

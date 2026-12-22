@@ -2,8 +2,8 @@
 // waterside, the shop, old fish), and what a fish is worth. No drawing here.
 import { FISH } from '../data/dex.ts';
 import type { Species } from '../data/species.ts';
-import { GATHER, GOODS, SPOTS, TACKLE_BY, shelfOf, type Time } from '../data/tackle.ts';
-import { count, isOpen, rarity, timeAt, waysOf, type Angler, type Caught } from './fishing.ts';
+import { GATHER, GOODS, RODS, SPOTS, TACKLE_BY, shelfOf, type Time } from '../data/tackle.ts';
+import { count, isOpen, needs, rarity, rodOf, timeAt, waysOf, type Angler, type Caught } from './fishing.ts';
 import { DEX } from './mon.ts';
 import { Rng } from './rng.ts';
 
@@ -16,6 +16,7 @@ const sample = (id: string): number => ({ BAIT: 10, PLASTIC: 4, LURE: 1, GEAR: 1
 export function pack(a: Angler): void {
   a.coins ??= START_COINS;
   a.stock ??= { weedless: 5, circle: 5, wire: 3, ...Object.fromEntries(a.tackle.filter((t) => TACKLE_BY[t].kind === 'BAIT').map((t) => [t, 12])) };
+  a.rod ??= Math.max(1, ...SPOTS.filter((s) => a.beat[s.id]).map((s) => s.rod)); // from before there were better ones: what you could catch, you still can
   a.stock.worm ??= 15; // from when they never ran out
   for (const t of a.tackle) if (TACKLE_BY[t].kind === 'LURE') a.stock[t] ??= sample(t);
 }
@@ -32,10 +33,13 @@ export function buy(a: Angler, id: string): boolean {
   if (!g || (a.coins ?? 0) < g.price || count(a, id) >= 99) return false;
   a.coins! -= g.price; add(a, id, g.n); return true;
 }
-/** The shop has a wish every day: a kind that lives in water you can reach. It pays three times as much for it. */
+/** The next step up for the rod, if there is one. */
+export const nextRod = (a: Angler): (typeof RODS)[number] | undefined => RODS[rodOf(a)];
+export function buyRod(a: Angler): boolean { const r = nextRod(a); if (!r || (a.coins ?? 0) < r.price) return false; a.coins! -= r.price; a.rod = rodOf(a) + 1; return true; }
+/** The shop has a wish every day: a kind that lives in water you can reach, and that your rod can too. It pays three times as much for it. */
 export function wanted(a: Angler): Species {
   const rng = new Rng(40507 + today(a) * 7919), open = SPOTS.filter((s) => isOpen(a, s.id)).slice(-4).map((s) => s.id);
-  return rng.pick(FISH.filter((f) => rarity(f) <= 2 && !friend(f) && waysOf(f).at.some((s) => open.includes(s))));
+  return rng.pick(FISH.filter((f) => rarity(f) <= 2 && needs(f) <= rodOf(a) && !friend(f) && waysOf(f).at.some((s) => open.includes(s))));
 }
 /** Fish met with the dive mask, and ones kept as pets, are friends: never sold, never bait. */
 export const friend = (s: Species): boolean => waysOf(s).bait[0] === 'dive';

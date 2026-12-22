@@ -3,8 +3,8 @@
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
 import { COVER } from '../data/places.ts';
-import { SPOT_BY, TACKLE_BY, TIMES, TIME_INFO } from '../data/tackle.ts';
-import { RARITY, rarity, sizeText, waysOf, weightText, type Caught } from '../battle/fishing.ts';
+import { RODS, SPOT_BY, TACKLE_BY, TIMES, TIME_INFO } from '../data/tackle.ts';
+import { RARITY, needs, rarity, sizeText, waysOf, weightText, type Caught } from '../battle/fishing.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { records } from '../save.ts';
 import { MOVES, describe, type Move } from '../data/moves.ts';
@@ -167,7 +167,7 @@ export function catchCard(f: Species, x: number, y: number, w: number): number {
   k.cover.forEach((c, i) => { const X = x + 7 + i * (tw + 3); box({ x: X, y: y + 14, w: tw, h: 11 }, COVER[c].col, INK, { round: 1 }); tiny(COVER[c].name, X + tw / 2, y + 17, '#ffffff', { align: 'center' }); });
   if (bite) tiny('ITS TEETH CUT THE LINE, UNLESS THERE IS A WIRE LEADER', x + 7, y + 28, '#c05028');
   y += 34 + bite;
-  for (const [name, txt] of [['FISHING SPOTS', k.at.map((s) => SPOT_BY[s].name).join(', ')], ['IN THE REAL WORLD', f.hook.where], ['TIP', f.hook.tip]] as const) {
+  for (const [name, txt] of [['ROD', k.bait.every((b) => TACKLE_BY[b].kind === 'GEAR') ? `None. Take the ${TACKLE_BY[k.bait[0]].name}` : needs(f) < 2 ? 'Any rod will do' : `${needs(f)}: ${RODS[needs(f) - 1].name}${needs(f) < RODS.length ? ' or better' : ''}`], ['FISHING SPOTS', k.at.map((s) => SPOT_BY[s].name).join(', ')], ['IN THE REAL WORLD', f.hook.where], ['TIP', f.hook.tip]] as const) {
     const l = wrap(txt, w - 14);
     panel({ x, y, w, h: 18 + l.length * 9 });
     tiny(name, x + 7, y + 6); l.forEach((s, i) => label(s, x + 7, y + 15 + i * 9, INK));

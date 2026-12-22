@@ -1,6 +1,6 @@
 // Around the fishing: the list of waters with everything that starts from there,
 // the fish that live at one, and your own fish at home and in the team.
-import { RARITY, clockText, here, isOpen, rarity, stays, timeAt, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
+import { RARITY, clockText, here, isOpen, needs, rarity, rodOf, stays, timeAt, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { spec } from '../battle/mon.ts';
 import { sfx } from '../audio.ts';
@@ -96,7 +96,7 @@ export class FishHereScene implements Scene {
         if (c) g.drawImage(got ? c : silhouette(c, '#34506c'), q.x + 4, q.y + 12);
         if (f.hook.teeth) tiny('TEETH', q.x + 20, q.y + 39, '#c05028', { align: 'center' });
         label(f.name, q.x + 41, q.y + 5, INK);
-        tiny(got ? `${got} CAUGHT` : RARITY[rarity(f)], q.x + w - 6, q.y + 6, got ? '#2c7c58' : DIM, { align: 'right' });
+        const far = needs(f) > rodOf(a); tiny(got ? `${got} CAUGHT` : far ? `NEEDS ROD ${needs(f)}` : RARITY[rarity(f)], q.x + w - 6, q.y + 6, got ? '#2c7c58' : far ? '#b83828' : DIM, { align: 'right' });
         let px = q.x + 41;
         for (const p of PLACES[s.id].filter((z) => stays(f, z) >= 0.6).sort((m, n) => stays(f, n) - stays(f, m))) { const n = p.name.toUpperCase(), pw = width(n, TINY) + 6; if (px + pw > q.x + w - 4) break; box({ x: px, y: q.y + 15, w: pw, h: 9 }, COVER[p.cover].col, p === at ? '#e84838' : INK, { round: 1 }); tiny(n, px + pw / 2, q.y + 17, '#ffffff', { align: 'center' }); px += pw + 2; } // where it likes to be
         y.bait.forEach((k, j) => { if (!a.tackle.includes(k)) g.globalAlpha = 0.35; tackleIcon(k, q.x + 40 + j * 15, q.y + 29); g.globalAlpha = 1; });

@@ -18,9 +18,9 @@ function battle(team: Mon[], foe: Mon[], lv: number, seed: number): boolean {
   for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, k = s ? lv : 1; return !e.who[s] ? null : e.kind === 'turn' ? chooseAI(b, s, k, ai) : { k: 'switch', i: bestSwitch(b, s, ai, k) }; }) as Answer) : g.next();
   return b.over === 0;
 }
-/** The tank after `n` casts at a spot, moving between its places. */
-function tank(spot: number, n: number, rng: Rng): Caught[] {
-  const a = newAngler(), s = SPOTS[spot], out: Caught[] = []; a.spot = s.id;
+/** The tank after `n` casts at a spot, moving between its places. In the last two waters every second player has the best rod. */
+function tank(spot: number, n: number, rng: Rng, last = false): Caught[] {
+  const a = newAngler(), s = SPOTS[spot], out: Caught[] = []; a.spot = s.id; a.rod = spot ? s.rod + +last : 1; // a player of average luck has it by then: scripts/economy.ts
   for (const x of SPOTS.slice(0, spot)) a.tackle.push(...x.gift);
   pack(a); for (const t of a.tackle) if (TACKLE_BY[t].kind !== 'GEAR') a.stock![t] = 99;
   for (let i = 0; i < n; i++) { a.clock += 60; a.place = { [s.id]: rng.pick(PLACES[s.id]).id }; a.bait = bestBait(a); const f = cast(a.spot, a.bait, timeAt(a.clock), rng, rigged(a)); if (f) out.push(land(f, s, rng, 0.6)); }
@@ -34,7 +34,7 @@ SPOTS.forEach((s, i) => {
   let foe = 0;
   for (let k = 0; k < runs; k++) {
     const rng = new Rng(k * 7919 + i * 101 + 5), a = newAngler(); a.spot = s.id; a.clock = 1440 * (k + 1);
-    const old = i ? tank(i - 1, 14, rng).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng), ...old], Math.min(6, 4 + i));
+    const old = i ? tank(i - 1, 14, rng).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng, i > 11 && k % 2 > 0), ...old], Math.min(6, 4 + i));
     if (!team.length) continue;
     a.team = team; const r = rivalTeam({ ...a, team: [] }, s.id); foe += r.team.reduce((t, m) => t + m.lv, 0) / r.team.length / runs;
     const mean = () => a.team.reduce((t, m) => t + m.lv, 0) / a.team.length / runs, fight = (j: number) => { lv[j] += mean(); const copy = structuredClone(a.team); riv[j].push(battle(copy, structuredClone(r.team), r.level, k * 31 + j)); };

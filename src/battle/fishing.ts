@@ -3,7 +3,7 @@
 import { FISH } from '../data/dex.ts';
 import type { Species, Water } from '../data/species.ts';
 import { COVER, placeOf, type Place, type Cover } from '../data/places.ts';
-import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, HOOKS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
+import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, HOOKS, RODS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
 import type { Walk } from '../data/world.ts';
 import { DEX, bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
@@ -21,6 +21,8 @@ export interface Angler {
   /** of the lure; left out it is medium */
   size?: Size;
   tackle: string[];
+  /** how good the rod is: 1 is the first in RODS */
+  rod?: number;
   /** rivals beaten, by spot, and how often */
   beat: Record<string, number>;
   team: Caught[];
@@ -45,7 +47,7 @@ export interface Angler {
   /** anglers beaten today, as spot and number */
   duels?: { day: number; won: string[] };
 }
-export const newAngler = (): Angler => ({ clock: 6 * 60, spot: 'pond', bait: 'worm', tackle: [...FIRST_TACKLE], beat: {}, team: [], tank: [], stock: { ...FIRST_BAG }, coins: FIRST_COINS });
+export const newAngler = (): Angler => ({ clock: 6 * 60, spot: 'pond', bait: 'worm', tackle: [...FIRST_TACKLE], beat: {}, team: [], tank: [], stock: { ...FIRST_BAG }, coins: FIRST_COINS, rod: 1 });
 export const TANK = 200;
 
 // ---- time ----
@@ -77,6 +79,14 @@ export const here = (spot: string): Species[] => FISH.filter((f) => waysOf(f).at
 export const rarity = (s: Species): 1 | 2 | 3 | 4 => s.hook.rare ?? (bst(s) <= 335 ? 1 : bst(s) <= 400 ? 2 : bst(s) <= 485 ? 3 : 4);
 export const RARITY = ['', 'COMMON', 'UNCOMMON', 'RARE', 'TROPHY'];
 const COUNT = [0, 10, 6, 3, 1.4];
+/** Is it scooped up or met on a dive, instead of hooked? */
+export const byHand = (s: Species): boolean => TACKLE_BY[waysOf(s).bait[0]].kind === 'GEAR';
+/** The rod a fish asks for. Common ones take any. A rare one needs the rod of the first water it lives in, a trophy one step more, and keeping to the deep counts like being a step rarer. */
+export function needs(s: Species): number {
+  const w = waysOf(s), k = rarity(s) + (w.cover[0] === 'deep' ? 1 : 0);
+  return byHand(s) || k < 3 ? 1 : Math.min(RODS.length, Math.min(...w.at.map((x) => SPOT_BY[x].rod)) + (k > 3 ? 1 : 0));
+}
+export const rodOf = (a: Angler): number => Math.max(1, Math.min(RODS.length, a.rod ?? 1));
 
 /** Small fish get to a small bait first, so a big one hardly ever finds it, unless it is just what that one was looking for. */
 const SMALL_BAIT = ['worm', 'cricket', 'corn', 'shrimp'], LEFT = [0, 1, 1, 0.6, 0.4];
@@ -94,16 +104,16 @@ export function fits(s: Species, size: Size): number { return size === 0 ? SMALL
 /** How much of a fish's time is spent at a place: 1 is its favourite cover, 0.12 just passing by. */
 export function stays(s: Species, p: Place): number { if (p.who) return list(p.who).includes(s.id) ? 1 : 0; const i = waysOf(s).cover.indexOf(p.cover); return i < 0 ? 0.12 : i ? 0.6 : 1; }
 /** What is known about a cast besides the spot, the bait and the time. */
-export interface Rigged { place?: string; size?: Size; wire?: boolean; chum?: boolean; /** strands of weed on the hook */ weed?: number }
+export interface Rigged { place?: string; size?: Size; wire?: boolean; chum?: boolean; /** strands of weed on the hook */ weed?: number; /** the number of the rod; left out, everything is within reach */ rod?: number }
 /** Smelling chum brings the hunters first. */
 const HUNTS = ['cut', 'squid', 'minnow', 'skirt', 'glow', 'jig', 'dive'];
-/** The chance of a bite on this cast, and each fish's share of it. */
+/** The chance of a bite on this cast, and each fish's share of it. Fish out of reach of the rod still swim there, so a better rod means more bites too. */
 export function odds(spot: string, bait: string, time: Time, o: Rigged = {}): { bite: number; fish: [Species, number][] } {
-  const p = placeOf(spot, o.place), size = o.size ?? 1, all = here(spot), tight = COVER[p.cover].foul > 0; // thick cover hides better fish
+  const p = placeOf(spot, o.place), size = o.size ?? 1, all = here(spot), line = TACKLE_BY[bait].kind === 'GEAR' ? undefined : o.rod, tight = COVER[p.cover].foul > 0; // thick cover hides better fish
   const n = (s: Species): number => COUNT[rarity(s)] * stays(s, p) * (tight && rarity(s) > 2 ? 1.3 : 1);
-  const fish = all.map((s): [Species, number] => [s, n(s) * keen(s, bait, time) * fits(s, size) * (o.chum && waysOf(s).bait.some((b) => HUNTS.includes(b)) ? 1.5 : 1)]).filter((x) => x[1] > 0);
+  const fish = all.map((s): [Species, number] => [s, n(s) * keen(s, bait, time) * fits(s, size) * (o.chum && waysOf(s).bait.some((b) => HUNTS.includes(b)) ? 1.5 : 1)]).filter((x) => x[1] > 0 && (line === undefined || needs(x[0]) <= line));
   const sum = fish.reduce((t, x) => t + x[1], 0), total = all.reduce((t, s) => t + n(s), 0) * (tight ? 0.8 : 1) * (o.chum ? 0.5 : 1);
-  return { bite: (sum / (sum + total * [0.06, 0.1, 0.17][size])) * (o.wire ? 0.8 : 1) * weedy(o.weed), fish: fish.map(([s, k]) => [s, k / (sum || 1)]) };
+  return { bite: (sum ? Math.min(0.97, sum / (sum + total * [0.06, 0.1, 0.17][size]) + ((line ?? 1) - 1) * 0.01) : 0) * (o.wire ? 0.8 : 1) * weedy(o.weed), fish: fish.map(([s, k]) => [s, k / (sum || 1)]) };
 }
 /** Hardly anything bites on a hook in a ball of weed: each strand halves what is left. */
 export const weedy = (n = 0): number => 0.5 ** n;
@@ -136,7 +146,7 @@ export const hooksFor = (bait: string): HookId[] => HOOKS.map((h) => h.id).filte
 export function hookOf(a: Angler): HookId { const h = a.hook ?? 'plain'; return TACKLE_BY[a.bait].soft === 'guarded' ? 'weedless' : h !== 'plain' && takes(a.bait, h) && count(a, h) > 0 ? h : 'plain'; }
 export const wired = (a: Angler): boolean => !!a.wire && TACKLE_BY[a.bait].kind !== 'GEAR' && count(a, 'wire') > 0;
 export const chummed = (a: Angler): boolean => a.chum?.spot === a.spot && a.clock < a.chum.until;
-export const rigged = (a: Angler): Rigged => ({ place: a.place?.[a.spot], size: sizeOf(a), wire: wired(a), chum: chummed(a), weed: a.weed });
+export const rigged = (a: Angler): Rigged => ({ place: a.place?.[a.spot], size: sizeOf(a), wire: wired(a), chum: chummed(a), weed: a.weed, rod: rodOf(a) });
 /** What there is to catch on where you stand, and how likely that is on one cast. */
 export function risk(a: Angler): { how: '' | 'gunk' | 'snag'; p: number } {
   const c = COVER[placeOf(a.spot, a.place?.[a.spot]).cover], t = TACKLE_BY[a.bait];
@@ -175,14 +185,15 @@ export function bestBait(a: Angler, time = timeAt(a.clock)): string {
 }
 /** What to say when nothing took the bait. */
 export function advice(a: Angler): string {
-  const time = timeAt(a.clock), p = placeOf(a.spot, a.place?.[a.spot]), name = TACKLE_BY[a.bait].name, best = bestBait(a), all = here(a.spot).filter((s) => waysOf(s).bait.includes(a.bait)), fish = all.filter((s) => stays(s, p) >= 0.6);
+  const time = timeAt(a.clock), p = placeOf(a.spot, a.place?.[a.spot]), name = TACKLE_BY[a.bait].name, best = bestBait(a), any = here(a.spot).filter((s) => waysOf(s).bait.includes(a.bait)), hand = TACKLE_BY[a.bait].kind === 'GEAR', all = any.filter((s) => hand || needs(s) <= rodOf(a)), fish = all.filter((s) => stays(s, p) >= 0.6), far = hand ? [] : any.filter((s) => needs(s) > rodOf(a) && stays(s, p) >= 0.6), better = far.length ? RODS[Math.min(...far.map(needs)) - 1].name : '';
   if (a.weed) return 'No fish wants a mouthful of weeds. Pick the hook clean first.';
+  if (!all.length && any.length) return `What likes the ${name} here is out of your reach. A ${RODS[Math.min(...any.map(needs)) - 1].name} would get to it. Try the ${TACKLE_BY[best].name}.`;
   if (!all.length) return `Nothing here wants the ${name}. Try the ${TACKLE_BY[best].name}.`;
   if (!fish.length) return `The fish at the ${p.name.replace(/^The /, '')} do not care for the ${name}. Try another place, or the ${TACKLE_BY[best].name}.`;
   if (sizeOf(a) === 2 && !fish.some((s) => fits(s, 2))) return `Nothing here can swallow a ${name} that big. Try a smaller one.`;
   if (!fish.some((s) => waysOf(s).time.includes(time))) return `Wrong time for the ${name}. Try the ${TACKLE_BY[best].name}, or wait for ${waysOf(fish[0]).time[0]}.`;
   if (best === a.bait && sizeOf(a) === 2) return 'Not even a nibble. Big lures take patience, a smaller one gets more bites.';
-  return best !== a.bait ? `Not even a nibble. The ${TACKLE_BY[best].name} might do better.` : 'Not even a nibble. Try again!';
+  return best !== a.bait ? `Not even a nibble. The ${TACKLE_BY[best].name} might do better.` : better ? `Something big rolled far out, past the end of your cast. A ${better} would reach it.` : 'Not even a nibble. Try again!';
 }
 
 // ---- the catch ----

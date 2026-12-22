@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { COVER, PLACES } from '../src/data/places.ts';
-import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, GOODS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf } from '../src/data/tackle.ts';
-import { START_COINS, add, asBait, buy, chum, friend, gathered, goods, Hunt, later, pack, price, toGather, wanted } from '../src/battle/bag.ts';
+import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, GOODS, RODS, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, shelfOf } from '../src/data/tackle.ts';
+import { START_COINS, add, asBait, buy, buyRod, chum, friend, gathered, goods, Hunt, later, nextRod, pack, price, toGather, wanted } from '../src/battle/bag.ts';
 import { PER_DAY, collect, duels, stake, waiting, winRival } from '../src/battle/anglers.ts';
 import { Drag, Gunk, Snag } from '../src/battle/foul.ts';
 import { Dip, QUIET } from '../src/battle/net.ts';
-import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -207,6 +207,21 @@ test('lures are counted: one to start with, gone when the line breaks, more in t
   const c = bag({ coins: 0 }), won = winRival(c, 'pond'); assert.equal(c.coins, won.coins); assert.equal(later(c).length, before - gift.length);
   for (const id of gift) { assert.equal(count(c, id), 0, 'for sale, not for free'); assert.ok(goods(c).some((g) => g.id === id)); } pack(c); assert.equal(count(c, gift[0]), 0, 'nor after closing the app');
   assert.ok(c.coins! >= Math.min(...gift.map((id) => GOODS.find((g) => g.id === id)!.price)), 'the prize buys one of them');
+});
+test('one rod that only gets better: each step brings new fish within reach and one more bite in a hundred', () => {
+  const at = (n: number) => FISH.filter((f) => needs(f) === n), a = bag({ coins: 0 }); assert.equal(rodOf(a), 1); assert.ok(!buyRod(a) && rodOf(a) === 1, 'not without the money');
+  for (let n = 2; n <= RODS.length; n++) { assert.ok(at(n).length >= 8, `rod ${n}: ${at(n).length}`); assert.ok(RODS[n - 1].price > RODS[n - 2].price); a.coins = nextRod(a)!.price; assert.ok(buyRod(a)); assert.equal(a.coins, 0); assert.equal(rodOf(a), n); }
+  a.coins = 9999; assert.ok(!nextRod(a) && !buyRod(a) && a.coins === 9999, 'nothing above the best');
+  for (const [id, n] of Object.entries({ bluegill: 1, 'largemouth-bass': 2, 'northern-pike': 2, 'common-carp': 2, 'brown-trout': 3, 'chinook-salmon': 3, 'striped-bass': 3, 'red-drum': 3, 'flathead-catfish': 4, 'common-snook': 4, 'southern-stingray': 4, 'nurse-shark': 4, 'atlantic-cod': 5, tarpon: 5, 'lake-trout': 5, 'giant-trevally': 5, 'blue-marlin': 6, 'bluefin-tuna': 6, 'pacific-halibut': 6, 'beluga-sturgeon': 6 })) assert.equal(needs(DEX[id]), n, `${id}, as the shop says`);
+  for (const f of FISH) if (waysOf(f).bait.every((b) => TACKLE_BY[b].kind === 'GEAR')) assert.equal(needs(f), 1, `${f.id} needs no rod`);
+  const all = odds('lake', 'minnow', 'dawn'), low = odds('lake', 'minnow', 'dawn', { rod: 1 }), up = odds('lake', 'minnow', 'dawn', { rod: 2 }); assert.ok(low.fish.every(([f]) => needs(f) === 1) && up.fish.some(([f]) => f.id === 'northern-pike'));
+  assert.ok(low.bite < up.bite - 0.01 && Math.abs(odds('lake', 'minnow', 'dawn', { rod: 6 }).bite - all.bite - 0.05) < 1e-9); assert.equal(odds('pond', 'net', 'day', { rod: 6 }).bite, odds('pond', 'net', 'day').bite, 'a net has no rod');
+  assert.match(advice(bag({ spot: 'trout', bait: 'minnow' })), /out of your reach.*Casting Rod/);
+});
+test('even the first rod gets bites at every place, and an old save keeps what it could reach', () => {
+  for (const s of SPOTS) for (const p of PLACES[s.id]) for (const t of TIMES) { const k = Math.max(...TACKLE.map((x) => odds(s.id, x.id, t, { place: p.id, rod: 1 }).bite)); assert.ok(k > 0.25, `${s.id}, ${p.name} at ${t}: ${k.toFixed(2)}`); }
+  const old = (beat: string[]): number => rodOf(bag({ rod: undefined, beat: Object.fromEntries(beat.map((s) => [s, 1])) })); assert.equal(old([]), 1); assert.equal(old(['pond']), 2); assert.equal(old(SPOTS.slice(0, 7).map((s) => s.id)), 4);
+  for (let d = 0; d < 40; d++) assert.equal(needs(wanted(bag({ clock: 1440 * d, beat: { pond: 1, creek: 1 } }))), 1, 'the shop only asks for what you can reach');
 });
 test('plastics are torn up fish by fish, and take the hook you choose', () => {
   for (const t of TACKLE) assert.equal(shelfOf(t.id), ['swim', 'fluke', 'plastic'].includes(t.id) ? 'PLASTIC' : t.kind, t.id);

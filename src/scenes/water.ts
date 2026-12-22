@@ -1,6 +1,6 @@
 // At the water: cast, wait for a bite or work the lure, strike, and play the fish
 // in. Or no line at all: steer a net below a fish and lift.
-import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, fouls, here, hookOf, land as landFish, lost, odds, power, rarity, rigged, risk, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, type Angler, type Caught } from '../battle/fishing.ts';
+import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, fouls, here, hookOf, land as landFish, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, type Angler, type Caught } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
 import { Drag, Gunk, Snag } from '../battle/foul.ts';
@@ -406,7 +406,7 @@ export class WaterScene implements Scene {
       }
     });
     const pull = f ? 0.25 + f.tension * 0.75 : this.knot ? (this.knot instanceof Snag ? 0.35 + this.knot.k * 0.5 : 0.4) : phase === 'bite' ? 0.35 : work ? this.bend(work) : phase === 'land' ? 0.5 : 0, sink = Math.min(1, Math.max(0, (this.ct - CAST.land) / 0.7));
-    const x0 = hand[0] + 52, home: [number, number] = work ? this.swim(work, x0, W - 50, surf, deep) : [Math.min(W - 40, Math.max(hand[0] + 62, W * 0.6)), surf + deep * 0.5];
+    const x0 = hand[0] + 52, reach = way === 'rod' ? rodOf(a) - 1 : 2, x1 = W - 74 + reach * 5, home: [number, number] = work ? this.swim(work, x0, x1, surf, deep) : [Math.min(W - 40, Math.max(hand[0] + 58 + reach * 3, W * (0.52 + reach * 0.032))), surf + deep * 0.5]; // a better rod casts farther
     if (phase === 'reel') { const k = Math.min(1, this.pt / REEL); home[0] += (hand[0] + 34 - home[0]) * k * k; home[1] += (surf - 4 - home[1]) * k ** 3; fx.ring(home[0], 5); if (Math.random() < 0.4) fx.splash(home[0], 0.3); }
     const hoop = way === 'net' ? this.dipping(hand, surf, deep, W, dt) : undefined;
     if (on && was.ct < CAST.land && this.ct >= CAST.land) fx.splash(way === 'rod' ? home[0] : hoop ? hoop[0] : hand[0] + 34, way === 'dive' ? 3.4 : way === 'net' ? 1.8 : 1);
@@ -444,7 +444,7 @@ export class WaterScene implements Scene {
     }
     if (phase === 'bite' && was.phase !== 'bite') { fx.star(home[0], home[1]); for (let i = 0; i < 6; i++) fx.bubble(home[0] + 4, home[1]); if (work && work.act.deep < 0.12) fx.splash(home[0], heft); }
 
-    const d = this.dip, tip = angler(p, t, { way, hoop, sea: p.edge[2], cast: on && way !== 'net' ? this.ct : 99, pull: way === 'net' ? (phase === 'land' ? 0.8 : d && d.lift >= 0 ? 0.6 : 0) : pull, reel: (phase === 'fight' || phase === 'work') && pressing() && this.ct > FLIGHT && work?.act.style !== 'pop', on: on && !(way === 'dive' && this.ct < 0.12) && phase !== 'land', fight: phase === 'fight', happy: phase === 'land' });
+    const d = this.dip, tip = angler(p, t, { way, rod: rodOf(a), hoop, sea: p.edge[2], cast: on && way !== 'net' ? this.ct : 99, pull: way === 'net' ? (phase === 'land' ? 0.8 : d && d.lift >= 0 ? 0.6 : 0) : pull, reel: (phase === 'fight' || phase === 'work') && pressing() && this.ct > FLIGHT && work?.act.style !== 'pop', on: on && !(way === 'dive' && this.ct < 0.12) && phase !== 'land', fight: phase === 'fight', happy: phase === 'land' });
     if (way === 'rod') {
       if (!on) { line(tip, [tip[0] + Math.sin(t * 1.7) * 1.4, tip[1] + 14], 0, surf); tackleIcon(a.bait, tip[0] + Math.sin(t * 1.7) * 1.4 - 6, tip[1] + 11 + [-2, 0, 3][sizeOf(a)], sizeOf(a)); if (a.weed) weedsOn(tip[0] + Math.sin(t * 1.7) * 1.4, tip[1] + 18, a.weed, t * 0.4, 0); }
       else if (f && mouth) { const hard = f.tension > 0.78, hum = hard ? Math.sin(t * 60) * 1.5 : 0; line(tip, mouth, hum, surf, hard && Math.floor(t * 14) % 2 ? '#ff6050' : '#ffffff'); if (!over) { const k = Math.max(0, Math.min(1, (surf - tip[1]) / Math.max(1, mouth[1] - tip[1]))); g.fillStyle = '#ffffff'; ring(tip[0] + (mouth[0] - tip[0]) * k, surf, 2 + ((t * 9) % 4), 0.8); } }

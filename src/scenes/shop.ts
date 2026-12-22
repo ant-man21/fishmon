@@ -1,9 +1,10 @@
 // The tackle shop: bait, lures and hooks for coins, and coins or bait for old fish.
-import { asBait, add, buy, friend, goods, later, price, wanted } from '../battle/bag.ts';
-import { count, rarity, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
+import { asBait, add, buy, buyRod, friend, goods, later, price, wanted } from '../battle/bag.ts';
+import { count, needs, rarity, rodOf, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX } from '../battle/mon.ts';
 import { sfx } from '../audio.ts';
-import { CHUM, HOOKS, SHELVES, SPOT_BY, TACKLE_BY, WIRE, shelfOf } from '../data/tackle.ts';
+import { FISH } from '../data/dex.ts';
+import { CHUM, HOOKS, RODS, SHELVES, SPOT_BY, TACKLE_BY, WIRE, shelfOf } from '../data/tackle.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { DIM, INK, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
@@ -12,10 +13,10 @@ import type { Scene } from './app.ts';
 import { Scroll, area, drawIcon, pageBg } from './widgets.ts';
 
 const INFO: Record<string, { name: string; about: string }> = { wire: WIRE, chum: CHUM, ...Object.fromEntries(HOOKS.map((h) => [h.id, { name: `${h.name} hook`, about: h.about }])) };
-type Tab = 'bait' | 'plastics' | 'lures' | 'hooks' | 'sell';
-const TABS: [Tab, string][] = [['bait', 'BAIT'], ['plastics', 'PLASTICS'], ['lures', 'LURES'], ['hooks', 'HOOKS'], ['sell', 'OLD FISH']];
+type Tab = 'bait' | 'plastics' | 'lures' | 'hooks' | 'rod' | 'sell';
+const TABS: [Tab, string][] = [['bait', 'BAIT'], ['plastics', 'PLASTICS'], ['lures', 'LURES'], ['hooks', 'HOOKS'], ['rod', 'ROD'], ['sell', 'OLD FISH']];
 const shelf = (id: string): Tab => (!TACKLE_BY[id] ? (id === 'chum' ? 'bait' : 'hooks') : shelfOf(id) === 'LURE' ? 'lures' : shelfOf(id) === 'PLASTIC' ? 'plastics' : 'bait');
-const NOTE: Record<Exclude<Tab, 'sell'>, string> = { bait: 'Every bite uses one up. You can also find it at the water.', plastics: SHELVES.PLASTIC.about, lures: SHELVES.LURE.about, hooks: 'For bait and plastics. Lures come with their own.' };
+const NOTE: Record<Exclude<Tab, 'sell' | 'rod'>, string> = { bait: 'Every bite uses one up. You can also find it at the water.', plastics: SHELVES.PLASTIC.about, lures: SHELVES.LURE.about, hooks: 'For bait and plastics. Lures come with their own.' };
 const nameOf = (id: string): string => INFO[id]?.name ?? TACKLE_BY[id].name;
 
 export class ShopScene implements Scene {
@@ -32,18 +33,19 @@ export class ShopScene implements Scene {
   constructor(done: () => void, tab: Tab = 'bait') { this.done = done; this.tab = tab; }
   frame(dt: number): void {
     this.t += dt;
-    const { a, tab } = this, r = area(view.land ? 480 : 320), tw = Math.floor((r.w - 3 * (TABS.length - 1)) / TABS.length);
+    const { a, tab } = this, r = area(view.land ? 480 : 320), pad = (r.w - 3 * (TABS.length - 1) - TABS.reduce((n, [, s]) => n + width(s, TINY), 0)) / TABS.length, next = RODS[rodOf(a)];
     pageBg(this.t, '#d8a860', '#6c3c48');
     const back = header('Tackle shop', '#a86c28'), n = String(a.coins ?? 0), cw = width(n) + 24;
     box({ x: view.w - view.right - cw - 4, y: view.top + 3, w: cw, h: 16 }, '#f8f8e8', INK); tackleIcon('coin', view.w - view.right - cw - 1, view.top + 4); label(n, view.w - view.right - cw + 15, view.top + 7, INK);
-    TABS.forEach(([k, name], i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y, w: tw, h: 20 }, name, { tiny: true, col: tab === k ? '#d8703c' : '#98788c' })) { this.tab = k; this.sc.y = 0; this.msg = ''; } });
+    let tx = r.x; // as wide as its word; green when there is money for a better rod
+    TABS.forEach(([k, name]) => { const x = Math.round(tx), w = Math.round((tx += width(name, TINY) + pad)) - x; tx += 3; if (button(`tab-${k}`, { x, y: r.y, w, h: 20 }, name, { tiny: true, col: tab === k ? '#d8703c' : k === 'rod' && next && (a.coins ?? 0) >= next.price ? '#48a068' : '#98788c' })) { this.tab = k; this.sc.y = 0; this.msg = ''; } });
     const q: Rect = { x: r.x, y: r.y + 24, w: r.w, h: r.h - 24 };
-    if (this.tab === 'sell') this.selling(q); else this.buying(q);
+    if (this.tab === 'sell') this.selling(q); else if (this.tab === 'rod') this.rods(q); else this.buying(q);
     if (back) this.done();
   }
   private buying(r: Rect): void {
     const { a } = this, cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 42, list = goods(a).filter((k) => shelf(k.id) === this.tab), locked = later(a).filter((k) => shelf(k.id) === this.tab);
-    const note = wrap(NOTE[this.tab as Exclude<Tab, 'sell'>].toUpperCase(), r.w - 8, TINY), top = note.length * 8 + 3; note.forEach((s, i) => tiny(s, r.x + 4, r.y + 2 + i * 8, '#ffffff', { shadow: '#6c3c20' })); r = { ...r, y: r.y + top, h: r.h - top };
+    const note = wrap(NOTE[this.tab as keyof typeof NOTE].toUpperCase(), r.w - 8, TINY), top = note.length * 8 + 3; note.forEach((s, i) => tiny(s, r.x + 4, r.y + 2 + i * 8, '#ffffff', { shadow: '#6c3c20' })); r = { ...r, y: r.y + top, h: r.h - top };
     clipped(r, () => {
       const y0 = r.y - Math.round(this.sc.y);
       list.forEach((k, i) => {
@@ -63,6 +65,28 @@ export class ShopScene implements Scene {
       });
     });
     this.sc.run(r, (Math.ceil(list.length / cols) * (h + 3)) + Math.ceil(locked.length / cols) * 27);
+  }
+  /** Your rod, the next one up, and what comes after that. */
+  private rods(r: Rect): void {
+    const { a } = this, mine = rodOf(a), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 46;
+    const note = wrap((this.msg || 'You have one rod, and it only gets better. Each step casts farther and holds more kinds of fish.').toUpperCase(), r.w - 8, TINY), top = note.length * 8 + 3; note.forEach((s, i) => tiny(s, r.x + 4, r.y + 2 + i * 8, this.msg ? '#fff0a0' : '#ffffff', { shadow: '#6c3c20' })); r = { ...r, y: r.y + top, h: r.h - top };
+    const rest = RODS.length - mine - 1, y1 = Math.ceil(Math.min(2, RODS.length - mine + 1) / cols) * (h + 3);
+    clipped(r, () => {
+      const y0 = r.y - Math.round(this.sc.y);
+      for (let n = mine; n <= RODS.length; n++) {
+        const k = RODS[n - 1], i = n - mine, big = i < 2, j = big ? i : i - 2, q: Rect = { x: r.x + (j % cols) * (w + 4), y: y0 + (big ? Math.floor(j / cols) * (h + 3) : y1 + Math.floor(j / cols) * 27), w, h: big ? h : 24 }, more = `${FISH.filter((f) => needs(f) === n).length} MORE KINDS`;
+        box(q, !i ? '#bce4f0' : big ? '#f4f4ea' : '#b8a898', INK, { lo: big ? 'rgba(40,60,100,0.16)' : 'rgba(40,40,60,0.2)' }); if (!big) g.globalAlpha = 0.6; tackleIcon(`rod${n}`, q.x + 7, q.y + (big ? 15 : 5)); g.globalAlpha = 1;
+        label(`${n} ${k.name}`, q.x + 26, q.y + (big ? 6 : 4), big ? INK : '#584838');
+        if (!big) { tiny(more, q.x + 26, q.y + 14, '#6c5844'); tackleIcon('coin', q.x + w - 46, q.y + 5); label(String(k.price), q.x + w - 30, q.y + 8, '#584838'); continue; }
+        wrap(k.about.toUpperCase(), w - (i ? 92 : 34), TINY).slice(0, 2).forEach((s, z) => tiny(s, q.x + 26, q.y + 17 + z * 7, DIM));
+        if (!i) { tiny(rest < 0 ? 'THE BEST THERE IS' : 'YOUR ROD', q.x + w - 7, q.y + 7, '#2c6c98', { align: 'right' }); continue; }
+        const poor = (a.coins ?? 0) < k.price, b: Rect = { x: q.x + w - 54, y: q.y + 7, w: 49, h: h - 15 };
+        tiny(more, q.x + 26, q.y + 35, '#2c7c58');
+        if (button('buy-rod', b, '', { col: poor ? '#98a4b0' : '#48a068', off: poor, clip: r }) && buyRod(a)) { saveAngler(a); sfx('shine'); this.msg = `The ${k.name} is yours! ${more.toLowerCase()} are within reach.`; }
+        tiny('UPGRADE', b.x + b.w / 2, b.y + 7, '#ffffff', { align: 'center' }); tackleIcon('coin', b.x + 6, b.y + 13); label(String(k.price), b.x + 21, b.y + 16, '#ffffff');
+      }
+    });
+    this.sc.run(r, y1 + Math.max(0, Math.ceil(rest / cols)) * 27);
   }
   private selling(r: Rect): void {
     const { a, picked } = this, want = wanted(a), foot = 30, y1 = r.y + r.h - foot, land = view.land;
