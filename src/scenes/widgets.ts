@@ -2,6 +2,7 @@
 // move cards and the full summary of one fish.
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
+import { COVER } from '../data/places.ts';
 import { SPOT_BY, TACKLE_BY, TIMES, TIME_INFO } from '../data/tackle.ts';
 import { RARITY, rarity, sizeText, waysOf, weightText, type Caught } from '../battle/fishing.ts';
 import { tackleIcon } from '../gfx/shore.ts';
@@ -160,6 +161,12 @@ export function catchCard(f: Species, x: number, y: number, w: number): number {
   const tw = (w - 14 - 9) / 4;
   TIMES.forEach((t, i) => { const on = k.time.includes(t); box({ x: x + 7 + i * (tw + 3), y: y + 14, w: tw, h: 11 }, on ? TIME_INFO[t].col : '#d0d4cc', on ? INK : '#a8b0b0', { round: 1 }); tiny(TIME_INFO[t].name, x + 7 + i * (tw + 3) + tw / 2, y + 17, on ? '#ffffff' : '#a0a8a8', { align: 'center' }); });
   y += 34;
+  const bite = f.hook.teeth ? 9 : 0;
+  panel({ x, y, w, h: 30 + bite });
+  tiny('IT KEEPS TO, BEST FIRST', x + 7, y + 6);
+  k.cover.forEach((c, i) => { const X = x + 7 + i * (tw + 3); box({ x: X, y: y + 14, w: tw, h: 11 }, COVER[c].col, INK, { round: 1 }); tiny(COVER[c].name, X + tw / 2, y + 17, '#ffffff', { align: 'center' }); });
+  if (bite) tiny('ITS TEETH CUT THE LINE, UNLESS THERE IS A WIRE LEADER', x + 7, y + 28, '#c05028');
+  y += 34 + bite;
   for (const [name, txt] of [['FISHING SPOTS', k.at.map((s) => SPOT_BY[s].name).join(', ')], ['IN THE REAL WORLD', f.hook.where], ['TIP', f.hook.tip]] as const) {
     const l = wrap(txt, w - 14);
     panel({ x, y, w, h: 18 + l.length * 9 });

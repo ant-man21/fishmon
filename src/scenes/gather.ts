@@ -25,6 +25,8 @@ export class GatherScene implements Scene {
   private a = loadAngler();
   readonly hunt: Hunt;
   private left = 1.1;
+  /** where the critters are, on the canvas */
+  field: Rect = { x: 0, y: 0, w: 1, h: 1 };
   private done = 0;
   private marks: { x: number; y: number; t: number; hit: boolean }[] = [];
   private bg: HTMLCanvasElement | null = null;
@@ -35,6 +37,7 @@ export class GatherScene implements Scene {
     this.t += dt;
     const { hunt, a } = this, { id } = hunt, k = TACKLE_BY[id], time = timeAt(a.clock), land = view.land, wet = WET.includes(id), r = area(land ? 480 : 320), msgH = 34;
     const f: Rect = land ? { x: r.x, y: r.y, w: r.w - 132, h: r.h } : { x: r.x, y: r.y + msgH + 4, w: r.w, h: Math.min(r.h - msgH - 4 - 40, r.w * 1.55) }, w = f.w - 4, h = f.h - 4;
+    this.field = { x: f.x + 2, y: f.y + 2, w, h };
     pageBg(this.t, '#58b0b8', '#1c4c78');
     const back = header(`Gather: ${k.name}`, '#2c7c58');
     if (this.left > 0) this.left -= dt;

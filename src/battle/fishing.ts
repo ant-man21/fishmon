@@ -2,7 +2,7 @@
 // what you caught; and the rival at every spot. No drawing here.
 import { FISH } from '../data/dex.ts';
 import type { Species, Water } from '../data/species.ts';
-import { COVER, placeOf, type Place } from '../data/places.ts';
+import { COVER, placeOf, type Place, type Cover } from '../data/places.ts';
 import { FIRST_TACKLE, SPOTS, SPOT_BY, TACKLE, TACKLE_BY, TIMES, type HookId, type Size, type Spot, type Time } from '../data/tackle.ts';
 import type { Walk } from '../data/world.ts';
 import { DEX, bst, type Mon } from './mon.ts';
@@ -59,11 +59,11 @@ export function waitFor(clock: number, t: Time): number { const d = STARTS[t] - 
 
 // ---- who lives where ----
 const list = (s: string | undefined): string[] => (s ? s.trim().split(/\s+/) : []);
-export interface Ways { at: string[]; cover: string[]; bait: string[]; time: Time[] }
+export interface Ways { at: string[]; cover: Cover[]; bait: string[]; time: Time[] }
 const ways = new Map<string, Ways>();
 export function waysOf(s: Species): Ways {
   let w = ways.get(s.id);
-  if (!w) ways.set(s.id, (w = { at: list(s.hook.at), cover: list(s.hook.cover), bait: list(s.hook.bait), time: s.hook.time ? (list(s.hook.time) as Time[]) : TIMES }));
+  if (!w) ways.set(s.id, (w = { at: list(s.hook.at), cover: list(s.hook.cover) as Cover[], bait: list(s.hook.bait), time: s.hook.time ? (list(s.hook.time) as Time[]) : TIMES }));
   return w;
 }
 /** The spot that stands for each kind of water. Battles saved before they were fought at a spot name the water. */

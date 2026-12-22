@@ -143,7 +143,7 @@ export class WorldScene implements Scene {
       while (folk.length && q.foot > folk[0].at.y * TILE + 13) this.person(folk.shift()!, time);
       if (!drawn && q.foot > Y) { you(); drawn = true; }
       const x = q.x * TILE, y = q.y * TILE;
-      if (x < cx - 100 || x > cx + w || y < cy - 32 || y > cy + h + 48) continue;
+      if (x < cx - 100 || x > cx + w || y < cy - 100 || y > cy + h + 48) continue;
       const pic = thing(q.kind, q.kind === 'H' ? +(night || time === 'dusk') : q.kind === '*' || q.kind === '+' ? Math.floor(t * 1.6 + 0.5) % 2 : q.v, time), tall = q.kind === 'T' ? 2 : q.kind === 'H' ? 5 : 1, wide = q.kind === 'T' ? 2 : q.kind === 'H' ? 6 : 1;
       g.drawImage(pic, x + ((wide * TILE - pic.width) >> 1), y + tall * TILE - pic.height + ('SFb'.includes(q.kind) ? 0 : 1));
     }

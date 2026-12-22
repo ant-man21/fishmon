@@ -10,9 +10,10 @@ window.addEventListener('orientationchange', () => setTimeout(fit, 250));
 for (const e of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(e, unlock, true);
 go(new TitleScene());
 
-/** For the smoke test: which screen is up, where a button is, and a way to hurry things along. */
-const at = (id: string): [number, number] | null => { const r = where(id), c = canvas.getBoundingClientRect(); return r ? [c.left + ((r.x + r.w / 2) * c.width) / view.w, c.top + ((r.y + r.h / 2) * c.height) / view.h] : null; };
-const test = { scene, busy, go, at, rate: 1, errors: 0 };
+/** For the smoke test: which screen is up, where a button or a place on the canvas is, and a way to hurry things along. */
+const spot = (x: number, y: number): [number, number] => { const c = canvas.getBoundingClientRect(); return [c.left + (x * c.width) / view.w, c.top + (y * c.height) / view.h]; };
+const at = (id: string): [number, number] | null => { const r = where(id); return r ? spot(r.x + r.w / 2, r.y + r.h / 2) : null; };
+const test = { scene, busy, go, at, spot, rate: 1, errors: 0 };
 (window as unknown as { fishmon: typeof test }).fishmon = test;
 window.addEventListener('error', () => { test.errors++; });
 

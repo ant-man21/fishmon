@@ -102,8 +102,8 @@ export const held = (): boolean => ptr.down && !ptr.moved;
 /** For quick reactions: a press that began this very frame inside a rectangle, and whether one is being kept up. */
 export const pressed = (r: Rect): boolean => press !== null && hit(press, r);
 export const pressing = (): boolean => ptr.down || keyDown;
-/** Forget the finger that is on the screen now, so lifting it does not press what comes next. */
-export function dropTouch(): void { ptr.down = false; ptr.id = -1; keyDown = false; }
+/** Forget the finger that is on the screen now, so that it does not press what comes next: not when it lifts, nor when it already did in this very frame. */
+export function dropTouch(): void { ptr.down = false; ptr.id = -1; keyDown = false; click = null; keyClick = false; }
 const onButton = (p: { x: number; y: number }): boolean => last.some((b) => hit(p, b.r));
 /** For walking: where a finger came down this frame, or rests, unless it is on a button. */
 export const pressAt = (): { x: number; y: number } | null => (press && !press.key && !onButton(press) ? press : null);

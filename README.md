@@ -14,10 +14,14 @@ The address works once the repository is public and Pages is turned on: **Settin
 ## What is in it
 
 - **250 real species** from ponds, rivers, reefs, open ocean, the deep sea and polar water. All pixel art is generated from data.
-- **Walk around**: tap where you want to go on a map with a farm, a pond and a river. Walk up to the water and tap **Fish here**.
-- **Go fishing**: 14 spots from Farm Pond to The Deep, 21 baits, lures and other gear, and a clock. Every fish has its own places, favourite baits and feeding times, taken from how people really catch it. Strike when the float goes under, reel while it rests, let go when it runs. Fish too small or too rare to hook are netted or met on a dive.
+- **Go fishing**: 14 waters from Farm Pond to The Deep, 21 baits, lures and other gear, and a clock. Every fish has its own places, favourite baits and feeding times, taken from how people really catch it. Strike when the float goes under, reel while it rests, let go when it runs. Fish too small or too rare to hook are netted or met on a dive.
+- **Pick your place**: every water has three or four, such as a dock, a weed bed, a rocky point or a drowned forest. Different fish live at each.
+- **Hooks matter**: a plain hook holds best but catches on weeds, rocks and wood, and then you pick the weeds off or work it loose. A weedless hook slips through and sometimes misses a fish. With a circle hook the fish hooks itself. A wire leader stops teeth, but shy fish see it.
+- **Look after your bait**: every bite uses one up. Catch crickets, minnows and crabs at the water, buy bait with coins, or turn old fish into coins, bait or a bucket of chum.
 - **Work your lures**: bait is easy, you cast and wait. Lures are worked the way they really are: two pops and a pause for a jerkbait or fluke, a slow straight retrieve for a swimbait, hops along the bottom for a jig, a clean drift for a fly. Fish follow it in, and turn away if it looks wrong. Worked well, a lure passes more fish and draws bigger ones. Pick a size too: small lures get more bites, large ones fewer bites from better fish.
-- **Rivals**: each spot has an angler with a hand-picked team, and you battle in that spot's own water. Beat them for new tackle and the next spot.
+- **Battle at the water**: three anglers turn up at every water each day, with fish they caught there. Beat them for coins and a true tip on how to catch one of their fish.
+- **Rivals**: each water also has a rival with a hand-picked team, and they are tough. Train first, then beat them for new tackle and the next water.
+- **A map to walk around on**: only a test for now. Tap where you want to go, walk up to the water and tap **Fish here**, battle the anglers, look for rustling grass.
 - **Size matters**: a fish's strength comes from its record weight, on a curve that flattens out for giants. Top predators and fish with a special trait (venom, spines, electricity) get more.
 - **16 types that come from fish life**: TIDE, KELP, VENT, VOLT, FROST, VENOM, ABYSS, LUMEN, ARMOR, SILT, REEF, HUNTER, BRAWL, GLIDE, ANCIENT and SCHOOL. Each beats some and loses to others; the Type chart page says why.
 - **More than 130 moves**, each a fantasy version of something fish really do. The Fishdex says what each is based on.
