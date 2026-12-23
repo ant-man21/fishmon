@@ -1,6 +1,6 @@
 // At the water: cast, wait for a bite or work the lure, strike, and play the fish
 // in. Or no line at all: steer a net below a fish and lift.
-import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, type Angler, type Caught, type Fought } from '../battle/fishing.ts';
+import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, local, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, type Angler, type Caught, type Fought } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
 import { Drag, Gunk, Snag } from '../battle/foul.ts';
@@ -22,7 +22,8 @@ import { SWIMS, closePx, lengthPx, netPx } from '../art/size.ts';
 import { USUAL } from '../data/power.ts';
 import { DIM, INK, box, button, clipped, dropTouch, g, header, hot, label, mute, panel, pressAt, pressed, pressing, tiny, touch, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
-import { FishHereScene, MyFishScene, SpotsScene } from './angler.ts';
+import { FishHereScene, SpotsScene } from './angler.ts';
+import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
 import { CatchScene } from './catch.ts';
 import { GatherScene } from './gather.ts';
@@ -147,7 +148,7 @@ export class WaterScene implements Scene {
     this.wait = this.s ? 1.9 + rng.next() * 2.6 : 3.6;
     this.nibbles = this.way === 'rod' && this.s ? Array.from({ length: rng.int(0, 2) }, () => 1.1 + rng.next() * (this.wait - 1.7)) : [];
     const all = this.locals, f = rng.pick(all.filter((x) => !records[x.id]?.caught).concat(rng.pick(all)));
-    this.tip = `${f.name}: ${f.hook.tip}`;
+    this.tip = `${f.name}: ${local(f.hook.tip)}`;
     this.msg = a.weed ? 'There it goes, weeds and all. Do not expect much.' : act ? act.how : this.words.wait;
     setTimeout(() => sfx('slash'), CAST.back * 1000); setTimeout(() => sfx('splash'), CAST.land * 1000);
   }
@@ -322,7 +323,7 @@ export class WaterScene implements Scene {
     }
     const all = here(spot.id), find = toGather(a), wait = waiting(a, spot.id), open = !!find && !find.done, row: [string, string, string, () => void][] = [
       ['here', `FISH ${all.filter((f) => records[f.id]?.caught).length}/${all.length}`, '#8868b0', () => go(new FishHereScene(spot))],
-      ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene())))],
+      ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene()), '', 'team'))],
       ['rival', wait ? `BATTLE ${wait}` : 'BATTLE', !a.beat[spot.id] || wait ? '#c8443c' : '#7890a4', () => go(new FoesScene(spot))],
       ['gather', 'GATHER', open ? '#d09028' : '#7890a4', () => { if (!open) this.msg = this.search(); else if (find.ids.length > 1) this.page = 'gather'; else go(new GatherScene(find.ids[0])); }],
       ['time', 'REST', '#5878c0', () => { this.page = 'time'; }],

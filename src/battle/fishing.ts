@@ -11,8 +11,8 @@ import { DEX, bst, maxHp, sizedIv, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
 
-/** A fish you caught: a battler with a size and a place it came from. */
-export interface Caught extends Mon { m: number; kg: number; at: string }
+/** A fish you caught: a battler with a size and the water it came from; since the pond also which place there, and when by the clock. `keep` is what you said about keeping it (pond.ts). */
+export interface Caught extends Mon { m: number; kg: number; at: string; place?: string; on?: number; keep?: boolean }
 export interface Grew { i: number; from: number; skip?: string[] }
 /** Everything about one player's fishing. Saved as it is. */
 export interface Angler {
@@ -285,5 +285,27 @@ export function beatRival(a: Angler, spot: string): { gift: string[]; next: Spot
 export function grown(before: Mon[], after: Mon[]): Grew[] {
   return after.flatMap((m, i) => { const old = before.find((x) => x.sp === m.sp && x.iv.join() === m.iv.join()); return old && m.lv > old.lv ? [{ i, from: old.lv }] : []; });
 }
-export const sizeText = (m: number): string => (m < 1 ? `${+(m * 100).toPrecision(2)} CM` : `${m} M`);
-export const weightText = (kg: number): string => (kg < 1 ? `${+(kg * 1000).toPrecision(2)} G` : `${kg.toLocaleString('en')} KG`);
+/** Pounds and inches, or kilograms and centimetres: the options say which (save.ts). */
+export const units = { lb: false };
+const few = (v: number): string => (+v.toPrecision(v < 10 ? 2 : 3)).toLocaleString('en');
+export function sizeText(m: number): string {
+  if (!units.lb) return m < 1 ? `${+(m * 100).toPrecision(2)} CM` : `${m} M`;
+  const i = m / 0.0254, n = Math.round(i); return i < 10 ? `${few(i)} IN` : n < 48 ? `${n} IN` : n % 12 && n < 240 ? `${Math.floor(n / 12)} FT ${n % 12} IN` : `${Math.round(n / 12)} FT`;
+}
+export function weightText(kg: number): string {
+  if (!units.lb) return kg < 1 ? `${+(kg * 1000).toPrecision(2)} G` : `${kg.toLocaleString('en')} KG`;
+  const lb = kg / 0.45359237; return lb < 1 ? `${few(lb * 16)} OZ` : lb < 100 ? `${+lb.toFixed(1)} LB` : `${(+lb.toPrecision(3)).toLocaleString('en')} LB`;
+}
+const FEET: [string, number, number] = ['ft', 3.28084, 0], WORDS: Record<string, [string, number, number]> = {
+  km: ['miles', 0.621371, 0], m: FEET, metre: ['feet', FEET[1], 0], metres: ['feet', FEET[1], 0], cm: ['inches', 1 / 2.54, 0], kg: ['lb', 1 / 0.45359237, 0], tonnes: ['tons', 1.10231, 0], degrees: ['degrees', 1.8, 32],
+};
+/** Two figures are plenty, and nearly 10, 100 or 2,000 is just that. */
+function about(v: number): string { const one = +v.toPrecision(1); return (Math.abs(v - one) < 0.03 * v ? one : v < 10 && v > 6 ? Math.round(v * 2) / 2 : +v.toPrecision(2)).toLocaleString('en'); }
+/** A fact in the units of the reader. Facts are written in metres, kilograms and Celsius, with the numbers in digits: "600 to 800 m down". */
+export function local(s: string): string {
+  if (!units.lb) return s;
+  return s.replace(/(-?\d[\d,]*(?:\.\d+)?)((?: to | or |-| and )(?:over )?)?(\d[\d,]*(?:\.\d+)?)? (km|metres?|cm|kg|tonnes|degrees|m)\b/g, (_, a: string, mid = '', b = '', u: string) => {
+    const n = (x: string): number => +x.replace(/,/g, ''), short = u === 'km' && !b && n(a) < 1.6, [name, by, plus] = short ? FEET : WORDS[u], to = (x: string): string => (plus ? String(+(n(x) * by + plus).toFixed(1)) : about(n(x) * (short ? 1000 : 1) * by));
+    return `${to(a)}${mid}${b && to(b)} ${name}`;
+  });
+}

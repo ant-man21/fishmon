@@ -64,7 +64,7 @@ export const jungle: Entry[] = [
   {
     id: 'silver-arowana', name: 'Silver Arowana', sci: 'Osteoglossum bicirrhosum', types: ['GLIDE', 'ANCIENT'], kind: 'Water Monkey',
     water: 'RIVER', salt: 'FRESH', m: 0.9, kg: 6,
-    dex: 'It leaps nearly two metres out of the water to pick beetles, and even small birds and bats, off branches.',
+    dex: 'It leaps nearly 2 metres out of the water to pick beetles, and even small birds and bats, off branches.',
     base: [76, 84, 72, 74, 72, 90], edge: [25, 'Leaps out of the water to take prey from branches.'], abil: ['mouthbrooder', 'living-fossil'],
     learn: 'leap-strike relic-nip quick-nip wing-slap fossil-force updraft serpent-coil air-glide sail-slash ancestral-pulse breach',
     hook: { at: 'jungle', cover: 'wood', bait: 'topwater cricket fly minnow', time: 'dawn day', where: 'Amazon, Oyapock and Essequibo rivers', tip: 'Cast right under overhanging branches. It cruises just below the surface, looking up.' },

@@ -1,25 +1,24 @@
 // Around the fishing: the list of waters with everything that starts from there,
-// the fish that live at one, and your own fish at home and in the team.
-import { RARITY, clockText, here, isOpen, needs, rarity, rodOf, stays, timeAt, waysOf, type Angler, type Caught } from '../battle/fishing.ts';
+// and the fish that live at one.
+import { RARITY, clockText, here, isOpen, needs, rarity, rodOf, stays, timeAt, waysOf, type Angler } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
-import { spec } from '../battle/mon.ts';
-import { sfx } from '../audio.ts';
 import { FISH } from '../data/dex.ts';
 import { COVER, PLACES, placeOf } from '../data/places.ts';
 import { SPOTS, TIMES, TIME_INFO, type Spot } from '../data/tackle.ts';
-import { TINY, wrap } from '../gfx/font.ts';
+import { TINY } from '../gfx/font.ts';
 import { spotThumb, tackleIcon } from '../gfx/shore.ts';
 import { icon, silhouette } from '../gfx/sprites.ts';
-import { DIM, INK, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
+import { DIM, INK, box, button, clipped, g, header, hot, label, outline, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { EntryScene } from './dex.ts';
 import { grow } from './learn.ts';
+import { MyFishScene } from './pond.ts';
 import { ShopScene } from './shop.ts';
 import { TitleScene } from './title.ts';
 import { WaterScene, came } from './water.ts';
 import { WorldScene } from './world.ts';
-import { Scroll, area, drawIcon, monRow, pageBg, summary } from './widgets.ts';
+import { Scroll, area, pageBg } from './widgets.ts';
 
 const BG = ['#58b0b8', '#1c4c78'] as const;
 /** Fish that grew in the last battle learn their moves before anything else. */
@@ -107,76 +106,5 @@ export class FishHereScene implements Scene {
     });
     this.sc.run(r, Math.ceil(list.length / cols) * (h + 3));
     if (back) go(new WaterScene());
-  }
-}
-
-/** The team and the tank at home. */
-export class MyFishScene implements Scene {
-  menu = true;
-  private t = 0;
-  private a = loadAngler();
-  private look: Caught | null = null;
-  /** a tank fish waiting for a place in a full team */
-  private swap: Caught | null = null;
-  private sure = false;
-  private sc = new Scroll();
-  private in = new Scroll();
-  private done: () => void;
-  private msg: string;
-  constructor(done: () => void, msg = '') { this.done = done; this.msg = msg; }
-  private save(): void { saveAngler(this.a); sfx('splash'); }
-  frame(dt: number): void {
-    this.t += dt;
-    const { a, look } = this;
-    pageBg(this.t, ...BG);
-    const back = header(look ? spec(look).name : this.swap ? 'Swap with whom?' : 'My fish', '#2c7c58');
-    if (look) {
-      const r = area(320, 28), inTeam = a.team.includes(look), y = r.y + r.h + 4, w = Math.floor((r.w - 8) / 3), close = () => { this.look = null; this.sure = false; this.in.y = 0; };
-      summary(look, r, this.in, this.t);
-      if (back) { close(); return; }
-      const last = inTeam && a.team.length === 1;
-      if (button('move', { x: r.x, y, w: w * 2 + 4, h: 24 }, inTeam ? (last ? 'YOUR ONLY FISH' : 'SEND TO THE TANK') : a.team.length < 6 ? 'JOIN THE TEAM' : 'SWAP INTO THE TEAM', { tiny: true, col: '#d8703c', off: last })) {
-        if (inTeam) { a.team = a.team.filter((m) => m !== look); a.tank.unshift(look); this.save(); }
-        else if (a.team.length < 6) { a.tank = a.tank.filter((m) => m !== look); a.team.push(look); this.save(); }
-        else this.swap = look;
-        close();
-      }
-      if (button('free', { x: r.x + w * 2 + 8, y, w, h: 24 }, this.sure ? 'SURE?' : 'LET GO', { tiny: true, col: this.sure ? '#b8485c' : '#687890', off: last })) {
-        if (!this.sure) this.sure = true;
-        else { a.team = a.team.filter((m) => m !== look); a.tank = a.tank.filter((m) => m !== look); this.save(); this.msg = `${spec(look).name} swam away.`; close(); }
-      }
-      return;
-    }
-    if (back) { if (this.swap) this.swap = null; else this.done(); return; }
-    const land = view.land, r = area(land ? 480 : 320), W = land ? Math.round(r.w * 0.55) : r.w, sw = this.swap;
-    let y = r.y;
-    const line = sw ? `Who goes to the tank so ${spec(sw).name} can join?` : this.msg || (a.team.length ? '' : 'No fish yet. Go and catch one!');
-    if (line) { const l = wrap(line, W - 14); panel({ x: r.x, y, w: W, h: 11 + l.length * 10 }, '#48a068'); l.forEach((q, i) => label(q, r.x + 7, y + 7 + i * 10, INK)); y += 15 + l.length * 10; }
-    const rh = Math.min(38, Math.floor(((land ? r.h - (y - r.y) : (r.h - (y - r.y)) * 0.62) - 10) / Math.max(a.team.length, land ? 5 : 6)) - 3);
-    tiny(`TEAM ${a.team.length}/6`, r.x + 2, y, '#ffffff'); y += 9;
-    a.team.forEach((m, i) => {
-      const hit = monRow(`team-${i}`, { x: r.x, y, w: W, h: rh }, m, { t: this.t + i, plain: true, act: sw ? 'SWAP' : i ? 'LEAD' : 'LEADS', actOff: !sw && !i, on: !i && !sw });
-      if (hit === 'act') { if (sw) { a.tank = a.tank.filter((x) => x !== sw); a.tank.unshift(m); a.team[i] = sw; this.swap = null; } else a.team.unshift(...a.team.splice(i, 1)); this.save(); }
-      if (hit === 'row' && !sw) { this.look = m; this.in.y = 0; }
-      y += rh + 3;
-    });
-    const tx = land ? r.x + W + 6 : r.x, tw = land ? r.w - W - 6 : r.w, ty = land ? r.y : y + 4, box2: Rect = { x: tx, y: ty + 9, w: tw, h: r.y + r.h - ty - 9 };
-    tiny(`TANK ${a.tank.length}`, tx + 2, ty, '#ffffff');
-    if (a.tank.length && !sw && button('old', { x: tx + tw - 78, y: ty - 8, w: 78, h: 14 }, 'USE OLD FISH', { tiny: true, col: '#d09028' })) { const { done } = this; go(new ShopScene(() => go(new MyFishScene(done)), 'sell')); }
-    if (!a.tank.length) tiny('SPARE FISH LIVE HERE', tx + tw / 2, ty + 24, 'rgba(255,255,255,0.7)', { align: 'center' });
-    const per = Math.floor((tw - 4) / 44), cw = Math.floor((tw - 4 - (per - 1) * 3) / per);
-    clipped(box2, () => {
-      const y0 = box2.y - Math.round(this.sc.y);
-      a.tank.forEach((m, i) => {
-        const q: Rect = { x: tx + (i % per) * (cw + 3), y: y0 + Math.floor(i / per) * 40, w: cw, h: 37 };
-        if (q.y > box2.y + box2.h || q.y + 37 < box2.y) return;
-        const b = hot(`tank-${i}`, q, box2);
-        box(q, b.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
-        drawIcon(m.sp, q.x + (cw - 32) / 2, q.y + 2, this.t + i); tiny(`LV${m.lv}`, q.x + cw / 2, q.y + 28, INK, { align: 'center' });
-        if (b.focus) outline(q);
-        if (b.hit && !sw) { this.look = m; this.in.y = 0; }
-      });
-    });
-    this.sc.run(box2, Math.ceil(a.tank.length / per) * 40);
   }
 }

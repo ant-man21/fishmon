@@ -113,6 +113,8 @@ export const finger = (): { x: number; y: number } | null => (ptr.down && !onBut
 /** Which way the arrow keys point. A screen that asks takes them over; the action key then does its main thing. */
 export function arrows(): [number, number] { walks = true; const on = (k: string) => +arrow.has(k); return [on('ArrowRight') - on('ArrowLeft'), on('ArrowDown') - on('ArrowUp')]; }
 export function actionKey(): boolean { const k = keyClick; keyClick = false; return k; }
+/** Where a tap landed that no button took. Ask last, after drawing the buttons. */
+export function loose(): { x: number; y: number } | null { const c = click; if (c) { click = null; anyTap = false; } return c; }
 /** Any tap this frame that no button took. */
 export function tapped(): boolean { const t = anyTap; anyTap = false; return t; }
 export const goBack = (): boolean => { const b = backKey; backKey = false; return b; };

@@ -20,6 +20,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 ## Rules for the roster
 
 - Real species only, with the correct scientific name. The Fishdex fact must be true.
+- Write facts in metres, kilograms and Celsius with the number in digits ("30 m down", "over 3 metres high"). Players who chose pounds and feet get them converted (`local` in `src/battle/fishing.ts`).
 - Types come from how the fish lives. A flatfish is SILT, an electric eel is VOLT.
 - There are no evolutions. Players trade up by catching something better.
 - The name shown has at most 20 letters.
@@ -78,6 +79,10 @@ Tips: use clean, strong colours, because the renderer adds its own shading. Exag
 ## Who battles with it
 
 Nothing to fill in, but look at `THEMES` in `src/data/people.ts`: some people only love one kind of fish, found by its id (`.../catfish|bullhead/`). If the new fish belongs to a kind and its id does not say so, add it there.
+
+## Its family
+
+Players look through their own pond by family (bass, trout, sharks). `KIN` in `src/data/kin.ts` finds them by id, and the first one that fits counts. If the new fish fits none, it ends up under reef fish, and `tests/pond.test.ts` complains when it does not live there.
 
 ## New moves and abilities
 

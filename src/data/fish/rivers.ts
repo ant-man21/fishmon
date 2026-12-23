@@ -35,7 +35,7 @@ export const rivers: Entry[] = [
   {
     id: 'silver-carp', name: 'Silver Carp', sci: 'Hypophthalmichthys molitrix', types: ['GLIDE', 'SCHOOL'], kind: 'Flying Menace',
     water: 'RIVER', salt: 'FRESH', m: 1.2, kg: 50,
-    dex: 'The sound of a boat engine sends whole schools leaping two or three metres into the air. They have broken noses and knocked people overboard.',
+    dex: 'The sound of a boat engine sends whole schools leaping up to 3 metres into the air. They have broken noses and knocked people overboard.',
     base: [84, 78, 60, 60, 62, 88], abil: ['schooling', 'filter-feeder', 'shoalmate'],
     learn: 'leap-strike fin-tap quick-dart wing-slap swarm updraft all-together flash-turn silver-scatter breach school-rush dive-bomb',
     hook: { at: 'river far', cover: 'open', bait: 'net corn', time: 'day', where: 'China; an invader in the Mississippi basin', tip: 'It filters plankton and ignores hooks. On the Illinois River people net them in mid-air.' },

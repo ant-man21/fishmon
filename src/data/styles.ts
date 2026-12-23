@@ -85,7 +85,7 @@ const list: Style[] = [
     fit: { moves: ['slack-tide', 'chase-off', 'provoke', 'show-off-snap', 'startle', 'counter-thrash'] }, need: 2, drill: ['slack-tide', 'chase-off', 'provoke', 'show-off-snap', 'startle', 'counter-thrash'], lean: { read: 1, match: 0.6 } },
   { id: 'stunner', name: 'STUNNER', col: '#b89010', about: 'Shocks your fish until they lose their turns.', tip: 'Mud swallows a shock: bring SILT or VOLT fish.',
     fit: { types: ['VOLT'], moves: ['numbing-field', 'taser-tail', 'static-nip', 'shock-pulse', 'rockfall'], abil: ['live-wire'] }, need: 2, drill: ['numbing-field', 'taser-tail', 'shock-pulse', 'rockfall', 'air-glide'], lean: { ill: 1 } },
-  { id: 'collector', name: 'COLLECTOR', col: '#3c8c8c', about: 'No two fish alike, and always the right one for the job.', tip: 'It swaps a lot. Guess who comes in and hit that one.',
+  { id: 'collector', name: 'COLLECTOR', col: '#3c8c8c', about: 'No two fish alike, and always the right one for the job.', tip: 'It answers each fish you send with a swap. Guess who comes in.',
     fit: { any: true }, need: 2, drill: [], lean: { match: 1 } },
 ];
 export const STYLES: Record<string, Style> = Object.fromEntries(list.map((s) => [s.id, s]));

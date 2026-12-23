@@ -51,7 +51,7 @@ export const trench: Entry[] = [
   {
     id: 'tripod-fish', name: 'Tripod Fish', sci: 'Bathypterois grallator', types: ['ABYSS', 'SILT'], kind: 'Deep Stilts',
     water: 'DEEP', salt: 'SALT', m: 0.43, kg: 0.43,
-    dex: 'It stands on three long fin rays, kilometres down, and faces the current. Raised fins feel for tiny food drifting into them.',
+    dex: 'It stands on three long fin rays, far down in the dark, and faces the current. Raised fins feel for tiny food drifting into them.',
     base: [60, 46, 56, 64, 70, 32], abil: ['steadfast', 'deep-calm'],
     learn: 'gloom-nip mud-puff blank-stare lightless-lunge whisker-sweep phantom-drift bottom-burrow marine-snow crush-depth mudslide midnight-zone',
     hook: { at: 'deep', cover: 'deep', bait: 'net dive', time: 'day night', where: 'Sea floor, 1 to 4.7 km down, all warm oceans', tip: 'Only a submersible gets you there. Drift slowly: it does not move, and neither should you.', rare: 2 },
