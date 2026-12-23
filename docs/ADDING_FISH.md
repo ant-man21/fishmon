@@ -50,7 +50,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 
 | Field | Meaning |
 |---|---|
-| `at` | Spot ids from `SPOTS` in `src/data/tackle.ts`, separated by spaces |
+| `at` | Spot ids from `SPOTS` in `src/data/tackle.ts`, separated by spaces. Mind the climate: `lake` is the warm lake and `north` the cold one, `frozen` is fished through the ice, `rainy` is a cold green river that runs into the sea, `swamp` is warm and still. A fish that lives in both kinds, like a largemouth bass, gets both |
 | `cover` | What it keeps to, best first: `open weeds rocks wood deep`. It decides at which places of a water it bites (`src/data/places.ts`), so at least one must be found at every spot in `at` |
 | `teeth` | `true` if its teeth cut fishing line, as those of pike, barracuda and sharks do. Leave it out for others |
 | (the rod) | Nothing to fill in. A rare fish asks for the rod of the first water in `at`, a trophy for one better, and `deep` as its first cover counts like a step rarer (`needs` in `src/battle/fishing.ts`) |
