@@ -11,6 +11,9 @@ import { Battle, type Answer, type Choice, type Side } from './engine.ts';
 import { maxHp, spec, stats, type Mon } from './mon.ts';
 import type { Rng } from './rng.ts';
 
+/** Free to swap by choice? One swap for every fish it meets, then it stays and fights until the other side changes fish. Shoalmates may always trade: that is an attack. */
+const maySwap = (b: Battle, s: Side): boolean => !b.trapped(s) && !b.sides[s].settled;
+
 /** Expected damage as a share of the target's current HP. */
 function hurt(b: Battle, s: Side, mv: Move): number {
   if (!mv.pow) return 0;
@@ -121,7 +124,7 @@ function catchOut(b: Battle, s: Side, rng: Rng, odds: number): Choice | null {
   const now = b.damage(f, mv).dmg / Math.max(1, me.hp), foe = b.mon(f);
   if (now < 0.25 || rng.next() >= odds) return null;
   if (b.usable(s).some((i) => { const x = MOVES[me.moves[i].id]; return x.pow && b.damage(s, x).dmg * 0.88 >= foe.hp && (b.speed(s) > b.speed(f) || (x.pri ?? 0) > 0); })) return null; // or simply finish it
-  if (!b.trapped(s)) {
+  if (maySwap(b, s)) {
     const safe = b.bench(s).map((i) => { const m = b.sides[s].team[i], e = ABILITIES[m.abil].absorb === mv.type ? 0 : effectiveness(mv.type, spec(m).types); return { i, e, v: matchup(m, foe) - e }; }).filter((x) => x.e <= 0.5).sort((x, y) => y.v - x.v)[0];
     if (safe && effectiveness(mv.type, spec(me).types) > safe.e && matchup(b.sides[s].team[safe.i], foe) > -0.5) return { k: 'switch', i: safe.i, read: true };
   }
@@ -155,7 +158,7 @@ export function chooseAI(b: Battle, s: Side, level: number, rng: Rng, style?: st
   const seen = catchOut(b, s, rng, Math.max(WATCH[2], 0.85 * (L.read ?? 0)));
   if (seen) return seen;
   const ok = b.usable(s), options: Choice[] = ok.map((i) => ({ k: 'move', i }));
-  if (!b.trapped(s)) options.push(...b.bench(s).map((i): Choice => ({ k: 'switch', i })));
+  if (!b.trapped(s)) options.push(...b.bench(s).filter((i) => maySwap(b, s) || b.duo(s, i)).map((i): Choice => ({ k: 'switch', i })));
   if (options.length < 2) return options[0] ?? { k: 'move', i: 0 };
   // a rough pass over everything, then a closer look at the best three
   const f = (1 - s) as Side, danger = Math.max(0, ...b.mon(f).moves.map((x) => hurt(b, f, MOVES[x.id])));
@@ -190,7 +193,7 @@ function quick(b: Battle, s: Side, level: number, rng: Rng, L: Lean): Choice {
   // a shoal turns: two bites for one turn
   if (level > 0 || L.flip) { const t = flip(b, s, rng, L.flip ?? 0); if (t && t.v > scored[0].v) return { k: 'switch', i: t.i }; }
   // switch out of a bad spot
-  if (level > 0 && !b.trapped(s) && b.bench(s).length) {
+  if (level > 0 && maySwap(b, s) && b.bench(s).length) {
     const v = b.sides[s].v, best = scored[0].v, sunk = v.boosts.atk <= -2 || v.boosts.spa <= -2 || v.boosts.acc <= -2;
     const grown = b.raised(f) >= 2 && danger > 0.4 && !me.moves.some((x) => x.pp > 0 && (MOVES[x.id].clear || MOVES[x.id].phaze || MOVES[x.id].punish)); // somebody has to stop it
     if (grown && rng.next() < 0.5) { const i = b.bench(s).find((k) => { const m = b.sides[s].team[k]; return m.moves.some((x) => x.pp > 0 && (MOVES[x.id].clear || MOVES[x.id].phaze || MOVES[x.id].punish)) && threat(foe, m) * (2 + b.raised(f)) / 2 < 1; }); if (i !== undefined) return { k: 'switch', i }; }

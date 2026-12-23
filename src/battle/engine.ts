@@ -67,6 +67,8 @@ export interface SideState {
   toxin: boolean;
   wallP: number;
   wallS: number;
+  /** It chose the fish in play knowing what it faces. The computer then fights on with it until the other side brings in another. */
+  settled: boolean;
 }
 export interface Rules { seed: number; names?: [string, string]; xp?: boolean }
 
@@ -93,7 +95,7 @@ export class Battle {
   private chosen: Answer = [null, null];
 
   constructor(a: Mon[], b: Mon[], rules: Rules) {
-    const mk = (team: Mon[], name: string): SideState => ({ name, team, active: 0, v: vol(), urchin: 0, toxin: false, wallP: 0, wallS: 0 });
+    const mk = (team: Mon[], name: string): SideState => ({ name, team, active: 0, v: vol(), urchin: 0, toxin: false, wallP: 0, wallS: 0, settled: false });
     this.sides = [mk(a, rules.names?.[0] ?? 'You'), mk(b, rules.names?.[1] ?? 'Rival')];
     this.rules = rules;
     this.rng = new Rng(rules.seed);
@@ -219,6 +221,7 @@ export class Battle {
       else if (a.c.k === 'move') yield* this.act(a.s, a.c.i);
       this.sides[a.s].v.moved = true;
     }
+    if (acts.every((a) => a.c.k === 'switch')) for (const s of this.sides) s.settled = false; // neither knew what the other would bring
     if (this.over === null) yield* this.endOfTurn();
     for (const s of [0, 1] as Side[]) if (this.mon(s) === started[acts.findIndex((a) => a.s === s)]) this.sides[s].v.fresh = false;
   }
@@ -233,6 +236,7 @@ export class Battle {
     const x = this.sides[s];
     x.active = i;
     x.v = vol();
+    this.sides[(1 - s) as Side].settled = false;
     yield { t: 'send', side: s, i };
   }
   /** Hazards and abilities, once a fish is in. */
@@ -273,6 +277,7 @@ export class Battle {
     if (m.st === 'tox') m.stT = 0;
     yield { t: 'recall', side: s };
     yield* this.sendIn(s, i);
+    this.sides[s].settled = true;
     if (boosts) {
       this.sides[s].v.boosts = { ...boosts };
       const up = (Object.keys(boosts) as Stat[]).find((k) => boosts[k] > 0);
@@ -288,8 +293,10 @@ export class Battle {
   }
   /** Force the fish in play out and pull in another. */
   private *drag(s: Side): Generator<Ev, void, Answer> {
+    const other = this.sides[(1 - s) as Side], was = other.settled;
     yield { t: 'recall', side: s };
     yield* this.sendIn(s, this.rng.pick(this.bench(s)));
+    this.sides[s].settled = false; other.settled = was; // dragging a fish out does not earn a swap
     yield { t: 'msg', text: `${this.name(s)} was dragged out!` };
     yield* this.entered(s);
   }
@@ -306,6 +313,7 @@ export class Battle {
         yield* this.sendIn(s, c?.k === 'switch' && b.includes(c.i) ? c.i : b[0]);
         come.push(s);
       }
+      if (come.length === 1) this.sides[come[0]].settled = true;
       for (const s of come) yield* this.entered(s);
     }
   }

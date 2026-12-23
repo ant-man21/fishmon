@@ -145,6 +145,26 @@ test('repeat one attack and somebody who watches brings in a fish that shrugs it
   }
   assert.ok(read >= 10, `${read} of 20`);
 });
+test('the computer swaps once for every fish it meets, then stays and fights until you change yours', () => {
+  const rng = new Rng(5); let swaps = 0;
+  for (let i = 0; i < 240; i++) {
+    const level = i % 16 ? 1 : 2, b = new Battle(randomTeam(4, rng), randomTeam(4, rng), { seed: i }), g = b.run(); let free = true;
+    for (let r = g.next(); !r.done;) {
+      const e = r.value;
+      if (e.t === 'send') { if (e.side === 0) free = true; } // the player brings another fish
+      if (e.t === 'msg' && e.text.includes('Foe') && e.text.includes('dragged out')) free = true; // the player threw this one in
+      if (e.t !== 'ask') { r = g.next(); continue; }
+      const me = !e.who[0] ? null : e.kind === 'switch' ? S(bestSwitch(b, 0, rng, 1)) : i % 2 && b.bench(0).length && !b.trapped(0) && rng.next() < 0.2 ? S(rng.pick(b.bench(0))) : ({ k: 'move', i: b.usable(0)[0] ?? 0 } as const);
+      const foe = !e.who[1] ? null : e.kind === 'turn' ? chooseAI(b, 1, level, rng) : S(bestSwitch(b, 1, rng, level));
+      if (e.kind === 'turn' && foe?.k === 'switch' && !b.duo(1, foe.i) && b.usable(1).length) { swaps++; assert.ok(free && !b.sides[1].settled, `battle ${i}, turn ${b.turn}`); free = false; }
+      r = g.next([me, foe]);
+    }
+  }
+  assert.ok(swaps > 60, `${swaps} swaps`);
+  const after = (...turns: Answer[]) => { const b = new Battle([mk('taimen', ['harden-scales']), mk('bluegill', ['harden-scales'])], [mk('bonefish', ['harden-scales']), mk('common-snook', ['harden-scales'])], { seed: 3 }); play(b, turns); return b.sides[1].settled; };
+  assert.ok(after([M(), S(1)]) && after([M(), S(1)], [M(), M()]), 'it came in on purpose, so it stays');
+  assert.ok(!after([M(), S(1)], [S(1), M()]) && !after([S(1), S(1)]), 'it may leave once you swap, or if both swapped at once');
+});
 test('two thousand random battles all finish with a winner and sane numbers', () => {
   const rng = new Rng(77);
   let turns = 0;
