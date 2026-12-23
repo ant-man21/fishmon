@@ -348,7 +348,7 @@ export class WorldScene implements Scene {
     if (!ways.length) ways.push(undefined);
     const next = (to: Area | undefined, k: number, id: string, r: Rect) => {
       const name = to ? SPOT_BY[to.id].name.toUpperCase() : 'ALL WATERS', shut = k > 0 && !!to && !b.open, l = wrap(name, r.w - 18, TINY), y0 = r.y + Math.round((r.h - l.length * 7) / 2) + 1;
-      if (button(to ? id : 'spots', r, '', { col: !to ? '#50647c' : shut ? '#98a4b0' : '#d8703c' })) {
+      if (button(to ? id : 'spots', r, '', { col: !to ? '#50647c' : shut ? '#98a4b0' : k > 0 && SPOT_BY[to.id].hard && !SPOT_BY[this.area].hard ? '#c03c48' : '#d8703c' })) {
         if (!to) this.leave(() => new SpotsScene());
         else if (!shut) this.travel(to.id);
         else { const { gate } = b.area, rival = rivalAt(b), [dx, dy] = STEP[rival.dir]; this.bars(gate!.box[0], gate!.box[1]); if (free(b, rival.x + dx, rival.y + dy)) this.send({ x: rival.x + dx, y: rival.y + dy, dir: ({ down: 'up', up: 'down', left: 'right', right: 'left' } as const)[rival.dir] }); }

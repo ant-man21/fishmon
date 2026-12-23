@@ -1,10 +1,10 @@
 // At the water: cast, wait for a bite or work the lure, strike, and play the fish
 // in. Or no line at all: steer a net below a fish and lift.
-import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, local, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, spotFor, tops, type Angler, type Caught, type Fought } from '../battle/fishing.ts';
+import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, local, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, throughIce, timeAt, waitFor, waysOf, wired, weedy, WEEDS, spotFor, type Angler, type Caught, type Fought } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
 import { Drag, Gunk, Snag } from '../battle/foul.ts';
-import { DRILL, Jig, SEATS, drawn, iceKey, newIce, type Ice } from '../battle/icefish.ts';
+import { DRILL, Jig } from '../battle/icefish.ts';
 import { Work } from '../battle/lure.ts';
 import { ABOVE, Dip, FITS, HOOP } from '../battle/net.ts';
 import { Rng } from '../battle/rng.ts';
@@ -13,7 +13,7 @@ import type { Species } from '../data/species.ts';
 import { COVER, PLACES, placeOf, type Place } from '../data/places.ts';
 import { GATHER, SIZES, TACKLE_BY, TIMES, TIME_INFO, type Spot } from '../data/tackle.ts';
 import { AREA } from '../data/world.ts';
-import { CAST, angler, auger, bobber, diver, finder, holes, lamps, line, seat, seatMark, shoreBack, shoreFront, swimmer, tackleIcon, waveAt, type Painted } from '../gfx/shore.ts';
+import { CAST, angler, auger, bobber, diver, finder, holes, lamps, line, seat, shoreBack, shoreFront, swimmer, tackleIcon, waveAt, type Painted } from '../gfx/shore.ts';
 import { Spray, ring } from '../gfx/splash.ts';
 import { gunkView, snagView, weedsOn } from '../gfx/foul.ts';
 import { NetArt } from '../gfx/net.ts';
@@ -50,10 +50,8 @@ const FLIGHT = 1.05;
 const LEAP = 0.85, HAUL = 0.8;
 /** seconds to reel a hook full of weeds back in */
 const REEL = 0.75;
-/** seconds at a hole until you know that it is a quiet one */
+/** seconds at the hole until you know that nothing is coming */
 const QUIET = 7.5;
-/** The ice you sit on, with the holes you drilled. It stays as you left it for a few hours. */
-let sheet: Ice | null = null;
 /** Fish that really jump when hooked. */
 const JUMPS = new Set('largemouth-bass smallmouth-bass muskellunge northern-pike chain-pickerel peacock-bass common-snook payara goliath-tigerfish coho-salmon sockeye-salmon american-shad bluefish swordfish alligator-gar arapaima'.split(' '));
 const leaper = (s: Species): boolean => JUMPS.has(s.id) || s.types.includes('GLIDE') || /leap-strike|breach/.test(s.learn);
@@ -128,7 +126,7 @@ export class WaterScene implements Scene {
   /** what each fish near the net would be if you caught it */
   private young: Caught[] = [];
   private was = { ct: 0, pops: 0, k: 0, phase: 'idle' as Phase, trail: 0 };
-  constructor(msg = '') { came.direct = false; this.msg = msg || this.sight(); for (const f of here(this.spot.id)) swimming(f.id, lengthPx(f.m * USUAL)); }
+  constructor(msg = '') { came.direct = false; const swap = throughIce(this.a); if (swap) saveAngler(this.a); this.msg = msg || swap || this.sight(); for (const f of here(this.spot.id)) swimming(f.id, lengthPx(f.m * USUAL)); }
   /** The fish that like it at this place. */
   private get locals(): Species[] { return here(this.spot.id).filter((f) => stays(f, this.place) >= 0.6); }
   private sight(): string { const all = this.locals; return `${this.place.about}. You caught ${all.filter((f) => records[f.id]?.caught).length} of the ${all.length} kinds that like it here.`; }
@@ -138,9 +136,10 @@ export class WaterScene implements Scene {
     const c = COVER[p.cover], { a } = this; if (this.way !== 'rod' || !c.how || hookOf(a) !== 'plain') return;
     this.msg = takes(a.bait, 'weedless') ? `${p.about}. ${c.how === 'gunk' ? 'Weeds wrap round a plain hook' : 'A plain hook gets stuck here'}, a weedless one slips through.` : c.how === 'gunk' ? `${p.about}. Keep your ${TACKLE_BY[a.bait].name} moving, or it sinks into the weeds.` : `${p.about}. Open hooks get stuck here.`;
   }
-  /** On the ice with a rod: no casting, but holes. */
+  /** On the ice with a rod: no casting, but a hole. */
   private get iced(): boolean { return !!this.spot.iced && this.way === 'rod'; }
-  private get ice(): Ice { const k = iceKey(this.spot.id, this.place.id, this.a.clock); if (sheet?.key !== k) sheet = newIce(k, this.rng, sheet?.at); return sheet; }
+  /** You drill once at every place, and the hole is yours from then on. */
+  private get open(): boolean { return !!this.a.holes?.includes(this.place.id); }
   get menu(): boolean { return this.phase === 'idle'; }
   private get way(): 'rod' | 'net' | 'dive' { return this.a.bait === 'net' || this.a.bait === 'dive' ? this.a.bait : 'rod'; }
 
@@ -168,24 +167,22 @@ export class WaterScene implements Scene {
   }
   /** Through the ice: first the hole, then the jig goes down. */
   private sink(): void {
-    const { a, rng, ice } = this, time = timeAt(a.clock), o = rigged(a), k = risk(a), busy = ice.busy[ice.at], one = () => cast(a.spot, a.bait, time, rng, o); this.pt = this.ct = 0; this.finger = null;
-    if (tops(a.spot, a.bait)) { this.msg = advice(a); sfx('weak'); return; }
-    if (!ice.holes[ice.at]) { this.phase = 'drill'; this.bore = 0; this.msg = 'Hold to drill through the ice.'; return; }
-    this.s = one(); if (this.s && rng.next() > busy) this.s = null; else if (!this.s && rng.next() < busy - 1) this.s = one();
-    while (!this.s && !a.team.length && odds(a.spot, a.bait, time, o).fish.length) this.s = one();
+    const { a, rng } = this, time = timeAt(a.clock), o = rigged(a), k = risk(a); this.pt = this.ct = 0; this.finger = null;
+    if (!this.open) { this.phase = 'drill'; this.bore = 0; this.msg = 'Hold to drill through the ice.'; return; }
+    do this.s = cast(a.spot, a.bait, time, rng, o); while (!this.s && !a.team.length && odds(a.spot, a.bait, time, o).fish.length);
     this.drag = k.how === 'gunk' && a.team.length ? new Drag(k.p, rng) : null; this.foul = ''; this.knot = null; this.bit = false; this.work = null; this.nibbles = [];
     this.luck = rng.next(); this.c = this.s && landFish(this.s, this.spot, rng, 0, sizeOf(a), this.luck); this.long = this.c?.m ?? 0; this.ready();
     this.jig = new Jig(rng); this.phase = 'jig'; this.wait = 1.4 + rng.next() * 2.2; this.msg = 'Drag up and down anywhere: the hook follows. Watch the finder.'; sfx('splash');
   }
   /** Turning the drill. */
   private drill(dt: number): void {
-    const { ice } = this; if (pressing()) { this.bore += dt / DRILL; if ((this.click += dt) > 0.08) { this.click = 0; sfx('type'); } }
+    if (pressing()) { this.bore += dt / DRILL; if ((this.click += dt) > 0.08) { this.click = 0; sfx('type'); } }
     if (this.bore < 1) return;
-    ice.holes[ice.at] = true; this.fx.splash(this.hx, 2.2); sfx('splash'); this.sink();
+    (this.a.holes ??= []).push(this.place.id); saveAngler(this.a); this.fx.splash(this.hx, 2.2); sfx('splash'); this.sink();
   }
   /** One moment of jigging. */
   private dance(dt: number): void {
-    const j = this.jig!, { a, s, ice } = this, at = touch();
+    const j = this.jig!, { a, s } = this, at = touch();
     if (at && this.finger) j.pull((at.y - this.finger.y) / this.fall); this.finger = at;
     if (s && !j.fish && j.time > this.wait) { j.meet(s, rarity(s)); this.msg = 'A mark on the finder! Bring the hook just above it and make it dance.'; sfx('bubble'); }
     if (this.drag?.step(dt, j.y > 0.72 ? 1 : 0)) this.weeds(1);
@@ -193,7 +190,7 @@ export class WaterScene implements Scene {
     if (j.near !== was) { if (j.near) { this.msg = 'It is right there. Hold it dead still!'; sfx('type'); } else if (this.s) { this.msg = 'You scared it. Gently, make it dance again.'; sfx('weak'); } }
     if (r === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, j.quality * (TACKLE_BY[a.bait].action ? 1 : 0.5), sizeOf(a), this.luck); this.ready(); this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = 'The rod tip dips! Lift!'; sfx('bite'); }
     else if (r === 'gone') this.lose('It had a good look and swam off. Dance when it is far, dead still when it is near.', 'shrink');
-    else if (!this.s && j.time > QUIET) { const w = drawn(ice), l = odds(a.spot, a.bait, timeAt(a.clock), rigged(a)).bite; this.lose(l < 0.4 ? advice(a) : w ? `A quiet hole. A school swims by, off to the ${w < 0 ? 'left' : 'right'}. Drill there!` : 'Nothing on the finder this time. This is a good hole, give it another go.', 'shrink'); }
+    else if (!this.s && j.time > QUIET) this.lose(odds(a.spot, a.bait, timeAt(a.clock), rigged(a)).bite < 0.4 ? advice(a) : 'Nothing on the finder this time. They come and go, so give it another try.', 'shrink');
   }
   /** Into the water with the net. The fish within reach are there from the start. */
   private wade(): void {
@@ -315,7 +312,7 @@ export class WaterScene implements Scene {
       const f = this.fight!, on = pressing(), r = f.step(dt, on);
       if (on && (this.click += dt) > 0.07) { this.click = 0; sfx('type'); }
       if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (this.way === 'rod' && !this.spot.iced && leaper(this.s!) && (f.on === 'top' ? Math.random() < 0.85 : f.line < (f.on === 'deep' ? 0.5 : 0.92) && Math.random() < 0.6)) this.leap = 0; } }
-      if (r === 'in') { if (this.iced) this.ice.busy[this.ice.at] *= 0.85; this.a.clock += CAST_MINUTES; this.a.weed = 0; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
+      if (r === 'in') { this.a.clock += CAST_MINUTES; this.a.weed = 0; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
       else if (r === 'cut') this.lose(`Bitten through! ${this.s!.name} teeth cut line. A wire leader stops that. ${this.broke()}`.trim(), 'weak');
       else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.way === 'rod' ? this.broke() : ''}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
     } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!, undefined, this.note)); }
@@ -337,9 +334,8 @@ export class WaterScene implements Scene {
     panel(mr, TIME_INFO[time].col);
     if (tip) tiny(this.msg.toUpperCase(), mr.x + 8, mr.y + 6, '#2c6c98');
     const lines = tip ? wrap(this.tip, mr.w - 14, TINY) : wrap(this.msg, mr.w - 16);
-    const wk = this.phase === 'work' ? this.work : null, jg = this.phase === 'jig' ? this.jig : null, cast0 = this.iced ? (this.ice.holes[this.ice.at] ? 'Drop the line' : 'Drill a hole') : w.cast;
+    const wk = this.phase === 'work' ? this.work : null, jg = this.phase === 'jig' ? this.jig : null, cast0 = this.iced ? (this.open ? 'Drop the line' : 'Drill a hole') : w.cast;
     if (jg && jg.time > 1) { const n = jg.interest; tiny(!jg.fish ? 'THE FINDER IS EMPTY SO FAR' : jg.near ? 'IT IS NOSE TO NOSE WITH IT!' : n < 0.1 ? 'A MARK! WHAT WILL IT DO?' : n < 0.55 ? 'IT SWIMS OVER TO LOOK...' : 'IT IS COMING CLOSER!', mr.x + 8, mr.y + mr.h - 10, n < 0.45 ? DIM : '#c05028'); }
-    if (this.iced && this.phase === 'idle' && lines.length < 3) tiny('TAP AN ARROW TO SIT SOMEWHERE ELSE', mr.x + 8, mr.y + mr.h - 10, DIM);
     if (wk && this.ct > FLIGHT) { const n = wk.interest; tiny(!wk.fish || n < 0.05 ? (a.weed ? 'FISH TURN AWAY FROM THE WEEDS' : 'NOTHING BEHIND IT YET') : n < 0.45 ? 'SOMETHING IS FOLLOWING IT...' : n < 0.8 ? 'IT IS GETTING CLOSER!' : 'IT IS RIGHT BEHIND IT!', mr.x + 8, mr.y + mr.h - 10, n < 0.45 ? DIM : '#c05028'); }
     if (tip) lines.slice(0, 4).forEach((q, i) => tiny(q, mr.x + 8, mr.y + 14 + i * 7, INK)); else lines.slice(0, wk || jg ? 2 : 3).forEach((q, i) => label(q, mr.x + 8, mr.y + 7 + i * 11, INK));
 
@@ -456,9 +452,9 @@ export class WaterScene implements Scene {
 
   /** The water, whatever swims in it, and the line. */
   private draw(W: number, H: number, top: number, left: number, dt: number): void {
-    const { t, a, way, fx, was, phase } = this, time = timeAt(a.clock), all = this.locals, f = this.fight, s = this.s, work = this.work, on = phase !== 'idle' && phase !== 'drill' && !(this.knot instanceof Gunk), iced = this.iced, jig = this.jig, seatAt = (i: number): number => left + 64 + (i * (W - 38 - left - 64)) / (SEATS - 1);
+    const { t, a, way, fx, was, phase } = this, time = timeAt(a.clock), all = this.locals, f = this.fight, s = this.s, work = this.work, on = phase !== 'idle' && phase !== 'drill' && !(this.knot instanceof Gunk), iced = this.iced, jig = this.jig;
     g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); holes.length = 0;
-    if (iced) { const to = seatAt(this.ice.at); this.hx = this.hx < 0 ? to : this.hx + (to - this.hx) * Math.min(1, dt * 7); this.ice.holes.forEach((h, i) => { if (h) holes.push([seatAt(i), 11]); }); } else if (this.spot.iced) { const x = left + 66, w = Math.min(W - 26 - x, 116); holes.push(way === 'net' ? [x + w / 2, w + 26] : [left + 60, 40]); } // a trench for the net
+    if (iced) { this.hx = Math.round(left + 64 + (W - left - 102) * 0.25); if (this.open) holes.push([this.hx, 11]); } else if (this.spot.iced) { const x = left + 66, w = Math.min(W - 26 - x, 116); holes.push(way === 'net' ? [x + w / 2, w + 26] : [left + 60, 40]); } // a trench for the net
     const p = shoreBack(this.place.look, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' || this.knot ? 0.6 : 0), { surf } = p, deep = H - surf, sit = seat(p).hand, off = iced ? Math.round(this.hx - sit[0] - 19) : 0, hand: [number, number] = [sit[0] + off, sit[1]], under = surf + 24, low = p.bed - 5, seen = !!s && !!records[s.id]?.caught;
     if (iced) this.fall = low - under;
     fx.surf = surf; fx.step(dt); if (phase !== was.phase) was.trail = 0; else if (this.nib > 0) was.trail = Math.min(was.trail, 0.2);
@@ -564,10 +560,6 @@ export class WaterScene implements Scene {
     fx.draw(); lamps(p, t, off);
     if (iced) {
       if (phase === 'drill') auger(p, this.hx, this.bore, t, pressing());
-      if (phase === 'idle') for (let i = 0; i < SEATS; i++) if (i !== this.ice.at) { // where else you could sit
-        const x = seatAt(i); seatMark(p, x, t, this.ice.holes[i]);
-        if (hot(`seat-${i}`, { x: x - 15, y: surf - 46, w: 30, h: Math.min(120, H - surf + 40) }).hit) { this.ice.at = i; this.msg = this.ice.holes[i] ? 'Back at a hole you drilled before.' : 'You carry your things across the ice.'; sfx('type'); }
-      }
       finder(W - 15, under, low, jig ? jig.y : null, jig?.fish ? jig.deep : f ? f.line : null, jig ? jig.interest : f ? 1 : 0, t);
     }
     if (work && phase === 'work' && work.wordAge < 0.9 && this.ct > FLIGHT) tiny(work.word, home[0], Math.max(surf - 8, home[1] - 16) - work.wordAge * 10, work.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });

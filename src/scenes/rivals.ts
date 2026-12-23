@@ -150,7 +150,7 @@ class RivalDoneScene implements Scene {
     next.forEach((n, i) => { // one new water with its picture, or a fork in the road
       const x = r.x + i * (nw + 4), pic = one ? spotThumb(n.id, 58, 40) : null, tx = x + (one ? 68 : 8);
       panel({ x, y, w: nw, h: one ? 48 : 40 }, '#48a068'); if (pic) g.drawImage(pic, x + 4, y + 4);
-      tiny(one ? 'NEW WATER OPEN!' : n.road === 'north' ? 'THE ROAD NORTH' : 'THE ROAD SOUTH', tx, y + 9, '#2c7c58'); label(n.name, tx, y + 19, INK); tiny(one ? n.about : n.road === 'north' ? 'COLD WATER FISH' : 'WARM WATER FISH', tx, y + (one ? 33 : 30), DIM);
+      tiny(one ? 'NEW WATER OPEN!' : n.road === 'north' ? 'THE ROAD NORTH' : 'THE ROAD SOUTH', tx, y + 9, '#2c7c58'); label(n.name, tx, y + 19, INK); tiny(one ? n.about : n.hard ? 'HARDER, BUT BETTER FISH' : 'THE EASIER WAY', tx, y + (one ? 33 : 30), n.hard ? '#b83828' : DIM);
     });
     if (next.length) y += one ? 53 : 45;
     if (won?.waits) { const q = wrap(`${won.waits.name} is a boat trip. The boat leaves when you have finished the other road too: ${shutBy(a, won.waits.id).map((z) => `beat ${z.rival}`).join(' and ')}.`, r.w - 16); panel({ x: r.x, y, w: r.w, h: 13 + q.length * 10 }, '#4a90b8'); q.forEach((z, i) => label(z, r.x + 8, y + 8 + i * 10, INK)); y += 18 + q.length * 10; }

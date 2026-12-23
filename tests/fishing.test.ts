@@ -318,10 +318,23 @@ test('after the pier the way splits, and the boat waits for both roads', () => {
   assert.deepEqual(beatRival(a, 'pier').next.map((s) => s.id), ['trout', 'river']); assert.ok(isOpen(a, 'trout') && isOpen(a, 'river') && !isOpen(a, 'rainy') && !isOpen(a, 'swamp'));
   for (const s of ['trout', 'rainy', 'north']) { const r = beatRival(a, s); assert.equal(r.next.length, 1); assert.equal(r.waits, null); }
   const r = beatRival(a, 'frozen'); assert.deepEqual([r.next.length, r.waits?.id], [0, 'jungle']); assert.deepEqual(shutBy(a, 'jungle').map((s) => s.id), ['flats']); assert.ok(!isOpen(a, 'jungle'));
-  assert.equal(lvAt(a, 'trout'), 20); assert.equal(lvAt(a, 'jungle'), 32); // the road you took second has grown
-  const l = ['river', 'swamp', 'flats'].map((s) => lvAt(a, s)); assert.ok(l[0] > 26 && l[0] <= l[1] && l[1] <= l[2] && l[2] < 32, l.join());
   for (const s of ['river', 'swamp']) beatRival(a, s); assert.deepEqual(beatRival(a, 'flats').next.map((s) => s.id), ['jungle']);
   assert.ok(SPOTS.every((s) => (s.after.length ? s.after.every((q) => order(q) < order(s.id)) : s.id === 'pond')));
+});
+test('from the pier on the waters keep up with your best six fish, so training too far is no free pass', () => {
+  const rng = new Rng(4), team = (lv: number, n = 6) => Array.from({ length: n }, () => ({ ...land(DEX['northern-pike'], SPOT_BY.lake, rng), lv }));
+  const a = { ...newAngler(), team: team(20) }, all = (x: typeof a) => SPOTS.map((s) => lvAt(x, s.id));
+  assert.deepEqual(all(newAngler()), SPOTS.map((s) => s.lv)); assert.deepEqual(all(a), SPOTS.map((s) => s.lv), 'nothing moves while you are not ahead');
+  let was = all(a);
+  for (const lv of [30, 40, 55, 70, 100]) {
+    const b = { ...a, team: team(lv) }, now = all(b); SPOTS.forEach((s, i) => { assert.ok(now[i] >= was[i] && now[i] <= Math.max(s.lv, 90)); if (order(s.id) < 4) assert.equal(now[i], s.lv, 'the first waters stay as they are'); else if (lv > s.lv + 6) { assert.ok(lv - now[i] >= 5, 'training still helps'); assert.ok(now[i] > s.lv); } }); was = now;
+    assert.deepEqual(all({ ...a, team: team(5, 1), tank: team(lv) }), now, 'hiding your best fish at home changes nothing');
+  }
+});
+test('the south road is the hard one, and has more rare fish', () => {
+  const hard = SPOTS.filter((s) => s.hard); assert.deepEqual(hard.map((s) => s.id), SPOTS.filter((s) => s.road === 'south').map((s) => s.id));
+  for (const s of hard) { const twin = SPOTS.find((q) => q.road === 'north' && order(q.id) === order(s.id))!; assert.ok(s.lv > twin.lv && s.lv + s.up > twin.lv + twin.up, `${s.id} is harder than ${twin.id}`); }
+  const rare = (id: string) => { const q = odds(id, 'worm', 'night'); return q.fish.reduce((t, [f, k]) => t + (rarity(f) > 2 ? k : 0), 0); }, was = rare('river'); SPOT_BY.river.hard = undefined; const plain = rare('river'); SPOT_BY.river.hard = true; assert.ok(was > plain * 1.15, `${plain} to ${was}`);
 });
 test('saves from before the fork keep every water that was open', () => {
   const old = (...won: string[]) => { const a = { ...newAngler(), known: undefined, beat: Object.fromEntries(won.map((s) => [s, 1])) }; pack(a); return SPOTS.filter((s) => isOpen(a, s.id)).map((s) => s.id); };

@@ -7,7 +7,7 @@ import { SPOT_BY } from '../data/tackle.ts';
 import { friend } from '../battle/bag.ts';
 import { rodOf, sizeText, timeAt, weightText, type Caught } from '../battle/fishing.ts';
 import { DEX, spec } from '../battle/mon.ts';
-import { ANY, SORTS, find, kinds, own, share, tally, waters, type Choice, type Find, type Own } from '../battle/pond.ts';
+import { ANY, SORTS, find, kinds, mark, own, share, tally, unsorted, waters, type Choice, type Find, type Own } from '../battle/pond.ts';
 import { SWIMS, lengthPx } from '../art/size.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { angler, shoreBack, shoreFront, swimmer } from '../gfx/shore.ts';
@@ -17,6 +17,7 @@ import { DIM, INK, box, button, clipped, face, g, goBack, header, hot, label, lo
 import { loadAngler, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { ShopScene } from './shop.ts';
+import { SortScene } from './sorting.ts';
 import { Scroll, area, drawIcon, monRow, pageBg, summary } from './widgets.ts';
 
 export type Tab = 'team' | 'pond' | 'list';
@@ -37,7 +38,7 @@ export function tags(o: Own, x: number, y: number, max = 999): number {
   if (o.trophy) l.push(['TROPHY', '#c88018']);
   if (o.big) l.push(['YOUR BIGGEST', '#2c8c68']); else if (o.strong) l.push(['TOP LEVEL', '#8868b0']); else if (o.only) l.push(['ONLY ONE', '#7888a0']);
   if (friend(DEX[o.c.sp])) l.push(['FRIEND', '#c05888']);
-  if (o.spare) l.push(['SPARE', '#a86848']);
+  if (o.spare) l.push(o.c.sell ? ['FOR SALE', '#b0483c'] : ['SPARE', '#a86848']);
   let X = x; for (const [s, c] of l) { const w = width(s, TINY) + 5; if (X + w > x + max) break; box({ x: X, y, w, h: 9 }, c, INK, { round: 1 }); tiny(s, X + 3, y + 2, '#ffffff'); X += w + 2; }
   return X - x;
 }
@@ -78,7 +79,7 @@ export class MyFishScene implements Scene {
     this.hits = find(this.all, f); this.pages = []; this.size = '';
   }
   private save(noise = 'splash'): void { saveAngler(this.a); sfx(noise); this.sort(); }
-  private mark(o: Own): void { if (o.kept) o.c.keep = false; else o.c.keep = true; this.save(o.kept ? 'back' : 'shine'); }
+  private mark(o: Own, sell = false): void { const off = sell ? o.c.sell : o.kept; mark(o.c, off ? '' : sell ? 'sell' : 'keep'); this.save(off ? 'back' : sell ? 'tick' : 'shine'); }
   private want(f: Partial<Find>): void { Object.assign(last.find, f); this.page = 0; this.sc.y = 0; this.near = null; this.sort(); }
 
   frame(dt: number): void {
@@ -90,8 +91,8 @@ export class MyFishScene implements Scene {
     const back = header(swap ? 'Swap with whom?' : land ? '' : 'My fish', '#2c7c58'), n = this.all.length;
     let y = view.top + 25; const x0 = view.left + 4, W = view.w - view.left - view.right - 8, max = Math.min(W, 480), X = Math.round(x0 + (W - max) / 2);
     if (!swap) { // the three pages
-      const names: [Tab, string][] = [['team', `TEAM ${a.team.length}/6`], ['pond', 'POND'], ['list', `LIST (${n})`]], tw = land ? 74 : Math.floor((W - 6) / 3), tx = land ? Math.round((view.w - 3 * 77) / 2) : x0;
-      names.forEach(([id, s], i) => { if (button(`page-${id}`, { x: tx + i * (tw + 3), y: land ? view.top + 3 : y, w: tw, h: 16 }, s, { tiny: true, col: tab === id ? '#d8703c' : '#48906c' })) { last.tab = id; this.sc.y = 0; this.msg = ''; } });
+      const todo = unsorted(this.all).length, names: [Tab | 'sort', string][] = [['team', `TEAM ${a.team.length}/6`], ['pond', 'POND'], ['list', `LIST (${n})`], ['sort', `SORT (${todo})`]], tw = land ? 62 : Math.floor((W - 9) / 4), tx = land ? Math.round((view.w - 4 * 65) / 2) : x0;
+      names.forEach(([id, s], i) => { if (button(`page-${id}`, { x: tx + i * (tw + 3), y: land ? view.top + 3 : y, w: tw, h: 16 }, s, { tiny: true, col: tab === id ? '#d8703c' : id === 'sort' ? (todo ? '#8868b0' : '#7c94a0') : '#48906c' })) { if (id === 'sort') { const { done } = this; go(new SortScene(() => go(new MyFishScene(done)))); return; } last.tab = id; this.sc.y = 0; this.msg = ''; } });
       if (!land) y += 19;
       if (tab !== 'team' && n) y = this.bar(X, y, max, land) + 3;
     }
@@ -147,7 +148,7 @@ export class MyFishScene implements Scene {
     const cols = land ? 2 : 1, w = Math.floor((r.w - (cols - 1) * 4) / cols), h = Math.min(40, Math.floor((r.y + r.h - y) / (6 / cols)) - 3);
     [...a.team].forEach((m, i) => {
       const hit = monRow(`team-${i}`, { x: r.x + (i % cols) * (w + 4), y: y + Math.floor(i / cols) * (h + 3), w, h }, m, { t: this.t + i, plain: true, act: sw ? 'SWAP' : i ? 'LEAD' : 'LEADS', actOff: !sw && !i, on: !i && !sw });
-      if (hit === 'act') { if (sw) { a.tank = a.tank.filter((x) => x !== sw); a.tank.push(m); a.team[i] = sw; this.swap = null; } else a.team.unshift(...a.team.splice(i, 1)); this.save(); }
+      if (hit === 'act') { if (sw) { a.tank = a.tank.filter((x) => x !== sw); a.tank.push(m); delete sw.sell; a.team[i] = sw; this.swap = null; } else a.team.unshift(...a.team.splice(i, 1)); this.save(); }
       if (hit === 'row' && !sw) this.open(m);
     });
   }
@@ -166,7 +167,7 @@ export class MyFishScene implements Scene {
   /** Everything that fits, one below the other. */
   private list(r: Rect): void {
     const { hits, a } = this, f = last.find, land = view.land, cols = land ? 2 : 1, w = Math.floor((r.w - 4 - (cols - 1) * 4) / cols), h = 36, spare = f.only === 'spare' && hits.length > 0, foot = a.tank.length ? 22 : 0, q: Rect = { ...r, h: r.h - foot };
-    if (!hits.length) { const l = wrap(!this.all.length ? 'No fish yet. Go and catch one!' : f.only === 'spare' ? 'No spares here. A fish is a spare when a bigger and stronger one of its kind is yours.' : f.only === 'keep' ? 'No keepers here. Tap the star of a fish to keep it safe. Trophies get a star by themselves.' : 'No fish like that.', r.w - 16); panel({ x: r.x, y: r.y, w: r.w, h: 13 + l.length * 10 }, '#48a068'); l.forEach((s, i) => label(s, r.x + 8, r.y + 8 + i * 10, INK)); }
+    if (!hits.length) { const l = wrap(!this.all.length ? 'No fish yet. Go and catch one!' : f.only === 'spare' ? 'No spares here. The best of every kind stays, and all others are spares, unless they have a star.' : f.only === 'keep' ? 'No keepers here. Tap the star of a fish to keep it safe. Trophies get a star by themselves.' : 'No fish like that.', r.w - 16); panel({ x: r.x, y: r.y, w: r.w, h: 13 + l.length * 10 }, '#48a068'); l.forEach((s, i) => label(s, r.x + 8, r.y + 8 + i * 10, INK)); }
     clipped(q, () => { const y0 = q.y - Math.round(this.sc.y); [...hits].forEach((o, i) => { const y = y0 + Math.floor(i / cols) * (h + 3); if (y < q.y + q.h && y + h > q.y) this.row(`fish-${i}`, o, { x: q.x + (i % cols) * (w + 4), y, w, h }, q); }); });
     this.sc.run(q, Math.ceil(hits.length / cols) * (h + 3));
     if (!foot) return;
@@ -233,16 +234,17 @@ export class MyFishScene implements Scene {
     const { a } = this, o = this.all.find((q) => q.c === c); if (!o) { this.look = null; return; }
     pageBg(this.t, ...BG); const back = header(spec(c).name, '#2c7c58'), r = area(320, 28), y = r.y + r.h + 4, team = o.team, only = team && a.team.length === 1, close = (): void => { this.look = null; this.sure = false; };
     summary(c, r, this.in, this.t, (x, Y, w) => this.story(o, x, Y, w));
-    const w = Math.floor((r.w - 8) * 0.44), w2 = Math.floor((r.w - 8 - w) / 2);
-    if (button('move', { x: r.x, y, w, h: 24 }, team ? (only ? 'YOUR ONLY FISH' : 'SEND TO THE POND') : a.team.length < 6 ? 'JOIN THE TEAM' : 'SWAP INTO TEAM', { tiny: true, col: '#d8703c', off: only })) {
+    const w = Math.floor((r.w - 9) * 0.34), w2 = Math.floor((r.w - 9 - w) / 3), pal = !o.coins;
+    if (button('move', { x: r.x, y, w, h: 24 }, team ? (only ? 'YOUR ONLY FISH' : 'TO THE POND') : a.team.length < 6 ? 'JOIN THE TEAM' : 'SWAP INTO TEAM', { tiny: true, col: '#d8703c', off: only })) {
       if (team) { a.team = a.team.filter((m) => m !== c); a.tank.push(c); this.save(); }
-      else if (a.team.length < 6) { a.tank = a.tank.filter((m) => m !== c); a.team.push(c); this.save(); }
+      else if (a.team.length < 6) { a.tank = a.tank.filter((m) => m !== c); delete c.sell; a.team.push(c); this.save(); }
       else { this.swap = c; sfx('tick'); }
       close(); return;
     }
-    if (button('keep', { x: r.x + w + 4, y, w: w2, h: 24 }, o.kept ? 'KEEPER' : 'KEEP SAFE', { tiny: true, col: o.kept ? '#c88818' : '#48a068', sub: o.kept ? 'TAP TO UNDO' : undefined })) this.mark(o);
+    if (button('keep', { x: r.x + w + 3, y, w: w2, h: 24 }, o.kept ? 'KEEPER' : 'KEEP SAFE', { tiny: true, col: o.kept ? '#c88818' : '#48a068', sub: o.kept ? 'TAP TO UNDO' : undefined })) this.mark(o);
+    if (button('tag', { x: r.x + w + w2 + 6, y, w: w2, h: 24 }, c.sell ? 'FOR SALE' : 'TO SELL', { tiny: true, col: c.sell ? '#b0483c' : '#a86848', off: team || pal, sub: c.sell ? 'TAP TO UNDO' : pal ? undefined : `+${o.coins}` })) this.mark(o, true);
     const stay = only || o.kept;
-    if (button('free', { x: r.x + w + w2 + 8, y, w: w2, h: 24 }, this.sure && !stay ? 'SURE?' : 'LET GO', { tiny: true, col: this.sure && !stay ? '#b8485c' : '#687890', off: stay })) {
+    if (button('free', { x: r.x + w + w2 * 2 + 9, y, w: w2, h: 24 }, this.sure && !stay ? 'SURE?' : 'LET GO', { tiny: true, col: this.sure && !stay ? '#b8485c' : '#687890', off: stay })) {
       if (!this.sure) this.sure = true; else { a.team = a.team.filter((m) => m !== c); a.tank = a.tank.filter((m) => m !== c); this.near = null; this.msg = `${spec(c).name} swam away.`; this.save(); close(); return; }
     }
     if (back) close();

@@ -39,14 +39,6 @@ function drawLid(p: Painted): void {
     px('#e8fcff', X - 1, surf + 1, 1, below - 6); px('#5ca8d8', X + ww, surf + 1, 1, below - 6);
   }
 }
-/** Another place to sit: a ring stamped in the snow, or the hole you made there, and an arrow above it. */
-export function seatMark(p: Painted, x: number, t: number, open: boolean): void {
-  const y = p.surf, up = Math.round(Math.sin(t * 4 + x) * 1.6); x = Math.round(x);
-  if (!open) for (const [a, b, w] of [[-6, -4, 3], [-2, -5, 5], [4, -4, 3], [-7, -2, 2], [6, -2, 2], [-5, -1, 3], [-1, 0, 4], [4, -1, 2]]) px('#5c90c0', x + a, y + b, w, 1);
-  const Y = y - 20 + up, c = open ? '#78d8ff' : '#ffd840', d = open ? '#3c98d0' : '#e89828';
-  px(INK, x - 2, Y, 5, 5); px(INK, x - 5, Y + 4, 11, 3); for (let i = 0; i < 4; i++) px(INK, x - 4 + i, Y + 7 + i, 9 - i * 2, 1);
-  px(c, x - 1, Y + 1, 3, 4); px(d, x + 1, Y + 1, 1, 4); px(c, x - 4, Y + 5, 9, 1); for (let i = 0; i < 4; i++) { px(c, x - 3 + i, Y + 6 + i, 7 - i * 2, 1); px(d, x + 3 - i, Y + 6 + i, 1, 1); } px('#ffffff', x - 1, Y + 1);
-}
 /** Drilling: a tall screw that turns with your hands, and the snow it throws up. `k` from 0 to 1 is how far down it is. */
 export function auger(p: Painted, x: number, k: number, t: number, on: boolean): void {
   const y = p.surf - 40 + Math.round(k * 21), c = (q: string) => graded(q, AIR[p.time]), s = on ? Math.floor(t * 14) % 4 : 0, wag = on ? [6, 3, -6, -3][s] : 6;

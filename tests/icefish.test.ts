@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cast, here, newAngler, odds, rarity, tops } from '../src/battle/fishing.ts';
-import { Jig, SEATS, drawn, iceKey, newIce } from '../src/battle/icefish.ts';
+import { cast, here, castOnly, newAngler, odds, rarity, throughIce, waysOf } from '../src/battle/fishing.ts';
+import { Jig } from '../src/battle/icefish.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { TACKLE } from '../src/data/tackle.ts';
 
@@ -25,18 +25,14 @@ test('ice: a hook that never moves, or never stops, catches next to nothing', ()
   assert.ok(still.filter((x) => x.r === 'bite').length <= 4, still.map((x) => x.r).join(' '));
   assert.ok(wild.filter((x) => x.r === 'bite').length <= 2, wild.map((x) => x.r).join(' '));
 });
-test('ice: some holes are busy and some are quiet, and you are told which way to go', () => {
-  for (let i = 0; i < 20; i++) {
-    const ice = newIce(iceKey('frozen', 'huts', 600), new Rng(i)), best = ice.busy.indexOf(Math.max(...ice.busy));
-    assert.equal(ice.holes.length, SEATS); assert.ok(ice.busy[best] > 1);
-    for (let n = 0; n < SEATS; n++) { const d = drawn(ice); if (!d) break; assert.equal(d, Math.sign(best - ice.at)); ice.at += d; }
-    assert.ok(ice.busy[ice.at] + 0.2 >= ice.busy[best]);
-  }
-  assert.notEqual(iceKey('frozen', 'huts', 0), iceKey('frozen', 'huts', 300));
-});
-test('ice: nothing that swims on top works under a lid', () => {
-  const top = TACKLE.filter((x) => tops('frozen', x.id)).map((x) => x.id);
-  assert.deepEqual(top.sort(), ['fly', 'skirt', 'topwater']);
-  for (const id of top) { assert.equal(odds('frozen', id, 'day').bite, 0); assert.equal(cast('frozen', id, 'day', new Rng(1)), null); assert.equal(tops('lake', id), false); }
+test('ice: what has to be cast is no use at a hole, and is taken off when you get there', () => {
+  const no = TACKLE.filter((x) => castOnly('frozen', x.id)).map((x) => x.id);
+  assert.deepEqual(no.sort(), ['crank', 'fly', 'jerk', 'skirt', 'spinner', 'topwater']);
+  for (const id of no) { assert.equal(odds('frozen', id, 'day').bite, 0); assert.equal(cast('frozen', id, 'day', new Rng(1)), null); assert.equal(castOnly('lake', id), false); }
   assert.ok(odds('frozen', 'net', 'day').fish.length > 0, 'the free net always works'); assert.ok(newAngler().tackle.includes('net'));
+  for (const s of here('frozen')) assert.ok(waysOf(s).bait.some((b) => !castOnly('frozen', b)), `${s.name} can be caught through the ice`);
+  const a = { ...newAngler(), spot: 'frozen', bait: 'fly', stock: { fly: 2, jig: 1 }, tackle: ['fly', 'jig', 'net'] };
+  assert.match(throughIce(a), /cannot cast a Fly.*Jig is on/); assert.equal(a.bait, 'jig'); assert.equal(throughIce(a), '');
+  const none = { ...a, bait: 'fly', stock: { fly: 2, jig: 0 } }; throughIce(none); assert.equal(none.bait, 'net');
+  const lake = { ...a, spot: 'lake', bait: 'fly' }; assert.equal(throughIce(lake), ''); assert.equal(lake.bait, 'fly');
 });

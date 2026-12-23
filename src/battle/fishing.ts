@@ -13,7 +13,7 @@ import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
 
 /** A fish you caught: a battler with a size and the water it came from; since the pond also which place there, and when by the clock. `keep` is what you said about keeping it (pond.ts). */
-export interface Caught extends Mon { m: number; kg: number; at: string; place?: string; on?: number; keep?: boolean }
+export interface Caught extends Mon { m: number; kg: number; at: string; place?: string; on?: number; keep?: boolean; /** waiting to be sold or made into bait */ sell?: boolean }
 export interface Grew { i: number; from: number; skip?: string[] }
 /** Everything about one player's fishing. Saved as it is. */
 export interface Angler {
@@ -47,6 +47,8 @@ export interface Angler {
   picked?: Record<string, string>;
   /** strands of weed on the hook right now */
   weed?: number;
+  /** the places on the ice where you have drilled your hole */
+  holes?: string[];
   /** waters that were open before the road split in two: they stay open */
   known?: string[];
   /** anglers beaten today, as spot and number */
@@ -108,17 +110,19 @@ const SMALL = [0, 1.3, 1, 0.6, 0.35], LARGE = [0, 0.3, 0.55, 0.9, 1.15];
 export function fits(s: Species, size: Size): number { return size === 0 ? SMALL[rarity(s)] : size === 2 ? (s.m < 0.35 ? 0 : LARGE[rarity(s)] * Math.min(1, s.m / 0.9)) : 1; }
 /** How much of a fish's time is spent at a place: 1 is its favourite cover, 0.12 just passing by. */
 export function stays(s: Species, p: Place): number { if (p.who) return list(p.who).includes(s.id) ? 1 : 0; const i = waysOf(s).cover.indexOf(p.cover); return i < 0 ? 0.12 : i ? 0.6 : 1; }
+/** On the hard road rare fish and trophies are this much more common. */
+const RICH = 1.8;
 /** What is known about a cast besides the spot, the bait and the time. */
 export interface Rigged { place?: string; size?: Size; wire?: boolean; chum?: boolean; /** strands of weed on the hook */ weed?: number; /** the number of the rod; left out, everything is within reach */ rod?: number }
 /** Smelling chum brings the hunters first. */
 const HUNTS = ['cut', 'squid', 'minnow', 'skirt', 'glow', 'jig', 'dive'];
-/** Does this lure swim on top, where there is only ice? */
-export const tops = (spot: string, bait: string): boolean => !!SPOT_BY[spot].iced && (TACKLE_BY[bait].action?.deep ?? 1) < 0.1;
+/** Bait, jigs and soft lures hang straight down a hole in the ice. Whatever has to be cast and pulled through the water, or floats on top, is no use there. */
+export const castOnly = (spot: string, bait: string): boolean => { const { action, soft } = TACKLE_BY[bait]; return !!SPOT_BY[spot].iced && !!action && action.style !== 'hop' && soft !== 'hides'; };
 /** The chance of a bite on this cast, and each fish's share of it. Fish out of reach of the rod still swim there, so a better rod means more bites too. */
 export function odds(spot: string, bait: string, time: Time, o: Rigged = {}): { bite: number; fish: [Species, number][] } {
-  if (tops(spot, bait)) return { bite: 0, fish: [] };
+  if (castOnly(spot, bait)) return { bite: 0, fish: [] };
   const p = placeOf(spot, o.place), size = o.size ?? 1, all = here(spot), line = TACKLE_BY[bait].kind === 'GEAR' ? undefined : o.rod, tight = COVER[p.cover].foul > 0; // thick cover hides better fish
-  const n = (s: Species): number => COUNT[rarity(s)] * stays(s, p) * (tight && rarity(s) > 2 ? 1.3 : 1);
+  const n = (s: Species): number => COUNT[rarity(s)] * stays(s, p) * (tight && rarity(s) > 2 ? 1.3 : 1) * (SPOT_BY[spot].hard && rarity(s) > 2 ? RICH : 1);
   const fish = all.map((s): [Species, number] => [s, n(s) * keen(s, bait, time) * fits(s, size) * (o.chum && waysOf(s).bait.some((b) => HUNTS.includes(b)) ? 1.5 : 1)]).filter((x) => x[1] > 0 && (line === undefined || needs(x[0]) <= line));
   const sum = fish.reduce((t, x) => t + x[1], 0), total = all.reduce((t, s) => t + n(s), 0) * (tight ? 0.8 : 1) * (o.chum ? 0.5 : 1);
   return { bite: (sum ? Math.min(0.97, sum / (sum + total * [0.06, 0.1, 0.17][size]) + ((line ?? 1) - 1) * 0.01) : 0) * (o.wire ? 0.8 : 1) * weedy(o.weed), fish: fish.map(([s, k]) => [s, k / (sum || 1)]) };
@@ -187,6 +191,13 @@ export function instead(a: Angler): string {
   a.bait = l[0]?.[0] ?? 'net';
   return l.length ? `${TACKLE_BY[a.bait].name} is on the hook now.` : 'You have the net. Gather some bait, or buy it in the shop.';
 }
+/** On the ice with something that has to be cast: puts on what works best through a hole, and says so. */
+export function throughIce(a: Angler): string {
+  if (!castOnly(a.spot, a.bait)) return '';
+  const was = TACKLE_BY[a.bait].name, o = { ...rigged(a), size: 1 as Size, weed: 0 }, l = usable(a).filter((t) => TACKLE_BY[t].kind !== 'GEAR').map((t) => [t, odds(a.spot, t, timeAt(a.clock), o).bite] as const).filter((x) => x[1] > 0.1).sort((x, y) => y[1] - x[1]);
+  a.bait = l[0]?.[0] ?? 'net'; a.weed = 0;
+  return `You cannot cast a ${was} here, it is all ice. ${l.length ? `The ${TACKLE_BY[a.bait].name} is on the line now.` : 'You have the net. Gather some bait, or buy a jig in the shop.'}`;
+}
 /** The tackle you own that works best here and now. */
 export function bestBait(a: Angler, time = timeAt(a.clock)): string {
   const o = { ...rigged(a), size: 1 as Size }; return usable(a).map((t) => [t, odds(a.spot, t, time, o).bite] as const).reduce((x, y) => (y[1] > x[1] ? y : x))[0];
@@ -195,7 +206,7 @@ export function bestBait(a: Angler, time = timeAt(a.clock)): string {
 export function advice(a: Angler): string {
   const time = timeAt(a.clock), p = placeOf(a.spot, a.place?.[a.spot]), name = TACKLE_BY[a.bait].name, best = bestBait(a), any = here(a.spot).filter((s) => waysOf(s).bait.includes(a.bait)), hand = TACKLE_BY[a.bait].kind === 'GEAR', all = any.filter((s) => hand || needs(s) <= rodOf(a)), fish = all.filter((s) => stays(s, p) >= 0.6), far = hand ? [] : any.filter((s) => needs(s) > rodOf(a) && stays(s, p) >= 0.6), better = far.length ? RODS[Math.min(...far.map(needs)) - 1].name : '';
   if (a.weed) return 'No fish wants a mouthful of weeds. Pick the hook clean first.';
-  if (tops(a.spot, a.bait)) return `The ${name} swims on top, and here is only ice. Try the ${TACKLE_BY[best].name}.`;
+  if (castOnly(a.spot, a.bait)) return `The ${name} has to be cast, and here is only a hole in the ice. Try the ${TACKLE_BY[best].name}.`;
   if (!all.length && any.length) return `What likes the ${name} here is out of your reach. A ${RODS[Math.min(...any.map(needs)) - 1].name} would get to it. Try the ${TACKLE_BY[best].name}.`;
   if (!all.length) return `Nothing here wants the ${name}. Try the ${TACKLE_BY[best].name}.`;
   if (!fish.length) return `The fish at the ${p.name.replace(/^The /, '')} do not care for the ${name}. Try another place, or the ${TACKLE_BY[best].name}.`;
@@ -281,11 +292,14 @@ export const shutBy = (a: Angler, spot: string): Spot[] => (isOpen(a, spot) ? []
 /** Up to the pier and beyond the jungle there is one way, and so there was between them once. An angler from that time keeps every water that was open, and whoever had come through it all finds the new ones open too. */
 const ONCE = ['pond', 'creek', 'lake', 'pier', 'trout', 'river', 'flats', 'jungle', 'reef', 'far', 'kelp', 'ice', 'blue', 'deep'];
 export function before(a: Angler): string[] { const l = ONCE.slice(0, ONCE.reduce((n, s, i) => (a.beat[s] ? i + 2 : n), 0)); return l.includes('jungle') ? [...l, 'rainy', 'north', 'frozen', 'swamp'] : l; }
-/** The level of the fish at a water. The more rivals of the other road you have beaten, the stronger this one has become, so that the second road is not a stroll. */
+/** How far somebody has come: the mean level of their best six fish, wherever those are. */
+export function strength(a: Angler): number { const l = [...a.team, ...a.tank].map((m) => m.lv).sort((x, y) => y - x).slice(0, 6); return l.length ? l.reduce((t, x) => t + x, 0) / l.length : 0; }
+/** From the pier on you choose your own way, and nobody can tell how strong you are when you get to a water. So everything there keeps up with you: it is never far below your best fish. `ROOM` is how many levels you may train above a water before it moves, and `KEEP` how much of the rest it makes up for, so that training always helps a little. */
+const ROOM = 6, KEEP = 0.87, OPEN_WAY = 4;
+/** The level of the fish at a water. */
 export function lvAt(a: Angler, spot: string): number {
-  const s = SPOT_BY[spot]; if (!s.road) return s.lv;
-  const other = SPOTS.filter((q) => q.road && q.road !== s.road), k = isOpen(a, 'jungle') ? 1 : other.filter((q) => a.beat[q.id]).length / other.length;
-  return Math.round(s.lv + (31 - s.lv) * 0.7 * k);
+  const { lv } = SPOT_BY[spot], over = strength(a) - lv - ROOM;
+  return order(spot) < OPEN_WAY || over <= 0 ? lv : Math.min(90, Math.round(lv + over * KEEP));
 }
 /** A water as this player finds it. */
 export const spotFor = (a: Angler, spot: string): Spot => ({ ...SPOT_BY[spot], lv: lvAt(a, spot) });

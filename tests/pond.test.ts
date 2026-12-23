@@ -3,7 +3,7 @@ import test from 'node:test';
 import { friend } from '../src/battle/bag.ts';
 import { land, newAngler, sizeText, units, weightText, type Angler, type Caught } from '../src/battle/fishing.ts';
 import { DEX } from '../src/battle/mon.ts';
-import { ANY, SORTS, TROPHY, find, kept, kinds, own, share, tally, waters } from '../src/battle/pond.ts';
+import { ANY, SORTS, TROPHY, find, kept, kinds, mark, merit, own, rivalOf, share, tally, unsorted, waters } from '../src/battle/pond.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { FISH } from '../src/data/dex.ts';
 import { KIN, kinOf } from '../src/data/kin.ts';
@@ -43,16 +43,31 @@ test('every order works both ways and loses nobody', () => {
   assert.equal(find(all, { ...ANY, sort: 'new' })[0].c, a.tank[38]);
 });
 
-test('spares are never the biggest, the strongest, a keeper, a friend or on the team', () => {
+test('one of each kind stays: the best fighter. Keepers, friends and the team are never spares', () => {
   const small = one('largemouth-bass', 0.4, 5), strong = one('largemouth-bass', 0.5, 30), big = one('largemouth-bass', 0.7, 8), star = { ...one('largemouth-bass', 0.45, 6), keep: true }, giant = one('largemouth-bass', TROPHY + 0.05, 7), lone = one('creek-chub', 0.3), mine = one('creek-chub', 0.2);
   const all = own(home([mine], [small, strong, big, star, lone])), of = (c: Caught) => all.find((o) => o.c === c)!;
-  assert.deepEqual(all.filter((o) => o.spare).map((o) => o.c), [small]);
-  assert.ok(of(big).big && of(strong).strong && of(star).kept && !of(mine).spare);
-  assert.equal(tally(all, ANY, 'spare'), 1); assert.equal(tally(all, ANY, 'keep'), 1);
+  assert.deepEqual(all.filter((o) => o.spare).map((o) => o.c), [small, big]);
+  assert.ok(of(big).big && of(strong).strong && of(strong).best && of(star).kept && !of(mine).spare && of(lone).best);
+  assert.equal(tally(all, ANY, 'spare'), 2);
+  // at the same level the bigger one is the better one, and one in the team counts too
+  const a1 = { ...one('white-bass', 0.7, 20), iv: [20, 20, 20, 20, 20, 20], nat: small.nat }, a2 = { ...one('white-bass', 0.4, 20), iv: [9, 9, 9, 9, 9, 9], nat: small.nat }; assert.ok(merit(a1) > merit(a2));
+  assert.deepEqual(own(home([], [a2, a1])).map((o) => o.spare), [true, false]); assert.deepEqual(own(home([a1], [a2])).map((o) => o.spare), [false, true]); assert.deepEqual(own(home([a2], [a1])).map((o) => o.spare), [false, false]); assert.equal(tally(all, ANY, 'keep'), 1);
   // a trophy is safe until you say otherwise
   assert.ok(kept(giant) && !kept({ ...giant, keep: false }));
   const pal = FISH.find(friend)!, two = own(home([], [one(pal.id, 0.7, 20), one(pal.id, 0.4, 5)]));
   assert.ok(two.every((o) => !o.spare && !o.coins));
+});
+
+test('sorting the catch: newest first, and what you decide stays decided', () => {
+  const at = (c: Caught, day: number): Caught => ({ ...c, on: day * 1440 }), old = at(one('bluegill', 0.5), 1), mid = at(one('common-carp', 0.5), 3), late = at(one('white-bass', 0.5), 5), giant = at(one('largemouth-bass', TROPHY + 0.05), 6), pal = at(one(FISH.find(friend)!.id, 0.6), 7), a = home([at(one('walleye', 0.5), 8)], [mid, old, giant, late, pal]);
+  const left = () => unsorted(own(a)).map((o) => o.c), of = (c: Caught) => own(a).find((o) => o.c === c)!;
+  assert.deepEqual(left(), [late, mid, old], 'no trophies, friends or fish in the team');
+  mark(late, 'sell'); mark(mid, 'keep'); assert.deepEqual(left(), [old]);
+  assert.ok(of(late).spare && of(late).only && !of(late).kept, 'even the only one of its kind, if you say so'); assert.ok(of(mid).kept && !of(mid).spare);
+  mark(giant, 'sell'); assert.ok(of(giant).spare && !of(giant).kept, 'a trophy too'); mark(giant, 'keep'); assert.ok(of(giant).kept && !giant.sell);
+  mark(late, ''); assert.ok(!of(late).spare && !of(late).kept); assert.deepEqual(left(), [late, old]);
+  assert.equal(rivalOf(own(a), of(old)), null); const twin = one('bluegill', 0.6, 30); a.team.push(twin); assert.equal(rivalOf(own(a), of(old))!.c, twin); assert.ok(of(old).spare);
+  assert.deepEqual(JSON.parse(JSON.stringify(a.tank)).map((c: Caught) => kept(c)), a.tank.map(kept), 'and it survives the save');
 });
 
 test('weights in pounds or kilograms', () => {

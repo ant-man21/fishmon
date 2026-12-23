@@ -1,6 +1,6 @@
 // Your own fish: which ones are keepers, which are spares, and how to find them.
 // Everything here works on the fishing save and draws nothing.
-import { DEX } from './mon.ts';
+import { DEX, stats } from './mon.ts';
 import { friend, price } from './bag.ts';
 import { type Angler, type Caught } from './fishing.ts';
 import { KIN, kinOf } from '../data/kin.ts';
@@ -12,30 +12,42 @@ export const TROPHY = 0.8;
 export const share = (c: Caught): number => c.m / DEX[c.sp].m;
 export const trophy = (c: Caught): boolean => share(c) >= TROPHY;
 /** Yours to keep: it cannot be sold, used as bait or let go. A trophy is one from the start, until you say otherwise. */
-export const kept = (c: Caught): boolean => c.keep ?? trophy(c);
+export const kept = (c: Caught): boolean => c.keep ?? (!c.sell && trophy(c));
+/** Says what is to become of it: it gets a star, a tag for the shop, or neither. */
+export function mark(c: Caught, as: 'keep' | 'sell' | ''): void { if (as === 'sell') c.sell = true; else delete c.sell; c.keep = as === 'keep' ? true : trophy(c) || c.keep ? false : undefined; }
+/** How well it fights as it is now: its level counts, and so does its size. */
+export const merit = (c: Caught): number => stats(c).reduce((t, x) => t + x, 0);
 
 /** One of your fish and what there is to say about it. */
 export interface Own {
   c: Caught; team: boolean; trophy: boolean; kept: boolean;
   /** the only one of its kind that you have, or else the biggest of them, or the one with the highest level */
   only: boolean; big: boolean; strong: boolean;
-  /** one like it, bigger and stronger, is staying: this one can go */
+  /** the best fighter of its kind that you have: one of each kind always stays */
+  best: boolean;
+  /** you have a better one, or you tagged it for the shop: this one can go */
   spare: boolean;
   coins: number;
 }
 /** All your fish, the team first. */
 export function own(a: Angler): Own[] {
-  const all = [...a.team, ...a.tank], n = new Map<string, number>(), big = new Map<string, Caught>(), top = new Map<string, Caught>();
+  const all = [...a.team, ...a.tank], n = new Map<string, number>(), big = new Map<string, Caught>(), top = new Map<string, Caught>(), good = new Map<string, Caught>(), worth = new Map(all.map((c) => [c, merit(c)]));
   for (const c of all) {
     n.set(c.sp, (n.get(c.sp) ?? 0) + 1);
     if (!big.has(c.sp) || big.get(c.sp)!.kg < c.kg) big.set(c.sp, c);
     if (!top.has(c.sp) || top.get(c.sp)!.lv < c.lv) top.set(c.sp, c);
+    const g = good.get(c.sp); if (!g || worth.get(g)! < worth.get(c)! || (worth.get(g) === worth.get(c) && g.kg < c.kg)) good.set(c.sp, c);
   }
   return all.map((c, i) => {
-    const team = i < a.team.length, k = kept(c), many = n.get(c.sp)! > 1, best = many && big.get(c.sp) === c, strong = many && top.get(c.sp) === c;
-    return { c, team, trophy: trophy(c), kept: k, only: !many, big: best, strong, spare: !team && !k && many && !best && !strong && !friend(DEX[c.sp]), coins: price(a, c) };
+    const team = i < a.team.length, k = kept(c), many = n.get(c.sp)! > 1, best = good.get(c.sp) === c;
+    return { c, team, trophy: trophy(c), kept: k, only: !many, big: many && big.get(c.sp) === c, strong: many && top.get(c.sp) === c, best, spare: !team && !k && (!best || !!c.sell) && !friend(DEX[c.sp]), coins: price(a, c) };
   });
 }
+
+/** The fish at home nobody has decided about yet, the newest catch first. */
+export function unsorted(all: Own[]): Own[] { return find(all.filter((o) => !o.team && !o.c.keep && !o.kept && !o.c.sell && !friend(DEX[o.c.sp])), { ...ANY, sort: 'new' }); }
+/** The best of the others of its kind, if you have any. */
+export function rivalOf(all: Own[], o: Own): Own | null { return all.filter((q) => q.c !== o.c && q.c.sp === o.c.sp).sort((p, q) => merit(q.c) - merit(p.c))[0] ?? null; }
 
 export type Sort = 'kg' | 'share' | 'lv' | 'coins' | 'new' | 'name';
 /** What to sort by, and what it is called the usual way round and upside down. */

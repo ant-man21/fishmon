@@ -289,6 +289,12 @@ async function home(br, name, size) {
   await tap('fish-0'); await wait('move'); await shot(`${name}-story`); await tap('keep'); const safe = await p.waitForFunction(() => !window.fishmon.at('free'), null, { timeout: 3000 }).then(() => true, () => false); await tap('keep'); await tap('move'); await wait('page-team'); const d = await saved(p); await tap('page-team'); await tap('team-1-a'); await shot(`${name}-team`); await tap('team-0'); await tap('move'); await tap('back');
   const e = await saved(p);
   ok(`${name}: sell the spares and nothing else, move fish in and out of the team`, spare.join() === 'common-carp 4,largemouth-bass 0.4' && c.coins > 0 && c.tank.length === 5 && c.tank.some((q) => q.keep) && safe && d.team.length === 2 && e.team.length === 1 && e.tank.length === 5 && !t.errors.length, `${spare} / ${c.tank.length} left, ${c.coins} coins, team ${d.team.length} then ${e.team.length} ${t.errors.slice(0, 3).join(' | ')}`);
+  // one at a time: for the shop, taken back, kept, and the rest for the shop
+  const queue = () => p.evaluate(() => window.fishmon.scene().queue?.map((c) => c.sp) ?? null), pile = async () => (await saved(p)).tank.filter((q) => q.sell).length;
+  await tap('mine'); await tap('page-sort'); await wait('sort-keep'); await p.waitForTimeout(700); const q0 = await queue(); await shot(`${name}-sort`);
+  await tap('sort-sell'); const p1 = await pile(); await tap('sort-undo'); const p2 = await pile(), q2 = await queue(); await tap('sort-keep'); const star = (await saved(p)).tank.filter((q) => q.keep).length;
+  for (let i = 1; i < q0.length; i++) { await p.waitForTimeout(250); await tap('sort-sell'); } await wait('sort-shop'); await p.waitForTimeout(300); await shot(`${name}-sorted`); const p3 = await pile(), before = (await saved(p)).coins; await tap('sort-shop'); await wait('sell'); await tap('sell'); const f = await saved(p);
+  ok(`${name}: sort the catch one by one, and take it to the shop`, q0.length > 1 && p1 === 1 && p2 === 0 && q2.join() === q0.join() && star === 2 && p3 === q0.length - 1 && f.coins > before && !f.tank.some((q) => q.sell) && !t.errors.length, `${q0.length} sorted, ${f.coins - before} coins ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 
@@ -329,15 +335,15 @@ async function roads(br, name, size, first, list) {
 /** Ice fishing: drill where the finder says, bob above a fish until it follows, strike and pull it through the hole. */
 async function frozen(br, name, size) {
   const t = await open(br, size), { p, tap, at, wait, shot } = t, mid = [size[0] / 2, size[1] * 0.55], once = new Set();
-  const sc = () => p.evaluate(() => { const s = window.fishmon.scene(), j = s.jig; return { phase: s.phase, msg: s.msg, at: s.ice?.at, j: j && { y: j.y, deep: j.deep, near: j.near, i: j.interest, fish: j.fish }, run: s.fight?.running, pull: s.fight?.tension }; });
+  const sc = () => p.evaluate(() => { const s = window.fishmon.scene(), j = s.jig; return { phase: s.phase, msg: s.msg, j: j && { y: j.y, deep: j.deep, near: j.near, i: j.interest, fish: j.fish }, run: s.fight?.running, pull: s.fight?.tension }; });
   const still = async (n) => { if (once.has(n)) return; once.add(n); await rate(p, 0); await shot(`${name}-${n}`); await rate(p, 1); };
   await tap('menu-Go fishing'); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await wait('cast');
-  await resave(p, 'return { ...x, clock: 600, spot: "frozen", place: { frozen: "huts" }, rod: 4, bait: "jig", tackle: [...s.tackle, "jig"], stock: { ...s.stock, jig: 9 } }', { team: ready([['northern-pike', 60]]), beat: { pond: 1, creek: 1, lake: 1, pier: 1, trout: 1, rainy: 1, north: 1 } });
-  await tap('menu-Go fishing'); await tap('back'); await tap('spot-frozen'); await wait('cast'); let holes = 0, caught = false;
+  await resave(p, 'return { ...x, clock: 600, spot: "frozen", place: { frozen: "huts" }, rod: 4, bait: "fly", tackle: [...s.tackle, "jig", "fly"], stock: { jig: 9, fly: 2 } }', { team: ready([['northern-pike', 60]]), beat: { pond: 1, creek: 1, lake: 1, pier: 1, trout: 1, rainy: 1, north: 1 } });
+  await tap('menu-Go fishing'); await tap('back'); await tap('spot-frozen'); await wait('cast'); const swapped = (await saved(p)).bait; let downs = 0, drills = 0, caught = false;
   for (const end = Date.now() + 60000; Date.now() < end && !caught;) {
     const s = await sc(); caught = !!(await at('keep')); if (caught) break;
-    if (s.phase === 'idle') { const side = /left|right/.exec(s.msg ?? '')?.[0], seat = side && (await at(`seat-${s.at + (side === 'left' ? -1 : 1)}`)); if (seat) { await p.touchscreen.tap(seat[0], seat[1]); await p.waitForTimeout(700); } if (await at('cast')) { await tap('cast'); holes++; } await p.waitForTimeout(120); }
-    else if (s.phase === 'drill') { await p.mouse.move(...mid); await p.mouse.down(); await p.waitForTimeout(700); await still('drill'); await p.waitForFunction(() => window.fishmon.scene().phase !== 'drill', null, { timeout: 6000 }); await p.mouse.up(); }
+    if (s.phase === 'idle') { if (await at('cast')) { await tap('cast'); downs++; } await p.waitForTimeout(120); }
+    else if (s.phase === 'drill') { drills++; await p.mouse.move(...mid); await p.mouse.down(); await p.waitForTimeout(700); await still('drill'); await p.waitForFunction(() => window.fishmon.scene().phase !== 'drill', null, { timeout: 6000 }); await p.mouse.up(); }
     else if (s.phase === 'jig') { // bob until it is interested, then hold still in front of its nose
       let y = mid[1], bob = 0; await p.mouse.move(mid[0], y); await p.mouse.down();
       for (let q = s, t0 = Date.now(); q.phase === 'jig'; q = await sc()) { const { j } = q; if (j.i > 0.5) await still('jig'); const off = j.fish ? j.deep - j.y - 0.08 : 0, nb = j.near ? bob : Math.sin(((Date.now() - t0) / 1000) * 9) * 9; y += (j.near ? 0 : Math.max(-6, Math.min(6, off * 40))) + nb - bob; bob = nb; await p.mouse.move(mid[0], y); await p.waitForTimeout(25); }
@@ -346,9 +352,9 @@ async function frozen(br, name, size) {
     else if (s.phase === 'fight') { await p.mouse.move(...mid); let down = false; for (let q = s; q.phase === 'fight'; q = await sc()) { const want = !q.run && q.pull < 0.7; if (want !== down) { down = want; await (down ? p.mouse.down() : p.mouse.up()); } await p.waitForTimeout(12); } if (down) await p.mouse.up(); }
     else await p.waitForTimeout(30);
   }
-  await shot(`${name}-caught`); if (caught) { await tap('keep'); await wait('cast'); }
+  await shot(`${name}-caught`); if (caught) { await tap('keep'); await tap('cast'); await p.waitForTimeout(300); drills += +((await sc()).phase === 'drill'); }
   const a = await saved(p);
-  ok(`${name}: drill, jig, strike and pull a fish through the ice`, caught && a.team.concat(a.tank).some((f) => f.at === 'frozen') && !t.errors.length, `${holes} times down ${t.errors.slice(0, 3).join(' | ')}`);
+  ok(`${name}: drill once, jig, strike and pull a fish through the ice; a fly stays in the box`, caught && drills === 1 && swapped === 'jig' && a.holes.join() === 'huts' && a.team.concat(a.tank).some((f) => f.at === 'frozen') && !t.errors.length, `${downs} times down, ${drills} drilled, ${swapped} ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 

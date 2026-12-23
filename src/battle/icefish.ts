@@ -1,26 +1,12 @@
-// Fishing through a hole in the ice. You drill where you think the fish are,
-// let the jig down to the depth where they show, make it dance until one comes
+// Fishing through a hole in the ice. You drill it once and it stays yours. Let
+// the jig down to the depth where the fish show, make it dance until one comes
 // close, and then hold it dead still. That is how it is really done.
 import type { Species } from '../data/species.ts';
 import { waysOf } from './fishing.ts';
 import type { Rng } from './rng.ts';
 
-/** How many places on the ice you can drill at, side by side. */
-export const SEATS = 5;
 /** seconds of drilling to get through */
 export const DRILL = 1.3;
-/** How many fish pass below each seat, against what is usual. */
-const PASS = [1.35, 1.1, 0.85, 0.6, 0.4];
-/** The ice at one place: where the holes are, how busy it is below each, and where you sit. */
-export interface Ice { key: string; holes: boolean[]; busy: number[]; at: number }
-/** Fish move on, so in a few hours the ice looks the same and is not. */
-export const iceKey = (spot: string, place: string, clock: number): string => `${spot}/${place}/${Math.floor(clock / 240)}`;
-export function newIce(key: string, rng: Rng, at = 1): Ice {
-  const busy = [...PASS]; for (let i = busy.length - 1; i > 0; i--) { const j = rng.int(0, i); [busy[i], busy[j]] = [busy[j], busy[i]]; }
-  return { key, holes: Array<boolean>(SEATS).fill(false), busy, at };
-}
-/** Is it better to one side? What you see of the fish from here: -1 left, 1 right, 0 nowhere better. */
-export function drawn(ice: Ice): number { const best = ice.busy.indexOf(Math.max(...ice.busy)); return ice.busy[best] > ice.busy[ice.at] + 0.2 ? Math.sign(best - ice.at) : 0; }
 
 /** What the hand should do now, for the big button and for tests that follow it. */
 export interface IceCue { text: string; do: 'dance' | 'still' | 'up' | 'down' }

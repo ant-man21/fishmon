@@ -54,7 +54,7 @@ export class SpotsScene implements Scene {
         label(open ? s.name : '???', q.x + 67, q.y + 6, INK); if (open && s.climate) climateTag(s.climate, q.x + w - 5, q.y + 5, true); else if (open && s.road) tiny(`${s.road.toUpperCase()} ROAD`, q.x + w - 6, q.y + 8, DIM, { align: 'right' });
         if (open) {
           tiny(s.about, q.x + 67, q.y + 17, DIM);
-          tiny(`FISH LV${lvAt(a, s.id)}`, q.x + 67, q.y + 27, INK);
+          const lv = `FISH LV${lvAt(a, s.id)}`; tiny(lv, q.x + 67, q.y + 27, INK); if (s.hard) tiny('HARD, BETTER FISH', q.x + 73 + width(lv, TINY), q.y + 27, '#b83828');
           tiny(`${n}/${all} CAUGHT`, q.x + w - 6, q.y + 27, n === all ? '#2c7c58' : INK, { align: 'right' });
           tiny(a.beat[s.id] ? 'RIVAL BEATEN' : `RIVAL: ${s.rival.toUpperCase()}`, q.x + 67, q.y + 35, a.beat[s.id] ? '#2c7c58' : '#b83828');
           const wait = waiting(a, s.id); tiny(wait ? `${wait} TO BATTLE` : 'ALL BEATEN', q.x + w - 6, q.y + 35, wait ? '#c07020' : DIM, { align: 'right' });

@@ -1,5 +1,5 @@
 // What you caught: its size, whether it is a first or a record, and keep it or not.
-import { NEW_KIND } from '../battle/bag.ts';
+import { NEW_KIND, friend, price } from '../battle/bag.ts';
 import { TANK, local, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, bonus, bst } from '../battle/mon.ts';
 import { cry } from '../audio.ts';
@@ -70,7 +70,11 @@ export class CatchScene implements Scene {
       (full ? a.tank : a.team).push(c); saveAngler(a);
       if (full && a.tank.length === 1) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your pond at home. This is where the rest of your fish live.', 'pond')); else back(full ? `${s.name} went to your pond.` : `${s.name} joined your team!`);
     }
-    if (button('free', { x, y: y + 30, w, h: 24 }, dive ? 'Say goodbye' : 'Let it go', { col: '#48a068', off: !ok })) back(`${s.name} swam away.`);
+    const pal = friend(s), half = pal ? w : Math.floor((w - 4) / 2), space = a.tank.length < TANK;
+    if (!pal && button('tag', { x, y: y + 30, w: half, h: 24 }, 'For the shop', { col: '#a86848', off: !ok || !space, sub: space ? `WORTH ${price(a, c)} COIN${price(a, c) > 1 ? 'S' : ''}` : 'YOUR POND IS FULL' })) {
+      c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id; c.sell = true; a.tank.push(c); saveAngler(a); back(`${s.name} waits in your pond, tagged for the shop.`);
+    }
+    if (button('free', { x: x + w - half, y: y + 30, w: half, h: 24 }, dive ? 'Say goodbye' : 'Let it go', { col: '#48a068', off: !ok })) back(`${s.name} swam away.`);
     if (button('entry', { x, y: y + 57, w, h: 17 }, 'SEE IT IN THE FISHDEX', { tiny: true, col: '#a83c50', off: !ok })) go(new EntryScene(s, [s], 0, () => go(new CatchScene(a, c, this.first))));
   }
 }
