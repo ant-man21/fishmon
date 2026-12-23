@@ -271,6 +271,27 @@ async function waters(br, name, size) {
   await t.cx.close();
 }
 
+/** Your own pond: find the heaviest bass, keep it safe, feed the others, sell the spares. */
+async function home(br, name, size) {
+  const t = await open(br, size), { p, tap, at, wait, shot } = t, KINDS = [['largemouth-bass', 9, 0.4, 0.8, 'pond'], ['largemouth-bass', 14, 0.7, 6.8, 'lake'], ['largemouth-bass', 6, 0.3, 0.4, 'pond'], ['smallmouth-bass', 11, 0.4, 1.2, 'creek'], ['common-carp', 8, 0.8, 9, 'pond'], ['common-carp', 7, 0.6, 4, 'pond'], ['bluegill', 5, 0.15, 0.1, 'pond'], ['great-white', 40, 4, 700, 'blue']];
+  const fish = KINDS.map(([sp, lv, m, kg, from]) => ready([[sp, lv]], { m, kg, at: from })[0]), hits = () => p.evaluate(() => window.fishmon.scene().hits.map((o) => `${o.c.sp} ${o.c.kg}`));
+  await tap('menu-Go fishing'); await tap('mine'); await wait('page-pond'); await shot(`${name}-empty`); await tap('page-team'); await tap('back');
+  await resave(p, 'return { team: x.slice(0, 1), tank: x.slice(1), coins: 0 }', fish);
+  await tap('menu-Go fishing'); await tap('mine'); await tap('page-pond'); await wait('swim-0'); await p.waitForTimeout(700); await shot(`${name}-pond`);
+  const b = await at('swim-0'); await p.touchscreen.tap(b[0], b[1]); await wait('near'); const near = await p.evaluate(() => window.fishmon.scene().near.sp); await shot(`${name}-near`);
+  await p.touchscreen.tap(...(await p.evaluate(() => { const s = window.fishmon.scene(); return window.fishmon.spot(90, s.fx.surf + 1); }))); await p.waitForFunction(() => window.fishmon.scene().crumbs.length > 0); await rate(p, 6); await p.waitForFunction(() => !window.fishmon.scene().crumbs.length, null, { timeout: 9000 }); await rate(p, 1);
+  ok(`${name}: fish swim in your pond, can be looked at and fed`, !!near && !t.errors.length, `${near} ${t.errors.slice(0, 3).join(' | ')}`);
+  await tap('page-list'); await tap('pick-kin'); await tap('kin-bass'); await shot(`${name}-kinds`); await tap('kin-largemouth-bass'); const bass = await hits(); await tap('fish-0-star'); await shot(`${name}-list`);
+  await tap('pick-kin'); await tap('kin-any'); await tap('pick-at'); await tap('at-creek'); const creek = await hits(); await tap('pick-at'); await tap('at-any'); await tap('pick-sort'); await tap('sort-lv'); const lv = await hits(); await tap('pick-sort'); await tap('sort-lv'); const low = await hits(); await tap('pick-sort'); await tap('sort-kg');
+  const a = await saved(p);
+  ok(`${name}: find the fattest bass, sort, filter by water and keep one safe`, bass.join() === 'largemouth-bass 6.8,largemouth-bass 0.8,largemouth-bass 0.4' && creek.join() === 'smallmouth-bass 1.2' && lv[0] === 'great-white 700' && low.join() === [...lv].reverse().join() && a.tank.filter((c) => c.keep).map((c) => c.kg).join() === '6.8' && !t.errors.length, `${bass} / ${creek} / ${lv[0]} ${t.errors.slice(0, 3).join(' | ')}`);
+  await tap('only-spare'); const spare = await hits(); await tap('old'); await wait('twice'); await shot(`${name}-sell`); await tap('sell'); const c = await saved(p); await tap('back'); await tap('only-all');
+  await tap('fish-0'); await wait('move'); await shot(`${name}-story`); await tap('keep'); const safe = !(await at('free')); await tap('keep'); await tap('move'); await wait('page-team'); const d = await saved(p); await tap('page-team'); await tap('team-1-a'); await shot(`${name}-team`); await tap('team-0'); await tap('move'); await tap('back');
+  const e = await saved(p);
+  ok(`${name}: sell the spares and nothing else, move fish in and out of the team`, spare.join() === 'common-carp 4,largemouth-bass 0.4' && c.coins > 0 && c.tank.length === 5 && c.tank.some((q) => q.keep) && safe && d.team.length === 2 && e.team.length === 1 && e.tank.length === 5 && !t.errors.length, `${spare} / ${c.tank.length} left, ${c.coins} coins, team ${d.team.length} then ${e.team.length} ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
 /** The map: run to a place and fish it, then beat the rivals who stand in the way at the farm gate and at the broken bridge, watch the way open, and go on. */
 async function overworld(br, name, size) {
   const t = await open(br, size), { p, tap, wait, shot } = t, me = () => p.evaluate(() => { const s = window.fishmon.scene(); return { area: s.area, spot: s.spot, x: s.me?.x, y: s.me?.y }; }), still = () => p.waitForFunction(() => window.fishmon.scene().walking === false), into = (id) => p.waitForFunction((x) => window.fishmon.scene().area === x && !window.fishmon.busy(), id, { timeout: 8000 });
@@ -334,7 +355,7 @@ async function offline(br) {
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No build found. Run: npm run build'); process.exit(1); }
   await new Promise((r) => server.listen(0, r));
-  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
+  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
   await Promise.all(Object.entries(jobs).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => ok(n, false, e.message.split('\n')[0]))));
   await br.close(); server.close();
   console.log(`${failed ? `${failed} failed` : 'all passed'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

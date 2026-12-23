@@ -21,7 +21,8 @@ import { swimming } from '../gfx/sprites.ts';
 import { SWIMS, USUAL, lengthPx } from '../art/size.ts';
 import { DIM, INK, box, button, clipped, dropTouch, g, header, hot, label, mute, panel, pressAt, pressed, pressing, tiny, touch, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
-import { FishHereScene, MyFishScene, SpotsScene } from './angler.ts';
+import { FishHereScene, SpotsScene } from './angler.ts';
+import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
 import { CatchScene } from './catch.ts';
 import { GatherScene } from './gather.ts';
@@ -310,7 +311,7 @@ export class WaterScene implements Scene {
     }
     const all = here(spot.id), find = toGather(a), wait = waiting(a, spot.id), open = !!find && !find.done, row: [string, string, string, () => void][] = [
       ['here', `FISH ${all.filter((f) => records[f.id]?.caught).length}/${all.length}`, '#8868b0', () => go(new FishHereScene(spot))],
-      ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene())))],
+      ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene()), '', 'team'))],
       ['rival', wait ? `BATTLE ${wait}` : 'BATTLE', !a.beat[spot.id] || wait ? '#c8443c' : '#7890a4', () => go(new FoesScene(spot))],
       ['gather', 'GATHER', open ? '#d09028' : '#7890a4', () => { if (!open) this.msg = this.search(); else if (find.ids.length > 1) this.page = 'gather'; else go(new GatherScene(find.ids[0])); }],
       ['time', 'REST', '#5878c0', () => { this.page = 'time'; }],

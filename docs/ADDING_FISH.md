@@ -79,6 +79,10 @@ Tips: use clean, strong colours, because the renderer adds its own shading. Exag
 
 Nothing to fill in, but look at `THEMES` in `src/data/people.ts`: some people only love one kind of fish, found by its id (`.../catfish|bullhead/`). If the new fish belongs to a kind and its id does not say so, add it there.
 
+## Its family
+
+Players look through their own pond by family (bass, trout, sharks). `KIN` in `src/data/kin.ts` finds them by id, and the first one that fits counts. If the new fish fits none, it ends up under reef fish, and `tests/pond.test.ts` complains when it does not live there.
+
 ## New moves and abilities
 
 Moves live in `src/data/moves.ts`: name, category, power, accuracy, PP, what real behaviour it is based on, then any effects. Effect text is written from the data, so there is nothing to keep in step. A move plays the animation for its type unless it is listed in `STYLE` in `src/scenes/styles.ts`.

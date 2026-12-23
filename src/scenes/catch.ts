@@ -12,7 +12,7 @@ import { tackleIcon } from '../gfx/shore.ts';
 import { fish, ready, silhouette } from '../gfx/sprites.ts';
 import { DIM, INK, badge, box, button, clipped, g, header, label, panel, tiny, view, type Rect } from '../gfx/ui.ts';
 import { recordCatch, saveAngler } from '../save.ts';
-import { MyFishScene } from './angler.ts';
+import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
 import { EntryScene } from './dex.ts';
 import { WaterScene } from './water.ts';
@@ -64,9 +64,10 @@ export class CatchScene implements Scene {
     if (room > 20 + 18) { const n = Math.min(about.length, Math.floor((room - 12) / 9)); panel({ x, y, w, h: 12 + n * 9 }); about.slice(0, n).forEach((q, i) => label(q, x + 7, y + 7 + i * 9, INK)); }
     y = r.y + r.h - foot;
     const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(new WaterScene(`${m} ${this.note}`.trim()));
-    if (button('keep', { x, y, w, h: 27 }, tank ? 'Your tank is full' : dive ? 'Bring it along' : 'Keep it', { col: '#d8703c', off: tank || !ok, sub: tank ? undefined : full ? 'GOES TO YOUR TANK' : 'JOINS YOUR TEAM' })) {
+    if (button('keep', { x, y, w, h: 27 }, tank ? 'Your pond is full' : dive ? 'Bring it along' : 'Keep it', { col: '#d8703c', off: tank || !ok, sub: tank ? undefined : full ? 'GOES TO YOUR POND' : 'JOINS YOUR TEAM' })) {
+      c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id;
       (full ? a.tank : a.team).push(c); saveAngler(a);
-      if (full && a.tank.length === 1) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your tank. Swap fish here any time.')); else back(full ? `${s.name} went to your tank.` : `${s.name} joined your team!`);
+      if (full && a.tank.length === 1) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your pond at home. This is where the rest of your fish live.', 'pond')); else back(full ? `${s.name} went to your pond.` : `${s.name} joined your team!`);
     }
     if (button('free', { x, y: y + 30, w, h: 24 }, dive ? 'Say goodbye' : 'Let it go', { col: '#48a068', off: !ok })) back(`${s.name} swam away.`);
     if (button('entry', { x, y: y + 57, w, h: 17 }, 'SEE IT IN THE FISHDEX', { tiny: true, col: '#a83c50', off: !ok })) go(new EntryScene(s, [s], 0, () => go(new CatchScene(a, c, this.first))));

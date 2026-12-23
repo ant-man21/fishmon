@@ -2,7 +2,7 @@
 // forest. Same rules as looks.ts, which holds the first look of every spot.
 import { mix } from '../art/color.ts';
 import { blend, C, hash, noise, stamp, T } from './pix.ts';
-import { deadTree, fallen, GROVE, jam, ledges, outcrop, rock, roots, trio, wood, type Stone } from './stone.ts';
+import { cobble, deadTree, fallen, GROVE, jam, ledges, outcrop, rock, roots, trio, wood, type Stone } from './stone.ts';
 import { back, backhills, backweeds, bare, BEAVER, BIRD, BLUE, bluff, bole, boulder, BUTTERFLY, canopy, CB, CBEAVER, CBUTTER, CDIVER_P, CDL, CDRAGON, CDUCK, CEAGLE, CFLYER, CGATOR, CGULL, CH, CL, CM, CMOOSE, coral, COTTER, CPELICAN, CPENGUIN, CROO, CSAIL, CSAMPAN, CSEAL, CSHIP, CT, DIVER_P, DRAGON, drift, DUCK, DUCKLING, EAGLE, falls, farRocks, FLASH, float, fly, FLYER, frame, FRY, GATOR, GULL, HAMMER, hanging, HERON, hills, house, JELLY, LEAF, lighthouse, LIT, litter, log, MACAW, meadow, MOOSE, OTTER, paintFloor, palm, peaks, PELICAN, PENGUIN, pine, plant, post, props, reeds, rocks, ROO, SAIL, SAMPAN, SEAL, SHIP, shoal, SILVER, span, SPERM, sticks, thicket, tree, TURTLE, WEED, type CoralKind, type Far, type Look, type Under } from './nature.ts';
 
 // Rocks and trees that stand in the water and reach out of it: painted once from below and once from above.
@@ -16,6 +16,35 @@ const gorge = (q: Both): void => { trio(q, 0.88, 50, ['#80828c', '#948c8c', '#9c
 const drowned = (q: Both, col: string): void => { const t = T(col), H = q.deep + q.rise * 0.62; bare(q.p, q.w * 0.76, q.foot(Math.round(q.w * 0.76)) + 3, H * 0.74, t, 'birch', true); bare(q.p, q.w * 0.5, q.foot(Math.round(q.w * 0.5)) + 3, H * 0.86, t, 'oak'); bare(q.p, q.w * 0.93, q.foot(Math.round(q.w * 0.93)) + 3, H * 1.05, t, 'oak', true); };
 
 export const PLACE_LOOKS: Record<string, Look> = {
+  // your own pond, behind the cabin: nobody fishes here, your catches live in it (scenes/pond.ts)
+  home: {
+    water: ['#a8e0c0', '#4ca49c', '#1c5c6c'], floor: '#94845c', ground: 'mud', stand: 'dock', swell: 0.6, rays: 1, motes: '#e4f4c0', lily: [0.7, 0.77, 0.9, 0.96], frog: true, petal: '#f8b8d0', fireflies: true,
+    far: (f) => {
+      hills(f, '#80bc84', 24, 10, 0.016, 12, 0.42); hills(f, '#9cc868', 12, 6, 0.02, 5, 0.18);
+      const c = (col: string, fog = 0.05) => T(col, f.air, fog), k = f.k, y = f.y - 4, W = Math.round(30 * k + 8), H = Math.round(13 * k + 3), x = Math.round(f.w * 0.5), log = c('#b07c48'), roof = c('#5c8c80'), rh = Math.round(12 * k + 2);
+      span(f, 6, 13, (X, i) => { if (X < x - 12 || X > x + W + 10) tree(f.p, X, y, (13 + hash(i, 5) * 7) * k, c(['#68a850', '#80b84c'][i & 1], 0.16), c('#7c5838'), i * 4 + 3, 1.2); });
+      f.p.rect(x + W - 9, y - H - rh - 3, 5, rh, c('#a89c94')[3]); f.p.rect(x + W - 10, y - H - rh - 4, 7, 2, c('#a89c94')[4]); f.mark.smoke = [x + W - 7, y - H - rh - 6]; // the chimney
+      for (let j = 0; j < H; j++) f.p.rect(x, y - H + j, W, 1, log[j % 3 === 2 ? 1 : j % 3 ? 3 : 4]); f.p.rect(x, y - H, 1, H, log[4]); f.p.rect(x + W - 1, y - H, 1, H, log[1]);
+      for (let j = 0; j < rh; j++) { const o = Math.round((1 - j / rh) * W * 0.24); f.p.rect(x - 3 + o, y - H - rh + j, W + 6 - o * 2, 1, roof[j === 0 ? 5 : j === rh - 1 ? 1 : j % 3 === 2 ? 2 : 3]); }
+      f.p.rect(x + 5, y - 10, 6, 10, C('#6c4430')); f.p.rect(x + 6, y - 9, 4, 9, C('#c85c44')); f.p.dot(x + 9, y - 5, C('#fce078')); // the door, a window with a flower box, the porch lamp
+      const wx = x + W - 14; f.p.rect(wx - 1, y - 11, 9, 7, C('#f4e8d0')); (f.night ? f.lit : f.p).rect(wx, y - 10, 7, 5, C(f.night ? LIT : '#6c98b8')); f.p.rect(wx + 3, y - 10, 1, 5, C('#f4e8d0')); f.p.rect(wx - 1, y - 4, 9, 2, C('#8c5838')); for (let i = 0; i < 4; i++) f.p.dot(wx + i * 2, y - 5, C(i % 2 ? '#fcf0a0' : '#f07890')); if (f.night) f.lit.rect(x + 13, y - 11, 2, 2, C(LIT));
+      const a = x + W + Math.round(17 * k + 4); tree(f.p, a, y + 1, 25 * k, c('#5ca048'), c('#7c5838'), 8, 1.2); for (const [dx, dy] of [[-7, 17], [-2, 22], [5, 19], [8, 13], [-5, 12], [2, 15]]) f.p.rect(a + dx * k, y - dy * k, 2, 2, C('#e85848')); // the apple tree
+      const l = x - Math.round(28 * k + 6); for (const X of [l, x - 7]) f.p.rect(X, y - 13, 1, 13, c('#8c6844')[2]); f.p.rect(l, y - 12, x - 7 - l, 1, C('#f0ece0')); for (const [q, ww, h, col] of [[4, 5, 6, '#f8f4ec'], [11, 6, 5, '#6c9cd0'], [19, 4, 7, '#f0c050']] as const) if (l + q + ww < x - 8) { f.p.rect(l + q, y - 11, ww, h, T(col)[3]); f.p.rect(l + q + ww - 1, y - 11, 1, h, T(col)[2]); } // washing on the line
+      for (let X = 0; X < f.w; X++) for (let j = 0; j < 4; j++) f.p.dot(X, y + j, c('#8cbc54')[j < 1 ? 5 : noise(X * 0.2, j) > 0.55 ? 4 : 3]); thicket(f, '#6cac4c', 5, 8, 9, 0.02); reeds(f, f.w * 0.3, 7, 13 * k, 5); reeds(f, f.w * 0.92, 11, 18 * k, 4);
+    },
+    under: (u) => {
+      backhills(u, 30, 0.03, 7, 0.5); backweeds(u, 'broad', 9, 60, '#3c9478', 3); backweeds(u, 'feather', 7, 40, '#50a878', 6, 0.45); paintFloor(u);
+      const k = u.k, st = ['#94988c', '#a4a090', '#888c88'], o: Stone = { moss: '#68ac58', sea: u.look.water[1], fade: 0.12 }, on = (x: number) => u.floor(Math.round(x * u.w)) + 3;
+      for (const [x, h, c] of [[0.62, 40, '#58ac54'], [0.655, 58, '#4c9c58'], [0.69, 36, '#70b850'], [0.93, 66, '#4c9c58'], [0.97, 48, '#70b850']] as const) plant(u, 'broad', x * u.w, h * k, c);
+      for (const [kind, x, hw, h, c, flip] of [['wedge', 0.85, 15, 58, 2, false], ['tower', 0.8, 17, 44, 0, true], ['wedge', 0.755, 13, 24, 1, true], ['slab', 0.895, 24, 15, 1, false], ['slab', 0.795, 22, 11, 2, true]] as const) rock(u.p, kind, x * u.w, on(x), hw * k, h * k, st[c], { ...o, flip }); // tall stones that lean together, on two flat ones; plants behind
+      log(u, u.w * 0.28, 34 * k + 12, 4 * k + 1, 0.1); for (const [x, h, c] of [[0.24, 24, '#78bc58'], [0.31, 34, '#58a854'], [0.475, 16, '#84c05c']] as const) plant(u, 'feather', x * u.w, h * k, c);
+      const px = u.w * 0.53, py = u.floor(Math.round(px)) + 2, t = T('#c87850'), s = 5 * k + 3; // an old flower pot on its side: somebody lives in it
+      u.p.blob(px, py - s * 0.8, s * 1.35, s, t, { rough: 0, tex: 0.08, floor: py + 1 }); for (let j = -s; j <= s; j++) { const ww = Math.sqrt(Math.max(0, 1 - (j / s) ** 2)) * s * 0.42; for (let i = -ww; i <= ww; i++) { const e = Math.hypot(i / (s * 0.42), j / s) > 0.7; if (py - s * 0.8 + j <= py + 1) u.p.dot(px - s * 1.15 + i, py - s * 0.8 + j, e ? t[i < 0 ? 5 : 2] : C('#4c2c30')); } }
+      for (const [x, y] of [[0.44, 3], [0.462, 6], [0.6, 5], [0.585, 2], [0.35, 7]]) cobble(u.p, x * u.w, u.floor(Math.round(x * u.w)) + y, 3 * k + 1, 2 * k + 1, T(st[(y + 1) % 3])); for (const x of [0.4, 0.565, 0.72]) plant(u, 'grass', x * u.w, 13 * k, '#8cc060');
+      for (const x of [0.7, 0.77, 0.9, 0.96]) plant(u, 'stem', x * u.w, u.floor(Math.round(x * u.w)), '#64a858'); frame(u, 'broad', 40, '#3c8058');
+    },
+    life: [float(DUCK, CDUCK, 0, -4), float(DUCKLING, CDL, 0.05, -4, 3), fly(BUTTERFLY, CBUTTER, 0.8, 9, 2), fly(BIRD, CB, 0.35, 8, 2)],
+  },
   'pond-pads': {
     water: ['#acd888', '#5c9c60', '#285c48'], floor: '#6c6c3c', ground: 'mud', stand: 'bank', earth: ['#7cac44', '#7c6444'], swell: 0.4, rays: 0.8, motes: '#e4f4a0', lily: [0.4, 0.47, 0.55, 0.62, 0.68, 0.75, 0.81, 0.88, 0.95], frog: true, petal: '#fcfcf0', fireflies: true,
     far: (f) => {

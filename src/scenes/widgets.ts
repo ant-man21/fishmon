@@ -108,8 +108,8 @@ export function statBars(vals: readonly number[], x: number, y: number, w: numbe
   });
 }
 
-/** Everything about one fish on a team, drawn inside a scrolling area. */
-export function summary(m: Mon, r: Rect, sc: Scroll, t: number): void {
+/** Everything about one fish on a team, drawn inside a scrolling area. `more` draws something of its own near the top and returns its height. */
+export function summary(m: Mon, r: Rect, sc: Scroll, t: number, more?: (x: number, y: number, w: number) => number): void {
   const s = spec(m), st = stats(m), [nat, up, down] = NATURES[m.nat], ab = ABILITIES[m.abil], it = m.item ? ITEMS[m.item] : null;
   let H = 0;
   clipped(r, () => {
@@ -129,8 +129,8 @@ export function summary(m: Mon, r: Rect, sc: Scroll, t: number): void {
     const f = m.lv >= 100 ? 1 : (m.xp - xpFor(m.lv)) / (xpFor(m.lv + 1) - xpFor(m.lv));
     tiny('XP', tx, y + 62); g.fillStyle = '#c8d4d8'; g.fillRect(tx + 11, y + 63, w - 133, 3); g.fillStyle = '#4890d8'; g.fillRect(tx + 11, y + 63, Math.round((w - 133) * Math.max(0, Math.min(1, f))), 3);
     const size = m as Partial<Caught>;
-    tiny(size.m && size.kg ? `${sizeText(size.m)}, ${weightText(size.kg)}` : s.kind, tx, y + 72);
-    y += 88;
+    tiny(!more && size.m && size.kg ? `${sizeText(size.m)}, ${weightText(size.kg)}` : s.kind, tx, y + 72);
+    y += 88; if (more) y += more(x, y, w);
     const lines = [...wrap(ab.text, w - 12), ...(it ? wrap(it.text, w - 12) : [])], la = wrap(ab.text, w - 12).length, ph = 14 + lines.length * 9 + (it ? 13 : 0) + 3;
     panel({ x, y, w, h: ph });
     tiny('ABILITY', x + 6, y + 5); label(ab.name, x + 42, y + 4, '#2c6c98');

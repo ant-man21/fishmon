@@ -14,7 +14,8 @@ import { icon } from '../gfx/sprites.ts';
 import { DIM, INK, box, button, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { FEET, walker } from '../gfx/walker.ts';
 import { loadAngler, records, saveAngler, type BattleSave } from '../save.ts';
-import { MyFishScene, settle } from './angler.ts';
+import { settle } from './angler.ts';
+import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { WaterScene, came, waterside } from './water.ts';
@@ -117,7 +118,7 @@ export class FoeScene implements Scene {
     const x = land ? r.x + W + 6 : r.x, top = land ? r.y + styleCard(this.r.style, d?.theme, x, r.y, r.w - W - 6) + 4 : y, arena = arenaOf(a, s);
     if (a.team.length) faceOff({ x, y: top, w: land ? r.w - W - 6 : r.w, h: r.y + r.h - top }, a.team[0].sp, foe[0].sp, arena, this.t);
     const by = r.y + r.h + 4, bw = Math.floor((r.w - 4) * 0.36), avg = a.team.length ? a.team.reduce((n, m) => n + m.lv, 0) / a.team.length : 0, few = a.team.length < foe.length || avg < foe[0].lv - (d ? 3 : 1);
-    if (button('team', { x: r.x, y: by, w: bw, h: 30 }, 'MY FISH', { tiny: true, col: '#48a068' })) go(new MyFishScene(() => go(new FoeScene(s, this.n))));
+    if (button('team', { x: r.x, y: by, w: bw, h: 30 }, 'MY FISH', { tiny: true, col: '#48a068' })) go(new MyFishScene(() => go(new FoeScene(s, this.n)), '', 'team'));
     if (button('fight', { x: r.x + bw + 4, y: by, w: r.w - bw - 4, h: 30 }, 'Battle!', { col: a.team.length ? '#d8503c' : '#98a4b0', off: !a.team.length || !!d?.done, sub: !a.team.length ? 'CATCH SOMETHING FIRST' : d?.done ? 'BEATEN TODAY' : few ? (d ? 'TOUGH! CATCH MORE FIRST?' : 'TOUGH! TRAIN ON THE OTHERS FIRST?') : undefined }))
       resumeRival({ mode: d ? 'angler' : 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena, foe: name, style: this.r.style, log: [], spot: s.id, ...(d && { stake: stake(a, s.id, d.n, caught) }) });
     if (back) go(came.direct ? waterside() : new FoesScene(s));

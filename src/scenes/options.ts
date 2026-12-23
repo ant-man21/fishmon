@@ -17,19 +17,20 @@ export class OptionsScene implements Scene {
   frame(dt: number): void {
     this.t += dt;
     pageBg(this.t);
-    const back = header('Options'), r = area(260);
-    let y = r.y;
+    const back = header('Options'), land = view.land, r = area(land ? 480 : 260), cols = land ? 2 : 1, cw = Math.floor((r.w - (cols - 1) * 4) / cols);
+    let n = 0;
     const row = (name: string, opts: string[], cur: number, set: (i: number) => void) => {
-      panel({ x: r.x, y, w: r.w, h: 40 });
-      tiny(name, r.x + 7, y + 6);
-      const w = (r.w - 12 - (opts.length - 1) * 3) / opts.length;
-      opts.forEach((o, i) => { if (button(`${name}${i}`, { x: Math.round(r.x + 6 + i * (w + 3)), y: y + 14, w: Math.floor(w), h: 20 }, o, { tiny: true, col: i === cur ? '#d8703c' : '#7890a4' })) { set(i); saveSettings(); } });
-      y += 44;
+      const X = r.x + (n % cols) * (cw + 4), y = r.y + Math.floor(n++ / cols) * 44; panel({ x: X, y, w: cw, h: 40 });
+      tiny(name, X + 7, y + 6);
+      const w = (cw - 12 - (opts.length - 1) * 3) / opts.length;
+      opts.forEach((o, i) => { if (button(`${name}${i}`, { x: Math.round(X + 6 + i * (w + 3)), y: y + 14, w: Math.floor(w), h: 20 }, o, { tiny: true, col: i === cur ? '#d8703c' : '#7890a4' })) { set(i); saveSettings(); } });
     };
     row('SOUND EFFECTS', ['ON', 'OFF'], settings.sound ? 0 : 1, (i) => { settings.sound = i === 0; });
     row('MUSIC', ['ON', 'OFF'], settings.music ? 0 : 1, (i) => { settings.music = i === 0; refreshMusic(); });
     row('BATTLE SPEED', ['RELAXED', 'NORMAL', 'FAST'], settings.speed, (i) => { settings.speed = i; });
     row('SHOW STRONG AND WEAK MOVES', ['ON', 'OFF'], settings.hints ? 0 : 1, (i) => { settings.hints = i === 0; });
+    row('WEIGHTS AND SIZES', ['POUNDS, INCHES', 'KILOGRAMS, METRES'], settings.lb ? 0 : 1, (i) => { settings.lb = i === 0; });
+    const y = r.y + Math.ceil(n / cols) * 44;
     if (y + 22 < r.y + r.h) {
       if (!this.sure) { if (button('clear', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, 'CLEAR RECORDS', { tiny: true, col: '#50647c' })) this.sure = true; }
       else if (button('clear2', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, 'TAP AGAIN TO CLEAR', { tiny: true, col: '#b8485c' })) { this.sure = false; for (const k of Object.keys(records)) delete records[k]; totals.won = totals.lost = totals.best = 0; saveRecords(); }

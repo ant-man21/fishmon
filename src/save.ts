@@ -3,7 +3,7 @@
 import type { Answer } from './battle/engine.ts';
 import type { Stake } from './battle/anglers.ts';
 import { pack } from './battle/bag.ts';
-import { count, instead, newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
+import { count, instead, newAngler, owned, units, type Angler, type Grew } from './battle/fishing.ts';
 import { DEX, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
@@ -22,8 +22,11 @@ function store(key: string, v: unknown): void {
   try { if (v === null) localStorage.removeItem(`fishmon.${key}.v1`); else localStorage.setItem(`fishmon.${key}.v1`, JSON.stringify(v)); } catch { /* storage full or blocked: play on */ }
 }
 
-export const settings = load('settings', { sound: true, music: true, speed: 1, hints: true, size: 3, level: 1 });
-export const saveSettings = (): void => store('settings', settings);
+/** Weights in pounds where people use them, unless the options say otherwise. */
+const pounds = (): boolean => /-(US|LR|MM)$/.test(globalThis.navigator?.language ?? '');
+export const settings = load('settings', { sound: true, music: true, speed: 1, hints: true, size: 3, level: 1, lb: pounds() });
+units.lb = settings.lb;
+export const saveSettings = (): void => { units.lb = settings.lb; store('settings', settings); };
 
 /** Per fish: battles used in, times beaten, times caught and the biggest of those. */
 export interface Rec { used: number; beat: number; caught?: number; m?: number; kg?: number }
