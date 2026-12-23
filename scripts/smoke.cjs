@@ -1,5 +1,5 @@
 // Plays the built game in a real browser, by tapping: every page, catching a fish
-// (through the ice too) and beating a rival, both roads of the map, weeds, snags, the net, bait, the
+// (through the ice too) and beating a rival, both roads of the map, weeds, snags, the net, the tag gun, bait, the
 // shop and the anglers at the water, a full quick battle (closed and reopened half-way), saves side by side, a streak with new moves and
 // trades, and offline.
 //   npm run build && npm run test:smoke        (needs Playwright with Chromium)
@@ -214,6 +214,42 @@ async function net(br, name, size) {
   await t.cx.close();
 }
 
+/** The tag gun: swims up to a fish without a fuss, holds still until the ring is small, tags it, and rides along behind a big one. */
+async function dive(br, name, size, spot, place) {
+  const t = await open(br, size), { p, tap, at, wait, shot } = t, mid = [size[0] * 0.45, size[1] * 0.5], once = new Set(), still = async (n) => { if (once.has(n)) return; once.add(n); await rate(p, 0); await shot(`${name}-${n}`); await rate(p, 1); };
+  const sc = () => p.evaluate(() => { const s = window.fishmon.scene(), d = s.dive, o = window.fishmon.spot(0, 0), k = window.fishmon.spot(1, 0)[0] - o[0]; if (!d) return { phase: s.phase, k }; const f = d.fish.reduce((a, b) => (d.gap(b) - (b.manner === 'hide' ? 0 : 40) < d.gap(a) - (a.manner === 'hide' ? 0 : 40) ? b : a)), [x, y] = d.mid(f);
+    return { phase: s.phase, k, warn: d.fish.some((q) => q.state === 'warn'), sure: d.sure && d.shake < 0.4, aim: !!d.aim, gap: d.gap(f), to: [x - d.x, y - d.y], loud: d.loud, tow: s.tow && { steer: s.tow.steer, sig: s.tow.signal } }; });
+  await tap('menu-Go fishing'); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await wait('cast');
+  await resave(p, 'return { ...x, clock: 600, bait: "dive", tackle: [...s.tackle, "dive"] }', { spot, place: { [spot]: place }, rod: 5, team: ready([['northern-pike', 60]]), beat: Object.fromEntries(['pond', 'creek', 'lake', 'pier', 'trout', 'rainy', 'north', 'frozen', 'river', 'swamp', 'flats', 'jungle', 'kelp', 'reef', 'blue', 'deep', 'canyon', 'far'].map((q) => [q, 1])) });
+  await tap('menu-Go fishing'); await tap('back'); await wait('spot-pond'); // far down in the list of waters
+  for (let i = 0; i < 20 && !(await at(`spot-${spot}`)); i++) { await p.mouse.move(size[0] / 2, size[1] * 0.75); await p.mouse.down(); await p.mouse.move(size[0] / 2, size[1] * 0.4, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(250); }
+  await p.waitForTimeout(500); await tap(`spot-${spot}`); await wait('cast');
+  let dives = 0, rode = false, tagged = false;
+  for (const end = Date.now() + 70000; Date.now() < end && !tagged;) {
+    if (await at('keep')) { tagged = true; break; }
+    const s = await sc();
+    if (s.phase === 'idle') { if (await at('cast')) { await tap('cast'); dives++; } await p.waitForTimeout(120); continue; }
+    if (s.phase === 'swim') { // half a pull is quiet
+      let down = false; const up = async () => { if (down) await p.mouse.up(); down = false; };
+      for (let q = s; q.phase === 'swim' && Date.now() < end; q = await sc()) {
+        if (q.sure) { await up(); await still('aim'); await p.evaluate((big) => { const d = window.fishmon.scene().dive, f = d?.aim; if (big && f && f.m < 1.5) { f.m = 2; if (f.manner === 'hide' || f.manner === 'hole') f.manner = 'curious'; } }, dives % 2 === 1); await tap('tag'); await p.waitForTimeout(300); continue; } // on every other dive the fish is a big one, for the ride
+        const l = Math.hypot(...q.to) || 1; if (q.warn || q.aim || q.gap < 44) await up();
+        else { if (!down) { await p.mouse.move(...mid); await p.mouse.down(); down = true; await p.waitForTimeout(60); } const r = Math.min(0.48, l / 60) * 46 * q.k; await p.mouse.move(mid[0] + (q.to[0] / l) * r, mid[1] + (q.to[1] / l) * r); }
+        await p.waitForTimeout(16);
+      }
+      await up();
+    } else if (s.phase === 'tow') {
+      rode = true; await p.mouse.move(...mid); await p.mouse.down(); await p.waitForTimeout(60);
+      for (let q = s; q.phase === 'tow' && Date.now() < end; q = await sc()) { if (q.tow.sig > 0.4) await still('ride'); await p.mouse.move(mid[0], mid[1] + (q.tow.steer / 1.7) * 46 * q.k); await p.waitForTimeout(12); }
+      await p.mouse.up();
+    } else await p.waitForTimeout(40);
+  }
+  await p.waitForTimeout(400); await shot(`${name}-caught`); if (tagged) await tap('keep');
+  const a = await saved(p), mine = a.team.concat(a.tank).some((f) => f.at === spot);
+  ok(`${name}: a fish is found on a dive, tagged and kept`, tagged && mine && rode && !t.errors.length, `${dives} dives, ${rode ? 'with' : 'without'} a ride ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
 /** Weeds and rocks, hooks, gathering bait, the shop, and the anglers who are at the water today. */
 async function waters(br, name, size) {
   const t = await open(br, size), { p, tap, at, wait, shot } = t, phase = () => p.evaluate(() => window.fishmon.scene().phase), pet = ready(READY, { m: 0.5, kg: 2, at: 'pond' });
@@ -424,7 +460,7 @@ async function offline(br) {
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No build found. Run: npm run build'); process.exit(1); }
   await new Promise((r) => server.listen(0, r));
-  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'roads-portrait': () => roads(br, 'roads-portrait', [390, 844], 'next', ['trout', 'rainy', 'north', 'frozen']), 'roads-landscape': () => roads(br, 'roads-landscape', [844, 390], 'next-1', ['river', 'swamp', 'flats']), 'ice-portrait': () => frozen(br, 'ice-portrait', [390, 844]), 'ice-landscape': () => frozen(br, 'ice-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), 'saves-portrait': () => saves(br, 'saves-portrait', [390, 844]), 'saves-landscape': () => saves(br, 'saves-landscape', [844, 390]), 'saves-small': () => saves(br, 'saves-small', [320, 568]), streak: () => streak(br), offline: () => offline(br) };
+  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'roads-portrait': () => roads(br, 'roads-portrait', [390, 844], 'next', ['trout', 'rainy', 'north', 'frozen']), 'roads-landscape': () => roads(br, 'roads-landscape', [844, 390], 'next-1', ['river', 'swamp', 'flats']), 'ice-portrait': () => frozen(br, 'ice-portrait', [390, 844]), 'ice-landscape': () => frozen(br, 'ice-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), 'dive-portrait': () => dive(br, 'dive-portrait', [390, 844], 'reef', 'garden'), 'dive-landscape': () => dive(br, 'dive-landscape', [844, 390], 'deep', 'fall'), 'saves-portrait': () => saves(br, 'saves-portrait', [390, 844]), 'saves-landscape': () => saves(br, 'saves-landscape', [844, 390]), 'saves-small': () => saves(br, 'saves-small', [320, 568]), streak: () => streak(br), offline: () => offline(br) };
   await Promise.all(Object.entries(jobs).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => ok(n, false, e.message.split('\n')[0]))));
   await br.close(); server.close();
   console.log(`${failed ? `${failed} failed` : 'all passed'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

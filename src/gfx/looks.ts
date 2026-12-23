@@ -3,7 +3,7 @@
 import { mix } from '../art/color.ts';
 import { blend, C, hash, noise, Pix, stamp, T } from './pix.ts';
 import { deadTree } from './stone.ts';
-import { acacia, back, backhills, backweeds, BIRD, BLUE, boulder, CB, CDL, CDUCK, CGULL, CH, CL, CM, coral, CSAIL, CSEAL, CSHIP, CT, drift, DUCK, DUCKLING, farRocks, FLASH, float, fly, frame, FRY, GULL, HERON, hills, house, JELLY, LEAF, lighthouse, LIT, litter, log, MACAW, meadow, paintFloor, palm, peaks, pine, plant, reeds, rocks, SAIL, SEAL, SHIP, shoal, SILVER, span, thicket, tree, TURTLE, WEED, type CoralKind, type Look } from './nature.ts';
+import { acacia, back, backhills, backweeds, BIRD, BLUE, boulder, CB, CDL, CDUCK, CGULL, CH, chimney, CL, CM, coral, CSAIL, CSEAL, CSHIP, CT, drift, DUCK, DUCKLING, farRocks, FLASH, float, fly, frame, FRY, GULL, HERON, hills, house, JELLY, LEAF, lighthouse, LIT, litter, log, MACAW, meadow, paintFloor, palm, peaks, pine, plant, reeds, rocks, SAIL, SEAL, SHIP, shoal, SILVER, span, thicket, tree, TURTLE, WEED, type CoralKind, type Look } from './nature.ts';
 
 export const LOOKS: Record<string, Look> = {
   pond: {
@@ -228,8 +228,8 @@ export const LOOKS: Record<string, Look> = {
     water: ['#3c9ce4', '#103c84', '#02050f'], floor: '#28304c', ground: 'mud', stand: 'boat', swell: 3.2, rays: 0.7, clouds: 1.4, grey: 0.12, motes: '#7cd8e8',
     far: () => {},
     under: (u) => {
-      backhills(u, 46, 0.03, 7, 0.2); paintFloor(u); const t = T('#343c58'), hot = C('#f88838');
-      for (const [x, h] of [[0.36, 24], [0.42, 15], [0.82, 32], [0.89, 20]] as const) { const X = x * u.w, y = u.floor(X), H = h * u.k; for (let j = 0; j < H + 3; j++) { const w = 3 + (j / H) * 4 + noise(j * 0.5, x * 9) * 3; for (let i = -w; i <= w; i++) u.p.dot(X + i, y - H + j, t[i > w * 0.3 ? 1 : i < -w * 0.5 ? 4 : 3]); } u.p.rect(X - 2, y - H, 5, 1, hot); u.lit.rect(X - 2, y - H, 5, 1, hot); }
+      backhills(u, 46, 0.03, 7, 0.2); paintFloor(u); const hot = C('#f88838');
+      for (const [x, h] of [[0.36, 24], [0.42, 15], [0.82, 32], [0.89, 20]] as const) { const X = x * u.w, y = u.floor(X), H = h * u.k; chimney(u.p, X, y, H, 1, x * 9); u.lit.rect(X - 2, y - H, 5, 1, hot); }
       for (let i = 0; i < 15; i++) { const x = u.w * (0.3 + hash(i, 5) * 0.62), y = u.floor(x) + 2; u.p.limb(x, y, x + hash(i, 6) * 3 - 1.5, y - 4 - hash(i, 7) * 7, 1.6, 1.6, T('#d8d4d0')); u.p.dot(x + hash(i, 6) * 3 - 1.5, y - 5 - hash(i, 7) * 7, C('#e84848')); } // tube worms
       litter(u, [2, 0], 5, 2); frame(u, 'feather', 26, '#203048');
     },

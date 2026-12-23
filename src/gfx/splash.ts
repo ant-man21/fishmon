@@ -32,6 +32,8 @@ export class Spray {
     });
     for (const x of more) this.ring(x, 4);
   }
+  /** Everything falls behind, because the view races on. */
+  drift(dx: number): void { for (const b of this.bits) b.x += dx; }
   draw(): void {
     for (const b of this.bits) {
       if (b.age < 0) continue;

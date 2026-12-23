@@ -42,7 +42,7 @@ export function wanted(a: Angler): Species {
   const rng = new Rng(40507 + today(a) * 7919), open = SPOTS.filter((s) => isOpen(a, s.id)).slice(-4).map((s) => s.id);
   return rng.pick(FISH.filter((f) => rarity(f) <= 2 && needs(f) <= rodOf(a) && !friend(f) && waysOf(f).at.some((s) => open.includes(s))));
 }
-/** Fish met with the dive mask, and ones kept as pets, are friends: never sold, never bait. */
+/** Fish met on a dive with the tag gun, and ones kept as pets, are friends: never sold, never bait. */
 export const friend = (s: Species): boolean => waysOf(s).bait[0] === 'dive';
 /** What the shop pays: rare kinds and big ones are worth more. */
 export function price(a: Angler, c: Caught): number { const s = DEX[c.sp], r = rarity(s); return friend(s) ? 0 : Math.max(1, Math.round((1 + r * r * 1.8) * (0.4 + (c.m / s.m) * 1.2))) * (wanted(a).id === s.id ? 3 : 1); }

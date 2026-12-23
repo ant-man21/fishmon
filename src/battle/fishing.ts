@@ -132,11 +132,11 @@ export function odds(spot: string, bait: string, time: Time, o: Rigged = {}): { 
 /** Hardly anything bites on a hook in a ball of weed: each strand halves what is left. */
 export const weedy = (n = 0): number => 0.5 ** n;
 export const WEEDS = 5;
-/** The small fish within reach of a net: up to three, and always one if any live here. */
-export function school(a: Angler, rng: Rng): Species[] {
+/** The fish within reach of a net, or in sight on a dive: up to three, and always one if any are here now. */
+export function school(a: Angler, rng: Rng, bait = 'net'): Species[] {
   const time = timeAt(a.clock), o = rigged(a), out: Species[] = [];
-  if (!odds(a.spot, 'net', time, o).fish.length) return out;
-  for (let i = 0; i < 3 || !out.length; i++) { const s = cast(a.spot, 'net', time, rng, o); if (s) out.push(s); }
+  if (!odds(a.spot, bait, time, o).fish.length) return out;
+  for (let i = 0; i < 3 || !out.length; i++) { const s = cast(a.spot, bait, time, rng, o); if (s) out.push(s); }
   return out;
 }
 export function cast(spot: string, bait: string, time: Time, rng: Rng, o: Rigged = {}): Species | null {

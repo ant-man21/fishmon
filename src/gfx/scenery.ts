@@ -21,7 +21,7 @@ export interface Water {
 }
 /** Everything a spot needs to be drawn. */
 export interface Painted extends Water {
-  key: string; left: number;
+  key: string; left: number; /** the sea floor at x, as a depth below the surface */ foot: (x: number) => number;
   sky: HTMLCanvasElement; far: HTMLCanvasElement; lights: HTMLCanvasElement; strip: HTMLCanvasElement; near: HTMLCanvasElement | null; stand: HTMLCanvasElement; /** the ice on a frozen lake, drawn from 3 above `hz` */ lid: HTMLCanvasElement | null;
   clouds: { c: HTMLCanvasElement; x: number; y: number; v: number }[]; anchor: Record<string, [number, number]>; sun: [number, number]; /** crest, light, water just under the surface, deep water */ edge: string[];
 }
@@ -154,22 +154,22 @@ export function arena(id: string, w: number, h: number, bed: number, pads: [numb
 }
 
 let last: Painted[] = [];
-/** Paint a spot, or hand back the painting from before. */
-export function paint(id: string, time: Time, w: number, h: number, top: number, left: number, surf: number, lite = false): Painted {
-  const key = `${id}|${time}|${w}|${h}|${top}|${left}|${lite}`, hit = last.find((q) => q.key === key);
+/** Paint a spot, or hand back the painting from before. `more` adds to what is under water, for a dive: taller and wider than the view from the bank. */
+export function paint(id: string, time: Time, w: number, h: number, top: number, left: number, surf: number, lite = false, more?: (u: Under) => void): Painted {
+  const key = `${id}|${time}|${w}|${h}|${top}|${left}|${lite}|${surf}`, hit = last.find((q) => q.key === key);
   if (hit) return hit;
   const look = lookOf(id), night = time === 'night', hz = surf - 8, deep = h - surf, bed = Math.round(deep * 0.74 * (look.shallow ?? 1)), k = Math.max(0.5, Math.min(1.05, deep / 170)), G = SEA[time], air = mix(SKY.day[3], SKY.day[2], 0.4);
   const sky = new Pix(w, surf + 4), sun = paintSky(sky, look, time, top, hz), far = new Pix(w, surf + 2), lit = new Pix(w, h), mark: Record<string, [number, number]> = {}, floor = (x: number) => Math.round(bed + (noise(x * 0.045, id.length + 2) - 0.5) * 7 * k), rise = surf - top;
   look.far({ p: far, lit, w, y: hz, k: Math.max(0.4, Math.min(1.15, (hz - top) / 62)), air, night: night || time === 'dusk', mark, rise, deep: bed, foot: (x) => surf + floor(x) });
   const by = look.near ? new Pix(w, surf + 2) : null; look.near?.({ p: by!, lit, w, y: surf, k: Math.max(0.4, Math.min(1.15, (hz - top) / 62)), air, night: night || time === 'dusk', mark, rise, deep: bed, foot: (x) => surf + floor(x) });
-  const wp = new Pix(w, deep), gw = new Pix(w, deep), u: Under = { p: wp, w, h: deep, bed, deep: bed, k, look, grade: G, rise, floor, foot: floor, plants: [], front: [], lit: gw };
+  const wp = new Pix(w, deep), gw = new Pix(w, deep), u: Under = { p: wp, w, h: deep, bed, deep: more ? Math.min(bed, 200) : bed, k, look, grade: G, rise, floor, foot: floor, plants: [], front: [], lit: gw };
   bandsTo(wp, 0, deep, [mix(look.water[0], '#ffffff', 0.12), look.water[0], look.water[1], mix(look.water[1], look.water[2], 0.6), look.water[2]], 15);
-  look.under(u); lit.put(gw, 0, surf);
+  look.under(u); more?.(u); lit.put(gw, 0, surf);
   // the surface seen from just above: sky far away, water near by
   const top3 = graded(look.water[0], G), strip = new Pix(w, surf - hz + 1), s3 = SKY[time][3]; const mid = graded(look.water[1], G); bandsTo(strip, 0, strip.h, [mix(s3, mid, 0.55), mix(top3, mid, 0.35), top3], 5);
   const st = paintStand(look, id, left, deep, bed), n = Math.round(w * 0.024 * (look.clouds ?? 1)) + 1, sc = Math.max(0.55, Math.min(1, (surf - top) / 90)), own = [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0) % 97;
   const out: Painted = {
-    key, id, time, w, h, top, left, surf, hz, bed: surf + bed, sky: sky.canvas(), far: far.canvas(AIR[time]), lights: lit.canvas(), water: wp.canvas(G), strip: strip.canvas(), near: by && by.canvas(AIR[time]), stand: st.p.canvas(AIR[time]), lid: look.iced ? paintLid(w, surf - hz, k).canvas(AIR[time]) : null, shaft: beam(bed),
+    key, id, time, w, h, top, left, foot: floor, surf, hz, bed: surf + bed, sky: sky.canvas(), far: far.canvas(AIR[time]), lights: lit.canvas(), water: wp.canvas(G), strip: strip.canvas(), near: by && by.canvas(AIR[time]), stand: st.p.canvas(AIR[time]), lid: look.iced ? paintLid(w, surf - hz, k).canvas(AIR[time]) : null, shaft: beam(bed),
     clouds: Array.from({ length: n }, (_, i) => { const big = i % 2 === 0, cw = (big ? 44 + hash(i, own) * 34 : 22 + hash(i, own + 1) * 16) * sc; return { c: cloud(cw, cw * (big ? 0.34 : 0.3), i * 7 + own, time, look.grey ?? 0), x: hash(i, own + 9) * (w + 90), y: top + (surf - top) * (big ? 0.28 + hash(i, own + 2) * 0.26 : 0.04 + hash(i, own + 3) * 0.26), v: big ? 1.6 + hash(i) : 3 + hash(i) * 1.5 }; }).sort((a, b) => a.v - b.v),
     plants: u.plants, front: u.front, glints: !lite && look.rays && time !== 'night' ? ripples(w, Math.round(20 * k), true, 0.3 * look.rays) : [], net: !lite && look.ground !== 'none' && look.rays > 0.6 && !look.dark && !night ? ripples(w, deep - bed, false, 0.24 * look.rays) : [],
     look, anchor: mark, sun, edge: [night ? '#a8c8f0' : time === 'dusk' ? '#ffd8b8' : '#ffffff', mix(top3, night ? '#7898d0' : '#ffffff', 0.5), top3, graded(mix(look.water[2], '#081028', 0.25), G)],

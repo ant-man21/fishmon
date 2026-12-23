@@ -28,7 +28,7 @@ export interface Spot {
   up: number;
   /** the same for the anglers: the first of the day is this many levels above the fish here, the others a little more */
   day: number;
-  /** new tackle for beating them: the shop sells it from then on (a dive mask is given) */
+  /** new tackle for beating them: the shop sells it from then on (a tag gun is given) */
   gift: string[];
   /** the waters whose rivals keep this one shut */
   after: string[];
@@ -99,7 +99,7 @@ export const TACKLE: Tackle[] = [
   { id: 'skirt', name: 'Trolling Skirt', kind: 'LURE', col: '#e850a8', about: 'Pulled fast behind a boat, far offshore.', action: { style: 'steady', lo: 0.62, hi: 0.93, deep: 0.08, how: 'Pull it fast, right behind the boat.' } },
   { id: 'glow', name: 'Glow Jig', kind: 'LURE', col: '#70f0c8', about: 'The only light where the sun never reaches.', action: { style: 'hop', lo: 0.5, hi: 0.82, deep: 0.8, how: 'Big slow lifts in the dark, then let it sink.' } },
   { id: 'net', name: 'Dip Net', kind: 'GEAR', col: '#5890c0', about: 'For fish too small for any hook.' },
-  { id: 'dive', name: 'Dive Mask', kind: 'GEAR', col: '#3868a8', about: 'No hook. Swim beside rare giants and win their trust.' },
+  { id: 'dive', name: 'Tag Gun', kind: 'GEAR', col: '#f08848', about: 'Dive in and tag rare fish, as scientists do. No hook, and no harm.' },
 ];
 /** The four shelves of a tackle box. Bait and plastics are used up, one for every fish; lures last until the line breaks; gear needs no line. */
 export type Shelf = 'BAIT' | 'PLASTIC' | 'LURE' | 'GEAR';

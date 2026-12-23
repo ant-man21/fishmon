@@ -15,3 +15,5 @@ export const DETAIL = 64;
 export const closePx = (m: number): number => 16 + (130 * m) / (m + 1);
 /** Fish near the dip net: a little closer than those that swim by, and small enough for its hoop. */
 export const netPx = (m: number): number => Math.min(38, 17 + 42 * m);
+/** On a dive everything has its true scale, you too: a diver is about 37 pixels long and a whale shark does not fit on a phone. */
+export const divePx = (m: number): number => 16 + 12 * m;

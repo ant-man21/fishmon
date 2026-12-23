@@ -4,7 +4,7 @@
 import { RODS, TACKLE_BY, type Size, type Time } from '../data/tackle.ts';
 import { mix } from '../art/color.ts';
 import { Pix, dither, graded, hash, stamp, type Grade } from './pix.ts';
-import { AIR, LIT_AIR, SEA, SUN, SWAY, type Life, type Plant } from './nature.ts';
+import { AIR, LIT_AIR, SEA, SUN, SWAY, type Life, type Plant, type Under } from './nature.ts';
 import { paint, type Painted, type Water } from './scenery.ts';
 import { silhouette } from './sprites.ts';
 import { INK, clipped, g } from './ui.ts';
@@ -86,8 +86,8 @@ export function underwater(p: Water, t: number, scare = 0, shoals = true): void 
   g.globalAlpha = 1;
 }
 /** Everything behind the fish. `scare` from 0 to 1 scatters the shoals. */
-export function shoreBack(id: string, time: Time, w: number, h: number, top: number, t: number, left: number, scare = 0): Painted {
-  const p = paint(id, time, w, h, top, left, surfaceAt(h, top)), { surf, hz, anchor: a, look } = p, night = time === 'night';
+export function shoreBack(id: string, time: Time, w: number, h: number, top: number, t: number, left: number, scare = 0, line = surfaceAt(h, top), more?: (u: Under) => void): Painted {
+  const p = paint(id, time, w, h, top, left, line, false, more), { surf, hz, anchor: a, look } = p, night = time === 'night';
   g.drawImage(p.sky, 0, 0);
   if (night) for (let i = 0; i < 9; i++) if (Math.sin(t * 1.7 + i * 2.3) > 0.55) px('#ffffff', hash(i, 1) * w, hash(i, 2) * hz * 0.85);
   if (night && t % 13 < 0.5) { const k = (t % 13) / 0.5, x = w * (0.2 + hash(Math.floor(t / 13)) * 0.5); for (let i = 0; i < 9; i++) { g.globalAlpha = (1 - i / 9) * (1 - k * 0.6); px('#f0f8ff', x + k * 46 - i * 2, top + 7 + k * 15 - i * 0.65, 2); } g.globalAlpha = 1; }
@@ -305,31 +305,6 @@ export function angler(p: Painted, t: number, o: Pose): [number, number] {
   } else { const w: [number, number] = [hand[0] - 2, hand[1] + 3]; curve([x + 5 + lean, y - 11 + breath], w, 3, c('#2c2434'), 4); curve([x + 5 + lean, y - 10 + breath], [w[0], w[1] + 1], 3, c('#e4604c'), 2); px(c('#f4b88c'), w[0] + 1, w[1] + 1, 2, 2); }
   return tip;
 }
-const SUIT: Record<string, string> = { k: '#1c2438', n: '#3c4c74', N: '#6078a8', w: '#c8f4fc', W: '#ffffff', s: '#f0b488', f: '#e85c38', F: '#fc9460', t: '#f0c83c', T: '#b88c28' };
-const DIVER = [`
-...............kkkkkk........
-..............ktttttTk.......
-..........kkkkkkkkkkkkkkk....
-.kkk...kkknnNNNNnnnkssssWwk..
-kFffkkknnnnNNNNnnnnksssswwk..
-kfffffnnnnnnnnnnnnnnkssskkk..
-.kkkkkkkknnnkknnnnkk.kkk.....
-........kkkk..knnk...........
-...............knnk..........
-................kssk.........
-.................kk..........`, `
-...............kkkkkk........
-..............ktttttTk.......
-kkk.......kkkkkkkkkkkkkkk....
-kFfkk..kkknnNNNNnnnkssssWwk..
-.kffffknnnnNNNNnnnnksssswwk..
-..kkkfnnnnnnnnnnnnnnkssskkk..
-kkkkkknnnnnnkknnnnkk.kkk.....
-kffffkkkkkk..knnk............
-.kkkk.......knnk.............
-...........kssk..............
-............kk...............`];
-export function diver(x: number, y: number, t: number, turn = 0): void { const c = art(DIVER[Math.floor(t * 4) % 2], SUIT, 'suit', AIR.day); g.save(); g.translate(Math.round(x) + 14, Math.round(y) + 5); if (turn) g.rotate(turn); g.drawImage(c, -14, -5); g.restore(); }
 const FLOAT = `
 ...k...
 ...k...
@@ -373,7 +348,7 @@ const TACKLE_ART: Record<string, string> = {
   chum: '..ooooooo/.orrwrrrwo/.o+rrrrrro/.#++++++o/.#+++###o/.#++###oo/..#++##o/..#++##o/..######',
   coin: '...#####/..#++++##/.#++###+##/.#+#.oo.#o/.#+#oo#.#o/.#+##ooo#o/.#+######o/..##+###o/...#oooo',
   rod: '.........#/........#./.......#../......+#../.....#.../....+#.../...#...../..##kk../.oo.kwk./oo...k../o',
-  dive: '..........k/.........k/.#######.k/#wwwwwww#k/#w+++++w#k/#w++#++w#k/#ww#.#ww#k/.##...##.k/.........k/........kk',
+  dive: '.../.........kk/........krr/ggg....k++r/k##kkkk##r/kwwgggg#k/kgggggkk/k##kkk/.k##k/.k##k/..kk',
 };
 const EXTRA: Record<string, string> = { plain: '#c4ccd8', weedless: '#c4ccd8', circle: '#e0b048', wire: '#b0b8c4', chum: '#6890b8', coin: '#f4c838' };
 const drawn = new Map<string, HTMLCanvasElement>();
