@@ -6,7 +6,7 @@ import type { Species } from '../data/species.ts';
 import { STYLES } from '../data/styles.ts';
 import { challenger, lineUp, train } from './crew.ts';
 import { bst, learnset, restore, spec, type Mon } from './mon.ts';
-import { home } from './fishing.ts';
+import { climateAt, home } from './fishing.ts';
 import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
 
@@ -47,7 +47,7 @@ export function foes(seed: number, wins: number): { name: string; team: Mon[]; a
   const rng = new Rng(seed ^ (wins * 104729 + 3)), lv = foeLevel(wins), n = foeCount(wins), boss = wins % 10 === 9;
   const big = boss && lv >= 28 ? rng.pick(FISH.filter((s) => (lv >= 45 ? s.legend : bst(s) >= 480 && meets(s, lv + 12)))) : null, pool = FISH.filter((x) => meets(x, lv) && worthy(x, lv) && !x.legend && x !== big);
   const { p, team } = challenger(pool, n - (big ? 1 : 0), rng), order = [...lineUp(team), ...(big ? [big] : [])]; // the big one comes last
-  const mons = train(order.map((s, i) => ({ s, lv: lv + (i === order.length - 1 ? 1 : 0) })), STYLES[p.style], rng, { extras: wins >= 8, items: wins >= 4, wary: wins >= 3 });
+  const mons = train(order.map((s, i) => ({ s, lv: lv + (i === order.length - 1 ? 1 : 0) })), STYLES[p.style], rng, { extras: wins >= 8, items: wins >= 4, wary: wins >= 3, climate: climateAt(home(order[0])) });
   return { name: boss ? `Champion ${p.name.split(' ').at(-1)}` : p.name, team: mons, arena: home(spec(mons[0])), style: p.style, theme: p.theme, look: p.look };
 }
 

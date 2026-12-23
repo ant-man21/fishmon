@@ -9,7 +9,7 @@ export const lakes: Entry[] = [
     dex: 'It crushes snails with flat teeth in its throat. Where there are more snails, the local fish grow stronger jaws.',
     base: [50, 60, 58, 46, 54, 54], abil: ['weedbound', 'steadfast'],
     learn: 'tail-smack weed-whip quick-nip frond-flurry chase-off lip-lock tangle spiny-dorsal gill-flare kelp-cutter hammer-pin',
-    hook: { at: 'pond lake', cover: 'weeds open', bait: 'worm cricket jig', time: 'day dusk', where: 'Eastern North America, now also Europe', tip: 'Small hook, small worm, shallow water by a dock. Look for the red spot on the ear flap.' },
+    hook: { at: 'pond north', cover: 'weeds open', bait: 'worm cricket jig', time: 'day dusk', where: 'Eastern North America, now also Europe', tip: 'Small hook, small worm, shallow water by a dock. Look for the red spot on the ear flap.' },
     art: {
       px: 60, back: '#5a7434', side: '#c8963c', belly: '#f08c28', split: [0.5, -0.35], shine: 0.4, ...body('disc', 0.26, 0.09, 0.23),
       pats: [spots('#4c9cb4', 13, 0.24, { v0: -0.4, v1: 0.8, seed: 4 }), stripe('#48b0d0', 0.05, 0.1, { from: 0.02, to: 0.27, wob: 0.25 }), stripe('#48b0d0', -0.4, 0.1, { from: 0.03, to: 0.26, wob: 0.25 }), dot('#1c2028', 0.29, 0.12, 0.035, { rv: 0.15 }), dot('#e83c28', 0.335, 0.1, 0.016, { rv: 0.12 })],
@@ -23,7 +23,7 @@ export const lakes: Entry[] = [
     dex: 'Its lips are so thin that a hook tears free if you pull hard. Groups hang in sunken trees and feed in the dark, even past midnight.',
     base: [62, 66, 58, 60, 62, 70], abil: ['schooling', 'weedbound', 'shoalmate'],
     learn: 'fin-tap weed-whip quick-dart swarm root-drain tangle all-together flash-turn bait-ball kelp-cutter school-rush silver-scatter',
-    hook: { at: 'lake pond', cover: 'wood weeds', bait: 'minnow jig spinner worm swim', time: 'dawn dusk night', where: 'Eastern and central North America', tip: 'Drop a tiny jig or minnow into sunken brush. Lift gently: its mouth is like paper.' },
+    hook: { at: 'lake pond swamp north', cover: 'wood weeds', bait: 'minnow jig spinner worm swim', time: 'dawn dusk night', where: 'Eastern and central North America', tip: 'Drop a tiny jig or minnow into sunken brush. Lift gently: its mouth is like paper.' },
     art: {
       px: 68, back: '#48584c', side: '#b4c0b0', belly: '#eef0e6', split: [0.5, -0.5], shine: 0.6, ...body('disc', 0.22, 0.075, 0.2),
       pats: [blotch('#38443c', 17, 0.42, { v0: -0.6, seed: 3 })],
@@ -37,7 +37,7 @@ export const lakes: Entry[] = [
     dex: 'It sleeps on the bottom at night and schools by day. Its eggs come out in one long zigzag ribbon, draped over the weeds.',
     base: [50, 60, 52, 48, 52, 66], abil: ['schooling', 'pack-hunter', 'shoalmate'],
     learn: 'fin-tap quick-dart quick-nip swarm startle lead-change flash-turn all-together spine-jab bait-ball school-rush spiny-dorsal',
-    hook: { at: 'lake pond', cover: 'weeds open', bait: 'worm minnow jig spinner swim', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
+    hook: { at: 'north pond frozen', cover: 'weeds open', bait: 'worm minnow jig spinner swim', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
     art: {
       px: 68, back: '#5c6c28', side: '#d8b438', belly: '#f4f0dc', split: [0.5, -0.45], shine: 0.4, scale: 0.8, ...body('bass', 0.15, 0.085, 0.13),
       pats: [bars('#4c5c24', 7, 0.24, 0.98, 0.5, { v0: -0.4, taper: 0.7 })],
@@ -51,7 +51,7 @@ export const lakes: Entry[] = [
     dex: 'A mirror layer behind its eyes makes them glow in torchlight. It sees far better in the dark than the perch it hunts.',
     base: [76, 98, 70, 74, 72, 86], abil: ['ambusher', 'apex-stare'],
     learn: 'quick-nip glimmer fin-nip photophore-flash slingjaw countershade show-off-snap stalk flash-fin death-roll dazzle-display feeding-frenzy',
-    hook: { at: 'lake', cover: 'rocks weeds open', bait: 'minnow jig swim crank worm jerk plastic', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
+    hook: { at: 'north frozen', cover: 'rocks weeds open', bait: 'minnow jig swim crank worm jerk plastic', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
     art: {
       px: 80, back: '#5c5428', side: '#b09840', belly: '#f4f0e0', split: [0.45, -0.45], shine: 0.45, scale: 0.7, ...body('pike', 0.112, 0.08),
       pats: [blotch('#5c4c24', 13, 0.42, { v0: -0.1, from: 0.2, seed: 6 }), spots('#dcc060', 26, 0.2, { v0: -0.4, from: 0.2, seed: 2 })],
@@ -65,7 +65,7 @@ export const lakes: Entry[] = [
     dex: 'Bowfins are the last of a family that swam beside dinosaurs. It breathes air, survives hot, stale swamps and guards its young like a dog.',
     base: [90, 96, 84, 58, 76, 62], edge: [20, 'Breathes air and never backs down.'], abil: ['living-fossil', 'steadfast'],
     learn: 'relic-nip quick-nip fossil-force vacuum-maw startle serpent-coil show-off-snap slingjaw stalk ancestral-pulse death-roll primeval-rage',
-    hook: { at: 'lake river', cover: 'weeds wood', bait: 'cut minnow plastic swim spinner jig', time: 'dusk night dawn', where: 'Swamps of eastern North America', tip: 'Look in thick weeds and still backwater. It hits hard and never seems to tire.' },
+    hook: { at: 'lake swamp', cover: 'weeds wood', bait: 'cut minnow plastic swim spinner jig', time: 'dusk night dawn', where: 'Swamps of eastern North America', tip: 'Look in thick weeds and still backwater. It hits hard and never seems to tire.' },
     art: {
       px: 84, back: '#4c5430', side: '#7c7c44', belly: '#d8d4a8', split: [0.45, -0.5], shine: 0.35, scale: 1.4, ...body('cat', 0.112, 0.1),
       pats: [blotch('#444c28', 15, 0.45, { from: 0.2, v0: -0.5, seed: 9 }), stripe('#383c20', 0.05, 0.12, { from: 0.06, to: 0.26 }), stripe('#383c20', -0.35, 0.12, { from: 0.08, to: 0.26 }), dot('#1c2018', 0.95, 0.35, 0.03, { ring: '#f0a838' })],
@@ -79,7 +79,7 @@ export const lakes: Entry[] = [
     dex: 'A few informed fish can lead a whole school. Tests on golden shiners showed that most just copy a neighbour that seems to know.',
     base: [42, 44, 40, 48, 44, 66], abil: ['schooling', 'shoalmate'],
     learn: 'fin-tap quick-dart swarm startle glimmer lead-change flash-turn all-together silver-scatter bait-ball cleaning-station school-rush',
-    hook: { at: 'pond lake creek', cover: 'weeds open', bait: 'corn cricket worm net', time: 'day dawn', where: 'Eastern and central North America', tip: 'Tiny hook, tiny dough ball. Bass anglers catch these first, then use them as bait.' },
+    hook: { at: 'pond lake creek swamp', cover: 'weeds open', bait: 'corn cricket worm net', time: 'day dawn', where: 'Eastern and central North America', tip: 'Tiny hook, tiny dough ball. Bass anglers catch these first, then use them as bait.' },
     art: {
       px: 54, back: '#8c7c34', side: '#e0c050', belly: '#f8f0c8', split: [0.5, -0.5], shine: 0.9, scale: 1.3, ...body('disc', 0.165, 0.06, 0.18),
       fins: [top(0.46, 0.6, [0.12, 0.1, 0.03], '#c8a048', { rays: 5 }), bot(0.6, 0.78, [0.11, 0.07, 0.03], '#e08c38', { rays: 7 }), tail(0.34, [0.22, 0.09, 0.22], '#d0a048', { rays: 7 }), pec(0.28, -0.4, 0.12, '#e8c868', { rays: 3 }), pelv(0.44, 0.09, '#e09840')],
@@ -135,7 +135,7 @@ export const lakes: Entry[] = [
     dex: 'Its rubbery lips point straight down and hoover food off the bottom. Each spring whole rivers fill with suckers running up to spawn.',
     base: [66, 52, 56, 48, 56, 44], abil: ['thick-slime', 'hard-head'],
     learn: 'mud-puff tail-smack fin-tap whisker-sweep bottom-burrow startle undertow mudslide mucus-cocoon seabed-slam',
-    hook: { at: 'creek lake river', cover: 'open rocks', bait: 'worm corn', time: 'dusk night dawn', where: 'Canada and the eastern United States', tip: 'Let a worm lie still on the bottom of a pool. The bite is only a slow, gentle pull.' },
+    hook: { at: 'creek north', cover: 'open rocks', bait: 'worm corn', time: 'dusk night dawn', where: 'Canada and the eastern United States', tip: 'Let a worm lie still on the bottom of a pool. The bite is only a slow, gentle pull.' },
     art: {
       px: 68, back: '#6c6440', side: '#b8a878', belly: '#f4f0e4', split: [0.35, -0.35], shine: 0.4, ...body('trout', 0.12, 0.095, 0.11),
       fins: [top(0.44, 0.6, [0.12, 0.09, 0.05], '#8c8058', { rays: 6 }), bot(0.76, 0.86, [0.13, 0.08, 0.03], '#c0a070', { rays: 4 }), tail(0.32, [0.2, 0.1, 0.2], '#90845c', { rays: 7 }), pec(0.23, -0.6, 0.14, '#c8a068', { rays: 4 }), pelv(0.5, 0.1, '#c8a878')],

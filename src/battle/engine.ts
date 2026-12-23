@@ -70,7 +70,7 @@ export interface SideState {
   /** It chose the fish in play knowing what it faces. The computer then fights on with it until the other side brings in another. */
   settled: boolean;
 }
-export interface Rules { seed: number; names?: [string, string]; xp?: boolean }
+export interface Rules { seed: number; names?: [string, string]; xp?: boolean; /** the weather that belongs to this place: a move can change it for a while, but it always comes back */ climate?: Weather | null }
 
 const vol = (): Vol => ({ boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, conf: 0, seed: false, trap: 0, charge: null, guard: false, guardRun: 0, flinch: false, lock: null, fresh: true, physTaken: 0, moved: false, goad: 0, last: '', run: 0 });
 const FLOP = MOVES.flop, STRIKE = MOVES['shoal-strike'];
@@ -86,7 +86,8 @@ const SURE: Partial<Record<Weather, string[]>> = { rain: ['860-volt-jolt', 'spra
 
 export class Battle {
   sides: [SideState, SideState];
-  weather: Weather | null = null;
+  weather: Weather | null;
+  /** turns left of what a move brought; the climate of a place never runs out */
   weatherT = 0;
   turn = 0;
   rng: Rng;
@@ -97,13 +98,13 @@ export class Battle {
   constructor(a: Mon[], b: Mon[], rules: Rules) {
     const mk = (team: Mon[], name: string): SideState => ({ name, team, active: 0, v: vol(), urchin: 0, toxin: false, wallP: 0, wallS: 0, settled: false });
     this.sides = [mk(a, rules.names?.[0] ?? 'You'), mk(b, rules.names?.[1] ?? 'Rival')];
-    this.rules = rules;
+    this.rules = rules; this.weather = rules.climate ?? null;
     this.rng = new Rng(rules.seed);
   }
 
   /** A copy to think ahead with, as things stand at the start of a turn. Carry on with run(true). */
   clone(seed: number): Battle {
-    const c = new Battle([], [], { seed });
+    const c = new Battle([], [], { seed, climate: this.rules.climate });
     c.sides = this.sides.map((x) => ({ ...x, v: { ...x.v, boosts: { ...x.v.boosts } }, team: x.team.map((m) => ({ ...m, moves: m.moves.map((y) => ({ ...y })) })) })) as [SideState, SideState];
     c.weather = this.weather; c.weatherT = this.weatherT; c.turn = this.turn;
     return c;
@@ -183,6 +184,7 @@ export class Battle {
   // ---- the battle ----
   *run(resume = false): Generator<Ev, void, Answer> {
     if (!resume) {
+      if (this.weather) yield { t: 'msg', text: { rain: 'It never stops raining here. TIDE moves are strong!', sun: 'The sun is burning hot here. VENT moves are strong!', silt: 'The water here is thick with silt.', hail: 'It is icy cold here. Hail hurts all but FROST fish!' }[this.weather] };
       yield* this.sendIn(1, this.sides[1].active);
       yield* this.sendIn(0, this.sides[0].active);
       yield* this.entered(0);
@@ -611,7 +613,7 @@ export class Battle {
     }
     if (move.weather) {
       if (this.weather === move.weather) { yield fail; return; }
-      this.weather = move.weather; this.weatherT = 5;
+      this.weather = move.weather; this.weatherT = move.weather === this.rules.climate ? 0 : 5;
       yield { t: 'weather', w: move.weather };
       yield { t: 'msg', text: { rain: 'Rain began to fall!', sun: 'Warm light poured down!', silt: 'Silt filled the water!', hail: 'Ice began to fall!' }[move.weather] };
     }
@@ -638,10 +640,12 @@ export class Battle {
 
   private *endOfTurn(): Generator<Ev, void, Answer> {
     const order = ([0, 1] as Side[]).sort((a, b) => this.speed(b) - this.speed(a));
-    if (this.weather && --this.weatherT <= 0) {
+    const home = this.rules.climate ?? null;
+    if (this.weather && this.weather !== home && --this.weatherT <= 0) {
       yield { t: 'msg', text: { rain: 'The rain stopped.', sun: 'The light faded.', silt: 'The silt settled.', hail: 'The ice stopped falling.' }[this.weather] };
-      this.weather = null;
-      yield { t: 'weather', w: null };
+      this.weather = home;
+      yield { t: 'weather', w: home };
+      if (home) yield { t: 'msg', text: { rain: 'And here comes the rain again!', sun: 'The hot sun is back!', silt: 'The water clouds up again!', hail: 'The hail is back!' }[home] };
     }
     for (const s of order) {
       const m = this.mon(s), x = this.sides[s], ty = spec(m).types, ab = this.abil(s), f = (1 - s) as Side;

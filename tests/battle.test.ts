@@ -187,3 +187,9 @@ test('the same seed and choices give the same battle', () => {
   const run = () => { const r = new Rng(5), b = new Battle(randomTeam(3, r), randomTeam(3, r), { seed: 8 }); return JSON.stringify(play(b, Array.from({ length: 8 }, () => [M(1), M(0)] as Answer))); };
   assert.equal(run(), run());
 });
+
+test('the weather of a place never runs out, and comes back after a move has changed it', () => {
+  const b = new Battle([mk('koi', ['heat-current', 'harden-scales'], { hp: 200 })], [mk('goldfish', ['harden-scales'], { hp: 200 })], { seed: 2, climate: 'rain' }), g = b.run(), seen: string[] = [];
+  let e = g.next(); for (let n = 0; n < 9 && !e.done;) { if (e.value.t === 'ask') { seen.push(`${b.weather}${b.weatherT}`); e = g.next([M(n ? 1 : 0), M(0)]); n++; } else e = g.next(); }
+  assert.deepEqual(seen, ['rain0', 'sun4', 'sun3', 'sun2', 'sun1', 'rain0', 'rain0', 'rain0', 'rain0']); assert.equal(b.clone(1).rules.climate, 'rain');
+});

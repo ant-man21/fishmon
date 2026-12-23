@@ -71,7 +71,7 @@ export const SALT: Person[] = [
   { name: 'Shock Diver Watt', look: 7, style: 'stunner', hi: 'My hair always looks like this. Guess why.', lost: 'I need to recharge.' },
   { name: 'Early Boat Nell', look: 4, style: 'ambusher', hi: 'Sit still long enough and everything swims past you.', lost: 'I should have waited longer.' },
   { name: 'Tuna Buyer Hugo', look: 3, style: 'heat', theme: 'tuna', hi: 'Warm blood, cold cash. These are the fast ones.', lost: 'I paid too much for them.' },
-  { name: 'Ice Hole Inga', look: 6, style: 'hail', at: ['ice', 'kelp'], hi: 'You call this cold? Wait for my hail.', lost: 'I need my gloves back.' },
+  { name: 'Ice Hole Inga', look: 6, style: 'hail', at: ['frozen', 'ice'], hi: 'You call this cold? Wait for my hail.', lost: 'I need my gloves back.' },
   { name: 'Cod Trawler Lars', look: 7, style: 'wall', theme: 'cod', at: ['ice', 'kelp'], hi: 'Cod built whole towns. They are sturdy fish.', lost: 'The sea takes, the sea gives.' },
   { name: 'Sub Pilot Eno', look: 8, style: 'ambusher', theme: 'glow', at: ['deep'], hi: 'Turn off your lamp. They will find you.', lost: 'Back to the surface, slowly.' },
 ];

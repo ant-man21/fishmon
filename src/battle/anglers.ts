@@ -4,11 +4,11 @@
 // own (data/people.ts and styles.ts), three different ones a day. No drawing here.
 import { FRESH, PEOPLE, SALT, type Person } from '../data/people.ts';
 import { STYLES } from '../data/styles.ts';
-import { SPOT_BY, TACKLE_BY } from '../data/tackle.ts';
+import { SPOTS, SPOT_BY, TACKLE_BY } from '../data/tackle.ts';
 import type { Species } from '../data/species.ts';
 import { pack, today } from './bag.ts';
 import { gather, lineUp, train } from './crew.ts';
-import { beatRival, here, order, rarity, type Angler } from './fishing.ts';
+import { beatRival, here, order, rarity, spotFor, type Angler } from './fishing.ts';
 import { bst, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
 
@@ -18,7 +18,7 @@ export interface Duel { n: number; name: string; look: number; hi: string; lost:
 const PULL = [0, 5, 6, 4, 1.5];
 /** Today's anglers at a spot. The same all day; their levels keep up with you once the rival there is beaten. */
 export function duels(a: Angler, spot: string): Duel[] {
-  const s = SPOT_BY[spot], i = order(spot), day = today(a), rng = new Rng(3301 + day * 6151 + i * 7919), fresh = ['POND', 'RIVER', 'LAKE'].includes(s.water);
+  const s = spotFor(a, spot), i = order(spot), day = today(a), rng = new Rng(3301 + day * 6151 + SPOTS.indexOf(SPOT_BY[spot]) * 7919), fresh = ['POND', 'RIVER', 'LAKE'].includes(s.water);
   const all = here(spot).filter((f) => !f.legend && bst(f) > 240), used = new Set<string>(), out: Duel[] = [];
   const avg = a.team.length ? a.team.reduce((t, m) => t + m.lv, 0) / a.team.length : 0, base = a.beat[spot] ? Math.max(s.lv, Math.min(Math.round(avg) - 1, s.lv + 20)) : s.lv;
   const size = i < 2 ? 2 : 3, most = s.team.split(' ').length - 1; // always fewer than the rival brings
@@ -30,7 +30,7 @@ export function duels(a: Angler, spot: string): Duel[] {
     for (const q of line) if (!out.some((d) => d.style === q.style) && (team = gather(q, pool, count, rng, pull))) { p = q; break; }
     if (!p || !team) { p = line.find((q) => !out.some((d) => d.name === q.name))!; team = rng.shuffle(pool).slice(0, count); }
     line.splice(line.indexOf(p), 1); team.forEach((f) => used.add(f.id));
-    const lv = Math.max(2, base + (a.beat[spot] ? 0 : s.day) + n), mons = train(lineUp(team).map((f) => ({ s: f, lv })), STYLES[p.style], rng, { extras: false, items: i >= 4 && n === PER_DAY - 1, wary: i >= 2 && n > 0 });
+    const lv = Math.max(2, base + (a.beat[spot] ? 0 : s.day) + n), mons = train(lineUp(team).map((f) => ({ s: f, lv })), STYLES[p.style], rng, { extras: false, items: i >= 4 && n === PER_DAY - 1, wary: i >= 2 && n > 0, climate: s.climate });
     out.push({ n, name: p.name, look: p.look, hi: p.hi, lost: p.lost, style: p.style, theme: p.theme, team: mons, level: i + n < 2 ? 0 : i >= (n === PER_DAY - 1 ? 2 : n ? 6 : 10) ? 2 : 1, coins: Math.round((7 + i * 0.4) * (1 + n * 0.3)), done: beaten(a, spot, n) });
   }
   return out;

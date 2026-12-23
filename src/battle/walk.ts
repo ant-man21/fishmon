@@ -1,12 +1,16 @@
 // Walking on the map, tile by tile: what is solid, how to get somewhere, where
 // you can fish, and how one area leads to the next. No drawing here.
 import { AREA, AREAS, STEP, board, free, inside, placeAt, wet, who, type Area, type Board, type Dir, type Walk } from '../data/world.ts';
+import { SPOT_BY } from '../data/tackle.ts';
 import { isOpen, type Angler } from './fishing.ts';
 
 const DIRS: Dir[] = ['down', 'up', 'left', 'right'], BACK: Record<Dir, Dir> = { down: 'up', up: 'down', left: 'right', right: 'left' };
 type P = { x: number; y: number };
+/** The areas next door: the way you came, and the ways on, which there can be two of. */
+export const back = (id: string): Area[] => SPOT_BY[id].after.map((s) => AREA[s]).filter(Boolean);
+export const onward = (id: string): Area[] => AREAS.filter((q) => SPOT_BY[q.id].after.includes(id));
 /** An area the way this player finds it: beating the rival opens the way on. */
-export function boardOf(a: Angler, id: string): Board { const next = AREAS[AREAS.indexOf(AREA[id]) + 1]; return board(id, !next || isOpen(a, next.id)); }
+export function boardOf(a: Angler, id: string): Board { const next = onward(id); return board(id, !next.length || next.some((q) => isOpen(a, q.id))); }
 /** Somebody right in front of you: an angler by number, or -1 for the rival. */
 export const meets = (b: Board, p: Walk): number | null => who(b, p.x + STEP[p.dir][0], p.y + STEP[p.dir][1]);
 

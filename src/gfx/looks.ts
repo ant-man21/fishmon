@@ -50,10 +50,11 @@ export const LOOKS: Record<string, Look> = {
   },
   lake: {
     fireflies: true,
-    water: ['#9cdcec', '#3c8cc0', '#184c88'], floor: '#808c58', ground: 'mud', stand: 'dock', swell: 1.2, rays: 1, motes: '#d0ecf8',
+    water: ['#a4e0c8', '#409c9c', '#185464'], floor: '#808c58', ground: 'mud', stand: 'dock', swell: 1.2, rays: 1, motes: '#dcf4d0',
     far: (f) => {
-      hills(f, '#7098b8', 25, 15, 0.014, 6, 0.5); hills(f, '#5c9484', 16, 11, 0.02, 11, 0.32); thicket(f, '#44845c', 12, 8, 3, 0.15);
-      span(f, 4, 6.5, (x, i) => { if (hash(i, 8) > 0.25) pine(f.p, x, f.y, (9 + hash(i, 5) * 11) * f.k, T(i % 2 ? '#2c6c50' : '#3c7c50', f.air, 0.1)); });
+      hills(f, '#80b4a0', 23, 12, 0.014, 6, 0.48); hills(f, '#74ac68', 14, 9, 0.02, 11, 0.28); thicket(f, '#5c9c4c', 10, 11, 3, 0.16);
+      const oak = (x: number, h: number, c: string, s: number, wide = 1.3) => tree(f.p, x * f.w, f.y - 1, h * f.k, T(c, f.air, 0.05), T('#7c5c40'), s, wide); oak(0.27, 19, '#6cac44', 3); oak(0.36, 25, '#54984c', 7); oak(0.44, 17, '#80b84c', 2); oak(0.505, 23, '#5ca44c', 9); oak(0.76, 27, '#6cac44', 5); oak(0.845, 20, '#54984c', 4);
+      const wx = f.w * 0.95; tree(f.p, wx, f.y, 27 * f.k, T('#84b048', f.air, 0.04), T('#7c5c40'), 6, 1.5); for (let i = -11; i < 9; i++) { const L = (9 + hash(i, 3) * 10) * f.k; for (let j = 0; j < L; j++) f.p.dot(wx + i * 1.4 * f.k, f.y - 17 * f.k + j, T('#98bc50', f.air, 0.04)[i % 3 ? 2 : 4]); } // a willow
       const x = Math.round(f.w * 0.57), w = T('#a87048', f.air, 0.05); // a log cabin with its own small dock
       f.p.rect(x, f.y - 9, 15, 9, w[3]); for (let j = 1; j < 9; j += 2) f.p.rect(x, f.y - j, 15, 1, w[2]); for (let j = 0; j < 6; j++) f.p.rect(x - 2 + j * 1.3, f.y - 9 - j, 19 - j * 2.6, 1, T('#486c54')[j % 2 ? 3 : 4]); f.p.rect(x + 11, f.y - 17, 2, 5, C('#887068'));
       (f.night ? f.lit : f.p).rect(x + 3, f.y - 7, 3, 3, C(f.night ? LIT : '#a8d0e0')); f.p.rect(x + 9, f.y - 7, 3, 7, w[1]); f.p.rect(x + 15, f.y - 2, 9, 1, w[4]); f.mark.smoke = [x + 12, f.y - 18]; rocks(f, f.w * 0.86, 3, 3, '#8c98a0');

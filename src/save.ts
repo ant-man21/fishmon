@@ -9,7 +9,7 @@ import { DEX, regrow, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
 import { MOVES } from './data/moves.ts';
-import { SPOT_BY, TACKLE_BY } from './data/tackle.ts';
+import { SPOTS, SPOT_BY, TACKLE_BY } from './data/tackle.ts';
 
 export const SLOTS = [1, 2, 3];
 /** What each save has of its own. The first one goes by the names from when there was only one, so nothing had to move. */
@@ -58,7 +58,7 @@ export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler'; tea
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
 export const RULES = ((): string => {
-  const text = JSON.stringify(['a big one is stronger', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS]);
+  const text = JSON.stringify(['a big one is stronger', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS, SPOTS.map((s) => [s.id, s.climate])]);
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
@@ -77,7 +77,7 @@ export const saveStreak = (s: Streak | null): void => store('streak', s);
 
 /** Fishing progress. Fish or tackle that no longer exist are left out. */
 export function loadAngler(n = slot): Angler {
-  const a = load<Angler>('angler', newAngler(), n), ok = (m: Mon) => known([m]);
+  const a = load<Angler>('angler', { ...newAngler(), known: undefined }, n), ok = (m: Mon) => known([m]); // the waters it knows are left open, so that pack can tell who has walked the old road
   a.team = a.team.filter(ok); a.tank = a.tank.filter(ok); [...a.team, ...a.tank].forEach(regrow); rested(a.team); rested(a.tank); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   pack(a);

@@ -259,6 +259,13 @@ group(null, [['Flop', 'P', 50, 0, 1, 'Out of ideas.', { recoil: 0.25 }]]);
 
 export const STAT_NAME: Record<Stat, string> = { atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed', acc: 'accuracy', eva: 'evasion' };
 export const STATUS_VERB: Record<Status, string> = { brn: 'burn', frz: 'freeze', par: 'paralyze', psn: 'poison', tox: 'badly poison', slp: 'put to sleep' };
+/** What the weather does, for places where it never changes. */
+export const CLIMATE: Record<Weather, { name: string; col: string; text: string }> = {
+  rain: { name: 'ALWAYS RAIN', col: '#3c74c8', text: 'TIDE moves hit harder, VENT moves only half.' },
+  sun: { name: 'HOT SUN', col: '#e08c28', text: 'VENT moves hit harder, TIDE moves only half.' },
+  silt: { name: 'THICK SILT', col: '#8c6c34', text: 'Silt hurts all but SILT, REEF and ARMOR fish.' },
+  hail: { name: 'ALWAYS HAIL', col: '#4c9cb8', text: 'Hail hurts everybody but FROST fish.' },
+};
 export const WEATHER_NAME: Record<Weather, string> = { rain: 'rain', sun: 'bright sun', silt: 'a silt storm', hail: 'hail' };
 
 function boostText(b: Boosts): string {

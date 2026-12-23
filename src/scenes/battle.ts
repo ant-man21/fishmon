@@ -2,8 +2,9 @@
 // event at a time, and collects the player's choices.
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
-import { STYLES } from '../data/styles.ts';
-import { MOVES, STAT_NAME, WEATHER_NAME, brief, type Move, type Stat } from '../data/moves.ts';
+import { STYLES, tipFor } from '../data/styles.ts';
+import { climateAt } from '../battle/fishing.ts';
+import { CLIMATE, MOVES, STAT_NAME, WEATHER_NAME, brief, type Move, type Stat } from '../data/moves.ts';
 import { TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bestSwitch, chooseAI } from '../battle/ai.ts';
 import { Battle, type Answer, type Choice, type Ev, type Side } from '../battle/engine.ts';
@@ -55,7 +56,7 @@ export class BattleScene implements Scene {
     this.save = save;
     this.onEnd = onEnd;
     const teams = JSON.parse(JSON.stringify(save.teams)) as [Mon[], Mon[]];
-    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode !== 'quick' });
+    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode !== 'quick', climate: climateAt(save.arena) });
     this.stage = new Stage(save.arena);
     this.ai = new Rng(save.seed ^ 0x5bd1e995 ^ save.log.length * 7919);
     trim(new Set(teams.flat().map((m) => m.sp)));
@@ -235,7 +236,7 @@ export class BattleScene implements Scene {
     this.stage.draw();
     this.drawBox(1); this.drawBox(0);
     if (this.banner) this.drawBanner();
-    if (this.b.weather) { const s = `${WEATHER_NAME[this.b.weather]} ${this.b.weatherT}`, w = width(s, TINY) + 8; box({ x: stageW - w - 5, y: v.top + 6, w, h: 10 }, 'rgba(28,36,72,0.75)', INK, { round: 1 }); tiny(s, stageW - w - 1, v.top + 9, '#ffffff'); }
+    if (this.b.weather) { const s = `${WEATHER_NAME[this.b.weather]}${this.b.weatherT ? ` ${this.b.weatherT}` : ''}`, w = width(s, TINY) + 8; box({ x: stageW - w - 5, y: v.top + 6, w, h: 10 }, 'rgba(28,36,72,0.75)', INK, { round: 1 }); tiny(s, stageW - w - 1, v.top + 9, '#ffffff'); }
 
     // message box
     const mr: Rect = { x: (land ? v.left : 0) + pad, y: stageH + 2, w: stageW - (land ? v.left : 0) - pad * 2, h: msgH - 4 };
@@ -376,7 +377,8 @@ export class BattleScene implements Scene {
     const bo = (Object.entries(d.v.boosts) as [Stat, number][]).filter(([, n]) => n).map(([k, n]) => `${STAT_NAME[k]} ${n > 0 ? '+' : ''}${n}`);
     rows.push(['STATS', bo.join(', ') || 'No changes']);
     const style = s && this.save.style ? STYLES[this.save.style] : null;
-    if (style) rows.push(['STYLE', `${style.about} ${style.tip}`]);
+    if (b.weather) rows.push(['WEATHER', `${CLIMATE[b.weather].text}${b.weatherT ? ` ${b.weatherT} more turns.` : ''}`]);
+    if (style) rows.push(['STYLE', `${style.about} ${tipFor(style, b.rules.climate)}`]);
     if (!s) rows.push(['ABILITY', `${ab.name}: ${ab.text}`]);
     if (!s && m.item) rows.push(['ITEM', `${ITEMS[m.item].name}: ${ITEMS[m.item].text}`]);
     const field = [d.urchin && `Urchins x${d.urchin}`, d.toxin && 'Poisoned floor', d.wallP && `Reef Wall (${d.wallP})`, d.wallS && `Kelp Curtain (${d.wallS})`, d.v.seed && 'Tangled', d.v.trap && 'Trapped', d.v.conf && 'Confused', d.v.goad && 'Can only attack'].filter(Boolean).join(', ');

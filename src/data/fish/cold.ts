@@ -23,7 +23,7 @@ export const cold: Entry[] = [
     dex: 'Named for the red slashes under its jaw. It is the native trout of the Rocky Mountains and the state fish of seven states.',
     base: [66, 68, 62, 76, 66, 80], abil: ['tide-surge', 'slipstream'],
     learn: 'tide-slap fin-tap jet-spit quick-dart riptide leap-strike undertow downpour wave-ram silver-scatter rogue-wave',
-    hook: { at: 'trout', cover: 'open rocks', bait: 'fly spinner cricket worm', time: 'day dawn dusk', where: 'Western North America', tip: 'Not fussy. A floating grasshopper fly on a mountain creek in August is hard to beat.' },
+    hook: { at: 'trout rainy', cover: 'open rocks', bait: 'fly spinner cricket worm', time: 'day dawn dusk', where: 'Western North America', tip: 'Not fussy. A floating grasshopper fly on a mountain creek in August is hard to beat.' },
     art: {
       scale: 0.7, px: 78, back: '#6c7038', side: '#d0b468', belly: '#f0d8a0', split: [0.45, -0.5], shine: 0.5, ...body('trout', 0.138, 0.085, 0.13),
       pats: [stripe('#e0886c', 0, 0.3, { from: 0.1, wob: 0.06 }), spots('#28241c', 24, 0.27, { v0: 0, from: 0.45, seed: 5 }), spots('#28241c', 22, 0.2, { v0: 0.3, from: 0.1, to: 0.5, seed: 6 }), zone('#e82c1c', 0.06, 0.24, { v0: -0.92, v1: -0.62 })],
@@ -37,7 +37,7 @@ export const cold: Entry[] = [
     dex: 'The biggest char in the world. It grows slowly in icy depths and can live more than 60 years.',
     base: [96, 92, 76, 70, 78, 72], apex: true, abil: ['ice-blood', 'ambusher'],
     learn: 'cold-snap quick-nip fin-nip numbing-cold undertow slingjaw show-off-snap antifreeze ice-fin stalk brinicle floe-crash',
-    hook: { at: 'ice', cover: 'rocks open', bait: 'jig minnow swim spinner cut jerk', time: 'dawn day', where: 'Deep lakes of Canada and the northern USA', tip: 'In summer go very deep with a heavy spoon. In spring they cruise the shallows.' },
+    hook: { at: 'north frozen', cover: 'rocks open', bait: 'jig minnow swim spinner cut jerk', time: 'dawn day', where: 'Deep lakes of Canada and the northern USA', tip: 'In summer go very deep with a heavy spoon. In spring they cruise the shallows.' },
     art: {
       scale: 0.6, px: 86, back: '#4c5c4c', side: '#8c9880', belly: '#f0ece0', split: [0.45, -0.45], shine: 0.45, ...body('trout', 0.135, 0.09, 0.14),
       pats: [spots('#dce0c8', 19, 0.27, { v0: -0.5, seed: 8 })],
@@ -51,7 +51,7 @@ export const cold: Entry[] = [
     dex: 'The male folds his huge spotted fin over the female as they spawn. Fresh from the water it is said to smell of thyme.',
     base: [64, 60, 58, 78, 74, 94], abil: ['ice-blood', 'slipstream', 'shoalmate'],
     learn: 'cold-snap leap-strike jet-spit numbing-cold wing-slap lead-change updraft hail-front air-glide brinicle sail-slash spray-gale',
-    hook: { at: 'trout ice far', cover: 'open rocks', bait: 'fly spinner cricket', time: 'day dusk', where: 'Alaska, northern Canada and Siberia', tip: 'It rises to almost any small dry fly drifting down a clear northern river.' },
+    hook: { at: 'trout frozen far', cover: 'open rocks', bait: 'fly spinner cricket', time: 'day dusk', where: 'Alaska, northern Canada and Siberia', tip: 'It rises to almost any small dry fly drifting down a clear northern river.' },
     art: {
       px: 76, back: '#505c74', side: '#98a0b4', belly: '#e8e4e4', split: [0.45, -0.5], shine: 0.7, ...body('trout', 0.14, 0.08, 0.125),
       pats: [spots('#28304c', 17, 0.2, { v0: 0, from: 0.24, to: 0.55, seed: 4 }), stripe('#b098c8', -0.05, 0.25, { from: 0.24 })],
@@ -65,7 +65,7 @@ export const cold: Entry[] = [
     dex: 'Silver at sea, it turns bright red with a green head to spawn. The red comes from the krill it ate, moved from flesh to skin.',
     base: [78, 98, 72, 66, 66, 92], abil: ['tide-surge', 'steadfast', 'shoalmate'],
     learn: 'tide-slap tail-smack fin-tap undertow lip-lock chase-off riptide hook-shake wave-ram gill-flare upstream-surge ramming-speed',
-    hook: { at: 'trout', cover: 'open', bait: 'fly spinner', time: 'dawn day', where: 'North Pacific, Alaska to Japan', tip: 'It eats plankton and rarely bites. Drift a small fly along the bottom at the level of its mouth.' },
+    hook: { at: 'rainy trout', cover: 'open', bait: 'fly spinner', time: 'dawn day', where: 'North Pacific, Alaska to Japan', tip: 'It eats plankton and rarely bites. Drift a small fly along the bottom at the level of its mouth.' },
     art: {
       px: 82, back: '#c0281c', side: '#d83c28', belly: '#e87058', split: [0.45, -0.6], shine: 0.5,
       top: [[0, 0.02], [0.08, 0.08], [0.2, 0.135], [0.32, 0.185], [0.45, 0.165], [0.65, 0.115], [0.85, 0.065], [1, 0.045]], bot: [[0, 0.035], [0.08, 0.075], [0.2, 0.115], [0.4, 0.13], [0.6, 0.11], [0.8, 0.065], [1, 0.042]], wid: [[0, 0.025], [0.1, 0.065], [0.35, 0.085], [0.7, 0.055], [1, 0.018]],
@@ -94,7 +94,7 @@ export const cold: Entry[] = [
     dex: 'The only cod that lives in fresh water. It spawns in midwinter under the ice, a hundred fish at a time in a writhing ball.',
     base: [92, 74, 70, 68, 74, 52], abil: ['ice-blood', 'thick-slime'],
     learn: 'cold-snap mud-puff quick-nip whisker-sweep numbing-cold antifreeze bottom-burrow ice-fin vacuum-maw brinicle seabed-slam',
-    hook: { at: 'ice far', cover: 'rocks', bait: 'cut minnow glow jig', time: 'night', where: 'Cold lakes and rivers across the far north', tip: 'Fish at night through the ice, tight to the bottom. The meat is called poor man\'s lobster.' },
+    hook: { at: 'frozen north far', cover: 'rocks', bait: 'cut minnow glow jig', time: 'night', where: 'Cold lakes and rivers across the far north', tip: 'Fish at night through the ice, tight to the bottom. The meat is called poor man\'s lobster.' },
     art: {
       skin: 'smooth', px: 86, back: '#5c4c28', side: '#a08848', belly: '#ecdcb0', split: [0.4, -0.5], shine: 0.35, pitch: 4, ...body('cat', 0.092, 0.095, 0.095),
       pats: [blotch('#3c3018', 18, 0.5, { v0: -0.6, seed: 2 })],

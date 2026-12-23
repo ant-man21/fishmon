@@ -2,6 +2,7 @@
 // them, and leans the computer towards its favourite trick. Every style has a
 // weak spot, and the game tells you what it is. Data only: battle/crew.ts builds
 // the teams and battle/ai.ts plays them.
+import type { Weather } from './moves.ts';
 import type { Type } from './types.ts';
 
 /** How much somebody likes to do a thing, on top of what the computer thinks is best. 1 is a lot. */
@@ -42,6 +43,8 @@ export interface Style {
   /** what they do, and how to beat it */
   about: string;
   tip: string;
+  /** how to beat it where the weather is theirs all the time */
+  tipAt?: Partial<Record<Weather, string>>;
   /** what makes a fish suit them: types, moves it learns, abilities, speed */
   fit: { types?: Type[]; moves?: string[]; abil?: string[]; fast?: boolean; any?: boolean };
   /** how many of the team must suit them */
@@ -63,9 +66,9 @@ const list: Style[] = [
     fit: { moves: ['blood-scent', 'stalk', 'gill-flare', 'electrosense', 'dazzle-display', 'dragon-gate'] }, need: 2, drill: ['blood-scent', 'dragon-gate', 'electrosense', 'dazzle-display', 'gill-flare', 'stalk', 'updraft'], items: ['lucky-scale', 'emergency-roe', 'cleaner-shrimp'], lean: { boost: 1 } },
   { id: 'trickster', name: 'TRICKSTER', col: '#a04c90', about: 'Confuses, blinds and lulls your fish.', tip: 'Hit hard and early. Steadfast fish and a Cleaner Shrimp help.',
     fit: { moves: ['blank-stare', 'hypnotic-lure', 'spore-cloud', 'photophore-flash', 'mud-puff', 'flash-fin', 'fan-display', 'countershade', 'silver-scatter'] }, need: 2, drill: ['hypnotic-lure', 'blank-stare', 'spore-cloud', 'fan-display', 'photophore-flash', 'flash-fin', 'mud-puff', 'countershade'], lean: { ill: 1 } },
-  { id: 'rain', name: 'RAINMAKER', col: '#3c74c8', about: 'Calls the rain, then lets the TIDE fish loose.', tip: 'Rain lasts 5 turns. KELP and ANCIENT fish can sit it out.',
+  { id: 'rain', name: 'RAINMAKER', col: '#3c74c8', about: 'Calls the rain, then lets the TIDE fish loose.', tip: 'Rain lasts 5 turns. KELP and ANCIENT fish can sit it out.', tipAt: { rain: 'The rain never stops here. KELP and ANCIENT fish stand it best.' },
     fit: { types: ['TIDE'], moves: ['downpour'], abil: ['slipstream', 'tide-surge'] }, need: 2, drill: ['downpour', 'rogue-wave', 'wave-ram', 'riptide'], lean: { weather: 1 } },
-  { id: 'hail', name: 'ICE CALLER', col: '#4c9cb8', about: 'Brings down hail that only FROST fish shrug off.', tip: 'Do not drag it out: hail hurts every turn. VENT and BRAWL break ice.',
+  { id: 'hail', name: 'ICE CALLER', col: '#4c9cb8', about: 'Brings down hail that only FROST fish shrug off.', tip: 'Do not drag it out: hail hurts every turn. VENT and BRAWL break ice.', tipAt: { hail: 'The hail never stops here. Hit hard: VENT and BRAWL break ice.' },
     fit: { types: ['FROST'], moves: ['hail-front'], abil: ['ice-blood'] }, need: 2, drill: ['hail-front', 'polar-gale', 'ice-fin', 'antifreeze'], lean: { weather: 1, last: 0.3 } },
   { id: 'mud', name: 'MUD STIRRER', col: '#8c6c34', about: 'Clouds the water and hides on the bottom.', tip: 'GLIDE fish never touch the mud. KELP and FROST hit SILT hard.',
     fit: { types: ['SILT'], moves: ['silt-storm', 'mud-puff'] }, need: 2, drill: ['silt-storm', 'mud-puff', 'bottom-burrow', 'mudslide'], lean: { weather: 0.8, ill: 0.4 } },
@@ -88,4 +91,6 @@ const list: Style[] = [
   { id: 'collector', name: 'COLLECTOR', col: '#3c8c8c', about: 'No two fish alike, and always the right one for the job.', tip: 'It answers each fish you send with a swap. Guess who comes in.',
     fit: { any: true }, need: 2, drill: [], lean: { match: 1 } },
 ];
+/** How to beat a style, also where the weather is always on its side. */
+export const tipFor = (y: Style, climate?: Weather | null): string => (climate && y.tipAt?.[climate]) || y.tip;
 export const STYLES: Record<string, Style> = Object.fromEntries(list.map((s) => [s.id, s]));

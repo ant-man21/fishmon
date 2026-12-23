@@ -25,15 +25,56 @@ export function art(map: string, col: Record<string, string>, key: string, G: Gr
 const flipped = (c: HTMLCanvasElement, x: number, y: number, flip: boolean): void => { if (!flip) { g.drawImage(c, Math.round(x), Math.round(y)); return; } g.save(); g.translate(Math.round(x) + c.width, Math.round(y)); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore(); };
 
 /** How far the surface is above or below its middle at x. */
-export const waveAt = (p: Painted, x: number, t: number): number => { const s = p.look.swell; return Math.sin(x * 0.075 + t * 1.5) * s * 0.6 + Math.sin(x * 0.17 - t * 2.1) * s * 0.3 + Math.sin(x * 0.031 + t * 0.7) * s * 0.4; };
+export const waveAt = (p: Painted, x: number, t: number): number => { const s = p.look.swell; return p.look.iced ? 0 : Math.sin(x * 0.075 + t * 1.5) * s * 0.6 + Math.sin(x * 0.17 - t * 2.1) * s * 0.3 + Math.sin(x * 0.031 + t * 0.7) * s * 0.4; };
 
+/** Holes in the ice: the middle, and how wide. */
+export const holes: [number, number][] = [];
+/** The ice on a frozen lake, open where the holes are. */
+function drawLid(p: Painted): void {
+  const { lid, hz, surf, w, edge } = p, y0 = hz - 3, over = surf - y0, below = lid!.height - over, dark = mix(edge[3], '#081830', 0.35), cuts = [...holes].sort((a, b) => a[0] - b[0]);
+  g.drawImage(lid!, 0, 0, w, over + 1, 0, y0, w, over + 1);
+  let from = 0; for (const [x, ww] of [...cuts, [w + 99, 0] as [number, number]]) { const a = Math.max(from, Math.round(x - ww / 2)); if (a > from) g.drawImage(lid!, from, over + 1, a - from, below - 1, from, surf + 1, a - from, below - 1); from = Math.max(from, Math.round(x + ww / 2)); }
+  for (const [x, ww] of cuts) { // the opening seen from above, the sides of the shaft below it
+    const X = Math.round(x - ww / 2); px('#b8d8f0', X - 2, surf - 4, ww + 4, 5); px('#ffffff', X - 1, surf - 5, ww + 2, 1); px(dark, X + 1, surf - 3, ww - 2, 1); px(dark, X, surf - 2, ww, 3); px(edge[1], X + 2, surf - 1, Math.max(2, ww * 0.4), 1);
+    px('#e8fcff', X - 1, surf + 1, 1, below - 6); px('#5ca8d8', X + ww, surf + 1, 1, below - 6);
+  }
+}
+/** Another place to sit: a ring stamped in the snow, or the hole you made there, and an arrow above it. */
+export function seatMark(p: Painted, x: number, t: number, open: boolean): void {
+  const y = p.surf, up = Math.round(Math.sin(t * 4 + x) * 1.6); x = Math.round(x);
+  if (!open) for (const [a, b, w] of [[-6, -4, 3], [-2, -5, 5], [4, -4, 3], [-7, -2, 2], [6, -2, 2], [-5, -1, 3], [-1, 0, 4], [4, -1, 2]]) px('#5c90c0', x + a, y + b, w, 1);
+  const Y = y - 20 + up, c = open ? '#78d8ff' : '#ffd840', d = open ? '#3c98d0' : '#e89828';
+  px(INK, x - 2, Y, 5, 5); px(INK, x - 5, Y + 4, 11, 3); for (let i = 0; i < 4; i++) px(INK, x - 4 + i, Y + 7 + i, 9 - i * 2, 1);
+  px(c, x - 1, Y + 1, 3, 4); px(d, x + 1, Y + 1, 1, 4); px(c, x - 4, Y + 5, 9, 1); for (let i = 0; i < 4; i++) { px(c, x - 3 + i, Y + 6 + i, 7 - i * 2, 1); px(d, x + 3 - i, Y + 6 + i, 1, 1); } px('#ffffff', x - 1, Y + 1);
+}
+/** Drilling: a tall screw that turns with your hands, and the snow it throws up. `k` from 0 to 1 is how far down it is. */
+export function auger(p: Painted, x: number, k: number, t: number, on: boolean): void {
+  const y = p.surf - 40 + Math.round(k * 21), c = (q: string) => graded(q, AIR[p.time]), s = on ? Math.floor(t * 14) % 4 : 0, wag = on ? [6, 3, -6, -3][s] : 6;
+  px(c('#2c2434'), x - 1, y, 3, 14); px(c('#c8ccd8'), x, y, 1, 14); px(c('#2c2434'), x - 1 + Math.min(0, wag), y - 1, Math.abs(wag) + 3, 3); px(c('#e85c40'), x + wag - 1, y - 3, 4, 3);
+  for (let j = 0; j < p.surf - 1 - (y + 13); j++) { const q = (j + s) % 4; px(c('#e85c40'), x - 3 + q, y + 13 + j, 4 - Math.abs(q - 1), 1); px(c('#8c2c28'), x + (q < 2 ? 2 : -3), y + 13 + j); }
+  px(c('#f4faff'), x - 7, p.surf - 3 - Math.round(k * 2), 5, 2 + Math.round(k * 2)); px(c('#f4faff'), x + 4, p.surf - 2 - Math.round(k * 2), 5, 1 + Math.round(k * 2)); // the heap of shavings
+  if (on) for (let i = 0; i < 9; i++) { const q = (t * 3 + i / 9) % 1, d = i % 2 ? 1 : -1; px('#ffffff', x + d * (3 + q * 13), p.surf - 3 - Math.sin(q * 3.1416) * (5 + (i % 3) * 3), i % 3 ? 1 : 2); }
+}
+/** The screen of a fish finder on the ice: how deep the bottom, your jig and the fish are, at their true height beside the water. */
+export function finder(x: number, y0: number, y1: number, jig: number | null, fish: number | null, k: number, t: number): void {
+  const H = y1 - y0; px(INK, x - 1, y0 - 9, 11, H + 14); px('#f0b838', x, y0 - 8, 9, 7); px('#182838', x, y0 - 1, 9, H + 5); px('#f8f8e8', x + 2, y0 - 6, 5, 1); px('#f8f8e8', x + 2, y0 - 4, 3, 1);
+  for (let j = 0; j < 9; j++) px('#30506c', x, y0 + (H * j) / 9, 2, 1); const sweep = (t * 0.9) % 1; px('#244860', x, y0 + sweep * H, 9, 2);
+  px('#f07830', x, y1, 9, 2); px('#f8b850', x, y1 + 2, 9, 1);
+  if (jig !== null) px('#68f088', x + 1, y0 + jig * H - 1, 7, 2);
+  if (fish !== null && (Math.floor(t * 8) % 4 || k > 0.5)) { const ww = 2 + Math.round(k * 5); px(k > 0.65 ? '#f84838' : '#f8d040', x + 4.5 - ww / 2, y0 + fish * H - 1, ww, 3); }
+}
 /** Animals and drifting things. The ones in the air go behind the water, the others into it. */
 function life(p: Water, l: Life, n: number, t: number, scare: number): void {
-  const { w, top, hz, surf, bed, time, look } = p, G = (l.kind === 'fly' || l.kind === 'float' ? AIR : SEA)[time], wet = l.kind === 'shoal' || l.kind === 'drift', num = l.n ?? 1, left = l.v < 0;
+  const { w, top, hz, surf, bed, time, look } = p, G = (l.kind === 'fly' || l.kind === 'float' || l.kind === 'leap' ? AIR : SEA)[time], wet = l.kind === 'shoal' || l.kind === 'drift', num = l.n ?? 1, left = l.v < 0;
   if (time === 'night' && (l.kind === 'fly' || (l.kind === 'float' && l.art[0].includes('y')))) return; // birds sleep
   const f = (i: number, rate: number) => art(l.art[Math.floor(t * rate + i * 1.7) % l.art.length], l.col, `${time}${wet ? look.water[1] : ''}`, G, wet ? look.water[1] : '', wet ? (l.kind === 'shoal' ? 0.3 : 0.18) : 0);
   if (l.kind === 'fly') for (let i = 0; i < num; i++) { const c = f(i, l.art[0].length > 30 ? 3.2 : 4.5), lap = w + 120, x = ((((t * l.v + i * (c.width + 7) + n * 71) % lap) + lap) % lap) - 60; flipped(c, x, top + (hz - top) * l.y + (i % 2 ? 6 : 0) + i * 2 + Math.sin(t * 0.8 + i) * 4, left); }
   if (l.kind === 'float') for (let i = 0; i < num; i++) { const c = f(0, 1), lap = w + 150, x = ((((t * l.v + 60 + n * 40 - Math.sign(l.v) * i * (c.width + 5)) % lap) + lap) % lap) - 40, far = c.width > 10; flipped(c, x, hz - c.height + (far ? 3 : 6) + Math.round(Math.sin(t * 1.6 + i) * 0.7), left); g.globalAlpha = 0.5; px('#ffffff', x - 1, hz + (far ? 3 : 6), c.width + 2); g.globalAlpha = 1; }
+  if (l.kind === 'leap') { // a fish that jumps out there, every few seconds, each time somewhere else
+    const at = (t + n * 1.7) / l.v, i = Math.floor(at), k = (at - i) * l.v / 0.9, x0 = w * (0.4 + hash(i, 7) * 0.45), side = hash(i, 8) > 0.5 ? 1 : -1; if (time === 'night' || k > 1.6) return;
+    if (k < 1) { const c = f(0, 1), x = x0 + side * (k - 0.5) * 21, y = hz + 4 - Math.sin(k * 3.1416) * 13; g.save(); g.beginPath(); g.rect(0, 0, w, hz + 5); g.clip(); g.translate(Math.round(x), Math.round(y)); g.scale(side > 0 ? -1 : 1, 1); g.rotate((k < 0.33 ? 1 : k < 0.66 ? 0 : -1) * 0.6); g.drawImage(c, -4, -2); g.restore(); }
+    for (const [q, d] of [[k, -1], [k - 0.85, 1]]) if (q > 0 && q < 0.6) for (let j = 0; j < 5; j++) px('#f0f8fc', x0 + side * d * 10 + (j - 2) * (1 + q * 5), hz + 4 - Math.sin((q / 0.6) * 3.1416) * (3 + (j % 2) * 3), 1, 1);
+  }
   if (l.kind === 'shoal') { const lap = w + 190, cx = ((((t * l.v + n * 90 + 60) % lap) + lap) % lap) - 90, cy = surf + (bed - surf) * l.y; for (let i = 0; i < num; i++) { const s = 1 + scare * 1.6, x = cx + (hash(i, 3) - 0.5) * (22 + num * 2.6) * s + Math.sin(t * 0.7 + i) * 3, y = cy + (hash(i, 4) - 0.5) * (12 + num * 1.3) * s + Math.sin(t * 1.1 + i * 2) * 2; flipped(f(i, 7), x, y, !left); } }
   if (l.kind === 'drift') for (let i = 0; i < num; i++) { const lap = w + 110, x = ((((t * l.v * (1 + i * 0.13) + i * 77 + n * 50) % lap) + lap) % lap) - 50; flipped(f(i, l.v < 5 ? 1.6 : 2.4), x, surf + (bed - surf) * (l.y + i * 0.13) + Math.sin(t * 0.9 + i * 2) * 5, left); }
 }
@@ -69,15 +110,16 @@ export function shoreBack(id: string, time: Time, w: number, h: number, top: num
   look.life.forEach((l, i) => { if (l.kind === 'fly' && l.y >= 0.3) life(p, l, i, t, 0); });
   // the surface: far shore mirrored in it, glitter under the sun
   const H = surf - hz;
-  g.drawImage(p.strip, 0, hz);
+  if (look.iced) { if (p.near) g.drawImage(p.near, 0, 0); drawLid(p); }
+  else { g.drawImage(p.strip, 0, hz);
   for (let r = 0; r < H; r++) { g.globalAlpha = 0.5 * (1 - (r / H) * 0.75); g.drawImage(p.far, 0, Math.max(0, hz - 2 - Math.round(r * 2.4)), w, 1, Math.round(Math.sin(t * 2.2 + r * 1.3) * (0.4 + r * 0.3)), hz + r, w, 1); }
   const [, , , core, rim] = SUN[time];
   if (!look.grey || night) for (let i = 0; i < 13; i++) { const r = i % H, on = Math.floor(t * 4 + i * 1.7) % 3; if (on) { g.globalAlpha = night ? 0.6 : 0.8; px(on === 1 ? core : rim, p.sun[0] + Math.sin(i * 2.7 + Math.floor(t * 2 + i)) * (2 + r * 1.3) - 2, hz + r, 2 + (i % 4)); } }
   for (let i = 0; i < 12; i++) { const k = (t * 0.45 + hash(i, 5)) % 1, al = Math.sin(k * 3.1416); g.globalAlpha = al * 0.55; px('#ffffff', hash(i, Math.floor(t * 0.45 + hash(i, 5))) * w, hz + 1 + hash(i, 6) * (H - 2), 3 + (i % 3) * 2); }
   g.globalAlpha = 1;
   if (a.surge) { const k = (t % 4.6) / 1.3; if (k < 1) for (let i = 0; i < 15; i++) { const up = Math.sin(Math.min(1, k * (0.8 + hash(i, 2) * 0.5)) * 3.1416) * (6 + hash(i) * 13); px('#f0f8fc', a.surge[0] - 6 + i * 1.3 + (hash(i, 3) - 0.5) * 8 * k, a.surge[1] - up, i % 3 ? 1 : 2, 2); } }
-  look.life.forEach((l, i) => { if (l.kind === 'float') life(p, l, i, t, 0); });
-  if (p.near) g.drawImage(p.near, 0, 0);
+  look.life.forEach((l, i) => { if (l.kind === 'float' || l.kind === 'leap') life(p, l, i, t, 0); });
+  if (p.near) g.drawImage(p.near, 0, 0); }
   // the water itself
   g.drawImage(p.water, 0, surf);
   clipped({ x: 0, y: surf, w, h: h - surf }, () => {
@@ -87,9 +129,9 @@ export function shoreBack(id: string, time: Time, w: number, h: number, top: num
 }
 /** What lies over the fish: the cut edge of the water, near plants, lamps. */
 export function shoreFront(p: Painted, t: number): void {
-  const { surf, w, h, look, edge, left, time } = p, from = look.stand === 'bank' ? left + 35 : look.stand === 'ice' ? left + 42 : 0;
-  if (p.glints.length) g.drawImage(p.glints[Math.floor(t * 6) % p.glints.length], 0, surf + 2);
-  for (let x = from & ~1; x < w; x += 2) {
+  const { surf, w, h, look, edge, left, time } = p, from = look.stand === 'bank' ? left + 35 : look.stand === 'ice' && !look.iced ? left + 42 : 0;
+  if (p.glints.length && !look.iced) g.drawImage(p.glints[Math.floor(t * 6) % p.glints.length], 0, surf + 2);
+  if (look.iced) drawLid(p); else for (let x = from & ~1; x < w; x += 2) {
     const v = waveAt(p, x, t), y = Math.round(surf + v), up = waveAt(p, x + 3, t) < v;
     if (y > surf) px(edge[2], x, surf, 2, y - surf);
     g.globalAlpha = 0.5; px(edge[1], x, y + 1, 2, 2); g.globalAlpha = 0.25; px(edge[1], x, y + 3, 2, 2); g.globalAlpha = 1;
@@ -107,9 +149,18 @@ export function shoreFront(p: Painted, t: number): void {
     g.globalAlpha = 0.5; for (let j = 0; j < 6; j++) { const k = (t * 0.8 + j / 6) % 1; px(edge[0], x * w - 9 + hash(j, i) * 18 + k * 10, surf + 2 + k * 12, 2 - (j % 2), 1); } g.globalAlpha = 1;
   });
   if (look.flow) { for (let i = 0; i < 16; i++) { const v = look.flow * (26 + hash(i, 2) * 30), x = ((hash(i, 1) * (w + 80) + t * v) % (w + 80) + w + 80) % (w + 80) - 40, y = surf + 5 + hash(i, 3) * (h - surf) * 0.55; g.globalAlpha = 0.24 * (1 - hash(i, 3) * 0.6); px(edge[0], x, y, 9 + hash(i, 4) * 13, 1); } g.globalAlpha = 1; }
-  if (look.air) for (let i = 0; i < (look.air === 'snow' ? 34 : 11); i++) { const snow = look.air === 'snow', k = (t * (snow ? 0.07 + hash(i) * 0.06 : 0.05 + hash(i) * 0.05) + hash(i, 5)) % 1, x = ((hash(i, 6) * w - t * (snow ? 5 : 11) + Math.sin(t * 1.3 + i * 2) * 9) % w + w) % w, y = p.top + k * (surf - p.top), c = snow ? '#ffffff' : look.air === 'petals' ? ['#fcb8d0', '#f890b0'][i % 2] : ['#e8903c', '#d85c38', '#e8c048'][i % 3]; px(snow ? c : graded(c, AIR[time]), x, y, snow ? 1 + (i % 4 === 0 ? 1 : 0) : Math.floor(t * 4 + i) % 2 ? 2 : 3, snow ? 1 + (i % 4 === 0 ? 1 : 0) : Math.floor(t * 4 + i) % 2 ? 2 : 1); }
+  if (look.air === 'rain') rain(p, t);
+  else if (look.air) for (let i = 0; i < (look.air === 'snow' ? 34 : 11); i++) { const snow = look.air === 'snow', k = (t * (snow ? 0.07 + hash(i) * 0.06 : 0.05 + hash(i) * 0.05) + hash(i, 5)) % 1, x = ((hash(i, 6) * w - t * (snow ? 5 : 11) + Math.sin(t * 1.3 + i * 2) * 9) % w + w) % w, y = p.top + k * (surf - p.top), c = snow ? '#ffffff' : look.air === 'petals' ? ['#fcb8d0', '#f890b0'][i % 2] : ['#e8903c', '#d85c38', '#e8c048'][i % 3]; px(snow ? c : graded(c, AIR[time]), x, y, snow ? 1 + (i % 4 === 0 ? 1 : 0) : Math.floor(t * 4 + i) % 2 ? 2 : 3, snow ? 1 + (i % 4 === 0 ? 1 : 0) : Math.floor(t * 4 + i) % 2 ? 2 : 1); }
   if (look.mist) for (let i = 0; i < 9; i++) { const y = surf - 2 - i * 3.4, x = ((hash(i, 4) * w + t * (2 + hash(i) * 3)) % (w + 120)) - 60; g.globalAlpha = look.mist * 0.2 * (1 - i / 10) * (0.8 + 0.2 * Math.sin(t * 0.5 + i)); px(graded('#f0f8fc', AIR[time]), x - 40, y, 130, 3); px(graded('#f0f8fc', AIR[time]), x - w * 0.6, y + 2, 90, 2); } g.globalAlpha = 1;
   clipped({ x: 0, y: surf, w, h: h - surf }, () => sway(p.front, t * 0.8));
+}
+/** Rain: near drops long and fast, far ones short; rings on the water and little crowns where they hit. */
+function rain(p: Painted, t: number): void {
+  const { w, top, hz, surf, time } = p, n = Math.round(w * 0.24), H = surf - top + 12;
+  for (let i = 0; i < n; i++) { const near = i % 3 === 0, k = (t * (near ? 2.3 : 1.5) * (0.9 + hash(i, 4) * 0.2) + hash(i, 5)) % 1, y = top - 12 + k * H, x = (((hash(i, Math.floor(t * (near ? 2.3 : 1.5) + hash(i, 5))) * (w + 40) - k * 24) % w) + w) % w; g.globalAlpha = near ? 0.6 : 0.34; const c = graded('#e0f0fc', AIR[time]); for (let j = 0; j < (near ? 3 : 2); j++) px(c, x + j, y - j * 3, 1, 3); }
+  for (let i = 0; i < n * 0.4; i++) { const a = t * 1.7 + hash(i, 9), k = a % 1, x = hash(i, Math.floor(a)) * w, y = hz + 1 + hash(i, Math.floor(a) + 5) * (surf - hz - 2), r = 1 + k * 4; g.globalAlpha = 0.75 * (1 - k); px('#ffffff', x - r, y, r * 2, 1); if (k > 0.35) { g.globalAlpha *= 0.6; px('#ffffff', x - r + 1, y - 1, r * 2 - 2, 1); } }
+  g.globalAlpha = 0.85; for (let i = 0; i < n * 0.3; i++) { const a = t * 2.4 + hash(i, 13), k = a % 1, x = hash(i, Math.floor(a) + 9) * w; if (k < 0.4) { px('#ffffff', x - 1 - k * 4, surf - 1 - k * 7); px('#ffffff', x + 1 + k * 4, surf - 1 - k * 7); if (k < 0.2) px('#ffffff', x, surf - 2); } }
+  g.globalAlpha = 1;
 }
 let lamp: HTMLCanvasElement | null = null;
 /** A pool of warm light, 88 pixels wide, to be added to what is there. */
@@ -118,11 +169,11 @@ export function glow(): HTMLCanvasElement {
   return lamp;
 }
 /** Lit windows, the lighthouse and the angler's lantern, after dark. */
-export function lamps(p: Painted, t: number): void {
+export function lamps(p: Painted, t: number, off = 0): void {
   const { time, left, surf, look, w } = p;
   if (time !== 'night' && time !== 'dusk') return;
   g.drawImage(p.lights, 0, 0);
-  const x = left + (look.stand === 'boat' ? 44 : 9), y = surf - (look.stand === 'boat' ? 12 : look.stand === 'dock' ? 15 : 12), beam = p.anchor.beam;
+  const x = left + off + (look.stand === 'boat' ? 44 : look.iced ? -2 : 9), y = surf - (look.stand === 'boat' ? 12 : look.stand === 'dock' ? 15 : 12), beam = p.anchor.beam;
   px('#302838', x - 2, y - 4, 5, 8); px('#fcd868', x - 1, y - 2, 3, 4); px('#fffce0', x, y - 1, 1, 2); px('#302838', x - 1, y - 6, 3, 1);
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = (time === 'night' ? 0.85 : 0.45) + Math.sin(t * 7) * 0.03 + Math.sin(t * 11.3) * 0.02; g.drawImage(glow(), x - 44, y - 44);
   if (beam) { const s = Math.sin(t * 0.8), L = 95 * s; for (let i = 3; i < Math.abs(L); i += 2) { g.globalAlpha = 0.34 * (1 - i / 96); px('#fff0b0', beam[0] + Math.sign(s) * i - 1, beam[1] - i * 0.07, 2, 1 + Math.round(i * 0.14)); } }
@@ -175,6 +226,21 @@ khhHHhhhhhhhhhdk
 ...ksSsssssSk...
 ....kSsssskk....
 .....kkkkkk.....`;
+/** Where it is always winter: a bobble hat pulled over the ears. */
+const WARM = `
+......kwwk......
+......kwwk......
+....kkrrrrkk....
+...krrRrrrrrk...
+...krRrrrrrrk...
+...krrrrrrrrk...
+...kwWwWwWwWk...
+...krrsssssk....
+...krrsssksks...
+...kkSsssssSk...
+....kSsssskk....
+.....kkkkkk.....`;
+const WINTER = { ...MAN, r: '#d84440', R: '#f47c64', w: '#f4f8ff', W: '#c4d0e4' };
 const BODY = `
 ....kkkkkk...
 ..kkvvbbvvk..
@@ -203,18 +269,18 @@ kOOOOOk
 .kkkkk.`;
 /** Seconds: the rod swings back, then the lure flies, then it lands. */
 export const CAST = { back: 0.3, fly: 0.4, land: 0.8 };
-export interface Pose { way: Way; /** which one, 1 is the first */ rod: number; /** time since the cast, or a big number */ cast: number; pull: number; reel: boolean; /** the line is out */ on: boolean; fight: boolean; happy?: boolean; /** with a net: where its hoop is */ hoop?: [number, number]; /** colour of the water, for what is below it */ sea?: string }
+export interface Pose { way: Way; /** which one, 1 is the first */ rod: number; /** the short rod for ice */ stub?: boolean; /** time since the cast, or a big number */ cast: number; pull: number; reel: boolean; /** the line is out */ on: boolean; fight: boolean; happy?: boolean; /** with a net: where its hoop is */ hoop?: [number, number]; /** colour of the water, for what is below it */ sea?: string }
 /** Where the angler sits and holds the rod when nothing happens. */
 export function seat(p: Painted): { x: number; y: number; hand: [number, number] } { const s = p.look.stand, x = p.left + (s === 'boat' ? 11 : 14), y = p.surf - (s === 'dock' ? 11 : s === 'boat' ? 6 : s === 'ice' ? 12 : 8); return { x, y, hand: [x + 18, y - 10] }; }
 /** Draws the stand and the angler. Returns the tip of the rod. */
 export function angler(p: Painted, t: number, o: Pose): [number, number] {
-  const { time, look, surf } = p, G = time === 'night' ? LIT_AIR : AIR[time], c = (q: string) => graded(q, G), s = seat(p), rod = RODS[o.rod - 1], boat = look.stand === 'boat', bob = boat ? Math.round(waveAt(p, p.left + 26, t) * 0.8) : 0, y = s.y + bob, gone = o.way === 'dive' && o.on;
+  const { time, look, surf } = p, G = time === 'night' ? LIT_AIR : AIR[time], c = (q: string) => graded(q, G), s = seat(p), rod = o.stub ? { ...RODS[o.rod - 1], len: 20 } : RODS[o.rod - 1], boat = look.stand === 'boat', bob = boat ? Math.round(waveAt(p, p.left + 26, t) * 0.8) : 0, y = s.y + bob, gone = o.way === 'dive' && o.on;
   const pic = (m: string) => art(m, MAN, time, G), base = () => g.drawImage(p.stand, 0, surf - 34 + bob);
   if (!boat) base();
   // the cast: back over the shoulder, then a whip forward
   const k = o.cast, wind = k < CAST.back ? Math.sin((k / CAST.back) * 1.57) : k < CAST.fly ? 1 - (k - CAST.back) / (CAST.fly - CAST.back) : 0, over = k >= CAST.fly && k < 1.1 ? Math.sin(((k - CAST.fly) / 0.7) * 3.1416) : 0;
   const reach = o.hoop ? Math.max(0, Math.min(1, (o.hoop[0] - s.x - 50) / 110)) : 0, lean = Math.round(o.hoop ? reach * 4 - o.pull * 5 : o.fight ? -1 - o.pull * 1.6 : -wind * 2 + over * 2), breath = Math.sin(t * 2.2) > 0.2 ? 0 : 1, x = s.x, hop = o.happy ? Math.round(Math.abs(Math.sin(t * 9)) * 2) : 0, hand: [number, number] = [s.hand[0] - wind * 10 + over * 3 - (o.fight ? 2 + o.pull * 3 : 0), y - 10 - wind * 9 - over * 2 - (o.fight ? 1 + o.pull * 4 : 0) - hop * 3 + (breath && !o.fight ? 1 : 0)];
-  const ang = -0.66 - wind * 1.7 + over * 0.42 - (o.fight ? 0.3 : 0), tip: [number, number] = [hand[0] + Math.cos(ang) * rod.len + o.pull * 5, hand[1] + Math.sin(ang) * rod.len + o.pull * 18];
+  const ang = (o.stub ? -0.36 : -0.66) - wind * 1.7 + over * 0.42 - (o.fight ? 0.3 : 0), tip: [number, number] = [hand[0] + Math.cos(ang) * rod.len + o.pull * 5, hand[1] + Math.sin(ang) * rod.len + o.pull * 18];
   if (!gone) {
     if (look.stand === 'ice') { px(c('#586078'), x + 1, y, 11, 2); px(c('#3c4458'), x + 2, y + 2, 2, 3); px(c('#3c4458'), x + 9, y + 2, 2, 3); }
     if (!boat) for (const q of [1, 0]) { const kick = look.stand === 'ice' ? 0 : Math.round(Math.sin(t * 1.9 + q * 2.2) * 1.4); g.globalAlpha = 1; const L = pic(SHIN); g.drawImage(L, 0, 0, 7, 8, x + 16 + kick - q * 3, y - 1 + (look.stand === 'ice' ? -2 : 0), 7, look.stand === 'ice' ? 7 : 8); }
@@ -222,7 +288,7 @@ export function angler(p: Painted, t: number, o: Pose): [number, number] {
     const far = [hand[0] - 1, hand[1] + 1] as [number, number]; // the arm behind
     if (o.way === 'rod') { curve([x + 9 + lean, y - 12], far, 2, c('#2c2434'), 3); curve([x + 9 + lean, y - 12], far, 2, c('#b03c40'), 2); }
     g.drawImage(pic(BODY), x + 1 + Math.round(lean / 2), y - 14 + breath - hop);
-    g.drawImage(pic(HEAD), x + lean, y - 25 + breath - hop + (o.fight && Math.sin(t * 20) > 0.6 ? 1 : 0));
+    g.drawImage(look.stand === 'ice' ? art(WARM, WINTER, time, G) : pic(HEAD), x + lean, y - 25 + breath - hop + (o.fight && Math.sin(t * 20) > 0.6 ? 1 : 0));
     if (t % 3.7 < 0.13 || o.happy) px(c('#d08860'), x + 8 + lean, y - 17 + breath - hop, 1, 1);
   }
   if (boat) base();

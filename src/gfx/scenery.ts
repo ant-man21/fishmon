@@ -4,13 +4,14 @@
 import { mix } from '../art/color.ts';
 import type { Time } from '../data/tackle.ts';
 import { LOOKS } from './looks.ts';
+import { CLIME_LOOKS } from './climes.ts';
 import { PLACE_LOOKS } from './places.ts';
 import { AIR, backhills, boulder, CLOUD, coral, meadow, paintFloor, plant, SEA, SKY, SUN, type Look, type Plant, type Under } from './nature.ts';
 import { bandsTo, blend, C, dither, graded, hash, noise, Pix, T, type Grade } from './pix.ts';
 import { cobble } from './stone.ts';
 
 /** The recipe of a spot, or of a place at one: `lake` or `lake-timber`. */
-export const lookOf = (id: string): Look => PLACE_LOOKS[id] ?? LOOKS[id] ?? LOOKS[id.split('-')[0]] ?? LOOKS.pond;
+export const lookOf = (id: string): Look => PLACE_LOOKS[id] ?? CLIME_LOOKS[id] ?? LOOKS[id] ?? LOOKS[id.split('-')[0]] ?? LOOKS.pond;
 /** A piece of water with what lives in it: under the fishing view, and around a battle. */
 export interface Water {
   id: string; time: Time; w: number; h: number; top: number;
@@ -21,7 +22,7 @@ export interface Water {
 /** Everything a spot needs to be drawn. */
 export interface Painted extends Water {
   key: string; left: number;
-  sky: HTMLCanvasElement; far: HTMLCanvasElement; lights: HTMLCanvasElement; strip: HTMLCanvasElement; near: HTMLCanvasElement | null; stand: HTMLCanvasElement;
+  sky: HTMLCanvasElement; far: HTMLCanvasElement; lights: HTMLCanvasElement; strip: HTMLCanvasElement; near: HTMLCanvasElement | null; stand: HTMLCanvasElement; /** the ice on a frozen lake, drawn from 3 above `hz` */ lid: HTMLCanvasElement | null;
   clouds: { c: HTMLCanvasElement; x: number; y: number; v: number }[]; anchor: Record<string, [number, number]>; sun: [number, number]; /** crest, light, water just under the surface, deep water */ edge: string[];
 }
 
@@ -44,7 +45,7 @@ function paintSky(p: Pix, look: Look, time: Time, top: number, hz: number): [num
   bandsTo(p, 0, hz + 1, st, 13); bandsTo(p, hz + 1, p.h, [st[3], st[3]], 2);
   if (time === 'night') for (let i = 0; i < 70; i++) { const x = hash(i, 1) * p.w, y = hash(i, 2) * hz * 0.85; p.dot(x, y, C(['#8098c8', '#5870a8', '#c8d8f8', '#f8f0d0'][i % 4])); if (i % 17 === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.dot(x + a, y + b, C('#5870a8')); }
   if (time === 'night' && look.aurora) for (let i = 0; i < p.w; i++) { const a = top + (hz - top) * (0.3 + 0.16 * Math.sin(i * 0.035) + 0.07 * Math.sin(i * 0.11 + 1)), H = 15 + noise(i * 0.3, 3) * 15; for (let j = 0; j < H; j++) { const y2 = Math.round(a - j); if (y2 > 0) p.dot(i, y2, blend(p.at(i, y2), C(j > H * 0.6 ? '#8c5cd8' : '#48f0a0'), (1 - j / H) * (0.3 + noise(i * 0.5, 7) * 0.35))); } } // northern lights
-  const [sx, sy, r, core, rim] = SUN[time], x = Math.round(p.w * sx), y = Math.round(top + (hz - top) * sy), glow = C(rim);
+  const [sx, sy, r0, core, rim] = SUN[time], r = look.hot && time !== 'night' ? Math.round(r0 * 1.45) : r0, x = Math.round(p.w * sx), y = Math.round(top + (hz - top) * sy), glow = C(rim);
   if (!look.grey || time === 'night') for (let j = -r * 4; j <= r * 4; j++) for (let i = -r * 4; i <= r * 4; i++) { const d = Math.hypot(i, j) / r, c = p.at(x + i, y + j); if (c && d < 4) p.dot(x + i, y + j, d < 0.86 ? C(core) : d < 1.04 ? glow : blend(c, glow, Math.max(0, Math.floor((4 - d) * 1.6 + dither(x + i, y + j) * 0.9) * (time === 'night' ? 0.05 : 0.085)))); }
   if (time === 'night') for (const [a, b, q] of [[-3, -2, 2], [2, 2, 1.6], [3, -3, 1.1], [-1, 4, 1]]) for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i * i + j * j <= q * q) p.dot(x + a + i, y + b + j, C('#c8d4ec'));
   if (time === 'dawn' || time === 'dusk') for (let i = 0; i < 9; i++) { const X = hash(i, 5) * p.w, Y = top + (hz - top) * (0.42 + hash(i, 6) * 0.5), L = 14 + hash(i, 7) * 30, c = C(CLOUD[time][i % 2 ? 3 : 4]), d = C(CLOUD[time][2]); for (let q = -L; q < L; q++) { const h = (1 - (q / L) ** 2) * 1.6; if (h > 0.4) p.dot(X + q, Y, c); if (h > 1) p.dot(X + q, Y + 1, d); } }
@@ -72,18 +73,33 @@ function paintStand(look: Look, look0: string, left: number, deep: number, bed: 
     if (!bald) for (let i = 0; i < 11; i++) { const x = left - 22 + i * 5 + hash(i, 8) * 3, s = (hash(i, 9) - 0.5) * 4; if (x < left + 2 || x > left + 31) for (let q = 0; q < 3; q++) p.limb(x + q, y - 7, x + q * 1.5 + s, y - 11 - hash(i, q) * 5, 1, 1, q % 2 ? a : a.map((_, z) => a[Math.max(1, z - 1)])); }
     else for (const [x, r] of [[-15, 5], [-7, 3], [3, 6], [11, 3.4], [21, 5]]) cobble(p, left + x, y - 4, r, r * 0.6, T('#7c808c'));
   }
-  if (look.stand === 'ice') {
+  if (look.iced) { const t = T('#5878c8'), x = left - 4; p.rect(x - 9, y - 10, 11, 7, t[3]); p.rect(x - 9, y - 10, 11, 1, t[5]); p.rect(x + 1, y - 10, 1, 7, t[1]); p.rect(x - 9, y - 12, 11, 2, C('#f4f8fc')); p.rect(x - 11, y - 3, 15, 1, C('#8c5c38')); p.dot(x + 4, y - 4, C('#8c5c38')); } // the tackle on a sledge; the ice itself is in `lid`
+  else if (look.stand === 'ice') {
     const s = T('#d4ecf8'), H = 21; for (let j = 0; j < H; j++) { const ww = left + 43 - (j > 8 ? (j - 8) * 1.4 : 0) + noise(j * 0.5, 3) * 3; for (let x = 0; x < ww; x++) p.dot(x, y - 8 + j, j < 2 ? C('#ffffff') : s[x > ww - 3 ? 5 : j < 4 ? 4 : noise(x * 0.2 + j * 0.3, 4) > 0.66 ? 4 : noise(x * 0.12, j >> 2) < 0.28 ? 2 : 3]); } haze(y + 1, 0.12);
     const t = T('#e85c40'); for (let j = 0; j < 17; j++) for (let i = -j * 0.62; i <= j * 0.62; i++) p.dot(left - 7 + i, y - 25 + j, Math.abs(i - 1) < j * 0.2 ? C('#38405c') : t[i > j * 0.25 ? 2 : i < -j * 0.35 ? 4 : 3]); // a small tent
   }
   if (look.stand === 'boat') {
-    const kind = ['jungle', 'far', 'river'].includes(id) ? 'canoe' : id === 'flats' || id === 'lake' ? 'skiff' : 'cruiser', x0 = kind === 'canoe' ? left - 6 : left - 14, x1 = left + (kind === 'cruiser' ? 58 : 50), H = kind === 'canoe' ? 10 : 13, hull = T(kind === 'canoe' ? '#a06c40' : kind === 'skiff' ? '#e8f0e8' : '#f0f0ec'), band = T(kind === 'canoe' ? '#7c4c30' : id === 'lake' ? '#c84c3c' : kind === 'skiff' ? '#48a898' : id === 'deep' ? '#c84438' : id === 'reef' ? '#e88838' : '#3464b0');
+    const kind = ['jungle', 'far', 'river', 'swamp', 'north'].includes(id) ? 'canoe' : id === 'flats' || id === 'lake' ? 'skiff' : 'cruiser', x0 = kind === 'canoe' ? left - 6 : left - 14, x1 = left + (kind === 'cruiser' ? 58 : 50), H = kind === 'canoe' ? 10 : 13, hull = T(kind === 'canoe' ? '#a06c40' : kind === 'skiff' ? '#e8f0e8' : '#f0f0ec'), band = T(kind === 'canoe' ? '#7c4c30' : id === 'lake' ? '#c84c3c' : kind === 'skiff' ? '#48a898' : id === 'deep' ? '#c84438' : id === 'reef' ? '#e88838' : '#3464b0');
     if (kind === 'cruiser') { const c = T('#e8ece8'), g = T('#486c94'); p.rect(0, y - 20, left + 3, 13, c[3]); p.rect(0, y - 27, left - 1, 7, c[4]); p.rect(0, y - 25, left - 3, 4, g[3]); p.rect(0, y - 25, left - 3, 1, g[5]); p.rect(0, y - 28, left + 1, 1, band[3]); p.rect(left + 2, y - 20, 1, 13, c[2]); for (const x of [left + 40, left + 47, left + 54]) p.rect(x, y - 12, 1, 6, C('#a8b4c0')); p.rect(left + 40, y - 13, 16, 1, C('#d0d8e0')); }
     for (let j = 0; j < H; j++) { const k = j / H, a = x0 + k * k * 9, b = x1 - k * k * 15 + (j < 2 ? 1 : 0); for (let x = Math.max(0, a); x < b; x++) p.dot(x, y - 7 + j - (x > x1 - 18 ? Math.round(((x - x1 + 18) / 18) ** 2 * 3) : 0), j === 0 ? hull[5] : j === 1 ? hull[2] : j < 5 ? band[j === 2 ? 4 : 3] : hull[k > 0.75 ? 1 : 2]); } haze(y + 1, 0.2);
   }
   return { p, y: over };
 }
 
+/** How thick the ice on a frozen lake is drawn. */
+export const lidOf = (deep: number): number => Math.round(9 + 7 * Math.max(0.5, Math.min(1.05, deep / 170)));
+/** Snow, trodden flat, and the ice cut open below it: clear and blue, with white bubbles frozen into it. */
+function paintLid(w: number, over: number, k: number): Pix {
+  const T0 = 3 + over, thick = Math.round(9 + 7 * k), p = new Pix(w, T0 + thick + 5), s = T('#e4f0fa'), b = T('#8cd0f0');
+  for (let x = 0; x < w; x++) {
+    const up = Math.round(noise(x * 0.05, 3) * 2.4), low = thick + noise(x * 0.07, 8) * 3.4;
+    for (let y = up; y < T0 + 2; y++) p.dot(x, y, s[y === up ? 5 : noise(x * 0.06 + y * 0.35, 5) > 0.74 ? 2 : y > T0 ? 3 : 4]);
+    for (let y = T0 + 2; y < T0 + low; y++) { const j = (y - T0) / low; p.dot(x, y, y > T0 + low - 1.2 ? C('#e8fcff') : b[j < 0.3 ? 5 : j < 0.62 ? 4 : 3]); }
+  }
+  for (const [x, l] of [[0.17, 5], [0.38, 3], [0.55, 6], [0.71, 4], [0.9, 5]]) for (let i = 0; i < l + 3; i++) { p.dot(x * w + i * 0.7, T0 + 3 + i, C('#f4fcff')); if (i > 2) p.dot(x * w + i * 0.7 - (i - 2) * 1.3, T0 + 3 + i, C('#c8ecfc')); } // cracks
+  for (let i = 0; i < w / 11; i++) p.dot((i + hash(i, 3)) * 11, T0 + 5 + hash(i, 4) * (thick - 7), C('#ffffff'));
+  return p;
+}
 /** A beam of sunlight, wider and weaker further down. */
 function beam(bed: number): HTMLCanvasElement {
   const shaft = new Pix(58, bed);
@@ -94,10 +110,10 @@ function beam(bed: number): HTMLCanvasElement {
 // ---- battles ----
 /** Where a spot looks different from down there: the open sea gets a seamount to fight on, the deep has no daylight. */
 const DOWN: Record<string, Partial<Look>> = {
-  creek: { ground: 'mud', floor: '#b8a880' }, trout: { ground: 'mud', floor: '#bcb494' }, kelp: { ground: 'mud', floor: '#7c8468' }, ice: { ground: 'mud', floor: '#b4d0e0' },
+  creek: { ground: 'mud', floor: '#b8a880' }, rainy: { ground: 'mud', floor: '#98a088' }, north: { ground: 'mud', floor: '#94a49c' }, frozen: { floor: '#9cb0ac' }, trout: { ground: 'mud', floor: '#bcb494' }, kelp: { ground: 'mud', floor: '#7c8468' }, ice: { ground: 'mud', floor: '#b4d0e0' },
   blue: { ground: 'mud', floor: '#5484b4' }, deep: { water: ['#2c4c88', '#14285c', '#080e24'], rays: 0, floor: '#343e60' },
 };
-const TUFT: Record<string, string[]> = { pond: ['#6cac48', '#8cbc50'], creek: ['#6cac50', '#509c58'], lake: ['#5ca448', '#7cb04c'], pier: ['#5ca058', '#74ac50'], trout: ['#58a468', '#74b05c'], river: ['#80984c', '#68883c'], flats: ['#58b058', '#74c060'], jungle: ['#6cac44', '#8cac40'], reef: ['#68c070', '#e87c98'], far: ['#78b04c', '#98b04c'], kelp: ['#a85c64', '#7c9c4c'], ice: ['#a86c7c', '#c08890'] };
+const TUFT: Record<string, string[]> = { pond: ['#6cac48', '#8cbc50'], creek: ['#6cac50', '#509c58'], lake: ['#5ca448', '#7cb04c'], pier: ['#5ca058', '#74ac50'], trout: ['#58a468', '#74b05c'], river: ['#80984c', '#68883c'], rainy: ['#5c9c58', '#78ac58'], north: ['#5c9c5c', '#a89c50'], frozen: ['#5c9c7c', '#74ac74'], swamp: ['#8c9c40', '#6c9840'], flats: ['#58b058', '#74c060'], jungle: ['#6cac44', '#8cac40'], reef: ['#68c070', '#e87c98'], far: ['#78b04c', '#98b04c'], kelp: ['#a85c64', '#7c9c4c'], ice: ['#a86c7c', '#c08890'] };
 /** The round of brighter ground a fish fights on, in clean rings like the platforms of handheld games. */
 function pad(u: Under, x: number, y: number, rx: number, ry: number): void {
   const { p, look } = u, sand = look.ground === 'sand', base = mix(look.floor, sand ? '#ffffff' : mix(look.water[0], '#ffffff', 0.6), sand ? 0.18 : 0.26), under = mix(look.floor, '#28304c', 0.34), side = C(under), foot = C(mix(under, '#28304c', 0.4)), rim = C(mix(base, '#ffffff', 0.55)), dark = C('#28304c'), ring = [mix(base, look.floor, 0.55), base, mix(base, '#ffffff', 0.16), mix(base, '#ffffff', 0.3)].map(C), high = 4;
@@ -153,7 +169,7 @@ export function paint(id: string, time: Time, w: number, h: number, top: number,
   const top3 = graded(look.water[0], G), strip = new Pix(w, surf - hz + 1), s3 = SKY[time][3]; const mid = graded(look.water[1], G); bandsTo(strip, 0, strip.h, [mix(s3, mid, 0.55), mix(top3, mid, 0.35), top3], 5);
   const st = paintStand(look, id, left, deep, bed), n = Math.round(w * 0.024 * (look.clouds ?? 1)) + 1, sc = Math.max(0.55, Math.min(1, (surf - top) / 90)), own = [...id].reduce((a, c) => a * 3 + c.charCodeAt(0), 0) % 97;
   const out: Painted = {
-    key, id, time, w, h, top, left, surf, hz, bed: surf + bed, sky: sky.canvas(), far: far.canvas(AIR[time]), lights: lit.canvas(), water: wp.canvas(G), strip: strip.canvas(), near: by && by.canvas(AIR[time]), stand: st.p.canvas(AIR[time]), shaft: beam(bed),
+    key, id, time, w, h, top, left, surf, hz, bed: surf + bed, sky: sky.canvas(), far: far.canvas(AIR[time]), lights: lit.canvas(), water: wp.canvas(G), strip: strip.canvas(), near: by && by.canvas(AIR[time]), stand: st.p.canvas(AIR[time]), lid: look.iced ? paintLid(w, surf - hz, k).canvas(AIR[time]) : null, shaft: beam(bed),
     clouds: Array.from({ length: n }, (_, i) => { const big = i % 2 === 0, cw = (big ? 44 + hash(i, own) * 34 : 22 + hash(i, own + 1) * 16) * sc; return { c: cloud(cw, cw * (big ? 0.34 : 0.3), i * 7 + own, time, look.grey ?? 0), x: hash(i, own + 9) * (w + 90), y: top + (surf - top) * (big ? 0.28 + hash(i, own + 2) * 0.26 : 0.04 + hash(i, own + 3) * 0.26), v: big ? 1.6 + hash(i) : 3 + hash(i) * 1.5 }; }).sort((a, b) => a.v - b.v),
     plants: u.plants, front: u.front, glints: !lite && look.rays && time !== 'night' ? ripples(w, Math.round(20 * k), true, 0.3 * look.rays) : [], net: !lite && look.ground !== 'none' && look.rays > 0.6 && !look.dark && !night ? ripples(w, deep - bed, false, 0.24 * look.rays) : [],
     look, anchor: mark, sun, edge: [night ? '#a8c8f0' : time === 'dusk' ? '#ffd8b8' : '#ffffff', mix(top3, night ? '#7898d0' : '#ffffff', 0.5), top3, graded(mix(look.water[2], '#081028', 0.25), G)],

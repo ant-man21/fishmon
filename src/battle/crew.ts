@@ -1,6 +1,6 @@
 // Puts a team together the way its owner battles: fish that suit their style,
 // with a move or two drilled into them. The computer then plays it in that style (ai.ts).
-import { MOVES, type Move } from '../data/moves.ts';
+import { MOVES, type Move, type Weather } from '../data/moves.ts';
 import { PEOPLE, THEMES, type Person } from '../data/people.ts';
 import type { Species } from '../data/species.ts';
 import { STYLES, type Style } from '../data/styles.ts';
@@ -33,10 +33,10 @@ export function drilled(s: Species, y: Style, lv: number, rng: Rng, n = 2): stri
 /** Moves that undo or punish stat boosts. */
 export const answers = (m: Move): boolean => !!(m.clear || m.phaze || m.punish || m.goad);
 
-export interface Kit { extras?: boolean; items?: boolean; /** give one of them something against boosts */ wary?: boolean }
+export interface Kit { extras?: boolean; items?: boolean; /** give one of them something against boosts */ wary?: boolean; /** the weather is always like this here, so nobody has to learn how to bring it */ climate?: Weather | null }
 /** The fish of a team, taught to battle in a style. */
 export function train(team: { s: Species; lv: number }[], y: Style | null, rng: Rng, o: Kit): Mon[] {
-  const abil = y?.fit.abil ?? [], must = team.map(({ s, lv }) => (y ? drilled(s, y, lv, rng) : []));
+  const abil = y?.fit.abil ?? [], drill = y && o.climate ? { ...y, drill: y.drill.filter((id) => MOVES[id].weather !== o.climate) } : y, must = team.map(({ s, lv }) => (drill ? drilled(s, drill, lv, rng) : []));
   if (o.wary && !must.flat().some((id) => answers(MOVES[id]))) {
     const l = team.flatMap(({ s, lv }, i) => { const id = [...could(s)].filter((x) => answers(MOVES[x]) && MOVES[x].pow <= 45 + lv * 2); return id.length ? [{ i, id: rng.pick(id) }] : []; });
     if (l.length) { const x = rng.pick(l); must[x.i] = [...must[x.i].slice(0, 1), x.id]; }

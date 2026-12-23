@@ -1,4 +1,5 @@
 // Fishing: the places, the baits and lures, and the times of day.
+import type { Weather } from './moves.ts';
 import type { Water } from './species.ts';
 
 export type Time = 'dawn' | 'day' | 'dusk' | 'night';
@@ -29,23 +30,35 @@ export interface Spot {
   day: number;
   /** new tackle for beating them: the shop sells it from then on (a dive mask is given) */
   gift: string[];
+  /** the waters whose rivals keep this one shut */
+  after: string[];
+  /** After the pier the way splits, and both roads have to be walked before the boat leaves. Whichever comes second has grown stronger by then (`lvAt` in battle/fishing.ts). */
+  road?: 'north' | 'south';
+  /** it is always like this here, also in a battle: rain, hot sun or hail */
+  climate?: Weather;
+  /** frozen over: you fish through holes, and nothing can float */
+  iced?: true;
 }
-/** In the order they open. */
+/** In the order they open; first the road north, then the one south. */
 export const SPOTS: Spot[] = [
-  { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', style: 'ambusher', team: 'largemouth-bass black-crappie northern-pike', rod: 2, up: 1, day: -1, gift: ['jerk', 'fluke'] },
-  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', style: 'trapper', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 5, day: 3, gift: ['minnow', 'swim'] },
-  { id: 'lake', name: 'Big Lake', about: 'Weed beds, docks and drop-offs', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', style: 'showoff', team: 'smallmouth-bass white-bass walleye largemouth-bass muskellunge', rod: 2, up: 3, day: 1, gift: ['crank', 'topwater'] },
-  { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', style: 'trickster', team: 'bluefish oyster-toadfish summer-flounder red-drum striped-bass', rod: 3, up: 7, day: 3, gift: ['shrimp', 'squid'] },
-  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', style: 'rain', team: 'rainbow-trout arctic-grayling cutthroat-trout brown-trout chinook-salmon', rod: 3, up: 10, day: 4, gift: ['fly', 'jig'] },
-  { id: 'river', name: 'Muddy River', about: 'Slow, deep and home to giants', water: 'RIVER', lv: 24, rival: 'Catfish Earl', style: 'mud', team: 'channel-catfish bowfin alligator-gar blue-catfish flathead-catfish', rod: 3, up: 3, day: 3, gift: ['cut'] },
-  { id: 'flats', name: 'Mangrove Flats', about: 'Knee-deep water, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', style: 'racer', team: 'bonefish permit great-barracuda common-snook tarpon', rod: 4, up: 4, day: -1, gift: ['crab'] },
-  { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', style: 'heat', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', rod: 4, up: 1, day: 0, gift: ['dive'] },
-  { id: 'reef', name: 'Coral Reef', about: 'Bright colours, sharp spines', water: 'REEF', lv: 36, rival: 'Dr. Reef', style: 'spiker', team: 'red-lionfish porcupinefish green-moray giant-trevally goliath-grouper', rod: 4, up: 2, day: 0, gift: [] },
-  { id: 'far', name: 'Far Rivers', about: 'Africa, Asia, Europe and Australia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', style: 'bruiser', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', rod: 5, up: -2, day: 1, gift: [] },
-  { id: 'kelp', name: 'Cold Coast', about: 'Kelp, rocks and rough weather', water: 'COAST', lv: 44, rival: 'Captain Gil', style: 'wall', team: 'atlantic-wolffish goosefish atlantic-cod lingcod pacific-halibut', rod: 5, up: 1, day: 1, gift: ['glow'] },
-  { id: 'ice', name: 'Polar Ice', about: 'Both ends of the Earth', water: 'POLAR', lv: 48, rival: 'Ice Fisher Nils', style: 'hail', team: 'burbot lake-trout blackfin-icefish atlantic-cod patagonian-toothfish greenland-shark', rod: 5, up: -2, day: 1, gift: [] },
-  { id: 'blue', name: 'Blue Water', about: 'Miles from land, nothing small', water: 'OCEAN', lv: 53, rival: 'Skipper Wade', style: 'schooler', team: 'mahi-mahi wahoo sailfish yellowfin-tuna bluefin-tuna blue-marlin', rod: 5, up: -6, day: -6, gift: ['skirt'] },
-  { id: 'deep', name: 'The Deep', about: 'No light, no bottom, no manners', water: 'DEEP', lv: 58, rival: 'Old Salt Pete', style: 'reader', team: 'humpback-anglerfish goblin-shark swordfish great-hammerhead oarfish great-white', rod: 5, up: -8, day: 1, gift: [] },
+  { id: 'pond', name: 'Farm Pond', about: 'Bluegill, bullheads and big plans', water: 'POND', lv: 5, rival: 'Farm Kid Joey', style: 'ambusher', team: 'largemouth-bass black-crappie northern-pike', rod: 2, up: 1, day: -1, gift: ['jerk', 'fluke'], after: [] },
+  { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', style: 'trapper', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 5, day: 3, gift: ['minnow', 'swim'], after: ['pond'] },
+  { id: 'lake', name: 'Big Lake', about: 'Warm, green and full of bass', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', style: 'showoff', team: 'black-crappie white-bass bowfin longnose-gar largemouth-bass', rod: 2, up: 2, day: 1, gift: ['crank', 'topwater'], after: ['creek'] },
+  { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', style: 'trickster', team: 'bluefish oyster-toadfish summer-flounder red-drum striped-bass', rod: 3, up: 7, day: 3, gift: ['shrimp', 'squid'], after: ['lake'] },
+  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 20, rival: 'Fly Tier Walt', style: 'collector', team: 'arctic-grayling brook-trout cutthroat-trout rainbow-trout brown-trout', rod: 3, up: 12, day: 5, gift: ['fly'], after: ['pier'], road: 'north' },
+  { id: 'rainy', name: 'Rain Coast', about: 'Moss, mist and salmon', water: 'RIVER', lv: 23, rival: 'Drift Boat Cole', style: 'rain', team: 'cutthroat-trout sockeye-salmon coho-salmon chinook-salmon white-sturgeon', rod: 3, up: 4, day: 3, gift: ['jig'], after: ['trout'], road: 'north', climate: 'rain' },
+  { id: 'north', name: 'North Lake', about: 'Cold water, granite and pike', water: 'LAKE', lv: 26, rival: 'Muskie Hunter Sven', style: 'ambusher', team: 'smallmouth-bass walleye lake-trout northern-pike muskellunge', rod: 3, up: 0, day: 1, gift: [], after: ['rainy'], road: 'north' },
+  { id: 'frozen', name: 'Frozen Lake', about: 'Winter all year. Bring a drill', water: 'LAKE', lv: 29, rival: 'Ice Fisher Nils', style: 'wall', team: 'lake-whitefish burbot northern-pike sheefish lake-trout', rod: 4, up: 1, day: 1, gift: [], after: ['north'], road: 'north', climate: 'hail', iced: true },
+  { id: 'river', name: 'Muddy River', about: 'Slow, deep and home to giants', water: 'RIVER', lv: 20, rival: 'Catfish Earl', style: 'mud', team: 'channel-catfish freshwater-drum paddlefish blue-catfish flathead-catfish', rod: 3, up: 10, day: 4, gift: ['cut'], after: ['pier'], road: 'south' },
+  { id: 'swamp', name: 'Warm Swamp', about: 'Cypress knees and armoured gar', water: 'RIVER', lv: 24, rival: 'Airboat Remy', style: 'trapper', team: 'chain-pickerel longnose-gar bowfin largemouth-bass alligator-gar', rod: 3, up: 2, day: 2, gift: [], after: ['river'], road: 'south' },
+  { id: 'flats', name: 'Mangrove Flats', about: 'Hot beach, very fast fish', water: 'COAST', lv: 28, rival: 'Skiff Guide Marisol', style: 'racer', team: 'bonefish permit great-barracuda common-snook tarpon', rod: 4, up: 1, day: -2, gift: ['crab'], after: ['swamp'], road: 'south', climate: 'sun' },
+  { id: 'jungle', name: 'Jungle River', about: 'Central and South America', water: 'RIVER', lv: 32, rival: 'River Guide Tomas', style: 'heat', team: 'red-bellied-piranha peacock-bass electric-eel redtail-catfish arapaima', rod: 4, up: -1, day: -2, gift: ['dive'], after: ['frozen', 'flats'] },
+  { id: 'reef', name: 'Coral Reef', about: 'Bright colours, sharp spines', water: 'REEF', lv: 36, rival: 'Dr. Reef', style: 'spiker', team: 'red-lionfish porcupinefish green-moray giant-trevally goliath-grouper', rod: 4, up: 2, day: 0, gift: [], after: ['jungle'] },
+  { id: 'far', name: 'Far Rivers', about: 'Africa, Asia, Europe and Australia', water: 'RIVER', lv: 40, rival: 'Snakehead Sam', style: 'bruiser', team: 'giant-snakehead goliath-tigerfish barramundi wels-catfish nile-perch', rod: 5, up: -2, day: 1, gift: [], after: ['reef'] },
+  { id: 'kelp', name: 'Cold Coast', about: 'Kelp, rocks and rough weather', water: 'COAST', lv: 44, rival: 'Captain Gil', style: 'wall', team: 'atlantic-wolffish goosefish atlantic-cod lingcod pacific-halibut', rod: 5, up: 1, day: 1, gift: ['glow'], after: ['far'] },
+  { id: 'ice', name: 'Polar Ice', about: 'Both ends of the Earth', water: 'POLAR', lv: 48, rival: 'Icebreaker Astrid', style: 'hail', team: 'arctic-char alaska-pollock blackfin-icefish atlantic-cod patagonian-toothfish greenland-shark', rod: 5, up: -2, day: 1, gift: [], after: ['kelp'], climate: 'hail' },
+  { id: 'blue', name: 'Blue Water', about: 'Miles from land, nothing small', water: 'OCEAN', lv: 53, rival: 'Skipper Wade', style: 'schooler', team: 'mahi-mahi wahoo sailfish yellowfin-tuna bluefin-tuna blue-marlin', rod: 5, up: -6, day: -6, gift: ['skirt'], after: ['ice'] },
+  { id: 'deep', name: 'The Deep', about: 'No light, no bottom, no manners', water: 'DEEP', lv: 58, rival: 'Old Salt Pete', style: 'reader', team: 'humpback-anglerfish goblin-shark swordfish great-hammerhead oarfish great-white', rod: 5, up: -8, day: 1, gift: [], after: ['blue'] },
 ];
 
 /** How a lure is worked. The bar on screen runs from 0 to 1, and the lure looks alive between `lo` and `hi`. */
@@ -108,10 +121,12 @@ export const HOOKS: { id: HookId; name: string; about: string }[] = [
 export const WIRE = { name: 'Wire leader', about: 'Teeth cannot cut it. Shy fish see it, so there are fewer bites.' };
 export const CHUM = { name: 'Chum bucket', about: 'Old fish, chopped. For three hours far more fish come close, and big hunters first.' };
 
-/** Bait you can collect yourself, and when. Worms live in any damp bank, and at night they come up by themselves. Crickets sing at night, squid come to lights, crabs forage by day. */
+/** Bait you can collect yourself, and when. Worms live in any damp bank, and at night they come up by themselves; where everything is frozen, a steaming compost heap keeps them alive. Crickets sing at night, squid come to lights, crabs forage by day. */
 export const GATHER: Record<string, Partial<Record<Time, string>>> = {
   pond: { dawn: 'worm corn', day: 'corn worm', dusk: 'cricket worm', night: 'worm cricket' }, creek: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' }, lake: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
-  pier: { dawn: 'minnow', day: 'crab minnow', dusk: 'shrimp', night: 'squid shrimp' }, trout: { dawn: 'minnow worm', day: 'cricket worm', dusk: 'cricket worm', night: 'worm' }, river: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
+  pier: { dawn: 'minnow', day: 'crab minnow', dusk: 'shrimp', night: 'squid shrimp' }, trout: { dawn: 'minnow worm', day: 'cricket worm', dusk: 'cricket worm', night: 'worm' },
+  rainy: { dawn: 'worm minnow', day: 'worm minnow', dusk: 'worm', night: 'worm' }, north: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' }, frozen: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'worm', night: 'worm' },
+  swamp: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' }, river: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
   flats: { dawn: 'shrimp', day: 'crab', dusk: 'crab', night: 'shrimp' }, jungle: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' }, reef: { day: 'crab', dusk: 'crab', night: 'squid' }, far: { dawn: 'minnow worm', day: 'minnow worm', dusk: 'cricket worm', night: 'worm cricket' },
   kelp: { dawn: 'crab', day: 'crab', dusk: 'shrimp', night: 'squid' }, ice: { day: 'shrimp' }, blue: { dusk: 'squid', night: 'squid' }, deep: { night: 'squid' },
 };
@@ -125,10 +140,10 @@ export const GOODS: { id: string; n: number; price: number }[] = [
 /** There is one rod, and it only gets better: nothing to choose, nothing to carry. Every step casts a little farther, for one more bite in a hundred casts, and brings fish within reach that the last one could not (`needs` in battle/fishing.ts). `len` and `col` are how it looks. Prices are checked with scripts/economy.ts. */
 export const RODS: { name: string; about: string; price: number; len: number; col: string }[] = [
   { name: 'Old Rod', about: 'A hand-me-down. It reaches the common fish of every water.', price: 0, len: 28, col: '#c89858' },
-  { name: 'Spinning Rod', about: 'Light and quick. Bass, pike and carp come within reach.', price: 60, len: 31, col: '#e08c40' },
-  { name: 'Casting Rod', about: 'Throws farther. Big trout, salmon, stripers and red drum.', price: 160, len: 33, col: '#4c98d8' },
-  { name: 'Heavy Rod', about: 'A strong back for flatheads, snook, stingrays and sharks.', price: 360, len: 35, col: '#48a870' },
-  { name: 'Boat Rod', about: 'Gets down deep. Cod, tarpon, lake trout and big reef fish.', price: 650, len: 37, col: '#d85848' },
+  { name: 'Spinning Rod', about: 'Light and quick. Bass, carp and catfish come within reach.', price: 60, len: 31, col: '#e08c40' },
+  { name: 'Casting Rod', about: 'Throws farther. Big trout, salmon, pike and red drum.', price: 160, len: 33, col: '#4c98d8' },
+  { name: 'Heavy Rod', about: 'A strong back for flatheads, big gar, snook and sharks.', price: 360, len: 35, col: '#48a870' },
+  { name: 'Boat Rod', about: 'Gets down deep. Cod, tarpon and big reef fish.', price: 650, len: 37, col: '#d85848' },
   { name: 'Big Game Rod', about: 'Nothing is too big. Marlin, tuna, halibut, giant sturgeon.', price: 1000, len: 39, col: '#e8c040' },
 ];
 /** What the shop sells from the first day; a net comes for free. */
@@ -143,6 +158,8 @@ export const SPOT_BY: Record<string, Spot> = Object.fromEntries(SPOTS.map((s) =>
 export interface Hook {
   /** fishing spots in the game, by id */
   at: string;
+  /** of those, where it never grows really big */
+  small?: string;
   /** the cover it keeps to, best first: open weeds rocks wood deep (data/places.ts) */
   cover: string;
   /** baits and lures it takes, best first */

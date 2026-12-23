@@ -3,7 +3,7 @@
 import { FISH } from '../data/dex.ts';
 import type { Species } from '../data/species.ts';
 import { GATHER, GOODS, RODS, SPOTS, TACKLE_BY, shelfOf, type Time } from '../data/tackle.ts';
-import { count, isOpen, needs, rarity, rodOf, timeAt, waysOf, type Angler, type Caught } from './fishing.ts';
+import { before, count, isOpen, needs, rarity, rodOf, timeAt, waysOf, type Angler, type Caught } from './fishing.ts';
 import { DEX } from './mon.ts';
 import { Rng } from './rng.ts';
 
@@ -16,6 +16,7 @@ const sample = (id: string): number => ({ BAIT: 10, PLASTIC: 4, LURE: 1, GEAR: 1
 export function pack(a: Angler): void {
   a.coins ??= START_COINS;
   a.stock ??= { weedless: 5, circle: 5, wire: 3, ...Object.fromEntries(a.tackle.filter((t) => TACKLE_BY[t].kind === 'BAIT').map((t) => [t, 12])) };
+  a.known ??= before(a);
   a.rod ??= Math.max(1, ...SPOTS.filter((s) => a.beat[s.id]).map((s) => s.rod)); // from before there were better ones: what you could catch, you still can
   a.stock.worm ??= 15; // from when they never ran out
   for (const t of a.tackle) if (TACKLE_BY[t].kind === 'LURE') a.stock[t] ??= sample(t);

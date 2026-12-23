@@ -20,7 +20,7 @@ export type Stand = 'dock' | 'bank' | 'boat' | 'ice';
 export type PlantKind = 'grass' | 'broad' | 'feather' | 'kelp' | 'arms' | 'stem';
 /** All frames of its sway side by side in `c`, each `w` wide. */
 export interface Plant { c: HTMLCanvasElement; w: number; h: number; x: number; y: number; ph: number }
-export interface Life { kind: 'fly' | 'float' | 'shoal' | 'drift'; art: string[]; col: Record<string, string>; /** share of the height it is in, and pixels per second */ y: number; v: number; n?: number; every?: number }
+export interface Life { kind: 'fly' | 'float' | 'shoal' | 'drift' | 'leap'; art: string[]; col: Record<string, string>; /** share of the height it is in, and pixels per second */ y: number; v: number; n?: number; every?: number }
 export interface Look {
   water: [string, string, string]; floor: string; ground: Ground; stand: Stand;
   /** how high the waves go */
@@ -35,7 +35,11 @@ export interface Look {
   /** white water, as shares of the width, and how fast the current runs */
   foam?: number[]; flow?: number;
   /** what the wind carries */
-  air?: 'leaves' | 'snow' | 'petals'; mist?: number;
+  air?: 'leaves' | 'snow' | 'petals' | 'rain'; mist?: number;
+  /** a lid of ice with snow on it instead of waves; you sit on it */
+  iced?: true;
+  /** the sun burns */
+  hot?: true;
   aurora?: true; fireflies?: true;
   /** less water over the floor: 1 is normal */
   shallow?: number;

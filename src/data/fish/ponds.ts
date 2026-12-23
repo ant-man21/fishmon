@@ -9,7 +9,7 @@ export const ponds: Entry[] = [
     dex: 'The first sunfish into a new pond and the last to leave. It copes with heat, mud and thin air, and its mouth is big for its family.',
     base: [54, 62, 52, 40, 48, 54], abil: ['weedbound', 'steadfast'],
     learn: 'tail-smack weed-whip gill-flare lip-lock chase-off frond-flurry tangle hook-shake weedbed-ambush counter-thrash kelp-cutter',
-    hook: { at: 'pond creek', cover: 'rocks weeds wood', bait: 'worm cricket spinner jig', time: 'day dawn dusk', where: 'Ponds and slow creeks, eastern North America', tip: 'Drop a worm beside rocks or the dam wall. It bites hard and often swallows the hook.' },
+    hook: { at: 'pond creek lake', cover: 'rocks weeds wood', bait: 'worm cricket spinner jig', time: 'day dawn dusk', where: 'Ponds and slow creeks, eastern North America', tip: 'Drop a worm beside rocks or the dam wall. It bites hard and often swallows the hook.' },
     art: {
       px: 60, back: '#3c5c48', side: '#5c8c60', belly: '#e0c860', split: [0.45, -0.5], shine: 0.4, ...body('bass', 0.175, 0.09, 0.165),
       pats: [spots('#58c8c0', 17, 0.22, { v0: -0.4, v1: 0.5, seed: 4 }), stripe('#48c0c8', -0.2, 0.08, { from: 0.03, to: 0.24, wob: 0.4 }), dot('#1c2820', 0.285, 0.12, 0.04, { ring: '#e8d890' })],
@@ -23,7 +23,7 @@ export const ponds: Entry[] = [
     dex: 'Its long ear is a soft flap on the gill cover. Males sweep gravel nests clean and guard them side by side in noisy colonies.',
     base: [46, 48, 48, 64, 54, 54], abil: ['weedbound', 'elusive'],
     learn: 'glimmer weed-whip dazzle-display provoke flash-fin frond-flurry countershade starfield root-drain sun-soak bloom-burst',
-    hook: { at: 'creek river', cover: 'rocks open', bait: 'cricket worm fly spinner', time: 'day dusk', where: 'Clear streams, central and eastern United States', tip: 'Wade a clear creek in June and look for clean gravel circles. A small fly over one gets hit at once.' },
+    hook: { at: 'creek river swamp', cover: 'rocks open', bait: 'cricket worm fly spinner', time: 'day dusk', where: 'Clear streams, central and eastern United States', tip: 'Wade a clear creek in June and look for clean gravel circles. A small fly over one gets hit at once.' },
     art: {
       px: 58, back: '#486858', side: '#d87838', belly: '#f0702c', split: [0.55, -0.4], shine: 0.45, ...body('disc', 0.225, 0.085, 0.2),
       pats: [spots('#48c0d8', 16, 0.25, { v0: -0.5, v1: 0.7, seed: 6 }), stripe('#40b8d8', 0.05, 0.09, { from: 0.03, to: 0.25, wob: 0.4 }), stripe('#40b8d8', -0.4, 0.09, { from: 0.03, to: 0.25, wob: 0.4 }), dot('#181c20', 0.33, 0.16, 0.055, { rv: 0.13, ring: '#f4f0e0' })],
@@ -37,7 +37,7 @@ export const ponds: Entry[] = [
     dex: 'It hides in stumps and swamp mud where other sunfish cannot breathe well. War paint on its cheeks gave it its name, some say.',
     base: [58, 62, 54, 42, 50, 42], abil: ['ambusher', 'elusive'],
     learn: 'quick-nip mud-puff stalk fin-nip whisker-sweep show-off-snap bottom-burrow vacuum-maw mudslide slingjaw silt-storm',
-    hook: { at: 'pond lake', cover: 'weeds wood', bait: 'worm cricket minnow jig spinner', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
+    hook: { at: 'pond lake swamp', cover: 'weeds wood', bait: 'worm cricket minnow jig spinner', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
     art: {
       px: 60, back: '#4c4030', side: '#8c7048', belly: '#d8b060', split: [0.45, -0.5], shine: 0.25, ...body('bass', 0.18, 0.095, 0.165),
       pats: [blotch('#5c4830', 13, 0.45, { v0: -0.7, seed: 8 }), stripe('#3c2c24', 0.25, 0.08, { from: 0.04, to: 0.26 }), stripe('#3c2c24', -0.1, 0.08, { from: 0.06, to: 0.26 }), dot('#241c18', 0.285, 0.15, 0.034)],
@@ -51,7 +51,7 @@ export const ponds: Entry[] = [
     dex: 'Anglers call it red-eye or goggle-eye. It changes colour quickly to match the rocks, from silver to almost black.',
     base: [60, 60, 58, 44, 52, 46], abil: ['ambusher', 'elusive'],
     learn: 'pebble-flick quick-nip rockfall provoke stalk show-off-snap fin-nip coral-crunch vacuum-maw reef-wall slingjaw',
-    hook: { at: 'creek lake', cover: 'rocks wood', bait: 'worm minnow jig spinner crank plastic', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
+    hook: { at: 'creek north', cover: 'rocks wood', bait: 'worm minnow jig spinner crank plastic', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
     art: {
       px: 62, back: '#4c5038', side: '#98905c', belly: '#dcd8b0', split: [0.45, -0.5], shine: 0.35, ...body('bass', 0.18, 0.09, 0.165),
       pats: [blotch('#5c5838', 9, 0.4, { v0: -0.1, seed: 5 }), spots('#38382c', 19, 0.24, { v0: -0.65, v1: 0.4, from: 0.25, seed: 1 })],
@@ -79,7 +79,7 @@ export const ponds: Entry[] = [
     dex: 'The pike of weedy eastern ponds, wrapped in a pattern like gold chain. It hangs still for minutes, then strikes in a blink.',
     base: [58, 80, 52, 48, 50, 78], abil: ['ambusher', 'weedbound'],
     learn: 'quick-nip weed-whip stalk fin-nip frond-flurry show-off-snap tangle weedbed-ambush slingjaw kelp-cutter death-roll',
-    hook: { teeth: true, at: 'pond lake', cover: 'weeds', bait: 'minnow spinner swim jerk topwater crank fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
+    hook: { teeth: true, at: 'pond lake swamp', cover: 'weeds', bait: 'minnow spinner swim jerk topwater crank fluke', time: 'day dawn dusk', where: 'Weedy ponds and lakes, eastern North America', tip: 'Twitch a slim lure along the lily pads. It often follows right to your feet, so do not stop early.' },
     art: {
       px: 84, back: '#3c5830', side: '#a0a848', belly: '#ecead0', split: [0.5, -0.5], shine: 0.45, scale: 0.7, ...body('pike', 0.085, 0.06),
       pats: [{ k: 'scales', col: '#3c5428', n: 13, from: 0.22, v0: -0.6 }, stripe('#2c3820', -0.1, 0.05, { from: 0.1, to: 0.2 })],
@@ -93,7 +93,7 @@ export const ponds: Entry[] = [
     dex: 'The red-bellied male builds a tunnel nest, sticks it together with glue from his kidneys, then dances to lead a female inside.',
     base: [36, 50, 60, 34, 46, 52], abil: ['thorn-coat', 'steadfast'],
     learn: 'tail-smack scale-bash harden-scales spiny-dorsal chase-off bullet-dart gill-flare counter-thrash mirror-scale chrome-rush',
-    hook: { at: 'creek trout far', cover: 'weeds open', bait: 'net worm', time: 'day dawn', where: 'Fresh and coastal water, northern half of the world', tip: 'In spring, watch the shallows for a bright red belly. Lie still and he will go back to his nest.' },
+    hook: { at: 'creek trout rainy far', cover: 'weeds open', bait: 'net worm', time: 'day dawn', where: 'Fresh and coastal water, northern half of the world', tip: 'In spring, watch the shallows for a bright red belly. Lie still and he will go back to his nest.' },
     art: {
       skin: 'plated', px: 52, back: '#3c6068', side: '#98b0a8', belly: '#e84030', split: [0.4, -0.15], shine: 0.6,
       top: S(0.02, 0.07, 0.11, 0.115, 0.085, 0.04, 0.022), bot: S(0.022, 0.07, 0.11, 0.115, 0.08, 0.035, 0.02), wid: S(0.02, 0.05, 0.065, 0.06, 0.04, 0.02, 0.01),
@@ -108,7 +108,7 @@ export const ponds: Entry[] = [
     dex: 'It has no swim bladder, so it sits on the bottom like a stone. The male hangs the eggs from a rock roof and fans them for weeks.',
     base: [48, 48, 52, 38, 44, 32], abil: ['elusive', 'ambusher'],
     learn: 'mud-puff pebble-flick whisker-sweep provoke rockfall bottom-burrow reef-wall coral-crunch mudslide silt-storm',
-    hook: { at: 'creek trout', cover: 'rocks', bait: 'net worm', time: 'dusk night day', where: 'Cold stony streams, North America', tip: 'Hold a net downstream, lift a flat stone, and see who shoots out. Put the stone back the same way.' },
+    hook: { at: 'creek trout rainy', cover: 'rocks', bait: 'net worm', time: 'dusk night day', where: 'Cold stony streams, North America', tip: 'Hold a net downstream, lift a flat stone, and see who shoots out. Put the stone back the same way.' },
     art: {
       skin: 'smooth', px: 54, back: '#5c4c34', side: '#94805c', belly: '#dcd0b4', split: [0.35, -0.5], shine: 0.2, pitch: 8, ...body('head', 0.1, 0.13, 0.095),
       pats: [blotch('#3c3024', 9, 0.45, { v0: -0.6, seed: 3 }), bars('#4c3c28', 4, 0.45, 0.96, 0.35, { v0: -0.4, wob: 0.6 })],
@@ -122,7 +122,7 @@ export const ponds: Entry[] = [
     dex: 'It was carried around the world to eat mosquito larvae. It ate native fish eggs instead, and is now a pest on most continents.',
     base: [32, 36, 28, 34, 30, 50], abil: ['schooling', 'pack-hunter', 'shoalmate'],
     learn: 'fin-tap quick-dart swarm startle flash-turn silver-scatter bait-ball school-rush',
-    hook: { at: 'pond', cover: 'weeds', bait: 'net', time: 'day dawn dusk', where: 'Warm ponds and ditches, now worldwide', tip: 'Scoop the warm shallows with a fine net. Never let them go anywhere else.' },
+    hook: { at: 'pond swamp', cover: 'weeds', bait: 'net', time: 'day dawn dusk', where: 'Warm ponds and ditches, now worldwide', tip: 'Scoop the warm shallows with a fine net. Never let them go anywhere else.' },
     art: {
       px: 44, back: '#6c7058', side: '#b4b498', belly: '#e8e4d0', split: [0.45, -0.4], shine: 0.5, scale: 1.3, line: false,
       top: S(0.03, 0.065, 0.09, 0.1, 0.08, 0.055, 0.05), bot: S(0.03, 0.08, 0.13, 0.155, 0.1, 0.055, 0.05), wid: S(0.04, 0.08, 0.095, 0.09, 0.055, 0.03, 0.016),
@@ -137,7 +137,7 @@ export const ponds: Entry[] = [
     dex: 'People brought it from Asia to eat pond weeds, and it can leave a small pond bare. It grinds plants with teeth in its throat.',
     base: [100, 76, 72, 60, 68, 72], edge: [-60, 'A shy plant eater with no teeth in its jaws.'], abil: ['weedbound', 'steadfast'],
     learn: 'weed-whip leap-strike frond-flurry root-drain sun-soak breach kelp-cutter updraft green-water dive-bomb',
-    hook: { at: 'pond river', cover: 'weeds', bait: 'corn worm', time: 'day dawn', where: 'Rivers of eastern Asia, stocked in many countries', tip: 'Scatter some corn first and keep your shadow off the water. It spooks at a footstep.' },
+    hook: { at: 'pond river lake', cover: 'weeds open', bait: 'corn worm', time: 'day dawn', where: 'Rivers of eastern Asia, stocked in many countries', tip: 'Scatter some corn first and keep your shadow off the water. It spooks at a footstep.' },
     art: {
       px: 86, back: '#5c5c3c', side: '#b0ac7c', belly: '#f0ecd4', split: [0.45, -0.45], shine: 0.5, scale: 1.8,
       top: S(0.04, 0.065, 0.09, 0.105, 0.09, 0.06, 0.045), bot: S(0.04, 0.065, 0.095, 0.105, 0.09, 0.055, 0.04), wid: S(0.05, 0.08, 0.09, 0.085, 0.06, 0.035, 0.018),
@@ -152,7 +152,7 @@ export const ponds: Entry[] = [
     dex: 'Scientists counted the rings in its ear stones and found one that was 127 years old. For decades people had thought it lived 26.',
     base: [112, 66, 78, 66, 82, 48], abil: ['living-fossil', 'filter-feeder'],
     learn: 'relic-nip tide-slap jet-spit serpent-coil slack-tide riptide fossil-force dragon-gate undertow ancestral-pulse wave-ram',
-    hook: { at: 'lake river', cover: 'weeds open', bait: 'corn worm', time: 'day dusk', where: 'Slow rivers and lakes, central North America', tip: 'It sieves plankton and rarely bites. A tiny dough ball on light line, fished with patience, can work.' },
+    hook: { at: 'lake river swamp', cover: 'weeds open', bait: 'corn worm', time: 'day dusk', where: 'Slow rivers and lakes, central North America', tip: 'It sieves plankton and rarely bites. A tiny dough ball on light line, fished with patience, can work.' },
     art: {
       px: 86, back: '#4c5450', side: '#8c9484', belly: '#d8d8c4', split: [0.45, -0.5], shine: 0.35, scale: 1.7,
       top: S(0.05, 0.1, 0.15, 0.165, 0.13, 0.075, 0.05), bot: S(0.04, 0.085, 0.13, 0.145, 0.12, 0.07, 0.045), wid: S(0.06, 0.095, 0.11, 0.105, 0.075, 0.04, 0.02),
@@ -181,7 +181,7 @@ export const ponds: Entry[] = [
     dex: 'It pokes its pig-like snout under stones and flips them to eat what hides below. One river mussel clamps its head to hand over young.',
     base: [44, 52, 48, 36, 42, 56], abil: ['hard-head', 'schooling'],
     learn: 'pebble-flick fin-tap quick-dart provoke rockfall swarm flash-turn coral-crunch reef-wall school-rush',
-    hook: { at: 'creek lake', cover: 'rocks', bait: 'net worm', time: 'day dawn', where: 'Gravel streams and lakes, eastern North America', tip: 'Snorkel a clear riffle and look for small stones tumbling over. A gang of them will be right behind.' },
+    hook: { at: 'creek north', cover: 'rocks', bait: 'net worm', time: 'day dawn', where: 'Gravel streams and lakes, eastern North America', tip: 'Snorkel a clear riffle and look for small stones tumbling over. A gang of them will be right behind.' },
     art: {
       px: 62, back: '#8c7c48', side: '#d4c078', belly: '#f4ecd0', split: [0.5, -0.5], shine: 0.4, scale: 0.6, ...body('trout', 0.08, 0.065, 0.075),
       pats: [bars('#3c3420', 14, 0.2, 0.97, 0.34, { v0: -0.35, taper: 0.4 }), dot('#241c14', 0.98, 0, 0.022)],
@@ -195,7 +195,7 @@ export const ponds: Entry[] = [
     dex: 'It hears ultrasound, so it can flee from the clicks of hunting dolphins. It crosses the sea and comes back to its home river.',
     base: [64, 56, 52, 62, 54, 84], abil: ['schooling', 'tide-surge', 'shoalmate'],
     learn: 'fin-tap tide-slap quick-dart jet-spit lead-change swarm silver-scatter upstream-surge bait-ball riptide school-rush',
-    hook: { at: 'river pier', cover: 'open', bait: 'jig fly spinner', time: 'dawn dusk day', where: 'Atlantic coast and rivers, North America', tip: 'In spring swing a tiny bright dart through the current. Play it softly, because its mouth tears.' },
+    hook: { at: 'rainy pier', cover: 'open', bait: 'jig fly spinner', time: 'dawn dusk day', where: 'Atlantic coast and rivers, North America', tip: 'In spring swing a tiny bright dart through the current. Play it softly, because its mouth tears.' },
     art: {
       px: 74, back: '#3c6470', side: '#c8d8d8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, scale: 1.4, line: false, ...body('trout', 0.14, 0.06, 0.155),
       pats: [dot('#2c3840', 0.29, 0.4, 0.024), dot('#4c5860', 0.37, 0.42, 0.015), dot('#4c5860', 0.44, 0.42, 0.015), dot('#4c5860', 0.51, 0.42, 0.013)],
@@ -209,7 +209,7 @@ export const ponds: Entry[] = [
     dex: 'One was said to be 152 years old. A female may be past 20 before she lays her first eggs.',
     base: [126, 82, 104, 64, 90, 46], abil: ['plated-scales', 'barbel-sense'],
     learn: 'relic-nip mud-puff whisker-sweep serpent-coil slack-tide bottom-burrow fossil-force quake-omen mudslide primeval-rage seabed-slam',
-    hook: { at: 'lake river', cover: 'open', bait: 'worm cut', time: 'night dusk day', where: 'Great Lakes, Hudson Bay and Mississippi rivers', tip: 'A gob of worms on the bottom of a deep hole. Keep it in the water and let it go: it is still rare.' },
+    hook: { at: 'north river', cover: 'open', bait: 'worm cut', time: 'night dusk day', where: 'Great Lakes, Hudson Bay and Mississippi rivers', tip: 'A gob of worms on the bottom of a deep hole. Keep it in the water and let it go: it is still rare.' },
     art: {
       skin: 'smooth', px: 98, back: '#4c4c3c', side: '#847c60', belly: '#ece4cc', split: [0.35, -0.35], shine: 0.3,
       top: S(0.012, 0.045, 0.08, 0.098, 0.08, 0.05, 0.038), bot: S(0.014, 0.05, 0.08, 0.092, 0.07, 0.04, 0.03), wid: S(0.028, 0.07, 0.092, 0.092, 0.066, 0.036, 0.016),

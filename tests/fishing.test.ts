@@ -7,7 +7,7 @@ import { START_COINS, add, asBait, buy, buyRod, chum, friend, gathered, goods, H
 import { PER_DAY, collect, duels, stake, waiting, winRival } from '../src/battle/anglers.ts';
 import { Drag, Gunk, Snag } from '../src/battle/foul.ts';
 import { Dip, QUIET } from '../src/battle/net.ts';
-import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, usable, waitFor, waysOf, beatRival, before, climateAt, lvAt, order, shutBy, type Angler } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -226,15 +226,15 @@ test('one rod that only gets better: each step brings new fish within reach and 
   const at = (n: number) => FISH.filter((f) => needs(f) === n), a = bag({ coins: 0 }); assert.equal(rodOf(a), 1); assert.ok(!buyRod(a) && rodOf(a) === 1, 'not without the money');
   for (let n = 2; n <= RODS.length; n++) { assert.ok(at(n).length >= 8, `rod ${n}: ${at(n).length}`); assert.ok(RODS[n - 1].price > RODS[n - 2].price); a.coins = nextRod(a)!.price; assert.ok(buyRod(a)); assert.equal(a.coins, 0); assert.equal(rodOf(a), n); }
   a.coins = 9999; assert.ok(!nextRod(a) && !buyRod(a) && a.coins === 9999, 'nothing above the best');
-  for (const [id, n] of Object.entries({ bluegill: 1, 'largemouth-bass': 2, 'northern-pike': 2, 'common-carp': 2, 'brown-trout': 3, 'chinook-salmon': 3, 'striped-bass': 3, 'red-drum': 3, 'flathead-catfish': 4, 'common-snook': 4, 'southern-stingray': 4, 'nurse-shark': 4, 'atlantic-cod': 5, tarpon: 5, 'lake-trout': 5, 'giant-trevally': 5, 'blue-marlin': 6, 'bluefin-tuna': 6, 'pacific-halibut': 6, 'beluga-sturgeon': 6 })) assert.equal(needs(DEX[id]), n, `${id}, as the shop says`);
+  for (const [id, n] of Object.entries({ bluegill: 1, 'largemouth-bass': 2, 'northern-pike': 3, 'common-carp': 2, 'brown-trout': 3, 'chinook-salmon': 3, 'striped-bass': 3, 'red-drum': 3, 'flathead-catfish': 4, 'common-snook': 4, 'southern-stingray': 4, 'nurse-shark': 4, 'atlantic-cod': 5, tarpon: 5, 'lake-trout': 3, 'giant-trevally': 5, 'blue-marlin': 6, 'bluefin-tuna': 6, 'pacific-halibut': 6, 'beluga-sturgeon': 6 })) assert.equal(needs(DEX[id]), n, `${id}, as the shop says`);
   for (const f of FISH) if (waysOf(f).bait.every((b) => TACKLE_BY[b].kind === 'GEAR')) assert.equal(needs(f), 1, `${f.id} needs no rod`);
-  const all = odds('lake', 'minnow', 'dawn'), low = odds('lake', 'minnow', 'dawn', { rod: 1 }), up = odds('lake', 'minnow', 'dawn', { rod: 2 }); assert.ok(low.fish.every(([f]) => needs(f) === 1) && up.fish.some(([f]) => f.id === 'northern-pike'));
+  const all = odds('lake', 'minnow', 'dawn'), low = odds('lake', 'minnow', 'dawn', { rod: 1 }), up = odds('lake', 'minnow', 'dawn', { rod: 2 }); assert.ok(low.fish.every(([f]) => needs(f) === 1) && up.fish.some(([f]) => f.id === 'largemouth-bass'));
   assert.ok(low.bite < up.bite - 0.01 && Math.abs(odds('lake', 'minnow', 'dawn', { rod: 6 }).bite - all.bite - 0.05) < 1e-9); assert.equal(odds('pond', 'net', 'day', { rod: 6 }).bite, odds('pond', 'net', 'day').bite, 'a net has no rod');
   assert.match(advice(bag({ spot: 'trout', bait: 'minnow' })), /out of your reach.*Casting Rod/);
 });
 test('even the first rod gets bites at every place, and an old save keeps what it could reach', () => {
   for (const s of SPOTS) for (const p of PLACES[s.id]) for (const t of TIMES) { const k = Math.max(...TACKLE.map((x) => odds(s.id, x.id, t, { place: p.id, rod: 1 }).bite)); assert.ok(k > 0.25, `${s.id}, ${p.name} at ${t}: ${k.toFixed(2)}`); }
-  const old = (beat: string[]): number => rodOf(bag({ rod: undefined, beat: Object.fromEntries(beat.map((s) => [s, 1])) })); assert.equal(old([]), 1); assert.equal(old(['pond']), 2); assert.equal(old(SPOTS.slice(0, 7).map((s) => s.id)), 4);
+  const old = (beat: string[]): number => rodOf(bag({ rod: undefined, beat: Object.fromEntries(beat.map((s) => [s, 1])) })); assert.equal(old([]), 1); assert.equal(old(['pond']), 2); assert.equal(old(['pond', 'creek', 'lake', 'pier', 'trout', 'river', 'flats']), 4);
   for (let d = 0; d < 40; d++) assert.equal(needs(wanted(bag({ clock: 1440 * d, beat: { pond: 1, creek: 1 } }))), 1, 'the shop only asks for what you can reach');
 });
 test('plastics are torn up fish by fish, and take the hook you choose', () => {
@@ -245,9 +245,9 @@ test('plastics are torn up fish by fish, and take the hook you choose', () => {
 test('every lure is worth buying: enough fish take it, and it draws stronger ones than a worm', () => {
   const many = (id: string, spots = SPOTS): number => new Set(spots.flatMap((s) => here(s.id)).filter((f) => waysOf(f).bait.includes(id))).size;
   for (const t of TACKLE) if (t.kind === 'LURE') assert.ok(many(t.id) >= 5, `${t.id}: ${many(t.id)}`);
-  for (const s of [SPOTS.slice(0, 4), SPOTS.slice(4, 9), SPOTS.slice(9)]) assert.ok(many('swim', s) >= 10, `swimbait: ${many('swim', s)}`);
+  for (const s of [SPOTS.slice(0, 4), SPOTS.slice(4, 8), SPOTS.slice(8, 13), SPOTS.slice(13)]) assert.ok(many('swim', s) >= 10, `swimbait: ${many('swim', s)}`);
   const good = (spot: string, id: string): number => { const q = odds(spot, id, 'dawn'), all = q.fish.reduce((x, [, w]) => x + w, 0); return q.fish.reduce((x, [f, w]) => x + bst(f) * w, 0) / all; };
-  for (const s of ['pond', 'creek', 'lake', 'trout', 'river']) assert.ok(good(s, 'swim') > good(s, 'worm') + 10, `${s}: ${good(s, 'swim').toFixed(0)} and ${good(s, 'worm').toFixed(0)}`);
+  for (const s of ['pond', 'creek', 'lake', 'trout', 'river', 'north', 'swamp']) assert.ok(good(s, 'swim') > good(s, 'worm') + 10, `${s}: ${good(s, 'swim').toFixed(0)} and ${good(s, 'worm').toFixed(0)}`);
   const rng = new Rng(9), bass = DEX['largemouth-bass'], lv = (skill: number): number => { let n = 0; for (let i = 0; i < 300; i++) n += land(bass, SPOT_BY.lake, rng, skill).lv; return n / 300; }; assert.ok(lv(1) > lv(0) + 1.5, 'and a lure worked well brings them bigger');
 });
 test('the net: slow hands catch, quick ones frighten, and a fish that looks wants you to stop', () => {
@@ -295,7 +295,7 @@ test('an old fish is worth something: coins, bait or chum; friends are not for s
     if (friend(f)) { assert.equal(p, 0); assert.equal(b.length, 0); continue; }
     assert.ok(p >= 1 && p <= 160, `${f.id}: ${p}`); assert.ok(b.length && b.every((x) => x.n > 0 && x.n < 13));
   }
-  const crappie = land(DEX['black-crappie'], SPOTS[0], rng); assert.ok(asBait(crappie)[0].id === 'cut' || asBait(crappie)[0].id === 'minnow'); assert.equal(asBait({ ...land(DEX['blue-catfish'], SPOTS[5], rng), kg: 30, m: 1.1 })[1].id, 'chum');
+  const crappie = land(DEX['black-crappie'], SPOTS[0], rng); assert.ok(asBait(crappie)[0].id === 'cut' || asBait(crappie)[0].id === 'minnow'); assert.equal(asBait({ ...land(DEX['blue-catfish'], SPOT_BY.river, rng), kg: 30, m: 1.1 })[1].id, 'chum');
   const w = wanted(a); assert.ok(rarity(w) <= 2 && !friend(w)); const c = land(w, SPOT_BY[waysOf(w).at[0]], new Rng(1)); assert.equal(price(a, c) % 3, 0);
   add(a, 'chum', 1); a.spot = 'pier'; const before = odds('pier', 'cut', 'day', rigged(a)).bite; assert.ok(chum(a) && chummed(a)); assert.ok(odds('pier', 'cut', 'day', rigged(a)).bite > before); a.clock += 200; assert.ok(!chummed(a));
 });
@@ -311,4 +311,27 @@ test('three anglers a day at every water, with fish that live there; easier than
     assert.ok(duels(a, s.id)[1].done); assert.equal(waiting(a, s.id), PER_DAY - 1); assert.equal(stake(a, s.id, 1, () => true).coins, 0, 'once a day'); a.clock += 1440; assert.equal(waiting(a, s.id), PER_DAY);
   }
   assert.ok(kinds.size > 200, `${kinds.size} kinds turn up over twenty days`);
+});
+
+test('after the pier the way splits, and the boat waits for both roads', () => {
+  const a = newAngler(); for (const s of ['pond', 'creek', 'lake']) beatRival(a, s);
+  assert.deepEqual(beatRival(a, 'pier').next.map((s) => s.id), ['trout', 'river']); assert.ok(isOpen(a, 'trout') && isOpen(a, 'river') && !isOpen(a, 'rainy') && !isOpen(a, 'swamp'));
+  for (const s of ['trout', 'rainy', 'north']) { const r = beatRival(a, s); assert.equal(r.next.length, 1); assert.equal(r.waits, null); }
+  const r = beatRival(a, 'frozen'); assert.deepEqual([r.next.length, r.waits?.id], [0, 'jungle']); assert.deepEqual(shutBy(a, 'jungle').map((s) => s.id), ['flats']); assert.ok(!isOpen(a, 'jungle'));
+  assert.equal(lvAt(a, 'trout'), 20); assert.equal(lvAt(a, 'jungle'), 32); // the road you took second has grown
+  const l = ['river', 'swamp', 'flats'].map((s) => lvAt(a, s)); assert.ok(l[0] > 26 && l[0] <= l[1] && l[1] <= l[2] && l[2] < 32, l.join());
+  for (const s of ['river', 'swamp']) beatRival(a, s); assert.deepEqual(beatRival(a, 'flats').next.map((s) => s.id), ['jungle']);
+  assert.ok(SPOTS.every((s) => (s.after.length ? s.after.every((q) => order(q) < order(s.id)) : s.id === 'pond')));
+});
+test('saves from before the fork keep every water that was open', () => {
+  const old = (...won: string[]) => { const a = { ...newAngler(), known: undefined, beat: Object.fromEntries(won.map((s) => [s, 1])) }; pack(a); return SPOTS.filter((s) => isOpen(a, s.id)).map((s) => s.id); };
+  assert.deepEqual(old(), ['pond']); assert.deepEqual(old('pond', 'creek', 'lake', 'pier'), ['pond', 'creek', 'lake', 'pier', 'trout', 'river']);
+  const five = ['pond', 'creek', 'lake', 'pier', 'trout', 'river'], l = old(...five); assert.ok(l.includes('flats') && l.includes('rainy') && l.includes('swamp') && !l.includes('jungle'));
+  assert.deepEqual(old(...five, 'flats'), [...SPOTS.slice(0, 12).map((s) => s.id)]); assert.equal(before({ ...newAngler(), beat: { deep: 1 } }).length, 18);
+});
+test('the same bass never grows as big up north, and pike stay out of the warm lake', () => {
+  const big = (id: string): number => { const rng = new Rng(8); let m = 0; for (let i = 0; i < 300; i++) m = Math.max(m, land(DEX['largemouth-bass'], SPOT_BY[id], rng, 1, 2).m); return m; };
+  assert.ok(big('north') < big('lake') * 0.8); for (const f of ['northern-pike', 'muskellunge', 'walleye', 'lake-trout']) assert.ok(!here('lake').includes(DEX[f]) && here('north').includes(DEX[f]), f);
+  assert.ok(here('lake').includes(DEX['largemouth-bass']) && here('north').includes(DEX['largemouth-bass']));
+  assert.deepEqual(['rainy', 'rainy-logs', 'flats-beach', 'frozen-deep', 'ice', 'lake', 'pond-dam'].map(climateAt), ['rain', 'rain', 'sun', 'hail', 'hail', null, null]);
 });

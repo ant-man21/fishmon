@@ -6,12 +6,12 @@
 import { chooseAI, bestSwitch } from '../src/battle/ai.ts';
 import { duels } from '../src/battle/anglers.ts';
 import { Battle, type Answer, type Choice } from '../src/battle/engine.ts';
-import { bestBait, cast, land, newAngler, rigged, rivalTeam, timeAt, type Caught } from '../src/battle/fishing.ts';
+import { bestBait, cast, land, leadsOver, newAngler, order, rigged, rivalTeam, timeAt, type Caught } from '../src/battle/fishing.ts';
 import { pack } from '../src/battle/bag.ts';
 import { DEX, bst, maxHp, type Mon } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { rest } from '../src/battle/streak.ts';
-import { MOVES } from '../src/data/moves.ts';
+import { MOVES, type Weather } from '../src/data/moves.ts';
 import { PLACES } from '../src/data/places.ts';
 import { SPOTS, TACKLE_BY } from '../src/data/tackle.ts';
 import { effectiveness } from '../src/data/types.ts';
@@ -24,15 +24,15 @@ function spam(b: Battle): Choice {
   const up = m.hp / maxHp(m) > 0.55 ? ok.find((i) => { const x = mv(i).self; return mv(i).cat === '-' && x && ((x.atk && v.boosts.atk < 2) || (x.spa && v.boosts.spa < 2)); }) : undefined;
   return { k: 'move', i: up ?? [...ok].sort((x, y) => hit(y) - hit(x))[0] ?? 0 };
 }
-function battle(team: Mon[], foe: Mon[], lv: number, style: string, seed: number): boolean {
-  const ai = new Rng(seed), b = new Battle(team, foe, { seed, xp: true }), g = b.run();
+function battle(team: Mon[], foe: Mon[], lv: number, style: string, seed: number, climate?: Weather): boolean {
+  const ai = new Rng(seed), b = new Battle(team, foe, { seed, xp: true, climate }), g = b.run();
   for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, k = s ? lv : 1; return !e.who[s] ? null : spams && !s ? (e.kind === 'turn' ? spam(b) : { k: 'switch', i: b.bench(0)[0] }) : e.kind === 'turn' ? chooseAI(b, s, k, ai, s ? style : undefined) : { k: 'switch', i: bestSwitch(b, s, ai, k) }; }) as Answer) : g.next();
   return b.over === 0;
 }
 /** The tank after `n` casts at a spot, moving between its places. In the last two waters every second player has the best rod. */
 function tank(spot: number, n: number, rng: Rng, last = false): Caught[] {
-  const a = newAngler(), s = SPOTS[spot], out: Caught[] = []; a.spot = s.id; a.rod = spot ? s.rod + +last : 1; // a player of average luck has it by then: scripts/economy.ts
-  for (const x of SPOTS.slice(0, spot)) a.tackle.push(...x.gift);
+  const a = newAngler(), s = SPOTS[spot], out: Caught[] = []; a.spot = s.id; a.rod = spot ? s.rod + +last : 1; for (const x of SPOTS) if (x !== s && leadsOver(s.id, x.id)) a.beat[x.id] = 1; // a player of average luck has it by then: scripts/economy.ts
+  for (const x of SPOTS) if (a.beat[x.id]) a.tackle.push(...x.gift);
   pack(a); for (const t of a.tackle) if (TACKLE_BY[t].kind !== 'GEAR') a.stock![t] = 99;
   for (let i = 0; i < n; i++) { a.clock += 60; a.place = { [s.id]: rng.pick(PLACES[s.id]).id }; a.bait = bestBait(a); const f = cast(a.spot, a.bait, timeAt(a.clock), rng, rigged(a)); if (f) out.push(land(f, s, rng, 0.6)); }
   return out;
@@ -45,12 +45,12 @@ SPOTS.forEach((s, i) => {
   let foe = 0;
   for (let k = 0; k < runs; k++) {
     const rng = new Rng(k * 7919 + i * 101 + 5), a = newAngler(); a.spot = s.id; a.clock = 1440 * (k + 1);
-    const old = i ? tank(i - 1, 14, rng).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng, i > 11 && k % 2 > 0), ...old], Math.min(6, 4 + i));
+    const old = i ? tank(SPOTS.findIndex((q) => q.id === s.after[0]), 14, rng).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng, order(s.id) > 12 && k % 2 > 0), ...old], Math.min(6, 4 + order(s.id)));
     if (!team.length) continue;
     a.team = team; const r = rivalTeam({ ...a, team: [] }, s.id); foe += r.team.reduce((t, m) => t + m.lv, 0) / r.team.length / runs;
-    const mean = () => a.team.reduce((t, m) => t + m.lv, 0) / a.team.length / runs, fight = (j: number) => { lv[j] += mean(); const copy = structuredClone(a.team); riv[j].push(battle(copy, structuredClone(r.team), r.level, r.style, k * 31 + j)); };
+    const mean = () => a.team.reduce((t, m) => t + m.lv, 0) / a.team.length / runs, fight = (j: number) => { lv[j] += mean(); const copy = structuredClone(a.team); riv[j].push(battle(copy, structuredClone(r.team), r.level, r.style, k * 31 + j, s.climate)); };
     fight(0);
-    for (let d = 0; d < 2; d++) { for (const q of duels({ ...a, clock: a.clock + d * 1440 }, s.id)) { won[q.n].push(battle(a.team, q.team, q.level, q.style, k * 17 + q.n + d * 5)); rest(a.team); } fight(d + 1); }
+    for (let d = 0; d < 2; d++) { for (const q of duels({ ...a, clock: a.clock + d * 1440 }, s.id)) { won[q.n].push(battle(a.team, q.team, q.level, q.style, k * 17 + q.n + d * 5, s.climate)); rest(a.team); } fight(d + 1); }
   }
   console.log(`${s.id.padEnd(8)} ${won.map(pct).join(' ')}     ${pct(riv[0])}      ${pct(riv[1])}          ${pct(riv[2])}     ${lv.map((x) => x.toFixed(1)).join(' ')} / ${foe.toFixed(1)}`);
 });

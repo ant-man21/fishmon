@@ -1,6 +1,6 @@
 // Around the fishing: the list of waters with everything that starts from there,
 // and the fish that live at one.
-import { RARITY, clockText, here, isOpen, needs, rarity, rodOf, stays, timeAt, waysOf, type Angler } from '../battle/fishing.ts';
+import { RARITY, clockText, here, isOpen, lvAt, needs, rarity, rodOf, shutBy, stays, timeAt, waysOf, type Angler } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { FISH } from '../data/dex.ts';
 import { COVER, PLACES, placeOf } from '../data/places.ts';
@@ -18,7 +18,7 @@ import { ShopScene } from './shop.ts';
 import { TitleScene } from './title.ts';
 import { WaterScene, came } from './water.ts';
 import { WorldScene } from './world.ts';
-import { Scroll, area, pageBg } from './widgets.ts';
+import { Scroll, area, climateTag, pageBg } from './widgets.ts';
 
 const BG = ['#58b0b8', '#1c4c78'] as const;
 /** Fish that grew in the last battle learn their moves before anything else. */
@@ -51,14 +51,14 @@ export class SpotsScene implements Scene {
         box(q, !open ? '#90a0ac' : b!.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
         const c = spotThumb(s.id, 58, 40);
         if (!open) g.globalAlpha = 0.3; if (c) g.drawImage(c, q.x + 3, q.y + 3); g.globalAlpha = 1;
-        label(open ? s.name : '???', q.x + 67, q.y + 6, INK);
+        label(open ? s.name : '???', q.x + 67, q.y + 6, INK); if (open && s.climate) climateTag(s.climate, q.x + w - 5, q.y + 5, true); else if (open && s.road) tiny(`${s.road.toUpperCase()} ROAD`, q.x + w - 6, q.y + 8, DIM, { align: 'right' });
         if (open) {
           tiny(s.about, q.x + 67, q.y + 17, DIM);
-          tiny(`FISH LV${s.lv}`, q.x + 67, q.y + 27, INK);
+          tiny(`FISH LV${lvAt(a, s.id)}`, q.x + 67, q.y + 27, INK);
           tiny(`${n}/${all} CAUGHT`, q.x + w - 6, q.y + 27, n === all ? '#2c7c58' : INK, { align: 'right' });
           tiny(a.beat[s.id] ? 'RIVAL BEATEN' : `RIVAL: ${s.rival.toUpperCase()}`, q.x + 67, q.y + 35, a.beat[s.id] ? '#2c7c58' : '#b83828');
           const wait = waiting(a, s.id); tiny(wait ? `${wait} TO BATTLE` : 'ALL BEATEN', q.x + w - 6, q.y + 35, wait ? '#c07020' : DIM, { align: 'right' });
-        } else tiny(`BEAT ${SPOTS[i - 1].rival.toUpperCase()} FIRST`, q.x + 67, q.y + 19, '#48586c');
+        } else shutBy(a, s.id).forEach((z, k, l) => tiny(`${k ? 'AND ' : 'BEAT '}${z.rival.toUpperCase()}${k === l.length - 1 ? ' FIRST' : ''}`, q.x + 67, q.y + 19 + k * 8, '#48586c'));
         if (b?.focus) outline(q);
         if (b?.hit) { a.spot = s.id; saveAngler(a); keepY.y = this.sc.y; came.walking = false; go(new WaterScene()); }
       });

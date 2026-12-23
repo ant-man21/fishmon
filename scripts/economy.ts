@@ -3,7 +3,7 @@
 // days. Prints what they earned, spent and lost: node scripts/economy.ts [runs]
 import { duels, winRival } from '../src/battle/anglers.ts';
 import { NEW_KIND, buy, buyRod, gathered, nextRod, goods, pack, price, toGather } from '../src/battle/bag.ts';
-import { CAST_MINUTES, cast, count, eaten, hookOf, instead, land, lost, newAngler, odds, risk, rigged, timeAt, usable, waitFor, wears, rarity, type Angler } from '../src/battle/fishing.ts';
+import { CAST_MINUTES, cast, count, eaten, hookOf, instead, land, lost, newAngler, odds, risk, rigged, spotFor, timeAt, usable, waitFor, wears, rarity, type Angler } from '../src/battle/fishing.ts';
 import { DEX, bst } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { PLACES } from '../src/data/places.ts';
@@ -39,7 +39,7 @@ for (const [who, p] of Object.entries(PLAYERS)) {
           const ok = rng.next() < p.land;
           if (!ok && rng.next() < p.snap && id !== 'net') { lost(a); if (lure) t.gone += 1 / runs; }
           if (count(a, id) && a.bait === id && wears(id)) eaten(a);
-          if (ok) { const c = land(f, s, rng, lure ? p.skill : 0), had = seen.get(f.id); if (had === undefined) { const v = rarity(DEX[f.id]) * NEW_KIND; a.coins! += v; t.kinds += v / runs; } else { const v = price(a, c); a.coins! += v; t.fish += v / runs; } seen.set(f.id, 1); }
+          if (ok) { const c = land(f, spotFor(a, s.id), rng, lure ? p.skill : 0), had = seen.get(f.id); if (had === undefined) { const v = rarity(DEX[f.id]) * NEW_KIND; a.coins! += v; t.kinds += v / runs; } else { const v = price(a, c); a.coins! += v; t.fish += v / runs; } seen.set(f.id, 1); }
         }
         if (count(a, a.bait) < 1) instead(a);
         a.clock += CAST_MINUTES;

@@ -2,14 +2,14 @@
 // move cards and the full summary of one fish.
 import { ABILITIES } from '../data/abilities.ts';
 import { THEMES } from '../data/people.ts';
-import { STYLES } from '../data/styles.ts';
+import { STYLES, tipFor } from '../data/styles.ts';
 import { ITEMS } from '../data/items.ts';
 import { COVER } from '../data/places.ts';
 import { RODS, SPOT_BY, TACKLE_BY, TIMES, TIME_INFO } from '../data/tackle.ts';
-import { RARITY, local, needs, rarity, sizeText, waysOf, weightText } from '../battle/fishing.ts';
+import { RARITY, local, needs, rarity, sizeText, waysOf, weightText, climateAt } from '../battle/fishing.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { records } from '../save.ts';
-import { MOVES, describe, type Move } from '../data/moves.ts';
+import { CLIMATE, MOVES, describe, type Move, type Weather } from '../data/moves.ts';
 import { TYPE_INFO } from '../data/types.ts';
 import { NATURES, bonus, bst, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
 import { backdrop, bands } from '../gfx/backdrop.ts';
@@ -197,10 +197,17 @@ export function faceOff(r: Rect, mine: string, foe: string, at: string, t: numbe
       g.save(); g.translate(Math.round(w * (i ? 0.75 : 0.25)), Math.round(h * 0.46 + Math.sin(t * 2 + i * 2) * 2)); if (!i) g.scale(-1, 1); g.drawImage(c, -(c.width >> 1), -(c.height >> 1)); g.restore();
     });
     text(g, 'VS', w / 2, 6, '#f8d850', { align: 'center', scale: 2, shadow: '#28304c' });
+    const k = climateAt(at); if (k) { climateTag(k, w / 2 - width(CLIMATE[k].name, TINY) / 2 - 3, h - 24); tiny(CLIMATE[k].text.toUpperCase(), w / 2, h - 12, '#ffffff', { align: 'center' }); }
     g.restore();
   });
 }
 
+/** The badge of a place where the weather never changes. Returns how wide it is. */
+export function climateTag(k: Weather, x: number, y: number, right = false): number {
+  const c = CLIMATE[k], w = width(c.name, TINY) + 7, X = right ? x - w : x;
+  box({ x: X, y, w, h: 9 }, c.col, INK, { round: 1 }); tiny(c.name, X + 4, y + 2, '#ffffff');
+  return w;
+}
 /** The badge that says how somebody battles. `right`: x is where it ends. Returns how wide it is. */
 export function styleTag(style: string, x: number, y: number, right = false): number {
   const s = STYLES[style], w = width(s.name, TINY) + 7, X = right ? x - w : x;
@@ -208,8 +215,8 @@ export function styleTag(style: string, x: number, y: number, right = false): nu
   return w;
 }
 /** What they do and how to beat it. Returns the height of the panel. */
-export function styleCard(style: string, theme: string | undefined, x: number, y: number, w: number): number {
-  const s = STYLES[style], a = wrap(s.about, w - 14), b = wrap(s.tip, w - 43, TINY), h = 21 + a.length * 9 + Math.max(1, b.length) * 7;
+export function styleCard(style: string, theme: string | undefined, x: number, y: number, w: number, climate?: Weather | null): number {
+  const s = STYLES[style], a = wrap(s.about, w - 14), b = wrap(tipFor(s, climate), w - 43, TINY), h = 21 + a.length * 9 + Math.max(1, b.length) * 7;
   panel({ x, y, w, h }, s.col); const k = styleTag(style, x + 7, y + 5); if (theme) tiny(THEMES[theme].name, x + 12 + k, y + 7, DIM);
   a.forEach((q, i) => label(q, x + 7, y + 17 + i * 9, INK)); tiny('BEAT IT', x + 7, y + 19 + a.length * 9, '#2c7c58'); b.forEach((q, i) => tiny(q, x + 40, y + 19 + a.length * 9 + i * 7, INK));
   return h;

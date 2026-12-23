@@ -57,7 +57,7 @@ test('drilled moves come from the style, and not too early', () => {
   for (const p of PEOPLE) { const team = gather(p, FISH, 4, rng, () => 1); assert.ok(team, p.name); const m = train(team.map((s) => ({ s, lv: 30 })), STYLES[p.style], rng, { wary: true }); assert.ok(m.every((x) => x.moves.length === 4 && new Set(x.moves.map((v) => v.id)).size === 4 && x.moves.some((v) => MOVES[v.id].pow)), p.name); }
 });
 test('every rival battles in a style some of their fish can do', () => {
-  for (const s of SPOTS) { const r = rivalTeam(newAngler(), s.id); assert.ok(STYLES[r.style], s.rival); assert.ok(r.team.filter((m) => m.moves.some((v) => STYLES[r.style].drill.includes(v.id))).length >= 2, s.rival); }
+  for (const s of SPOTS) { const r = rivalTeam(newAngler(), s.id); assert.ok(STYLES[r.style], s.rival); assert.ok(!STYLES[r.style].drill.length || r.team.filter((m) => m.moves.some((v) => STYLES[r.style].drill.includes(v.id))).length >= 2, s.rival); }
 });
 test('a schooler keeps trading fish; others do not', () => {
   const trades = (style: string): number => {

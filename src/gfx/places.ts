@@ -131,13 +131,28 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [float(SAIL, CSAIL, 0, 3), fly(DRAGON, CDRAGON, 0.88, -17, 1), fly(BIRD, CB, 0.3, 11, 7), float(DUCK, CDUCK, 0, -4, 2), shoal(FRY, { s: '#88a058', S: '#dcec94' }, 0.3, 9, 14)],
   },
   'lake-point': {
-    water: ['#a0e0f8', '#3488bc', '#14487c'], floor: '#8c9490', ground: 'stones', stand: 'bank', earth: ['#8ca45c', '#949498'], swell: 1.7, rays: 1.1, motes: '#dcf4ff', foam: [0.93],
+    water: ['#a4e0d0', '#3c98a4', '#18505c'], floor: '#a4a084', ground: 'stones', stand: 'bank', earth: ['#84ac50', '#a49880'], swell: 1.5, rays: 1.1, motes: '#e0f8dc', foam: [0.93], fireflies: true,
+    far: (f) => {
+      hills(f, '#80b09c', 21, 10, 0.012, 3, 0.48); hills(f, '#74a868', 13, 8, 0.022, 6, 0.28); const top = (x: number) => Math.max(0, (13 + Math.floor(noise(x * 0.045, 5) * 4) * 4) * Math.min(1, Math.max(0, (x - f.w * 0.44) / (f.w * 0.14)))), c = T('#d8c498', f.air, 0.06);
+      bluff(f, '#d8c498', top, 2, '#84b04c', 0.06); for (let x = Math.round(f.w * 0.46); x < f.w; x++) for (const [y, t] of [[5, 2], [6, 5], [11, 2], [12, 4]]) if (y < top(x) - 2 && noise(x * 0.09, y >> 2) > 0.24) f.p.dot(x, f.y - (y + noise(x * 0.03, 2) * 2) * f.k, c[t]); // limestone, bed upon bed
+      for (const [x, h, k, i] of [[0.56, 17, 0, 3], [0.66, 23, 1, 5], [0.74, 16, 0, 8], [0.84, 25, 1, 2], [0.95, 19, 0, 6]] as const) tree(f.p, x * f.w, f.y - top(x * f.w) * f.k + 2, h * f.k, T(k ? '#5c9c48' : '#78b04c', f.air, 0.05), T('#7c5c40'), i, 1.2);
+      for (const [x, h] of [[0.27, 14], [0.325, 19], [0.375, 12]]) tree(f.p, x * f.w, f.y - 2, h * f.k, T('#6ca854', f.air, 0.14), T('#7c5c40', f.air, 0.1), h, 1.25); f.p.blob(f.w * 0.33, f.y, 19, 3, T('#c4b48c', f.air, 0.1), { floor: f.y }); rocks(f, f.w * 0.5, 3, 4, '#ccbc94');
+    },
+    near: (f) => { rock(f.p, 'wedge', f.w * 0.93, f.y + 2, 21, 11 * f.k, '#c4b48c'); rock(f.p, 'block', f.w * 0.99, f.y + 2, 17, 17 * f.k, '#ccbc98', { moss: '#8cb04c' }); },
+    under: (u) => {
+      backhills(u, 36, 0.05, 2, 0.45); farRocks(u, '#7c9484'); paintFloor(u);
+      outcrop(u, 0.46, ['#b8ac8c', '#a89c80', '#c4b898'], { moss: '#84a84c', sea: u.look.water[2], fade: 0.4 }); boulder(u, u.w * 0.27, 9 * u.k, '#b8ac90', '#84a84c'); litter(u, [3, 1, 3], 7, 2); meadow(u, 'feather', 5, 26, ['#64a450', '#7cb04c'], 9, 0.1, 0.55); meadow(u, 'grass', 5, 13, ['#84b450'], 3); frame(u, 'grass', 28, '#2c6050');
+    },
+    life: [fly(BIRD, CB, 0.25, 10, 3), fly(DRAGON, CDRAGON, 0.86, 16, 1), shoal(FRY, SILVER, 0.28, 13, 15)],
+  },
+  'north-point': {
+    water: ['#a0e0f8', '#3488bc', '#14487c'], floor: '#8c9490', ground: 'stones', stand: 'bank', earth: ['#7c9c64', '#949498'], swell: 1.7, rays: 1.1, motes: '#dcf4ff', foam: [0.93],
     far: (f) => {
       hills(f, '#7ca0c0', 24, 12, 0.012, 3, 0.5); hills(f, '#5c8c88', 15, 9, 0.022, 6, 0.3); const top = (x: number) => Math.max(0, (14 + noise(x * 0.05, 5) * 12 + Math.floor(noise(x * 0.11, 3) * 3) * 4) * Math.min(1, Math.max(0, (x - f.w * 0.44) / (f.w * 0.16))));
       bluff(f, '#a4a0a4', top, 2, '#84a050', 0.08); span(f, 7, 9, (x, i) => { if (x > f.w * 0.5 && hash(i, 3) > 0.25) pine(f.p, x, f.y - top(x) * f.k + 2, (15 + hash(i, 5) * 11) * f.k, T(i % 2 ? '#2c6454' : '#3c7c58', f.air, 0.05)); });
       for (let i = 0; i < 4; i++) { const x = f.w * (0.27 + i * 0.045); pine(f.p, x, f.y - 3, (9 + i * 3) * f.k, T('#3c7458', f.air, 0.14)); } f.p.blob(f.w * 0.33, f.y, 19, 4, T('#98989c', f.air, 0.1), { floor: f.y }); rocks(f, f.w * 0.5, 3, 4, '#a09ca0');
     },
-    near: (f) => { rock(f.p, 'wedge', f.w * 0.93, f.y + 2, 21, 13 * f.k, '#a09ca4'); rock(f.p, 'block', f.w * 0.99, f.y + 2, 17, 21 * f.k, '#a8a4a8', { moss: '#7c9c54' }); pine(f.p, f.w * 0.965, f.y - 15 * f.k, 26 * f.k, T('#34705c')); },
+    near: (f) => { rock(f.p, 'wedge', f.w * 0.93, f.y + 2, 21, 13 * f.k, '#a09ca4'); rock(f.p, 'block', f.w * 0.99, f.y + 2, 17, 21 * f.k, '#a8a4a8', { moss: '#7c9c54' }); { const x = f.w * 0.95, y = f.y - 14 * f.k, t = T('#34705c'); f.p.limb(x, y, x - 5 * f.k, y - 31 * f.k, 3, 1.4, T('#8c6048'), -3); for (const [dy, a, b] of [[30, -13, 4], [24, -17, 7], [17, -14, 9], [11, -9, 8]]) f.p.blob(x + ((a + b) / 2 - dy * 0.12) * f.k, y - dy * f.k, ((b - a) / 2) * f.k, 3.2 * f.k, t, { rough: 0.3, tex: 0.4, seed: dy }); } }, // a white pine, combed by the wind
     under: (u) => {
       backhills(u, 40, 0.05, 2, 0.45); farRocks(u, '#6c8898'); paintFloor(u);
       outcrop(u, 0.44, ['#9c98a0', '#8c8c9c', '#a8a4a4'], { moss: '#7c9c54', sea: u.look.water[2], fade: 0.42 }); boulder(u, u.w * 0.27, 9 * u.k, '#a4a0a0'); litter(u, [3, 1, 3], 7, 2); meadow(u, 'feather', 4, 22, ['#5c9c5c'], 9, 0.1, 0.6); meadow(u, 'grass', 5, 12, ['#7cac54'], 3); frame(u, 'grass', 26, '#2c6058');
@@ -400,18 +415,6 @@ export const PLACE_LOOKS: Record<string, Look> = {
       for (let i = 0; i < 9; i++) { const x = hash(i, 5) * u.w; stamp(u.p, '.k.k.k./kkpkpkk/.kpPpk./kkpkpkk/.k.k.k.', { k: '#3c2450', p: '#6c4080', P: '#a870b8' }, x, u.floor(x) + 3 + hash(i, 6) * (u.h - u.bed - 12)); } plant(u, 'arms', u.w * 0.47, 11 * u.k + 2, '#8cdc98', 0, u.plants, u.floor(u.w * 0.47) + 8 * u.k); meadow(u, 'grass', 9, 17, ['#a85c64', '#c07868', '#7c9c4c'], 4); frame(u, 'kelp', 92, '#4c5c28');
     },
     life: [float(OTTER, COTTER, 0, 2), fly(GULL, CGULL, 0.3, -13, 2), shoal(FLASH, { w: '#f89030', o: '#fcc060' }, 0.55, 5, 5), shoal(FRY, SILVER, 0.24, 13, 16), drift(SEAL, CSEAL, 0.36, -13)],
-  },
-  'ice-hut': {
-    water: ['#b0e0e0', '#4c94a4', '#184c5c'], floor: '#7c7c58', ground: 'mud', stand: 'ice', swell: 0.4, rays: 0.8, grey: 0.18, motes: '#f0ffff', air: 'snow', aurora: true,
-    far: (f) => {
-      hills(f, '#b8d0e4', 26, 11, 0.016, 5, 0.3); const s = T('#e8f4fc', f.air, 0.02), g = T('#3c6c64', f.air, 0.12); span(f, 4, 8, (x, i) => pine(f.p, x, f.y - 6, (15 + hash(i, 5) * 15) * f.k, i % 2 ? g : T('#4c7c70', f.air, 0.2), s)); for (let x = 0; x < f.w; x++) { const h = 5 + noise(x * 0.03, 3) * 4; for (let j = 0; j < h; j++) f.p.dot(x, f.y - h + j, s[j < 1 ? 5 : noise(x * 0.2, j) > 0.7 ? 2 : 4]); }
-      for (const [x, c, r] of [[0.4, '#d85040', '#f8f8f8'], [0.6, '#48a0c8', '#f8f8f8'], [0.86, '#e8b040', '#f8f8f8']] as const) { const X = Math.round(x * f.w), t = T(c, f.air, 0.04); f.p.rect(X, f.y - 13, 15, 10, t[3]); f.p.rect(X + 12, f.y - 13, 3, 10, t[2]); for (let i = 2; i < 12; i += 3) f.p.rect(X + i, f.y - 13, 1, 10, t[2]); f.p.rect(X - 2, f.y - 15, 19, 2, C(r)); f.p.rect(X - 1, f.y - 16, 17, 1, C(r)); f.p.rect(X + 10, f.y - 21, 2, 5, C('#5c5c68')); (f.night ? f.lit : f.p).rect(X + 3, f.y - 10, 3, 3, C(f.night ? LIT : '#38485c')); f.mark.smoke = [X + 11, f.y - 22]; } // fishing huts
-    },
-    under: (u) => {
-      const s = T('#c8ecf8'), h = Math.round(9 * u.k + 4); backhills(u, 26, 0.03, 6, 0.5); backweeds(u, 'broad', 14, 72, '#4c8c6c', 6, 0.5); paintFloor(u); for (let x = Math.round(u.w * 0.79); x < u.w; x++) { const b = h * Math.min(1, (x - u.w * 0.79) / 16) + noise(x * 0.12, 4) * 5; for (let j = 0; j < b; j++) u.p.dot(x, j, blend(s[j < 2 ? 5 : j > b - 2 ? 1 : noise(x * 0.3, j) > 0.6 ? 4 : 3], C(u.look.water[0]), 0.2)); } // the ice sheet goes on
-      boulder(u, u.w * 0.9, 14 * u.k, '#808c94', '#6c9058'); boulder(u, u.w * 0.34, 9 * u.k, '#8c9498'); log(u, u.w * 0.55, 34 * u.k + 6, 4 * u.k + 1, 0.07); meadow(u, 'broad', 10, 70, ['#5c9c58', '#4c8c5c', '#7cac50'], 4, 0.2, 0.98); meadow(u, 'feather', 7, 30, ['#58986c'], 9); meadow(u, 'grass', 6, 13, ['#7ca058'], 3); litter(u, [3, 1], 5, 3); frame(u, 'broad', 50, '#28584c');
-    },
-    life: [shoal(FRY, SILVER, 0.34, 9, 11)],
   },
   'ice-shore': {
     water: ['#a8ecf4', '#3c9ccc', '#144884'], floor: '#6c7c8c', ground: 'stones', stand: 'bank', earth: ['#f0f8fc', '#5c6474'], swell: 2.2, rays: 0.9, motes: '#ffffff', foam: [0.9],

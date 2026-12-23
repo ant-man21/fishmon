@@ -34,8 +34,8 @@ export const PLACES: Record<string, Place[]> = {
   ],
   lake: [
     { id: 'cabin', name: 'Cabin Dock', about: 'Open water with schools passing by', cover: 'open', look: 'lake' },
-    { id: 'beds', name: 'Weed Bed', about: 'A green jungle where pike and muskies wait', cover: 'weeds', look: 'lake-beds' },
-    { id: 'point', name: 'Rock Point', about: 'Walleye and smallmouth hunt along the stones', cover: 'rocks', look: 'lake-point' },
+    { id: 'beds', name: 'Weed Bed', about: 'A green jungle where the biggest bass wait', cover: 'weeds', look: 'lake-beds' },
+    { id: 'point', name: 'Rock Point', about: 'Catfish and drum feel their way along the stones', cover: 'rocks', look: 'lake-point' },
     { id: 'timber', name: 'Old Forest', about: 'Drowned trees. Crappie heaven', cover: 'wood', look: 'lake-timber' },
   ],
   pier: [
@@ -48,12 +48,33 @@ export const PLACES: Record<string, Place[]> = {
     { id: 'run', name: 'Red Canyon', about: 'Trout country: red cliffs, fast water, big boulders', cover: 'rocks', look: 'trout-run', who: 'rainbow-trout brown-trout cutthroat-trout brook-trout mottled-sculpin' },
     { id: 'meadow', name: 'Beaver Meadow', about: 'Slow water with beds of green weed', cover: 'weeds', look: 'trout-meadow' },
   ],
+  rainy: [
+    { id: 'bend', name: 'Fern Bend', about: 'A long green run where salmon roll in the rain', cover: 'open', look: 'rainy' },
+    { id: 'logs', name: 'Mossy Logs', about: 'Giants of the forest fell in. Coho hide there', cover: 'wood', look: 'rainy-logs', who: 'coho-salmon cutthroat-trout threespine-stickleback mottled-sculpin rainbow-trout white-sturgeon' },
+    { id: 'mouth', name: 'River Mouth', about: 'Grey sea, black rocks, fish fresh from the ocean', cover: 'rocks', look: 'rainy-mouth', who: 'chinook-salmon coho-salmon american-shad striped-bass white-sturgeon threespine-stickleback cutthroat-trout' },
+  ],
+  north: [
+    { id: 'landing', name: 'Canoe Landing', about: 'Clear, cold and deep right off the bank', cover: 'open', look: 'north' },
+    { id: 'cabbage', name: 'Cabbage Bay', about: 'Broad leaves, and pike hanging between them', cover: 'weeds', look: 'north-bay' },
+    { id: 'granite', name: 'Granite Point', about: 'Bare rock falls into the dark. Walleye, lake trout', cover: 'rocks', look: 'north-point' },
+  ],
+  frozen: [
+    { id: 'huts', name: 'Hut Village', about: 'Smoke, cocoa and perch under the ice', cover: 'open', look: 'frozen', who: 'yellow-perch walleye rainbow-smelt lake-whitefish brook-trout arctic-char' },
+    { id: 'reeds', name: 'Frozen Reeds', about: 'Green weed under the ice, and pike in it', cover: 'weeds', look: 'frozen-reeds', who: 'northern-pike yellow-perch brook-trout rainbow-smelt fourhorn-sculpin arctic-grayling' },
+    { id: 'hole', name: 'The Deep Hole', about: 'Forty metres straight down. Lake trout and burbot', cover: 'deep', look: 'frozen-deep', who: 'lake-trout burbot lake-whitefish sheefish arctic-char walleye rainbow-smelt fourhorn-sculpin' },
+  ],
   river: [
     { id: 'rail', name: 'Railway Bend', about: 'The deep main channel', cover: 'open', look: 'river' },
     { id: 'jam', name: 'Log Jam', about: 'Flatheads never leave it', cover: 'wood', look: 'river-jam' },
+    { id: 'dam', name: 'Wing Dam', about: 'A wall of stones under water. Fish rest behind it', cover: 'rocks', look: 'river-dam' },
+  ],
+  swamp: [
     { id: 'slough', name: 'Cypress Slough', about: 'Still, green and full of gar', cover: 'weeds', look: 'river-slough' },
+    { id: 'bayou', name: 'Bayou Bend', about: 'Slow brown water under hanging moss', cover: 'open', look: 'swamp-bayou' },
+    { id: 'knees', name: 'Drowned Trees', about: 'Cypress in the water, flatheads between the roots', cover: 'wood', look: 'swamp-knees' },
   ],
   flats: [
+    { id: 'beach', name: 'Sunny Beach', about: 'Hot sand, and fast fish in the waves', cover: 'open', look: 'flats-beach', who: 'florida-pompano permit crevalle-jack common-snook striped-mullet southern-stingray bonnethead cownose-ray roosterfish black-drum red-drum tarpon northern-stargazer pinfish' },
     { id: 'sand', name: 'Open Flat', about: 'Bare sand and nervous fish', cover: 'open', look: 'flats' },
     { id: 'roots', name: 'Mangroves', about: 'Snook wait under the roots', cover: 'wood', look: 'flats-roots' },
     { id: 'grass', name: 'Grass Bed', about: 'Turtle grass, trout and seahorses', cover: 'weeds', look: 'flats-grass' },
@@ -81,7 +102,7 @@ export const PLACES: Record<string, Place[]> = {
   ],
   ice: [
     { id: 'edge', name: 'Ice Edge', about: 'The Arctic Ocean', cover: 'open', look: 'ice', who: 'polar-cod greenland-shark atlantic-cod fourhorn-sculpin arctic-char alaska-pollock rainbow-smelt sheefish' },
-    { id: 'hut', name: 'Frozen Lake', about: 'Green weed under the ice, and pike in it', cover: 'weeds', look: 'ice-hut', who: 'burbot lake-trout northern-pike arctic-grayling lake-whitefish rainbow-smelt arctic-char sheefish' },
+    { id: 'glacier', name: 'Glacier Bay', about: 'A wall of blue ice, and char below it', cover: 'deep', look: 'ice-glacier', who: 'arctic-char sheefish fourhorn-sculpin polar-cod rainbow-smelt alaska-pollock greenland-shark' },
     { id: 'shore', name: 'Penguin Shore', about: 'The far south. Few fish, but strange ones', cover: 'rocks', look: 'ice-shore', who: 'blackfin-icefish emerald-rockcod patagonian-toothfish' },
   ],
   blue: [
