@@ -1,7 +1,9 @@
 // One fish on a team: its level, nature, moves and current state.
 import { FISH } from '../data/dex.ts';
 import { MOVES, type Status } from '../data/moves.ts';
+import { sizeBonus } from '../data/power.ts';
 import type { Species } from '../data/species.ts';
+import type { Rng } from './rng.ts';
 
 export interface Mon {
   sp: string;
@@ -17,11 +19,32 @@ export interface Mon {
   /** sleep turns left, or how many turns of bad poison so far */
   stT: number;
   xp: number;
+  /** length in metres and weight in kilograms, if anybody measured it */
+  m?: number;
+  kg?: number;
 }
 
 export const DEX: Record<string, Species> = Object.fromEntries(FISH.map((f) => [f.id, f]));
 export const spec = (m: Mon): Species => DEX[m.sp];
 export const bst = (s: Species): number => s.base.reduce((a, b) => a + b, 0);
+
+/** Hidden points of a middling fish, all six stats together. Two of them do as much as one point in the Fishdex. */
+const MIDDLING = 117;
+const points = (iv: number[]): number => iv.reduce((a, b) => a + b, 0);
+/** The hidden points of a fish of this size, `k` of the record length. A bigger one of its kind always has more in all; luck only decides where they go. */
+export function sizedIv(s: Species, k: number, rng: Rng): number[] {
+  const all = MIDDLING + 2 * sizeBonus(bst(s), k), iv = Array.from({ length: 6 }, (_, i) => Math.floor((all + i) / 6)), l = rng.shuffle([0, 1, 2, 3, 4, 5]);
+  for (let i = 0; i < 6; i += 2) { const d = rng.int(0, 5); iv[l[i]] += d; iv[l[i + 1]] -= d; }
+  return iv;
+}
+/** What it is worth above (or below) a middling one of its kind, in Fishdex points. */
+export const bonus = (m: Mon): number => Math.round((points(m.iv) - MIDDLING) / 2);
+/** A fish from before size counted gets what its size deserves. One that was lucky keeps what it has. */
+export function regrow(m: Mon): void {
+  if (!m.m) return;
+  const more = MIDDLING + 2 * sizeBonus(bst(spec(m)), m.m / spec(m).m) - points(m.iv);
+  if (more > 0) m.iv = m.iv.map((v, i) => v + Math.floor((more + i) / 6));
+}
 
 /** name, raised stat, lowered stat (1 Attack .. 5 Speed) */
 export const NATURES: [string, number, number][] = [

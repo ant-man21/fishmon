@@ -14,6 +14,11 @@ export function sizePower(kg: number): number {
 }
 type Sized = { kg: number; apex?: boolean; edge?: [number, string] };
 export const total = (s: Sized): number => sizePower(s.kg) + (s.apex ? APEX : 0) + (s.edge?.[0] ?? 0);
+/** What most fish measure, as a share of the biggest ever caught of their kind. */
+export const USUAL = 0.55;
+const GAIN = 0.36;
+/** Points a fish gains or loses for being big or small for its kind; `k` is its share of the record length. Two thirds of the record weight is worth about a tenth of its total, and that is for life. */
+export const sizeBonus = (points: number, k: number): number => Math.round(points * GAIN * (k - USUAL));
 /** The stats as written only give the shape; this stretches them to the total the fish deserves. */
 export function stretch<T extends number[]>(base: T, to: number): T {
   const k = to / base.reduce((a, b) => a + b, 0);

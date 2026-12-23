@@ -1,6 +1,6 @@
 // At the water: cast, wait for a bite or work the lure, strike, and play the fish
 // in. Or no line at all: steer a net below a fish and lift.
-import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, fouls, here, hookOf, land as landFish, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, type Angler, type Caught } from '../battle/fishing.ts';
+import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, timeAt, waitFor, waysOf, wired, weedy, WEEDS, type Angler, type Caught, type Fought } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
 import { Drag, Gunk, Snag } from '../battle/foul.ts';
@@ -18,7 +18,8 @@ import { gunkView, snagView, weedsOn } from '../gfx/foul.ts';
 import { NetArt } from '../gfx/net.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { swimming } from '../gfx/sprites.ts';
-import { SWIMS, USUAL, lengthPx } from '../art/size.ts';
+import { SWIMS, closePx, lengthPx, netPx } from '../art/size.ts';
+import { USUAL } from '../data/power.ts';
 import { DIM, INK, box, button, clipped, dropTouch, g, header, hot, label, mute, panel, pressAt, pressed, pressing, tiny, touch, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
 import { FishHereScene, MyFishScene, SpotsScene } from './angler.ts';
@@ -48,7 +49,14 @@ const LEAP = 0.85, HAUL = 0.8;
 /** seconds to reel a hook full of weeds back in */
 const REEL = 0.75;
 /** Fish that really jump when hooked. */
-const leaper = (s: Species): boolean => s.types.includes('GLIDE') || /leap-strike|breach/.test(s.learn);
+const JUMPS = new Set('largemouth-bass smallmouth-bass muskellunge northern-pike chain-pickerel peacock-bass common-snook payara goliath-tigerfish coho-salmon sockeye-salmon american-shad bluefish swordfish alligator-gar arapaima'.split(' '));
+const leaper = (s: Species): boolean => JUMPS.has(s.id) || s.types.includes('GLIDE') || /leap-strike|breach/.test(s.learn);
+/** What to expect of a fish, by where it was hooked. */
+const FOUGHT: Record<Fought, string> = {
+  top: 'It fights on top, in quick bursts. Let go for each one, then reel right away.',
+  mid: 'Hold to reel, let go when it runs.',
+  deep: 'It digs for the bottom. Heavy at first, then it comes up easier. It dives once more at the end.',
+};
 
 export class WaterScene implements Scene {
   music = 'calm';
@@ -96,7 +104,11 @@ export class WaterScene implements Scene {
   /** splashes and bubbles; which way the hooked fish faces (1 towards the rod); time since its last leap */
   private fx = new Spray();
   private face = 1;
+  /** how far its nose points up (or down, when it faces away from the rod) */
+  private tilt = 0;
   private leap = 9;
+  /** where the fish that follows, bites or fights is now: it swims from one place to the next */
+  private pos: [number, number] = [0, 0];
   /** what the picture showed a moment ago, to notice what happens */
   /** how lucky this cast is: it decides the length of the fish */
   private luck = 0;
@@ -105,7 +117,7 @@ export class WaterScene implements Scene {
   /** what each fish near the net would be if you caught it */
   private young: Caught[] = [];
   private was = { ct: 0, pops: 0, k: 0, phase: 'idle' as Phase, trail: 0 };
-  constructor(msg = '') { came.direct = false; this.msg = msg || this.sight(); for (const f of here(this.spot.id)) swimming(f.id, f.m * USUAL); }
+  constructor(msg = '') { came.direct = false; this.msg = msg || this.sight(); for (const f of here(this.spot.id)) swimming(f.id, lengthPx(f.m * USUAL)); }
   /** The fish that like it at this place. */
   private get locals(): Species[] { return here(this.spot.id).filter((f) => stays(f, this.place) >= 0.6); }
   private sight(): string { const all = this.locals; return `${this.place.about}. You caught ${all.filter((f) => records[f.id]?.caught).length} of the ${all.length} kinds that like it here.`; }
@@ -142,7 +154,7 @@ export class WaterScene implements Scene {
   /** Into the water with the net. The fish within reach are there from the start. */
   private wade(): void {
     const { a, rng } = this;
-    this.shoal = school(a, rng); this.young = this.shoal.map((s) => landFish(s, this.spot, rng, 0.5, 1, rng.next(), FITS)); this.young.forEach((c) => swimming(c.sp, c.m));
+    this.shoal = school(a, rng); this.young = this.shoal.map((s) => landFish(s, this.spot, rng, 0.5, 1, rng.next(), FITS)); this.young.forEach((c) => swimming(c.sp, netPx(c.m), 0, true));
     this.dip = new Dip(this.shoal.map(rarity), rng); this.finger = touch();
     this.phase = 'dip'; this.pt = this.ct = 0; this.s = this.c = null; this.bit = false; this.knot = null; this.foul = '';
     this.msg = 'Drag anywhere to move the net. Get it below a fish, then let go.';
@@ -170,12 +182,12 @@ export class WaterScene implements Scene {
     else if (r === 'over') this.lose(!d.tries ? 'Three tries, and still an empty net. Wait until it says to let go.' : d.left.length ? 'They have seen enough of you and swim on.' : 'They all darted off. Move slowly, and stop when one looks.');
   }
   /** Have the pictures of the fish drawn before it shows up. */
-  private ready(): void { if (this.c) for (let f = 0; f < 8; f += 1) swimming(this.c.sp, this.c.m, f / 8); }
+  private ready(): void { if (this.c) for (let f = 0; f < 8; f += 1) swimming(this.c.sp, closePx(this.c.m), f / 8, true); }
   private hook(): void {
     const { work, way, a } = this, h = way === 'rod' ? hookOf(a) : 'plain';
     if (h === 'weedless' && TACKLE_BY[a.bait].soft !== 'guarded' && this.rng.next() < 0.18) { this.lose('You pull, and it comes off. That happens with a weedless hook.'); return; }
-    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : 1, { teeth: way === 'rod' && !!this.s!.hook.teeth && !wired(a) && a.team.length > 0, circle: h === 'circle' }); this.work = null;
-    this.msg = `${this.words.bite} ${way === 'rod' ? 'Hold to reel, let go when it runs.' : 'Hold to get closer, stop when it notices.'}`; sfx('splash');
+    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : 1, { teeth: way === 'rod' && !!this.s!.hook.teeth && !wired(a) && a.team.length > 0, circle: h === 'circle', on: way === 'rod' ? foughtOn(a.bait) : 'mid' }); this.work = null;
+    this.msg = `${this.words.bite} ${way === 'rod' ? FOUGHT[this.fight.on] : 'Hold to get closer, stop when it notices.'}`; sfx('splash');
   }
   /** Weeds got on the hook. The cast goes on, but a fish that sees them mostly turns away. */
   private weeds(more: number): void {
@@ -244,7 +256,7 @@ export class WaterScene implements Scene {
       if (this.nibbles.some((n) => n > this.pt - dt && n <= this.pt)) { this.nib = 0.4; sfx('bubble'); }
       if (this.foul && this.pt > this.stuck) { if (this.foul === 'snag') { this.snare(); return; } this.foul = ''; this.weeds(this.rng.int(2, 3)); }
       if (tap && this.nib > 0 && !circle) { this.lose(w.early); return; }
-      if (this.pt > this.wait && (!this.c || swimming(this.c.sp, this.c.m) || this.pt > this.wait + 4)) {
+      if (this.pt > this.wait && (!this.c || swimming(this.c.sp, closePx(this.c.m), 0, true) || this.pt > this.wait + 4)) {
         if (!this.s) { this.lose(advice(this.a), 'shrink'); return; }
         this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = circle ? 'It is hooking itself. No strike, just reel!' : w.bite; sfx('bite');
       }
@@ -256,7 +268,7 @@ export class WaterScene implements Scene {
     } else if (this.phase === 'fight') {
       const f = this.fight!, on = pressing(), r = f.step(dt, on);
       if (on && (this.click += dt) > 0.07) { this.click = 0; sfx('type'); }
-      if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (this.way === 'rod' && leaper(this.s!) && f.line < 0.92 && Math.random() < 0.75) this.leap = 0; } }
+      if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (this.way === 'rod' && leaper(this.s!) && (f.on === 'top' ? Math.random() < 0.85 : f.line < (f.on === 'deep' ? 0.5 : 0.92) && Math.random() < 0.6)) this.leap = 0; } }
       if (r === 'in') { this.a.clock += CAST_MINUTES; this.a.weed = 0; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.way === 'rod' ? 'Here it comes!' : 'Got it!'; sfx('splash'); }
       else if (r === 'cut') this.lose(`Bitten through! ${this.s!.name} teeth cut line. A wire leader stops that. ${this.broke()}`.trim(), 'weak');
       else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.way === 'rod' ? this.broke() : ''}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
@@ -303,7 +315,7 @@ export class WaterScene implements Scene {
     else {
       const f = this.fight, warn = !!f && (f.running || f.tension > 0.78), cue = this.ct < FLIGHT ? null : wk?.cue, holdOn = this.phase === 'bite' && this.pt < (this.work?.act.hold ?? 0);
       const dip = this.phase === 'dip' && this.shoal.length && this.ct > CAST.land ? this.dip!.cue : null;
-      const [txt, col] = dip ? [dip.text, dip.do === 'lift' ? (Math.floor(this.t * 8) % 2 ? '#e8883c' : '#d8703c') : dip.do === 'rest' ? '#c83838' : '#48a068'] : ['wait', 'land', 'reel', 'dip'].includes(this.phase) || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : this.phase === 'foul' ? ['PULL!', '#d8703c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && (this.work?.act.style === 'steady' || (hk === 'circle' && this.way === 'rod')) ? [this.work ? 'KEEP REELING!' : 'JUST REEL!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [warn ? w.stop : w.hold, warn ? '#c83838' : '#48a068'];
+      const [txt, col] = dip ? [dip.text, dip.do === 'lift' ? (Math.floor(this.t * 8) % 2 ? '#e8883c' : '#d8703c') : dip.do === 'rest' ? '#c83838' : '#48a068'] : ['wait', 'land', 'reel', 'dip'].includes(this.phase) || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : this.phase === 'foul' ? ['PULL!', '#d8703c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && (this.work?.act.style === 'steady' || (hk === 'circle' && this.way === 'rod')) ? [this.work ? 'KEEP REELING!' : 'JUST REEL!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [!warn ? w.hold : this.way !== 'rod' ? w.stop : !f?.running ? 'TOO TIGHT! LET GO!' : this.leap < LEAP ? 'IT JUMPS! LET GO!' : f.on === 'deep' ? 'IT DIVES! LET GO!' : w.stop, warn ? '#c83838' : '#48a068'];
       if (!['wait', 'land', 'reel', 'dip'].includes(this.phase)) hot('act', cb);
       box(cb, col, this.phase === 'bite' && !holdOn && Math.floor(this.t * 12) % 2 ? '#ffffff' : INK, { hi: 'rgba(255,255,255,0.35)', lo: (f || wk || dip) && pressing() ? undefined : 'rgba(0,0,0,0.25)' });
       label(txt, cb.x + cb.w / 2, cb.y + cb.h / 2 - 4 + ((f || wk) && pressing() ? 1 : 0), '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' });
@@ -401,16 +413,16 @@ export class WaterScene implements Scene {
     const p = shoreBack(this.place.look, time, W, H, top, t, left, f?.running ? 1 : phase === 'bite' || this.knot ? 0.6 : 0), { surf } = p, deep = H - surf, hand = seat(p).hand, seen = !!s && !!records[s.id]?.caught;
     fx.surf = surf; fx.step(dt); if (phase !== was.phase) was.trail = 0; else if (this.nib > 0) was.trail = Math.min(was.trail, 0.2);
     this.long += ((this.c?.m ?? 0) - this.long) * Math.min(1, dt * 4); // a lure worked well draws a longer one: let it grow, not jump
-    const m = this.long, half = lengthPx(m) / 2, heft = !s ? 1 : Math.max(1, Math.min(4, 1.5 + Math.log10(s.kg + 0.1) * 0.9));
-    /** Everything that swims here is drawn by its length in metres. */
-    const swim = (id: string, long: number, x: number, y: number, face: number, haze: number, al: number, ph: number, turn = 0): void => {
-      const c = swimming(id, long, ph), px = lengthPx(long);
+    const near = closePx(this.long), half = near / 2, hi = surf + 9 + near * 0.17, lo = Math.max(hi + 8, p.bed - 3 - near * 0.17), /** how far down a fish of this size can be */ within = (y: number): number => Math.max(hi, Math.min(lo, y)), heft = !s ? 1 : Math.max(1, Math.min(4, 1.5 + Math.log10(s.kg + 0.1) * 0.9));
+    /** Everything that swims here is drawn by its length: `px` comes from its metres. */
+    const swim = (id: string, px: number, x: number, y: number, face: number, haze: number, al: number, ph: number, turn = 0, by = true): void => {
+      const c = swimming(id, px, ph, by);
       if (c) swimmer(c, x, y, { face, haze, al, col: p.edge[3], t: ph, turn, wriggle: px < SWIMS ? 0.5 + px / 26 : 0 });
     };
     clipped({ x: 0, y: surf + 2, w: W, h: deep - 2 }, () => {
       for (let i = 0; i < 4; i++) { // locals passing by: the kinds you have caught show their colours
         const q = all[(i * 5 + Math.floor((t * 0.03 + i * 0.27) % 97)) % all.length], k = (t * (0.028 + i * 0.006) + i * 0.27) % 1, right = i % 2 === 0, known = !!records[q.id]?.caught;
-        const long = q.m * USUAL, e = lengthPx(long) / 2 + 14; swim(q.id, long, right ? k * (W + e * 2) - e : W + e - k * (W + e * 2), surf + deep * (0.24 + i * 0.14) + Math.sin(t + i * 2) * 3, right ? -1 : 1, known ? 0.35 : 1, known ? 0.8 : 0.34, t + i);
+        const long = lengthPx(q.m * USUAL), e = long / 2 + 14; swim(q.id, long, right ? k * (W + e * 2) - e : W + e - k * (W + e * 2), surf + deep * (0.24 + i * 0.14) + Math.sin(t + i * 2) * 3, right ? -1 : 1, known ? 0.35 : 1, known ? 0.8 : 0.34, t + i, 0, false);
       }
     });
     const pull = f ? 0.25 + f.tension * 0.75 : this.knot ? (this.knot instanceof Snag ? 0.35 + this.knot.k * 0.5 : 0.4) : phase === 'bite' ? 0.35 : work ? this.bend(work) : phase === 'land' ? 0.5 : 0, sink = Math.min(1, Math.max(0, (this.ct - CAST.land) / 0.7));
@@ -422,22 +434,25 @@ export class WaterScene implements Scene {
     // the fish on its way in, or fighting
     let at: [number, number] = [home[0], home[1]], mouth: [number, number] | null = null, over = false;
     if (f && s) {
-      const near = Math.max(x0, hand[0] + half + 10), far = Math.max(near, Math.min(W - 50, W - half * 0.8)); // all of a big one stays in view, and clear of the angler
-      at = [near + (far - near) * f.line + Math.sin(t * 3) * 3, surf + 16 + (deep * 0.62 - 16) * f.line + Math.sin(t * 7) * (f.running ? 4 : 1.5)];
-      this.face += Math.max(-dt * 9, Math.min(dt * 9, (f.running ? -1 : 1) - this.face));
-      const lk = (this.leap += dt) / LEAP; let turn = 0;
-      if (lk < 1) { const up = Math.sin(Math.min(1, lk * 1.02) * 3.1416), peak = 20 + heft * 5; over = up > 0.18; at[1] = over ? surf - (up - 0.18) * peak : at[1] + (surf - at[1]) * (up / 0.18); turn = (0.5 - lk) * 1.9; this.face = 1; if (lk - dt / LEAP < 0.06 && lk >= 0.06) fx.splash(at[0], heft); if (lk - dt / LEAP < 0.94 && lk >= 0.94) { fx.splash(at[0], heft + 0.6); sfx('splash'); } if (over && Math.random() < 0.5) fx.splash(at[0], 0.05); }
-      if (!over) swim(s.id, m, at[0], at[1], this.face, seen ? 0.3 * f.line : 0.08 + 0.75 * f.line ** 1.6, 1, t * (f.running ? 3 : 1.6), turn);
-      mouth = over ? [at[0] - (half - 1) * Math.cos(turn), at[1] - (half - 1) * Math.sin(turn)] : [at[0] - this.face * (half - 1), at[1]];
-      if (f.running && !over && (was.trail -= dt) < 0) { was.trail = 0.16; fx.splash(at[0] + (Math.random() - 0.5) * 12, at[1] - surf < 34 ? heft * 0.5 : 0.3); fx.bubble(at[0] - this.face * 9, at[1]); }
+      const x2 = Math.max(x0, hand[0] + half + 10), x3 = Math.max(x2, Math.min(W - 50, W - half * 0.8)), { on: how, running: run } = f; // all of a big one stays in view, and clear of the angler
+      const down = how === 'top' ? hi + 3 + f.line * 10 + (run ? 6 : 0) : how === 'deep' ? hi + (lo - hi) * Math.min(1, (f.line * 1.25) ** 0.7) : hi + 4 + (deep * 0.6 - 16) * f.line, to = [x2 + (x3 - x2) * f.line + (run ? 9 : 0), within(how === 'deep' && run ? down + (lo - down) * 0.6 : down)], ease = Math.min(1, dt * (run ? 6 : 4.5));
+      for (const i of [0, 1]) this.pos[i] += (to[i] - this.pos[i]) * ease;
+      at = [this.pos[0] + Math.sin(t * 3) * 3, this.pos[1] + Math.sin(t * 7) * (run ? 3 : 1.5)];
+      this.face += Math.max(-dt * 9, Math.min(dt * 9, (run ? -1 : 1) - this.face));
+      const lk = (this.leap += dt) / LEAP, head = how === 'top' ? Math.sin(t * (run ? 21 : 9)) * (run ? 0.24 : 0.07) : how === 'deep' ? (run ? 0.5 : 0.1 + 0.25 * f.line) : Math.sin(t * 12) * (run ? 0.1 : 0.03); this.tilt += (head - this.tilt) * Math.min(1, dt * (how === 'top' ? 30 : 7)); let turn = this.tilt; // it shakes its head on top; hooked deep it stands on it
+      if (lk < 1) { const up = Math.sin(Math.min(1, lk * 1.02) * 3.1416), peak = Math.max(16, Math.min(20 + heft * 5, surf - top - 32 - near * 0.2)); over = up > 0.18; at[1] = over ? surf - (up - 0.18) * peak : at[1] + (surf - at[1]) * (up / 0.18); turn = (0.5 - lk) * 1.9; this.face = 1; if (lk - dt / LEAP < 0.06 && lk >= 0.06) fx.splash(at[0], heft); if (lk - dt / LEAP < 0.94 && lk >= 0.94) { fx.splash(at[0], heft + 0.6); sfx('splash'); } if (over && Math.random() < 0.5) fx.splash(at[0], 0.05); }
+      if (!over) swim(s.id, near, at[0], at[1], this.face, seen ? 0.3 * f.line : 0.08 + 0.75 * f.line ** 1.6, 1, t * (f.running ? 3 : 1.6), turn);
+      mouth = over ? [at[0] - (half - 1) * Math.cos(turn), at[1] - (half - 1) * Math.sin(turn)] : [at[0] - this.face * (half - 1) * Math.cos(turn), at[1] - this.face * (half - 1) * Math.sin(turn)];
+      if (f.running && !over && (was.trail -= dt) < 0) { was.trail = 0.16; fx.splash(at[0] + (Math.random() - 0.5) * 12, at[1] - surf < 34 ? heft * 0.5 : 0.3); fx.bubble(at[0] - this.face * 9, at[1]); if (how === 'deep' && lo - at[1] < 9) fx.puff(at[0] + half * 0.7, p.bed - 1, '#e8dcb8', 5); }
     } else if (s && work && this.ct > FLIGHT) {
-      const n = phase === 'bite' ? 1 : work.interest, gap = half - 2, lunge = phase === 'bite' ? Math.max(0, 1 - this.pt * 6) * 9 : 0;
-      at = [home[0] + gap + 6 + (1 - n) * 64 + lunge, Math.max(surf + 7 + half * 0.36, home[1] + (1 - n) * 16) + Math.sin(t * 2.3) * 3 * (1 - n)];
-      if (n > 0.02) swim(s.id, m, at[0], at[1], 1, seen ? 0.55 : 0.92, 0.12 + 0.78 * n, t * (1 + n));
+      const n = phase === 'bite' ? 1 : work.interest, gap = half + 4, lunge = phase === 'bite' ? Math.max(0, 1 - this.pt * 6) * 9 : 0, { deep: d, style } = work.act;
+      const lean = d < 0.12 ? 0.3 + 0.3 * n + (phase === 'bite' ? 0.2 : 0) : style === 'hop' ? -0.32 * n : 0, away = gap + (1 - n) * 58 + lunge; // up from below for something on top, nose down for something on the bottom
+      at = [home[0] + away * Math.cos(lean), within(home[1] + away * Math.sin(lean) + (lean ? 0 : (1 - n) * 16)) + Math.sin(t * 2.3) * 3 * (1 - n)]; this.pos = [at[0], at[1]]; this.tilt = lean;
+      if (n > 0.02) swim(s.id, near, at[0], at[1], 1, seen ? 0.55 : 0.92, 0.12 + 0.78 * n, t * (1 + n), lean);
     } else if (s && (phase === 'bite' || (phase === 'wait' && this.pt > this.wait - 1.3))) {
       const k = phase === 'bite' ? 1 : Math.max(0, 1 - (this.wait - this.pt) / 1.3), gap = half + 4;
-      at = [home[0] + gap + (1 - k) * (1 - k) * 90, home[1] + (1 - k) * 12];
-      swim(s.id, m, at[0], at[1], 1, seen ? 0.5 : 0.9, 0.35 + 0.5 * k, t * (1.6 - k * 0.4));
+      at = [home[0] + gap + (1 - k) * (1 - k) * 90, home[1] + (1 - k) * 12]; this.pos = [at[0], at[1]]; this.tilt = 0;
+      swim(s.id, near, at[0], at[1], 1, seen ? 0.5 : 0.9, 0.35 + 0.5 * k, t * (1.6 - k * 0.4));
     }
     if (this.dip) { // everything small enough to scoop up, and what each one thinks of the net
       const d = this.dip, q = this.reach, al = Math.min(1, Math.max(0, (this.ct - 0.2) / 0.6));
@@ -445,7 +460,7 @@ export class WaterScene implements Scene {
       d.fish.forEach((f, i) => {
         if (f.state === 'gone' || f.state === 'caught') return;
         const sp = this.shoal[i], x = q.x + f.x * q.w, y = Math.max(surf + 11, q.y + f.y * q.h) + Math.sin(t * 2 + f.ph) * 1.5, run = f.state === 'flee';
-        swim(sp.id, this.young[i].m, x, y, f.face, records[sp.id]?.caught ? 0.2 : 0.62, al, t * (run ? 3 : f.rest > 0 ? 0.7 : 1.2) + f.ph, run ? 0 : -f.vy * f.face * 1.2);
+        swim(sp.id, netPx(this.young[i].m), x, y, f.face, records[sp.id]?.caught ? 0.2 : 0.62, al, t * (run ? 3 : f.rest > 0 ? 0.7 : 1.2) + f.ph, run ? 0 : -f.vy * f.face * 1.2);
         if (run && Math.random() < 0.5) fx.bubble(x, y, 1);
         if (!run && d.watches(f)) { const hot2 = f.alarm > 0.5; box({ x: Math.round(x) - 5, y: Math.round(y) - 27, w: 11, h: 13 }, '#f8f8e8', INK, { round: 1 }); label(hot2 ? '!' : '?', Math.round(x) + 0.5, Math.round(y) - 24, hot2 ? '#e03020' : '#d08020', { align: 'center' }); }
       });
@@ -465,7 +480,7 @@ export class WaterScene implements Scene {
       }
     }
     if (hoop) {
-      const c = (d && d.got >= 0) || phase === 'land' ? swimming((this.c ?? this.young[d!.got]).sp, (this.c ?? this.young[d!.got]).m) : null, slack = c ? 0.75 + Math.sin(t * 17) * 0.32 : 0;
+      const c = (d && d.got >= 0) || phase === 'land' ? swimming((this.c ?? this.young[d!.got]).sp, netPx((this.c ?? this.young[d!.got]).m), 0, true) : null, slack = c ? 0.75 + Math.sin(t * 17) * 0.32 : 0;
       this.net.step(hoop[0], hoop[1], dt, hoop[1] > surf);
       this.net.draw(hoop[0], hoop[1], t, { surf: surf + waveAt(p, hoop[0], t), sea: p.edge[2], tilt: d ? Math.max(-0.12, Math.min(0.12, -d.vx * 0.12)) : 0.06, inside: c ? (x, y) => { g.save(); g.translate(x, y); g.rotate(-slack); g.drawImage(c, -(c.width >> 1), -(c.height >> 1)); g.restore(); } : undefined });
       if (hoop[1] < surf - 4 && (d || phase === 'land') && this.ct > CAST.land && (was.trail -= dt) < 0) { was.trail = 0.05; fx.drip(hoop[0] + (Math.random() - 0.5) * 18, hoop[1] + 16); }
@@ -476,14 +491,14 @@ export class WaterScene implements Scene {
       if (j === 1 && (was.trail -= dt) < 0) { was.trail = 0.32; fx.bubble(x + 23, y - 1); if (Math.random() < 0.5) fx.bubble(x + 25, y - 3, 1); }
     }
     shoreFront(p, t);
-    if (f && s && over) { const lk = this.leap / LEAP; swim(s.id, m, at[0], at[1], 1, 0, 1, t * 3, (0.5 - lk) * 1.9); }
+    if (f && s && over) { const lk = this.leap / LEAP; swim(s.id, near, at[0], at[1], 1, 0, 1, t * 3, (0.5 - lk) * 1.9); }
     if (phase === 'land' && s) { // out of the water and into the angler's arms
       if (way === 'net') { const k = this.pt / HAUL; if (k > 0.75) { g.globalAlpha = Math.min(1, (k - 0.75) * 3); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
-      else { const k = Math.min(1, this.pt / HAUL), x = x0 + (hand[0] + 6 - x0) * k, y = surf + 6 + (hand[1] - 4 - surf - 6) * k - Math.sin(k * 3.1416) * (30 + heft * 3);
+      else { const k = Math.min(1, this.pt / HAUL), x = x0 + (hand[0] + 6 - x0) * k, y = surf + 6 + (hand[1] - 4 - surf - 6) * k - Math.sin(k * 3.1416) * Math.max(8, Math.min(30 + heft * 3, hand[1] - top - near * 0.36));
       if (was.phase !== 'land') { fx.splash(x0, heft + 1); fx.splash(x0 + 8, heft); }
       if (Math.random() < 0.6) fx.splash(x, 0.05);
-      if (way === 'dive') swim(s.id, m, hand[0] + Math.max(44, half + 26) - k * 6, surf + 6 + deep * 0.4 + Math.sin(t * 4) * 3, 1, 0, 1, t * 1.6);
-      else { if (way === 'rod') line(tip, [x, y], 0, surf); swim(s.id, m, x, y, 1, 0, 1, t * 3, 0.9 - k * 1.5); }
+      if (way === 'dive') swim(s.id, near, hand[0] + Math.max(44, half + 26) - k * 6, surf + 6 + deep * 0.4 + Math.sin(t * 4) * 3, 1, 0, 1, t * 1.6);
+      else { if (way === 'rod') line(tip, [x, y], 0, surf); swim(s.id, near, x, y, 1, 0, 1, t * 3, 0.9 - k * 1.5); }
       if (k > 0.75) { g.globalAlpha = (k - 0.75) * 3; g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
     }
     fx.draw(); lamps(p, t);

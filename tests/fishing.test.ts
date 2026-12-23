@@ -7,7 +7,7 @@ import { START_COINS, add, asBait, buy, buyRod, chum, friend, gathered, goods, H
 import { PER_DAY, collect, duels, stake, waiting, winRival } from '../src/battle/anglers.ts';
 import { Drag, Gunk, Snag } from '../src/battle/foul.ts';
 import { Dip, QUIET } from '../src/battle/net.ts';
-import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
+import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, type Angler, usable, waitFor, waysOf } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -68,6 +68,20 @@ test('playing a fish well lands it; only pulling or only waiting loses it', () =
     if (p > 0.25) assert.equal(play(p, seed, () => true), 'snap');
   }
   assert.ok(power(DEX['great-white'], { m: 5 }) > 0.8 && power(DEX.guppy, { m: 0.03 }) < 0.2);
+});
+test('a fish hooked on top fights in short bursts, one hooked deep is heavy and dives once more at the end', () => {
+  const on = { topwater: 'top', fly: 'top', skirt: 'top', jerk: 'mid', crank: 'mid', worm: 'mid', jig: 'deep', plastic: 'deep', glow: 'deep' };
+  for (const [bait, how] of Object.entries(on)) assert.equal(foughtOn(bait), how, bait);
+  const play = (how: 'top' | 'mid' | 'deep', p: number, seed: number) => { // lets go a quarter of a second late
+    const f = new Fight(p, new Rng(seed), 0.8, { on: how }), saw: boolean[] = []; let runs = 0, last = 1, was = false, t = 0;
+    for (; t < 60 * 90; t++) { saw.push(f.running); const r = f.step(1 / 60, !saw[Math.max(0, t - 15)] && f.tension < 0.7); if (f.running && !was) { runs++; last = f.line; } was = f.running; if (r !== 'on') return { r, runs, last, t: t / 60 }; }
+    return { r: 'on', runs, last, t: t / 60 };
+  };
+  const mean = (how: 'top' | 'mid' | 'deep', p: number, k: 'runs' | 't') => { let n = 0; for (let seed = 0; seed < 80; seed++) { const x = play(how, p, seed); assert.equal(x.r, 'in', `${how} ${p} ${seed}`); if (how === 'deep') assert.ok(x.last < 0.3, 'the last dive'); n += x[k]; } return n / 80; };
+  for (const p of [0.2, 0.6]) {
+    assert.ok(mean('top', p, 'runs') > mean('mid', p, 'runs') * 1.3);
+    for (const how of ['top', 'deep'] as const) { const q = mean(how, p, 't') / mean('mid', p, 't'); assert.ok(q > 0.85 && q < 1.6, `${how} ${p}: ${q.toFixed(2)} times as long`); }
+  }
 });
 test('rivals bring their own teams and come back stronger', () => {
   const a = newAngler();

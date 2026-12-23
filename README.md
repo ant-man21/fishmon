@@ -23,11 +23,11 @@ The address works once the repository is public and Pages is turned on: **Settin
 - **Dip a net**: small fish need no hook. Steer the net below one slowly, stop when it looks around, and scoop.
 - **Battle at the water**: three anglers turn up at every water each day, with fish they caught there. Beat them for coins and a true tip on how to catch one of their fish.
 - **Everybody battles their own way**: 45 people with 17 styles. A schooler keeps trading fish so that both strike, a trapper holds yours in place, a show-off raises its stats first, an old hand notices when you repeat a move. Some only love one kind of fish. Their card says what they do and how to beat it.
-- **Rivals**: each water also has a rival with a hand-picked team, and they are tough. Train first, then beat them for coins, new tackle in the shop and the next water.
+- **Rivals**: each water also has a rival with a hand-picked team, with a giant of its kind as the ace, and they are tough. Train first, then beat them for coins, new tackle in the shop and the next water.
 - **A map to walk around on**: the first four waters so far, from the farm pond to the town by the sea. Every fishing place is a part of the map, and so are the anglers, the rival, the tackle shop and bait to pick up. Tap where you want to go, or let the buttons run you to a place or on to the next water. Every rival stands in the way to the next water, in front of a farm gate, a broken bridge or a wild river, until you beat them.
-- **Size matters**: a fish's strength comes from its record weight, on a curve that flattens out for giants. Top predators and fish with a special trait (venom, spines, electricity) get more.
+- **Size matters**: a fish's strength comes from its record weight, on a curve that flattens out for giants. Top predators and fish with a special trait (venom, spines, electricity) get more. A big one also beats a small one of its kind, for good, so a ten pound bass fights above its rank.
 - **16 types that come from fish life**: TIDE, KELP, VENT, VOLT, FROST, VENOM, ABYSS, LUMEN, ARMOR, SILT, REEF, HUNTER, BRAWL, GLIDE, ANCIENT and SCHOOL. Each beats some and loses to others; the Type chart page says why.
-- **Fish at their real size**: a shiner is a flicker in the water, a marlin fills it.
+- **Fish at their real size**: a shiner is a flicker in the water, a marlin fills it. The one on your line is up close. On a frog it stays on top and jumps, on a jig it digs for the bottom.
 - **About 140 moves**, each a fantasy version of something fish really do. The Fishdex says what each is based on.
 - **Quick battle**: a random team of 1, 3 or 6 against somebody with a style of their own, Easy, Normal or Hard. Levels even it out, so small fish have a chance.
 - **Streak**: draft three fish and keep them battle after battle. They level up and learn moves, and you trade up to better fish along the way. The first loss ends it.

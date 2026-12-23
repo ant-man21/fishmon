@@ -43,7 +43,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 
 ### Strength
 
-`power.ts` turns weight into a stat total on a curve that rises fast for small fish and flattens for giants: a guppy is near 155, a bluegill 320, a largemouth bass 420, a pike 460, a great white 600. `apex` and `edge` are added to that. Keep `edge` for things that really change who wins, and say what it is. Only random battles even fish out, by level. Everywhere else a guppy is a guppy.
+`power.ts` turns weight into a stat total on a curve that rises fast for small fish and flattens for giants: a guppy is near 155, a bluegill 320, a largemouth bass 420, a pike 460, a great white 600. `apex` and `edge` are added to that. Keep `edge` for things that really change who wins, and say what it is. Every fish that is caught also gains or loses a little for its own size (`sizeBonus`): about 8% more for one of three quarters of the record length. Only random battles even fish out, by level. Everywhere else a guppy is a guppy.
 
 ### `hook`
 

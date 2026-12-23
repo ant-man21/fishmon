@@ -4,7 +4,7 @@ import type { Answer } from './battle/engine.ts';
 import type { Stake } from './battle/anglers.ts';
 import { pack } from './battle/bag.ts';
 import { count, instead, newAngler, owned, type Angler, type Grew } from './battle/fishing.ts';
-import { DEX, restore, type Mon } from './battle/mon.ts';
+import { DEX, regrow, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
 import { MOVES } from './data/moves.ts';
@@ -46,7 +46,7 @@ export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler'; tea
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
 export const RULES = ((): string => {
-  const text = JSON.stringify([Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS]);
+  const text = JSON.stringify(['a big one is stronger', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS]);
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
@@ -66,7 +66,7 @@ export const saveStreak = (s: Streak | null): void => store('streak', s);
 /** Fishing progress. Fish or tackle that no longer exist are left out. */
 export function loadAngler(): Angler {
   const a = load<Angler>('angler', newAngler()), ok = (m: Mon) => known([m]);
-  a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = owned(a);
+  a.team = a.team.filter(ok); a.tank = a.tank.filter(ok); [...a.team, ...a.tank].forEach(regrow); rested(a.team); rested(a.tank); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   pack(a);
   if (!TACKLE_BY[a.bait] || count(a, a.bait) < 1) instead(a);

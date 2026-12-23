@@ -1,7 +1,7 @@
 // Who wants to battle at the water: the rival who opens the next spot, and
 // three anglers who are there today with fish they caught.
 import { collect, duels, stake, winRival, type Duel, type Stake } from '../battle/anglers.ts';
-import { grown, isOpen, order, rivalTeam, type Angler, type Caught } from '../battle/fishing.ts';
+import { grown, isOpen, order, rivalTeam, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, type Mon } from '../battle/mon.ts';
 import { rest } from '../battle/streak.ts';
 import { placeOf } from '../data/places.ts';
@@ -106,6 +106,7 @@ export class FoeScene implements Scene {
     const team = (t: string, list: Mon[], col: string) => {
       panel({ x: r.x, y, w: W, h: 50 }, col);
       tiny(t, r.x + 7, y + 6, INK);
+      const ace = list[list.length - 1]; if (list === foe && !d && ace.m) tiny(`ACE: ${sizeText(ace.m)}, ${weightText(ace.kg!)}`, r.x + W - 7, y + 6, '#b83828', { align: 'right' });
       const st = Math.min(38, (W - 12) / Math.max(1, list.length));
       list.forEach((m, i) => { drawIcon(m.sp, r.x + 6 + i * st + (st - 32) / 2, y + 13, this.t + i); tiny(`LV${m.lv}`, r.x + 6 + (i + 0.5) * st, y + 39, INK, { align: 'center' }); });
       if (!list.length) label('Nobody yet', r.x + W / 2, y + 22, DIM, { align: 'center' });
