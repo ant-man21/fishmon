@@ -10,6 +10,7 @@ import { wrap } from '../gfx/font.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { grow } from './learn.ts';
+import { ModesScene } from './modes.ts';
 import { TitleScene } from './title.ts';
 import { Scroll, area, drawIcon, faceOff, monRow, pageBg, styleTag, summary } from './widgets.ts';
 
@@ -57,7 +58,7 @@ export class StreakScene implements Scene {
     pageBg(this.t, '#58a878', '#1c4c60');
     const back = header(this.look ? spec(this.look).name : s ? (s.done ? 'Streak over' : `Streak: ${s.wins} won`) : 'New streak', '#2c7c58');
     if (this.look) { if (back) { this.look = null; this.sc.y = 0; } else summary(this.look, area(320), this.sc, this.t); return; }
-    if (back) { if (this.trade) this.trade = null; else go(new TitleScene()); return; }
+    if (back) { if (this.trade) this.trade = null; else go(new ModesScene()); return; }
     if (!s) this.draft(); else if (s.done) this.over(s); else if (s.picks) this.join(s); else this.camp(s);
   }
   private open(m: Mon): void { this.look = m; this.sc.y = 0; }

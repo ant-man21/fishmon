@@ -13,6 +13,7 @@ import { saveSettings, settings, totals, type BattleSave } from '../save.ts';
 import { sfx } from '../audio.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
+import { ModesScene } from './modes.ts';
 import { TitleScene } from './title.ts';
 import { Scroll, area, drawIcon, faceOff, monRow, pageBg, styleTag, summary } from './widgets.ts';
 
@@ -55,7 +56,7 @@ export class SetupScene implements Scene {
       if (i >= 0 && button('swap', { x: r.x, y: foot, w: r.w, h: 24 }, 'SWAP FOR ANOTHER FISH', { tiny: true, col: '#5878c0' })) { this.reroll(i); this.look = mine[i]; this.sc.y = 0; sfx('splash'); }
       return;
     }
-    if (back) { go(new TitleScene()); return; }
+    if (back) { go(new ModesScene()); return; }
     const land = v.land, full = area(land ? 420 : 320), n = mine.length, colW = land ? Math.round(full.w * 0.56) : full.w;
     // your team
     const optH = 25, foeH = 44, goH = 32, listTop = land ? full.y : full.y + optH + 4, listH = land ? full.h - 9 : full.h - optH - foeH - goH - 14 - 12;

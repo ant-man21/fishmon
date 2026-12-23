@@ -40,7 +40,8 @@ export function enter(to: string, from: string, p?: P): Walk {
 }
 /** Where you are when the map opens. Coming from a water you did not walk to, you stand at the place you fished. */
 export function arrive(a: Angler, from = ''): Walk {
-  const p = a.walk, id = AREA[from] ? from : p?.area && AREA[p.area] && isOpen(a, p.area) ? p.area : AREAS[0].id, b = boardOf(a, id), mine = p?.area === id && free(b, p.x, p.y) ? p : null;
+  const p = a.walk, far = AREAS.filter((q) => isOpen(a, q.id)).at(-1)!.id; // never walked: where you last fished, or as far as the map goes
+  const id = AREA[from] ? from : !p ? (AREA[a.spot] && isOpen(a, a.spot) ? a.spot : far) : p.area && AREA[p.area] && isOpen(a, p.area) ? p.area : AREAS[0].id, b = boardOf(a, id), mine = p?.area === id && free(b, p.x, p.y) ? p : null;
   if (!AREA[from]) return { ...(mine ?? b.area.start), area: id };
   const want = b.area.places.find((q) => q.id === a.place?.[from]) ?? b.area.places[0];
   return { ...(mine && shore(b, mine) && placeAt(b, mine.x, mine.y) === want.id ? mine : want.at), area: id };
