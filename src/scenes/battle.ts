@@ -56,7 +56,7 @@ export class BattleScene implements Scene {
     this.save = save;
     this.onEnd = onEnd;
     const teams = JSON.parse(JSON.stringify(save.teams)) as [Mon[], Mon[]];
-    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode !== 'quick', climate: climateAt(save.arena) });
+    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode === 'quick' ? false : save.mode === 'streak' || 'road', climate: climateAt(save.arena) });
     this.stage = new Stage(save.arena);
     this.ai = new Rng(save.seed ^ 0x5bd1e995 ^ save.log.length * 7919);
     trim(new Set(teams.flat().map((m) => m.sp)));

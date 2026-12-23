@@ -292,14 +292,13 @@ export const shutBy = (a: Angler, spot: string): Spot[] => (isOpen(a, spot) ? []
 /** Up to the pier and beyond the jungle there is one way, and so there was between them once. An angler from that time keeps every water that was open, and whoever had come through it all finds the new ones open too. */
 const ONCE = ['pond', 'creek', 'lake', 'pier', 'trout', 'river', 'flats', 'jungle', 'reef', 'far', 'kelp', 'ice', 'blue', 'deep'];
 export function before(a: Angler): string[] { const l = ONCE.slice(0, ONCE.reduce((n, s, i) => (a.beat[s] ? i + 2 : n), 0)); return l.includes('jungle') ? [...l, 'rainy', 'north', 'frozen', 'swamp'] : l; }
-/** How far somebody has come: the mean level of their best six fish, wherever those are. */
-export function strength(a: Angler): number { const l = [...a.team, ...a.tank].map((m) => m.lv).sort((x, y) => y - x).slice(0, 6); return l.length ? l.reduce((t, x) => t + x, 0) / l.length : 0; }
-/** From the pier on you choose your own way, and nobody can tell how strong you are when you get to a water. So everything there keeps up with you: it is never far below your best fish. `ROOM` is how many levels you may train above a water before it moves, and `KEEP` how much of the rest it makes up for, so that training always helps a little. */
-const ROOM = 6, KEEP = 0.87, OPEN_WAY = 4;
-/** The level of the fish at a water. */
+/** How much the second road has grown by the time the first one is behind you. */
+const SECOND = 13;
+/** The level of the fish at a water. It never follows your team, so training pays. Only the two roads after the pier depend on the way you take: each rival beaten on one makes the other stronger, so that the second is not a stroll. */
 export function lvAt(a: Angler, spot: string): number {
-  const { lv } = SPOT_BY[spot], over = strength(a) - lv - ROOM;
-  return order(spot) < OPEN_WAY || over <= 0 ? lv : Math.min(90, Math.round(lv + over * KEEP));
+  const s = SPOT_BY[spot]; if (!s.road) return s.lv;
+  const other = SPOTS.filter((q) => q.road && q.road !== s.road), k = isOpen(a, 'jungle') ? 1 : other.filter((q) => a.beat[q.id]).length / other.length;
+  return s.lv + Math.round(SECOND * k);
 }
 /** A water as this player finds it. */
 export const spotFor = (a: Angler, spot: string): Spot => ({ ...SPOT_BY[spot], lv: lvAt(a, spot) });
@@ -308,8 +307,8 @@ export const climateAt = (arena: string): Weather | null => (SPOT_BY[arena] ?? S
 /** The rival's own team, lead first and ace last. The ace is a giant of its kind. Beaten rivals come back with higher levels, and an ace that has grown. */
 export function rivalTeam(a: Angler, spot: string): { team: Mon[]; level: number; style: string } {
   const s = spotFor(a, spot), i = order(spot), won = a.beat[spot] ?? 0, rng = new Rng(977 + seat(spot) * 7919 + won * 104729), ids = list(s.team);
-  const avg = a.team.length ? Math.round(a.team.reduce((t, m) => t + m.lv, 0) / a.team.length) : 0, lv = won ? Math.max(s.lv + 1, Math.min(avg, s.lv + 20)) : s.lv + s.up; // set by scripts/ladder.ts: winnable after a few battles with the others there
-  const team = train(ids.map((id, k) => ({ s: DEX[id], lv: lv + (k === ids.length - 1 ? 2 : 0) })), STYLES[s.style], rng, { extras: i >= 5, items: i >= 1, wary: i >= 1, climate: s.climate });
+  const avg = a.team.length ? Math.round(a.team.reduce((t, m) => t + m.lv, 0) / a.team.length) : 0, lv = Math.max(s.lv + s.up, won ? Math.min(avg, s.lv + 20) : 0); // set by scripts/journey.ts: a little out of reach when you get there
+  const team = train(ids.map((id, k) => ({ s: DEX[id], lv: lv + (k === ids.length - 1 ? Math.max(2, Math.round(lv / 20)) : 0) })), STYLES[s.style], rng, { extras: i >= 5, items: i >= 1, wary: i >= 1, climate: s.climate });
   return { team: team.map((m, k) => (k === ids.length - 1 ? sized(m, Math.min(0.96, 0.84 + won * 0.03), rng) : m)), level: i ? 2 : 1, style: s.style };
 }
 /** The tackle a player should have by now: an update may add some to a spot already won. */

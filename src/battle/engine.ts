@@ -70,7 +70,7 @@ export interface SideState {
   /** It chose the fish in play knowing what it faces. The computer then fights on with it until the other side brings in another. */
   settled: boolean;
 }
-export interface Rules { seed: number; names?: [string, string]; xp?: boolean; /** the weather that belongs to this place: a move can change it for a while, but it always comes back */ climate?: Weather | null }
+export interface Rules { seed: number; names?: [string, string]; xp?: boolean | 'road'; /** the weather that belongs to this place: a move can change it for a while, but it always comes back */ climate?: Weather | null }
 
 const vol = (): Vol => ({ boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, conf: 0, seed: false, trap: 0, charge: null, guard: false, guardRun: 0, flinch: false, lock: null, fresh: true, physTaken: 0, moved: false, goad: 0, last: '', run: 0 });
 const FLOP = MOVES.flop, STRIKE = MOVES['shoal-strike'];
@@ -84,6 +84,8 @@ const REACH: Record<string, Type[]> = { under: ['SILT'], up: ['REEF', 'VOLT'], d
 /** moves the weather makes certain to hit */
 const SURE: Partial<Record<Weather, string[]>> = { rain: ['860-volt-jolt', 'spray-gale', 'tidal-cannon'], hail: ['polar-gale', 'floe-crash'], sun: ['vent-eruption'] };
 
+/** On the way from water to water each level you are ahead of somebody leaves this share of what they teach you (a streak is kinder). So nobody outgrows the next rival without meaning to. Set with scripts/journey.ts. */
+const ROAD = 0.72;
 export class Battle {
   sides: [SideState, SideState];
   weather: Weather | null;
@@ -351,7 +353,7 @@ export class Battle {
     for (const [i, m] of x.team.entries()) {
       if (m.hp <= 0 || m.lv >= 100) continue;
       const need = xpFor(m.lv + 1) - xpFor(m.lv), share = i === x.active ? 1 : 0.85;
-      m.xp += Math.max(1, Math.floor(need * 1.15 * share * Math.min(2.5, (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400)));
+      m.xp += Math.max(1, Math.floor(need * 1.15 * share * Math.min(2.5, foe.lv < m.lv && m.lv >= 25 && this.rules.xp === 'road' ? ROAD ** (m.lv - foe.lv) : (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400)));
       while (m.lv < 100 && m.xp >= xpFor(m.lv + 1)) {
         const was = maxHp(m);
         m.lv++;

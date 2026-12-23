@@ -1,10 +1,9 @@
-// How hard are the anglers and the rivals? Plays every spot with fish caught
-// there; the computer plays both sides. Set `up` in data/tackle.ts so that the
-// rival is about even after three anglers: node scripts/ladder.ts [runs] [spots]
+// How hard is a single water for fish caught there? The computer plays both
+// sides. The anglers should mostly fall, the rival not: scripts/journey.ts sets
+// `up`, with a team that comes all the way. node scripts/ladder.ts [runs] [spots]
 // With `spam` in front the player only boosts and repeats its biggest move, and
 // should do clearly worse: node scripts/ladder.ts spam [runs] [spots]
-// With `+12` in front the player comes with fish trained 12 levels too far. From
-// the pier on that should help only a little, as waters keep up (`lvAt`).
+// With `+12` in front the player comes with fish trained 12 levels further.
 import { chooseAI, bestSwitch } from '../src/battle/ai.ts';
 import { duels } from '../src/battle/anglers.ts';
 import { Battle, type Answer, type Choice } from '../src/battle/engine.ts';
@@ -29,16 +28,16 @@ function spam(b: Battle): Choice {
   return { k: 'move', i: up ?? [...ok].sort((x, y) => hit(y) - hit(x))[0] ?? 0 };
 }
 function battle(team: Mon[], foe: Mon[], lv: number, style: string, seed: number, climate?: Weather): boolean {
-  const ai = new Rng(seed), b = new Battle(team, foe, { seed, xp: true, climate }), g = b.run();
+  const ai = new Rng(seed), b = new Battle(team, foe, { seed, xp: 'road', climate }), g = b.run();
   for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next(([0, 1] as const).map((s) => { const e = r.value as { who: boolean[]; kind: string }, k = s ? lv : 1; return !e.who[s] ? null : spams && !s ? (e.kind === 'turn' ? spam(b) : { k: 'switch', i: b.bench(0)[0] }) : e.kind === 'turn' ? chooseAI(b, s, k, ai, s ? style : undefined) : { k: 'switch', i: bestSwitch(b, s, ai, k) }; }) as Answer) : g.next();
   return b.over === 0;
 }
-/** The tank after `n` casts at a spot, moving between its places. In the last two waters every second player has the best rod. */
-function tank(spot: number, n: number, rng: Rng, last = false): Caught[] {
+/** The tank after `n` casts at a spot, moving between its places (`more`: it was the second road, whose level had grown). In the last two waters every second player has the best rod. */
+function tank(spot: number, n: number, rng: Rng, last = false, more = 0): Caught[] {
   const a = newAngler(), s = SPOTS[spot], out: Caught[] = []; a.spot = s.id; a.rod = spot ? s.rod + +last : 1; for (const x of SPOTS) if (x !== s && leadsOver(s.id, x.id)) a.beat[x.id] = 1; // a player of average luck has it by then: scripts/economy.ts
   for (const x of SPOTS) if (a.beat[x.id]) a.tackle.push(...x.gift);
   pack(a); for (const t of a.tackle) if (TACKLE_BY[t].kind !== 'GEAR') a.stock![t] = 99;
-  for (let i = 0; i < n; i++) { a.clock += 60; a.place = { [s.id]: rng.pick(PLACES[s.id]).id }; a.bait = bestBait(a); const f = cast(a.spot, a.bait, timeAt(a.clock), rng, rigged(a)); if (f) out.push(land(f, { ...s, lv: s.lv + extra }, rng, 0.6)); }
+  for (let i = 0; i < n; i++) { a.clock += 60; a.place = { [s.id]: rng.pick(PLACES[s.id]).id }; a.bait = bestBait(a); const f = cast(a.spot, a.bait, timeAt(a.clock), rng, rigged(a)); if (f) out.push(land(f, { ...s, lv: s.lv + extra + more }, rng, 0.6)); }
   return out;
 }
 const best = (l: Caught[], n: number): Caught[] => { const out: Caught[] = []; for (const c of [...l].sort((x, y) => bst(DEX[y.sp]) * y.lv ** 0.5 - bst(DEX[x.sp]) * x.lv ** 0.5)) if (!out.some((o) => o.sp === c.sp) && out.length < n) out.push(c); return out; };
@@ -49,7 +48,7 @@ SPOTS.forEach((s, i) => {
   const foe = [0, 0, 0];
   for (let k = 0; k < runs; k++) {
     const rng = new Rng(k * 7919 + i * 101 + 5), a = newAngler(); a.spot = s.id; a.clock = 1440 * (k + 1);
-    const old = i ? tank(SPOTS.findIndex((q) => q.id === s.after[0]), 14, rng).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng, order(s.id) > 12 && k % 2 > 0), ...old], Math.min(6, 4 + order(s.id)));
+    const old = i ? tank(SPOTS.findIndex((q) => q.id === s.after[0]), 14, rng, false, s.after.length > 1 ? 13 : 0).map((c) => { return { ...c }; }) : [], team = best([...tank(i, 10, rng, order(s.id) > 12 && k % 2 > 0), ...old], Math.min(6, 4 + order(s.id)));
     if (!team.length) continue;
     a.team = team;
     const mean = () => a.team.reduce((t, m) => t + m.lv, 0) / a.team.length / runs, fight = (j: number) => { const r = rivalTeam(a, s.id); foe[j] += r.team.reduce((t, m) => t + m.lv, 0) / r.team.length / runs; lv[j] += mean(); const copy = structuredClone(a.team); riv[j].push(battle(copy, structuredClone(r.team), r.level, r.style, k * 31 + j, s.climate)); };

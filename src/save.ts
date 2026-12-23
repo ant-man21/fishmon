@@ -58,7 +58,7 @@ export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler'; tea
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
 export const RULES = ((): string => {
-  const text = JSON.stringify(['a big one is stronger', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS, SPOTS.map((s) => [s.id, s.climate])]);
+  const text = JSON.stringify(['a big one is stronger', 'xp fades when you are ahead', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS, SPOTS.map((s) => [s.id, s.climate])]);
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);

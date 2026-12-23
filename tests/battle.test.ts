@@ -66,6 +66,11 @@ test('Vacuum Maw heals the bass', () => {
   play(b, [[M(), M()]]);
   assert.ok(b.mon(0).hp > 30);
 });
+test('on the road, fish far ahead learn little', () => {
+  const learnt = (lv: number, xp: true | 'road'): number => { const a = makeMon('northern-pike', lv), was = a.xp; const b = new Battle([a], [makeMon('neon-tetra', 40, { hp: 1 })], { seed: 1, xp }), g = b.run(); for (let r = g.next(); !r.done;) r = r.value.t === 'ask' ? g.next([{ k: 'move', i: 0 }, { k: 'move', i: 0 }]) : g.next(); return (a.xp - was) / ((lv + 1) ** 3 - lv ** 3); };
+  assert.equal(learnt(40, 'road'), learnt(40, true)); assert.equal(learnt(35, 'road'), learnt(35, true), 'catching up is as fast as ever');
+  assert.ok(learnt(50, 'road') < learnt(50, true) * 0.4 && learnt(50, 'road') < learnt(45, 'road') && learnt(50, 'road') > 0);
+});
 test('experience raises levels', () => {
   const a = makeMon('bluegill', 12), b = new Battle([a], [makeMon('neon-tetra', 14, { hp: 1 })], { seed: 1, xp: true });
   play(b, [[M(), M()], [M(), M()], [M(), M()], [M(), M()]]);

@@ -321,15 +321,19 @@ test('after the pier the way splits, and the boat waits for both roads', () => {
   for (const s of ['river', 'swamp']) beatRival(a, s); assert.deepEqual(beatRival(a, 'flats').next.map((s) => s.id), ['jungle']);
   assert.ok(SPOTS.every((s) => (s.after.length ? s.after.every((q) => order(q) < order(s.id)) : s.id === 'pond')));
 });
-test('from the pier on the waters keep up with your best six fish, so training too far is no free pass', () => {
-  const rng = new Rng(4), team = (lv: number, n = 6) => Array.from({ length: n }, () => ({ ...land(DEX['northern-pike'], SPOT_BY.lake, rng), lv }));
-  const a = { ...newAngler(), team: team(20) }, all = (x: typeof a) => SPOTS.map((s) => lvAt(x, s.id));
-  assert.deepEqual(all(newAngler()), SPOTS.map((s) => s.lv)); assert.deepEqual(all(a), SPOTS.map((s) => s.lv), 'nothing moves while you are not ahead');
-  let was = all(a);
-  for (const lv of [30, 40, 55, 70, 100]) {
-    const b = { ...a, team: team(lv) }, now = all(b); SPOTS.forEach((s, i) => { assert.ok(now[i] >= was[i] && now[i] <= Math.max(s.lv, 90)); if (order(s.id) < 4) assert.equal(now[i], s.lv, 'the first waters stay as they are'); else if (lv > s.lv + 6) { assert.ok(lv - now[i] >= 5, 'training still helps'); assert.ok(now[i] > s.lv); } }); was = now;
-    assert.deepEqual(all({ ...a, team: team(5, 1), tank: team(lv) }), now, 'hiding your best fish at home changes nothing');
-  }
+test('levels are fixed and climb to 80, and only the second road grows', () => {
+  const rng = new Rng(4), all = (beat: string[], lv = 9) => { const a = { ...newAngler(), beat: Object.fromEntries(beat.map((id) => [id, 1])), team: Array.from({ length: 6 }, () => ({ ...land(DEX['northern-pike'], SPOT_BY.lake, rng), lv })) }; return { wild: Object.fromEntries(SPOTS.map((s) => [s.id, lvAt(a, s.id)])), ace: Object.fromEntries(SPOTS.filter((s) => !a.beat[s.id]).map((s) => [s.id, Math.max(...rivalTeam(a, s.id).team.map((m) => m.lv))])) }; };
+  const first = ['pond', 'creek', 'lake', 'pier'], north = ['trout', 'rainy', 'north', 'frozen'], south = ['river', 'swamp', 'flats'], late = ['jungle', 'reef', 'far', 'kelp', 'ice', 'blue', 'deep'];
+  assert.deepEqual(all(first, 90), all(first, 9), 'how strong you are changes nothing');
+  const start = all(first), after = all([...first, ...north]), other = all([...first, ...south]);
+  for (const id of [...first, ...late]) assert.equal(after.wild[id], SPOT_BY[id].lv);
+  for (const id of south) assert.ok(after.wild[id] >= start.wild[id] + 10, id); for (const id of north) assert.ok(other.wild[id] >= start.wild[id] + 10, id);
+  const one = all([...first, 'trout']); assert.ok(one.wild.river > start.wild.river && one.wild.river < after.wild.river, 'step by step');
+  // one after the other, whichever road comes first, every ace is above the last
+  const climb = (l: number[]) => l.every((v, i) => !i || v > l[i - 1]), pre = first.map((id) => all([]).ace[id]);
+  assert.ok(climb([...pre, ...north.map((id) => start.ace[id]), ...south.map((id) => after.ace[id]), ...late.map((id) => after.ace[id])]), 'north first');
+  assert.ok(climb([...pre, ...south.map((id) => start.ace[id]), ...north.map((id) => other.ace[id]), ...late.map((id) => after.ace[id])]), 'south first');
+  assert.equal(start.ace.deep, 80); for (const s of SPOTS) assert.ok(all([]).ace[s.id] > s.lv, `${s.id}: the rival is above the wild fish`);
 });
 test('the south road is the hard one, and has more rare fish', () => {
   const hard = SPOTS.filter((s) => s.hard); assert.deepEqual(hard.map((s) => s.id), SPOTS.filter((s) => s.road === 'south').map((s) => s.id));
