@@ -143,7 +143,7 @@ function head(u: Under, x: number, hw: number, h: number, seed = 0, col = '#a884
   GROWN.forEach(([a, b, kind, s, c]) => { if (h < 70 && b > 0.35 && b < 0.75) return; coral(u, x + a * hw * side * (tall && b > 0.5 ? 0.76 : 1), kind, s * Math.min(1, 0.55 + hw / 60), HUES[(c + seed) % 7], u.p, y0 - b * h); });
 }
 /** How much of a sea, from the left, a ride repeats: only the open part, or its wall or log jam would stand there twice, back to back. */
-const OPEN: Record<string, number> = { river: 0.88, 'river-jam': 0.48, 'river-dam': 0.38, flats: 0.82, 'flats-roots': 0.8, 'far-asia': 0.96, 'reef-lagoon': 0.96, reef: 0.95, 'reef-wall': 0.68, 'blue-mount': 0.36 };
+const OPEN: Record<string, number> = { river: 0.88, 'river-jam': 0.48, 'river-dam': 0.38, flats: 0.82, 'flats-roots': 0.8, 'far-asia': 0.96, 'reef-lagoon': 0.96, reef: 0.95, 'reef-wall': 0.68, 'blue-mount': 0.26 };
 export const openOf = (look: string): number => OPEN[look] ?? 1;
 /** What a dive adds to the fishing view: it is twice as wide down here, and somebody has to live in it. All placed by hand. */
 export const MORE: Record<string, (u: Under) => void> = {
