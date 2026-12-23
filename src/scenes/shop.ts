@@ -2,7 +2,7 @@
 import { asBait, add, buy, buyRod, friend, goods, later, price, wanted } from '../battle/bag.ts';
 import { count, needs, rarity, rodOf, waysOf, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX } from '../battle/mon.ts';
-import { own, type Own } from '../battle/pond.ts';
+import { losing, lossText, own, type Own } from '../battle/pond.ts';
 import { sfx } from '../audio.ts';
 import { FISH } from '../data/dex.ts';
 import { CHUM, HOOKS, RODS, SHELVES, SPOT_BY, TACKLE_BY, WIRE, shelfOf } from '../data/tackle.ts';
@@ -20,6 +20,9 @@ const TABS: [Tab, string][] = [['bait', 'BAIT'], ['plastics', 'PLASTICS'], ['lur
 const shelf = (id: string): Tab => (!TACKLE_BY[id] ? (id === 'chum' ? 'bait' : 'hooks') : shelfOf(id) === 'LURE' ? 'lures' : shelfOf(id) === 'PLASTIC' ? 'plastics' : 'bait');
 const NOTE: Record<Exclude<Tab, 'sell' | 'rod'>, string> = { bait: 'Every bite uses one up. You can also find it at the water.', plastics: SHELVES.PLASTIC.about, lures: SHELVES.LURE.about, hooks: 'For bait and plastics. Lures come with their own.' };
 const nameOf = (id: string): string => INFO[id]?.name ?? TACKLE_BY[id].name;
+
+/** Why a fish matters, in a corner of its picture: the only one, the biggest, the highest level. */
+function corner(o: Own, x: number, y: number): void { for (const [on, s, c] of [[o.only, 'ONLY', '#d05048'], [o.big, 'BIG', '#2c8c68'], [o.strong, 'LV', '#8868b0']] as [boolean, string, string][]) if (on) { const w = width(s, TINY) + 3; g.fillStyle = c; g.fillRect(x, y, w, 7); tiny(s, x + 2, y + 1, '#ffffff'); x += w + 1; } }
 
 export class ShopScene implements Scene {
   menu = true;
@@ -97,9 +100,9 @@ export class ShopScene implements Scene {
   private selling(r: Rect): void {
     const { a, picked } = this, want = wanted(a), foot = 30, y1 = r.y + r.h - foot, land = view.land;
     const where = waysOf(want).at.map((s) => SPOT_BY[s].name)[0], bannerH = 34;
-    panel({ x: r.x, y: r.y, w: r.w, h: bannerH }, '#d8a030'); drawIcon(want.id, r.x + 5, r.y + 4, this.t); label(`Wanted today: ${want.name}`, r.x + 41, r.y + 7, INK); tiny(this.msg ? this.msg.toUpperCase() : `THREE TIMES THE PRICE. LIVES IN ${where.toUpperCase()}`, r.x + 41, r.y + 20, this.msg ? '#2c7c58' : DIM);
+    panel({ x: r.x, y: r.y, w: r.w, h: bannerH }, '#d8a030'); drawIcon(want.id, r.x + 5, r.y + 4, this.t); label(`Wanted today: ${want.name}`, r.x + 41, r.y + 7, INK); tiny(this.msg ? this.msg.toUpperCase() : `THREE TIMES THE PRICE. LIVES IN ${where.toUpperCase()}`, r.x + 41, r.y + 20, this.sure ? '#d02c2c' : this.msg ? '#2c7c58' : DIM);
     const y0 = r.y + bannerH + 4, { old } = this, twice = old.filter((o) => o.spare).map((o) => o.c);
-    tiny(old.length ? 'TAP FISH FROM YOUR POND' : 'SPARE FISH IN YOUR POND CAN BE USED HERE', r.x + 2, y0 + 5, '#ffffff'); if (old.some((o) => o.big && !o.kept)) { g.fillStyle = '#2c8c68'; g.fillRect(r.x + 100, y0 + 5, 5, 5); tiny('YOUR BIGGEST', r.x + 108, y0 + 5, '#ffffff'); }
+    tiny(old.length ? 'TAP FISH FROM YOUR POND' : 'SPARE FISH IN YOUR POND CAN BE USED HERE', r.x + 2, y0 + 5, '#ffffff'); 
     if (twice.length && button('twice', { x: r.x + r.w - 82, y: y0, w: 82, h: 15 }, `PICK SPARES (${twice.length})`, { tiny: true, col: '#8868b0' })) { this.sure = false; if (twice.every((c) => picked.has(c))) picked.clear(); else for (const c of twice) picked.add(c); }
     const box2: Rect = { x: r.x, y: y0 + 18, w: r.w, h: y1 - y0 - 22 }, per = Math.floor((r.w - 4) / 44), cw = Math.floor((r.w - 4 - (per - 1) * 3) / per);
     clipped(box2, () => {
@@ -109,16 +112,16 @@ export class ShopScene implements Scene {
         if (q.y > box2.y + box2.h || q.y + 43 < box2.y) return;
         const pal = friend(DEX[m.sp]), no = pal || o.kept, b = no ? null : hot(`old-${i}`, q, box2), on = picked.has(m);
         box(q, on ? '#fcd890' : b?.held ? '#dce8ec' : pal ? '#c8d0d0' : o.kept ? '#e8dcb0' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
-        drawIcon(m.sp, q.x + (cw - 32) / 2, q.y + 1, this.t + i); if (o.kept) star(q.x + cw - 12, q.y + 3, true); else if (o.big && !pal) { g.fillStyle = '#2c8c68'; g.fillRect(q.x + 3, q.y + 3, 5, 5); } tiny(weightText(m.kg), q.x + cw / 2, q.y + 26, DIM, { align: 'center' }); tiny(pal ? 'FRIEND' : o.kept ? 'KEEPER' : `${o.coins}`, q.x + cw / 2, q.y + 34, pal ? '#a04870' : o.kept ? '#8c6818' : m.sp === want.id ? '#c05028' : '#a87010', { align: 'center' });
+        drawIcon(m.sp, q.x + (cw - 32) / 2, q.y + 1, this.t + i); if (o.kept) star(q.x + cw - 12, q.y + 3, true); else if (!pal && (o.only || o.big || o.strong)) corner(o, q.x + 2, q.y + 2); tiny(weightText(m.kg), q.x + cw / 2, q.y + 26, DIM, { align: 'center' }); tiny(pal ? 'FRIEND' : o.kept ? 'KEEPER' : `${o.coins}`, q.x + cw / 2, q.y + 34, pal ? '#a04870' : o.kept ? '#8c6818' : m.sp === want.id ? '#c05028' : '#a87010', { align: 'center' });
         if (on) { g.strokeStyle = '#d8703c'; g.lineWidth = 2; g.strokeRect(q.x + 1, q.y + 1, cw - 2, 41); }
         if (b?.focus) outline(q);
-        if (b?.hit) { this.sure = false; if (on) picked.delete(m); else picked.add(m); }
+        if (b?.hit) { if (this.sure) this.msg = ''; this.sure = false; if (on) picked.delete(m); else picked.add(m); }
       });
     });
     this.sc.run(box2, Math.ceil(old.length / per) * 46);
     const list = [...picked], sum = list.reduce((t, c) => t + price(a, c), 0), bait: Record<string, number> = {}; for (const c of list) for (const b of asBait(c)) bait[b.id] = (bait[b.id] ?? 0) + b.n;
-    const w = Math.floor((r.w - 4) / 2), away = (): void => { a.tank = a.tank.filter((c) => !picked.has(c)); picked.clear(); this.sure = false; saveAngler(a); this.sort(); }, dear = old.filter((o) => picked.has(o.c) && !o.spare), best = dear.find((o) => o.big || o.strong), bigs = old.filter((o) => picked.has(o.c) && o.spare && o.big && !o.c.sell).length, risk = bigs && !best ? (bigs > 1 ? `Your biggest of ${bigs} kinds` : 'Your biggest of a kind') : best ? `Your ${best.big ? 'biggest' : 'strongest'} ${DEX[best.c.sp].name}` : dear.some((o) => rarity(DEX[o.c.sp]) > 2) ? 'A rare one' : ''; // other spares never need a second thought
-    const ask = (id: string, x: number, name: string, sub: string, col: string, f: () => void): void => { if (button(id, { x, y: y1, w, h: foot - 2 }, name, { tiny: true, col: list.length ? col : '#98a4b0', off: !list.length, sub })) { if (risk && !this.sure) { this.sure = true; this.msg = `${risk} is among them. Tap again to go on`; } else f(); } };
+    const w = Math.floor((r.w - 4) / 2), away = (): void => { a.tank = a.tank.filter((c) => !picked.has(c)); picked.clear(); this.sure = false; saveAngler(a); this.sort(); }, lost = lossText(losing(a, picked)), rare = old.find((o) => picked.has(o.c) && !o.spare && rarity(DEX[o.c.sp]) > 2), risk = lost || (rare ? `a rare ${DEX[rare.c.sp].name}` : ''); // other spares never need a second thought
+    const ask = (id: string, x: number, name: string, sub: string, col: string, f: () => void): void => { if (button(id, { x, y: y1, w, h: foot - 2 }, name, { tiny: true, col: list.length ? col : '#98a4b0', off: !list.length, sub })) { if (risk && !this.sure) { this.sure = true; this.msg = `With ${risk}! Tap again to go on`; } else f(); } };
     const got = Object.entries(bait).map(([id, n]) => `${n} ${id === 'cut' ? 'CUT' : id === 'chum' ? 'CHUM' : 'MINNOW'}`).join(', ');
     ask('sell', r.x, list.length ? `SELL ${list.length}` : 'SELL', list.length ? `+${sum} COINS` : 'PICK SOME FISH', '#48a068', () => { a.coins = (a.coins ?? 0) + sum; this.msg = `Sold for ${sum} coins`; away(); sfx('shine'); });
     ask('bait', r.x + w + 4, land || list.length < 1 ? 'MAKE BAIT' : `BAIT FROM ${list.length}`, list.length ? `+${got}` : 'OR A CHUM BUCKET', '#b0586c', () => { for (const [id, n] of Object.entries(bait)) add(a, id, n); this.msg = `Made ${got.toLowerCase().replace(' cut', ' cut bait')}`; away(); sfx('slash'); });

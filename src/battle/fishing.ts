@@ -13,7 +13,7 @@ import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
 
 /** A fish you caught: a battler with a size and the water it came from; since the pond also which place there, and when by the clock. `keep` is what you said about keeping it (pond.ts). */
-export interface Caught extends Mon { m: number; kg: number; at: string; place?: string; on?: number; keep?: boolean; /** waiting to be sold or made into bait */ sell?: boolean }
+export interface Caught extends Mon { m: number; kg: number; at: string; place?: string; on?: number; keep?: boolean; /** waiting to be sold or made into bait */ sell?: boolean; /** looked at while sorting, and left to stay */ seen?: boolean }
 export interface Grew { i: number; from: number; skip?: string[] }
 /** Everything about one player's fishing. Saved as it is. */
 export interface Angler {
@@ -51,6 +51,8 @@ export interface Angler {
   holes?: string[];
   /** waters that were open before the road split in two: they stay open */
   known?: string[];
+  /** what always stays of every kind when you sort your fish; left out it is both */
+  safe?: { big: boolean; top: boolean };
   /** anglers beaten today, as spot and number */
   duels?: { day: number; won: string[] };
 }

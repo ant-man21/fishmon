@@ -2,6 +2,7 @@
 import { NEW_KIND, friend, price } from '../battle/bag.ts';
 import { TANK, local, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, bonus, bst } from '../battle/mon.ts';
+import { against } from '../battle/pond.ts';
 import { cry } from '../audio.ts';
 import { placeOf } from '../data/places.ts';
 import { ITEMS } from '../data/items.ts';
@@ -26,6 +27,8 @@ export class CatchScene implements Scene {
   private c: Caught;
   private first: 'new' | 'best' | '';
   private note: string;
+  /** a second tap before the only one of its kind goes */
+  private sure = '';
   /** coins for a kind you never caught before */
   private prize: number;
   /** `note` is something to say afterwards, such as that the bait ran out. */
@@ -51,6 +54,8 @@ export class CatchScene implements Scene {
       g.restore();
     });
     if (this.first) { const txt = this.first === 'new' ? 'NEW!' : 'YOUR BIGGEST!', w = this.first === 'new' ? 28 : 62; if (this.prize) { const n = `+${this.prize}`; box({ x: pic.x + pic.w - 44, y: pic.y + 6, w: 38, h: 15 }, '#f8f8e8', INK, { round: 1 }); tackleIcon('coin', pic.x + pic.w - 43, pic.y + 7); label(n, pic.x + pic.w - 28, pic.y + 10, '#a87010'); } box({ x: pic.x + 6, y: pic.y + 6, w, h: 13 }, '#e84838', '#ffffff', { round: 1 }); tiny(txt, pic.x + 6 + w / 2, pic.y + 10, '#ffffff', { align: 'center' }); }
+    const { n: many, big, top } = against(a, c), has = !many ? 'YOU HAVE NO OTHER ONE' : `${big && top ? 'BIGGER, WITH A HIGHER LEVEL' : big ? 'BIGGER' : top ? 'HIGHER LEVEL' : 'NOT AS GOOD AS'}${big || top ? ' THAN' : ''} YOUR ${many > 1 ? `OTHER ${many}` : 'OTHER ONE'}`, hw = width(has, TINY) + 8;
+    box({ x: pic.x + 5, y: pic.y + ph - 16, w: hw, h: 11 }, many ? (big || top ? '#c8f0d0' : '#f8f8e8') : '#fce0a0', INK, { round: 1 }); tiny(has, pic.x + 9, pic.y + ph - 13, INK);
     const x = land ? r.x + pw + 6 : r.x, w = land ? r.w - pw - 6 : r.w, full = a.team.length >= 6;
     let y = land ? r.y : r.y + ph + 5;
     const it = c.item ? ITEMS[c.item] : null, h = 58 + (it ? 11 : 0), more = bonus(c);
@@ -71,10 +76,11 @@ export class CatchScene implements Scene {
       if (full && a.tank.length === 1) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your pond at home. This is where the rest of your fish live.', 'pond')); else back(full ? `${s.name} went to your pond.` : `${s.name} joined your team!`);
     }
     const pal = friend(s), half = pal ? w : Math.floor((w - 4) / 2), space = a.tank.length < TANK;
-    if (!pal && button('tag', { x, y: y + 30, w: half, h: 24 }, 'For the shop', { col: '#a86848', off: !ok || !space, sub: space ? `WORTH ${price(a, c)} COIN${price(a, c) > 1 ? 'S' : ''}` : 'YOUR POND IS FULL' })) {
-      c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id; c.sell = true; a.tank.push(c); saveAngler(a); back(`${s.name} waits in your pond, tagged for the shop.`);
+    if (!pal && button('tag', { x, y: y + 30, w: half, h: 24 }, this.sure === 'tag' ? 'Sure?' : 'For the shop', { col: this.sure === 'tag' ? '#d02c2c' : '#a86848', off: !ok || !space, sub: this.sure === 'tag' ? 'YOUR ONLY ONE!' : space ? `WORTH ${price(a, c)} COIN${price(a, c) > 1 ? 'S' : ''}` : 'YOUR POND IS FULL' })) {
+      if (!many && this.sure !== 'tag') this.sure = 'tag';
+      else { c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id; c.sell = true; a.tank.push(c); saveAngler(a); back(`${s.name} waits in your pond, tagged for the shop.`); }
     }
-    if (button('free', { x: x + w - half, y: y + 30, w: half, h: 24 }, dive ? 'Say goodbye' : 'Let it go', { col: '#48a068', off: !ok })) back(`${s.name} swam away.`);
+    if (button('free', { x: x + w - half, y: y + 30, w: half, h: 24 }, this.sure === 'free' ? 'Sure?' : 'Let it go', { col: this.sure === 'free' ? '#d02c2c' : '#48a068', off: !ok, sub: this.sure === 'free' ? 'YOU HAVE NO OTHER' : undefined })) { if (!many && this.sure !== 'free') this.sure = 'free'; else back(`${s.name} swam away.`); }
     if (button('entry', { x, y: y + 57, w, h: 17 }, 'SEE IT IN THE FISHDEX', { tiny: true, col: '#a83c50', off: !ok })) go(new EntryScene(s, [s], 0, () => go(new CatchScene(a, c, this.first))));
   }
 }

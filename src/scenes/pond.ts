@@ -5,9 +5,9 @@ import { kinOf, KIN } from '../data/kin.ts';
 import { placeOf } from '../data/places.ts';
 import { SPOT_BY } from '../data/tackle.ts';
 import { friend } from '../battle/bag.ts';
-import { rodOf, sizeText, timeAt, weightText, type Caught } from '../battle/fishing.ts';
+import { rodOf, sizeText, timeAt, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, spec } from '../battle/mon.ts';
-import { ANY, SORTS, find, kinds, mark, own, share, tally, unsorted, waters, type Choice, type Find, type Own } from '../battle/pond.ts';
+import { ANY, SORTS, find, kinds, losing, mark, own, safeOf, share, tally, unsorted, waters, type Choice, type Find, type Own } from '../battle/pond.ts';
 import { SWIMS, lengthPx } from '../art/size.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { angler, shoreBack, shoreFront, swimmer } from '../gfx/shore.ts';
@@ -36,11 +36,22 @@ export function tags(o: Own, x: number, y: number, max = 999): number {
   const l: [string, string][] = [];
   if (o.team) l.push(['TEAM', '#3c88b4']);
   if (o.trophy) l.push(['TROPHY', '#c88018']);
-  if (o.big) l.push(['YOUR BIGGEST', '#2c8c68']); else if (o.strong) l.push(['TOP LEVEL', '#8868b0']); else if (o.only) l.push(['ONLY ONE', '#7888a0']);
+  if (o.only) l.push(['ONLY ONE', '#d05048']); if (o.big) l.push(['BIGGEST', '#2c8c68']); if (o.strong) l.push(['TOP LEVEL', '#8868b0']);
   if (friend(DEX[o.c.sp])) l.push(['FRIEND', '#c05888']);
   if (o.spare) l.push(o.c.sell ? ['FOR SALE', '#b0483c'] : ['SPARE', '#a86848']);
   let X = x; for (const [s, c] of l) { const w = width(s, TINY) + 5; if (X + w > x + max) break; box({ x: X, y, w, h: 9 }, c, INK, { round: 1 }); tiny(s, X + 3, y + 2, '#ffffff'); X += w + 2; }
   return X - x;
+}
+/** What stays of every kind when you sort: the only one always does, the biggest and the highest level as you like. 12 pixels high. True when something was changed. */
+export function alwaysKeep(a: Angler, x: number, y: number, w: number): boolean {
+  const s = safeOf(a), l: [string, string, boolean, string][] = [['only', 'ONLY ONES', true, '#d05048'], ['big', 'BIGGEST', s.big, '#2c8c68'], ['top', 'TOP LEVEL', s.top, '#8868b0']], name = w > 176 ? 'ALWAYS KEEP' : 'KEEP', x0 = x + width(name, TINY) + 5, gap = Math.min(7, (x + w - x0 - l.reduce((n, q) => n + width(q[1], TINY) + 16, 0)) / 2); let X = x0, hit = false;
+  tiny(name, x + 1, y + 4, '#ffffff', { shadow: 'rgba(20,24,48,0.45)' });
+  for (const [id, t, on, col] of l) {
+    const ww = width(t, TINY) + 16, q: Rect = { x: Math.round(X), y, w: ww, h: 12 }, b = id === 'only' ? null : hot(`safe-${id}`, { ...q, y: y - 2, h: 16 }); X += ww + Math.max(1, gap);
+    box(q, on ? col : b?.held ? '#dce8ec' : '#a0a8b4', b?.focus ? '#ffffff' : INK, { round: 1 }); g.fillStyle = on ? '#f8f8e8' : '#687488'; g.fillRect(q.x + 3, y + 2, 7, 7); if (on) { g.fillStyle = col; for (const [i, j] of [[4, 5], [5, 6], [6, 5], [7, 4], [8, 3]]) g.fillRect(q.x + i, y + j, 1, 2); }
+    tiny(t, q.x + 13, y + 4, '#ffffff'); if (b?.focus) outline(q); if (b?.hit && id !== 'only') { a.safe = { ...s, [id]: !on }; hit = true; }
+  }
+  return hit;
 }
 const from = (c: Caught): string => (SPOT_BY[c.at]?.name ?? 'Far away').toUpperCase();
 
@@ -56,7 +67,8 @@ export class MyFishScene implements Scene {
   private look: Caught | null = null;
   /** a fish waiting for a place in a full team */
   private swap: Caught | null = null;
-  private sure = false;
+  /** what was tapped once and wants a second tap */
+  private sure: '' | 'free' | 'tag' = '';
   private sheet: '' | 'sort' | 'kin' | 'at' = '';
   private sc = new Scroll();
   private in = new Scroll();
@@ -152,7 +164,7 @@ export class MyFishScene implements Scene {
       if (hit === 'row' && !sw) this.open(m);
     });
   }
-  private open(c: Caught): void { this.look = c; this.in.y = 0; this.sure = false; }
+  private open(c: Caught): void { this.look = c; this.in.y = 0; this.sure = ''; }
 
   /** One fish as a row or as the card at the bottom of the pond. */
   private row(id: string, o: Own, q: Rect, clip?: Rect): void {
@@ -166,8 +178,9 @@ export class MyFishScene implements Scene {
   }
   /** Everything that fits, one below the other. */
   private list(r: Rect): void {
-    const { hits, a } = this, f = last.find, land = view.land, cols = land ? 2 : 1, w = Math.floor((r.w - 4 - (cols - 1) * 4) / cols), h = 36, spare = f.only === 'spare' && hits.length > 0, foot = a.tank.length ? 22 : 0, q: Rect = { ...r, h: r.h - foot };
-    if (!hits.length) { const l = wrap(!this.all.length ? 'No fish yet. Go and catch one!' : f.only === 'spare' ? 'No spares here. The best of every kind stays, and all others are spares, unless they have a star.' : f.only === 'keep' ? 'No keepers here. Tap the star of a fish to keep it safe. Trophies get a star by themselves.' : 'No fish like that.', r.w - 16); panel({ x: r.x, y: r.y, w: r.w, h: 13 + l.length * 10 }, '#48a068'); l.forEach((s, i) => label(s, r.x + 8, r.y + 8 + i * 10, INK)); }
+    const { a } = this, f = last.find; if (f.only === 'spare' && a.tank.length) { if (alwaysKeep(a, r.x, r.y, Math.min(r.w, 240))) this.save('tick'); r = { ...r, y: r.y + 16, h: r.h - 16 }; }
+    const { hits } = this, land = view.land, cols = land ? 2 : 1, w = Math.floor((r.w - 4 - (cols - 1) * 4) / cols), h = 36, spare = f.only === 'spare' && hits.length > 0, foot = a.tank.length ? 22 : 0, q: Rect = { ...r, h: r.h - foot };
+    if (!hits.length) { const l = wrap(!this.all.length ? 'No fish yet. Go and catch one!' : f.only === 'spare' ? 'No spares here. What you always keep of every kind stays, and so do fish with a star. All others are spares.' : f.only === 'keep' ? 'No keepers here. Tap the star of a fish to keep it safe. Trophies get a star by themselves.' : 'No fish like that.', r.w - 16); panel({ x: r.x, y: r.y, w: r.w, h: 13 + l.length * 10 }, '#48a068'); l.forEach((s, i) => label(s, r.x + 8, r.y + 8 + i * 10, INK)); }
     clipped(q, () => { const y0 = q.y - Math.round(this.sc.y); [...hits].forEach((o, i) => { const y = y0 + Math.floor(i / cols) * (h + 3); if (y < q.y + q.h && y + h > q.y) this.row(`fish-${i}`, o, { x: q.x + (i % cols) * (w + 4), y, w, h }, q); }); });
     this.sc.run(q, Math.ceil(hits.length / cols) * (h + 3));
     if (!foot) return;
@@ -232,9 +245,9 @@ export class MyFishScene implements Scene {
   /** Everything about one fish, and what to do with it. */
   private detail(c: Caught): void {
     const { a } = this, o = this.all.find((q) => q.c === c); if (!o) { this.look = null; return; }
-    pageBg(this.t, ...BG); const back = header(spec(c).name, '#2c7c58'), r = area(320, 28), y = r.y + r.h + 4, team = o.team, only = team && a.team.length === 1, close = (): void => { this.look = null; this.sure = false; };
+    pageBg(this.t, ...BG); const back = header(spec(c).name, '#2c7c58'), r = area(320, 28), y = r.y + r.h + 4, team = o.team, only = team && a.team.length === 1, close = (): void => { this.look = null; this.sure = ''; };
     summary(c, r, this.in, this.t, (x, Y, w) => this.story(o, x, Y, w));
-    const w = Math.floor((r.w - 9) * 0.34), w2 = Math.floor((r.w - 9 - w) / 3), pal = !o.coins;
+    const w = Math.floor((r.w - 9) * 0.34), w2 = Math.floor((r.w - 9 - w) / 3), pal = !o.coins, why = losing(a, [c])[0]?.why, loss = why ? { only: 'ONLY ONE', big: 'BIGGEST', top: 'TOP LEVEL' }[why] : '', free = this.sure === 'free';
     if (button('move', { x: r.x, y, w, h: 24 }, team ? (only ? 'YOUR ONLY FISH' : 'TO THE POND') : a.team.length < 6 ? 'JOIN THE TEAM' : 'SWAP INTO TEAM', { tiny: true, col: '#d8703c', off: only })) {
       if (team) { a.team = a.team.filter((m) => m !== c); a.tank.push(c); this.save(); }
       else if (a.team.length < 6) { a.tank = a.tank.filter((m) => m !== c); delete c.sell; a.team.push(c); this.save(); }
@@ -242,10 +255,10 @@ export class MyFishScene implements Scene {
       close(); return;
     }
     if (button('keep', { x: r.x + w + 3, y, w: w2, h: 24 }, o.kept ? 'KEEPER' : 'KEEP SAFE', { tiny: true, col: o.kept ? '#c88818' : '#48a068', sub: o.kept ? 'TAP TO UNDO' : undefined })) this.mark(o);
-    if (button('tag', { x: r.x + w + w2 + 6, y, w: w2, h: 24 }, c.sell ? 'FOR SALE' : 'TO SELL', { tiny: true, col: c.sell ? '#b0483c' : '#a86848', off: team || pal, sub: c.sell ? 'TAP TO UNDO' : pal ? undefined : `+${o.coins}` })) this.mark(o, true);
+    if (button('tag', { x: r.x + w + w2 + 6, y, w: w2, h: 24 }, c.sell ? 'FOR SALE' : this.sure === 'tag' ? 'SURE?' : 'TO SELL', { tiny: true, col: c.sell || this.sure === 'tag' ? '#b0483c' : '#a86848', off: team || pal, sub: c.sell ? 'TAP TO UNDO' : pal ? undefined : this.sure === 'tag' ? loss : `+${o.coins}` })) { if (loss && !c.sell && this.sure !== 'tag') this.sure = 'tag'; else { this.sure = ''; this.mark(o, true); } }
     const stay = only || o.kept;
-    if (button('free', { x: r.x + w + w2 * 2 + 9, y, w: w2, h: 24 }, this.sure && !stay ? 'SURE?' : 'LET GO', { tiny: true, col: this.sure && !stay ? '#b8485c' : '#687890', off: stay })) {
-      if (!this.sure) this.sure = true; else { a.team = a.team.filter((m) => m !== c); a.tank = a.tank.filter((m) => m !== c); this.near = null; this.msg = `${spec(c).name} swam away.`; this.save(); close(); return; }
+    if (button('free', { x: r.x + w + w2 * 2 + 9, y, w: w2, h: 24 }, free && !stay ? 'SURE?' : 'LET GO', { tiny: true, col: free && !stay ? '#b8485c' : '#687890', off: stay, sub: free && !stay && loss ? loss : undefined })) {
+      if (!free) this.sure = 'free'; else { a.team = a.team.filter((m) => m !== c); a.tank = a.tank.filter((m) => m !== c); this.near = null; this.msg = `${spec(c).name} swam away.`; this.save(); close(); return; }
     }
     if (back) close();
   }

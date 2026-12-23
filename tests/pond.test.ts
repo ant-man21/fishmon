@@ -3,7 +3,7 @@ import test from 'node:test';
 import { friend } from '../src/battle/bag.ts';
 import { land, newAngler, sizeText, units, weightText, type Angler, type Caught } from '../src/battle/fishing.ts';
 import { DEX } from '../src/battle/mon.ts';
-import { ANY, SORTS, TROPHY, find, kept, kinds, mark, merit, own, rivalOf, share, tally, unsorted, waters } from '../src/battle/pond.ts';
+import { ANY, SORTS, TROPHY, against, find, kept, kinds, losing, lossText, mark, merit, own, rivalsOf, share, sortAll, tally, unsorted, waters } from '../src/battle/pond.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { FISH } from '../src/data/dex.ts';
 import { KIN, kinOf } from '../src/data/kin.ts';
@@ -43,19 +43,36 @@ test('every order works both ways and loses nobody', () => {
   assert.equal(find(all, { ...ANY, sort: 'new' })[0].c, a.tank[38]);
 });
 
-test('one of each kind stays: the best fighter. Keepers, friends and the team are never spares', () => {
+test('of each kind the biggest and the highest level stay. Keepers, friends and the team are never spares', () => {
   const small = one('largemouth-bass', 0.4, 5), strong = one('largemouth-bass', 0.5, 30), big = one('largemouth-bass', 0.7, 8), star = { ...one('largemouth-bass', 0.45, 6), keep: true }, giant = one('largemouth-bass', TROPHY + 0.05, 7), lone = one('creek-chub', 0.3), mine = one('creek-chub', 0.2);
-  const all = own(home([mine], [small, strong, big, star, lone])), of = (c: Caught) => all.find((o) => o.c === c)!;
-  assert.deepEqual(all.filter((o) => o.spare).map((o) => o.c), [small, big]);
-  assert.ok(of(big).big && of(strong).strong && of(strong).best && of(star).kept && !of(mine).spare && of(lone).best);
-  assert.equal(tally(all, ANY, 'spare'), 2);
-  // at the same level the bigger one is the better one, and one in the team counts too
-  const a1 = { ...one('white-bass', 0.7, 20), iv: [20, 20, 20, 20, 20, 20], nat: small.nat }, a2 = { ...one('white-bass', 0.4, 20), iv: [9, 9, 9, 9, 9, 9], nat: small.nat }; assert.ok(merit(a1) > merit(a2));
-  assert.deepEqual(own(home([], [a2, a1])).map((o) => o.spare), [true, false]); assert.deepEqual(own(home([a1], [a2])).map((o) => o.spare), [false, true]); assert.deepEqual(own(home([a2], [a1])).map((o) => o.spare), [false, false]); assert.equal(tally(all, ANY, 'keep'), 1);
+  const a = home([mine], [small, strong, big, star, lone]), all = own(a), of = (c: Caught) => own(a).find((o) => o.c === c)!, spares = () => own(a).filter((o) => o.spare).map((o) => o.c);
+  assert.deepEqual(spares(), [small]); assert.ok(of(big).stays === 'big' && of(strong).stays === 'top' && of(star).kept && !of(mine).spare && of(lone).stays === 'both'); assert.equal(tally(all, ANY, 'keep'), 1);
+  a.safe = { big: true, top: false }; assert.deepEqual(spares(), [small, strong]); a.safe = { big: false, top: true }; assert.deepEqual(spares(), [small, big]);
+  a.safe = { big: false, top: false }; assert.deepEqual(spares().filter((c) => c.sp === small.sp), [small, big], 'then the best fighter stays'); assert.equal(of(strong).stays, 'best');
+  // one that is both leaves the others as spares, wherever it is; the last one always stays
+  const a1 = one('white-bass', 0.7, 20), a2 = one('white-bass', 0.4, 20), a3 = one('white-bass', 0.5, 9); assert.ok(merit({ ...a1, iv: Array(6).fill(20), nat: a2.nat }) > merit({ ...a2, iv: Array(6).fill(9) }));
+  assert.deepEqual(own(home([], [a2, a1, a3])).map((o) => o.spare), [true, false, true]); assert.deepEqual(own(home([a1], [a2, a3])).map((o) => o.spare), [false, true, true]); assert.deepEqual(own(home([a3], [a1])).map((o) => o.stays), ['', 'both']);
+  assert.deepEqual(own(home([], [{ ...a1, sell: true }, a2])).map((o) => o.stays), ['', 'only'], 'with the other one tagged for the shop this is the last one');
   // a trophy is safe until you say otherwise
   assert.ok(kept(giant) && !kept({ ...giant, keep: false }));
   const pal = FISH.find(friend)!, two = own(home([], [one(pal.id, 0.7, 20), one(pal.id, 0.4, 5)]));
   assert.ok(two.every((o) => !o.spare && !o.coins));
+});
+
+test('nothing of value goes without a warning', () => {
+  const small = one('white-bass', 0.4, 5), strong = one('white-bass', 0.5, 30), big = one('white-bass', 0.7, 8), gill = one('bluegill', 0.5, 9), chub = one('creek-chub', 0.3), a = home([chub], [small, strong, big, gill]), why = (...l: Caught[]) => losing(a, l).map((q) => [q.c, q.why]);
+  assert.deepEqual(why(small), []); assert.deepEqual(why(big), [[big, 'big']]); assert.deepEqual(why(strong), [[strong, 'top']]); assert.deepEqual(why(small, big, strong), [[big, 'only']]); assert.deepEqual(why(big, gill), [[gill, 'only'], [big, 'big']]);
+  assert.equal(lossText(losing(a, [gill, big])), 'your only Bluegill'); assert.equal(lossText(losing(a, [gill, big, strong, small])), 'the last ones of 2 kinds'); assert.equal(lossText(losing(a, [strong])), 'your highest level White Bass'); assert.equal(lossText([]), '');
+  a.safe = { big: false, top: false }; assert.deepEqual(why(big, strong), []); assert.deepEqual(why(gill), [[gill, 'only']], 'the only one always counts');
+  assert.deepEqual(against(a, one('white-bass', 0.6, 40)), { n: 3, big: false, top: true }); assert.equal(against(a, one('walleye', 0.6)).n, 0);
+});
+
+test('the rest is sorted in one go, and nothing that matters is tagged', () => {
+  const l = Array.from({ length: 60 }, (_, i) => ({ ...one(FISH[(i * 7) % 11].id, 0.2 + rng.next() * 0.5, 3 + ((i * 5) % 17)), on: i * 100 })), a = home([], l), n = sortAll(unsorted(own(a)));
+  assert.equal(l.filter((c) => c.sell).length, n); assert.ok(n > 30 && losing(a, l.filter((c) => c.sell)).length === 0); assert.equal(unsorted(own(a)).length, 0); assert.ok(!l.some((c) => c.keep));
+  // a better one arrives: the old one is a spare now, and asks again
+  const old = own(a).find((o) => o.stays === 'both') ?? own(a).find((o) => o.stays === 'big')!, next = { ...one(old.c.sp, TROPHY - 0.01, 60), on: 9999 }; a.tank.push(next);
+  assert.ok(unsorted(own(a)).some((o) => o.c === old.c) && unsorted(own(a))[0].c === next);
 });
 
 test('sorting the catch: newest first, and what you decide stays decided', () => {
@@ -66,7 +83,7 @@ test('sorting the catch: newest first, and what you decide stays decided', () =>
   assert.ok(of(late).spare && of(late).only && !of(late).kept, 'even the only one of its kind, if you say so'); assert.ok(of(mid).kept && !of(mid).spare);
   mark(giant, 'sell'); assert.ok(of(giant).spare && !of(giant).kept, 'a trophy too'); mark(giant, 'keep'); assert.ok(of(giant).kept && !giant.sell);
   mark(late, ''); assert.ok(!of(late).spare && !of(late).kept); assert.deepEqual(left(), [late, old]);
-  assert.equal(rivalOf(own(a), of(old)), null); const twin = one('bluegill', 0.6, 30); a.team.push(twin); assert.equal(rivalOf(own(a), of(old))!.c, twin); assert.ok(of(old).spare);
+  assert.equal(rivalsOf(own(a), of(old)).length, 0); const twin = one('bluegill', 0.6, 30); a.team.push(twin); assert.deepEqual(rivalsOf(own(a), of(old)).map((o) => o.c), [twin]); assert.ok(of(old).spare); a.team.push(one('bluegill', 0.7, 3)); assert.deepEqual(rivalsOf(own(a), of(old)).map((o) => o.c), [a.team[2], twin]);
   assert.deepEqual(JSON.parse(JSON.stringify(a.tank)).map((c: Caught) => kept(c)), a.tank.map(kept), 'and it survives the save');
 });
 
