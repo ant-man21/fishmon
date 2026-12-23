@@ -43,10 +43,12 @@ export const sunfish: Entry[] = [
     hook: { at: 'lake pond', cover: 'weeds wood', bait: 'plastic minnow topwater swim spinner crank fluke jig jerk', time: 'dawn dusk', where: 'Eastern North America, stocked worldwide', tip: 'Work a topwater frog over the weeds at dawn, then slow down with a plastic worm.' },
     art: {
       px: 88, back: '#46682c', side: '#93a64c', belly: '#ece8c8', split: [0.4, -0.35], shine: 0.4,
-      top: S(0.03, 0.08, 0.125, 0.165, 0.14, 0.085, 0.05), bot: S(0.055, 0.105, 0.14, 0.165, 0.135, 0.075, 0.045), wid: S(0.045, 0.09, 0.115, 0.11, 0.08, 0.04, 0.02),
+      top: [[0, 0.014], [0.08, 0.056], [1 / 6, 0.092], [2 / 6, 0.135], [3 / 6, 0.172], [4 / 6, 0.148], [5 / 6, 0.087], [1, 0.05]],
+      bot: [[0, 0.024], [0.08, 0.082], [1 / 6, 0.12], [2 / 6, 0.155], [3 / 6, 0.178], [4 / 6, 0.144], [5 / 6, 0.077], [1, 0.045]],
+      wid: [[0, 0.026], [0.08, 0.066], [1 / 6, 0.094], [2 / 6, 0.115], [3 / 6, 0.11], [4 / 6, 0.08], [5 / 6, 0.04], [1, 0.02]],
       pats: [{ k: 'blotch', col: '#5b7a35', scale: 14, cover: 0.42, v0: 0.1, v1: 0.6, from: 0.25 }, { k: 'stripe', col: '#2c4220', v: 0.02, w: 0.26, from: 0.2, wob: 0.14 }],
       fins: [top(0.34, 0.56, [0.05, 0.12, 0.1, 0.04], '#6f8a3e', { spikes: 7, notch: 0.5, rays: 7 }), top(0.57, 0.76, [0.08, 0.145, 0.05], '#7f9646', { rays: 6 }), bot(0.63, 0.77, [0.05, 0.12, 0.04], '#8a9a4e', { rays: 5 }), tail(0.35, [0.2, 0.13, 0.2], '#6f8a3e', { rays: 8 }), pec(0.29, -0.25, 0.14, '#a4b060', { rays: 4 }), pelv(0.36, 0.12, '#9aa858', { rays: 3 })],
-      eye: { u: 0.13, v: 0.48, r: 0.031, iris: '#e8b030', mood: 'fierce' }, mouth: { u: 0.18, v: -0.25, open: 20, in: '#d07880', lip: '#a8b468' }, gill: { u: 0.26, h: 0.7 },
+      eye: { u: 0.125, v: 0.5, r: 0.031, iris: '#e8b030', mood: 'fierce' }, mouth: { u: 0.19, v: -0.5, tip: 0.35, open: 3, jut: 0.06, in: '#b87070', bone: { col: '#a8b468', h: 0.036, past: 0.016 } }, gill: { u: 0.26, h: 0.7 },
     },
   },
 ];

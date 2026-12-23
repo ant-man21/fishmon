@@ -105,6 +105,12 @@ const TUNES: Record<string, Tune> = {
     bass: 'A2 A3 A2 A3 A2 A3 A2 A3 | G2 G3 G2 G3 G2 G3 G2 G3 | F2 F3 F2 F3 F2 F3 F2 F3 | E2 E3 E2 E3 E2 E3 G#2 E3 | A2 A3 A2 A3 A2 A3 A2 A3 | D3 D4 D3 D4 G2 G3 G2 G3 | C3 C4 C3 C4 F2 F3 F2 F3 | E2 E3 E2 E3 E2 E3 G#2 B2 | D3 D4 D3 D4 D3 D4 D3 D4 | C3 C4 C3 C4 A2 A3 A2 A3 | B2 B3 B2 B3 E2 E3 E2 E3 | A2 A3 A2 A3 A2 G2 F2 E2 | D3 D4 D3 D4 G2 G3 G2 G3 | C3 C4 C3 C4 F2 F3 F2 F3 | D3 D4 D3 D4 A2 A3 A2 A3 | E2 E3 E2 E3 E2 E3 G#2 B2',
     drum: 'k h s h k k s h',
   },
+  legend: {
+    bpm: 156,
+    lead: 'D5 - - A4 D5 - F5 - | E5 - - C5 E5 - G5 - | F5 - - D5 F5 - A5 - | G5 - F5 - E5 - C#5 - | D5 - - A4 D5 - F5 - | G5 - - D5 G5 - A#5 - | A5 - G5 - F5 - E5 - | D5 - - - . . A4 C5 | A5 - - - G5 - F5 - | G5 - - - F5 - E5 - | F5 - - - E5 - D5 - | E5 - C#5 - A4 - - - | A#4 - D5 - F5 - A#5 - | A5 - F5 - D5 - F5 - | E5 - G5 - C#5 - E5 - | D5 - - - - - . .',
+    bass: 'D2 D3 D2 D3 D2 D3 D2 D3 | C2 C3 C2 C3 C2 C3 C2 C3 | D2 D3 D2 D3 F2 F3 F2 F3 | A2 A3 A2 A3 A2 A3 A2 C#3 | D2 D3 D2 D3 D2 D3 D2 D3 | G2 G3 G2 G3 G2 G3 G2 G3 | A2 A3 A2 A3 A2 A3 A2 A3 | D2 D3 D2 D3 D2 C3 A2 F2 | F2 F3 F2 F3 F2 F3 F2 F3 | C2 C3 C2 C3 C2 C3 C2 C3 | D2 D3 D2 D3 D2 D3 D2 D3 | A2 A3 A2 A3 A2 G3 F3 E3 | A#2 A#3 A#2 A#3 A#2 A#3 A#2 A#3 | D2 D3 D2 D3 F2 F3 F2 F3 | A2 A3 A2 A3 A2 A3 C#3 E3 | D2 D3 D2 D3 D2 . . .',
+    drum: 'k . s k k . s h',
+  },
   calm: {
     bpm: 84,
     lead: 'G4 - B4 - D5 - - - | E5 - D5 - B4 - - - | C5 - E5 - G5 - F#5 - | D5 - - - - - . . | G4 - B4 - D5 - - - | E5 - G5 - F#5 - E5 - | C5 - B4 - A4 - C5 - | G4 - - - - - . .',

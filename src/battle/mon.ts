@@ -1,5 +1,6 @@
 // One fish on a team: its level, nature, moves and current state.
 import { FISH } from '../data/dex.ts';
+import { LEGENDS } from '../data/legends.ts';
 import { MOVES, type Status } from '../data/moves.ts';
 import type { Species } from '../data/species.ts';
 
@@ -17,9 +18,14 @@ export interface Mon {
   /** sleep turns left, or how many turns of bad poison so far */
   stT: number;
   xp: number;
+  /** legends only: full health bars left behind this one */
+  bars?: number;
+  /** legends only: the moves that broke a health bar; they do half as much to it from then on */
+  wise?: string[];
 }
 
-export const DEX: Record<string, Species> = Object.fromEntries(FISH.map((f) => [f.id, f]));
+/** Every species, and the named legends. To pick a fish to meet, use FISH: legends are not in it. */
+export const DEX: Record<string, Species> = Object.fromEntries([...FISH, ...LEGENDS.map((l) => l.fish)].map((f) => [f.id, f]));
 export const spec = (m: Mon): Species => DEX[m.sp];
 export const bst = (s: Species): number => s.base.reduce((a, b) => a + b, 0);
 

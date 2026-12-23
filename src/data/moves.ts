@@ -55,7 +55,7 @@ export interface Move {
   counter?: boolean;
   /** shakes off traps, tangles and hazards */
   shake?: boolean;
-  /** wipes every stat change on both sides */
+  /** wipes every stat change on both sides; an attack does so after it lands */
   clear?: boolean;
   /** the user swaps out and hands its stat changes to the next fish */
   pass?: boolean;
@@ -63,6 +63,12 @@ export interface Move {
   goad?: boolean;
   /** extra power for every stage the target's stats are raised */
   punish?: number;
+  /** double power if the target used the same move twice in a row */
+  again?: boolean;
+  /** double power if the target is faster */
+  slow?: boolean;
+  /** double power if the target has half its HP or less */
+  finish?: boolean;
   /** extra power for every healthy teammate waiting */
   mates?: number;
   /** extra power for every healthy Shoalmate on the team, the user too */
@@ -254,6 +260,24 @@ group('SCHOOL', [
 export const HIDDEN = ['flop', 'shoal-strike'];
 /** What two Shoalmates do when they trade places. No fish has it among its moves. */
 group('SCHOOL', [['Shoal Strike', 'P', 10, 0, 1, 'A shoal strikes and turns, and the next ones are already there.', { crew: 10, ranged: true }]]);
+/** One for each of the named legends (legends.ts). No other fish can learn them. */
+export const LEGENDARY = ['seen-it-before', 'nine-hazels', 'floodgate', 'bone-tongue', 'long-sting', 'five-rows', 'no-hurry', 'bite-and-wait', 'bad-news', 'back-from-the-dead'];
+group('HUNTER', [
+  ['Seen It Before', 'P', 60, 100, 10, 'A bass remembers a lure that fooled it, and leaves it alone the next time.', { again: true }],
+  ['Bite and Wait', 'P', 65, 100, 10, 'One idea about great whites: they bite once, back off, and wait until the prey is weak.', { finish: true }],
+]);
+group('TIDE', [
+  ['Nine Hazels', '-', 0, 0, 10, 'In an Irish legend, a salmon eats nine magic hazelnuts and knows everything there is to know.', { self: { atk: 1, spd: 1, spe: 1 } }],
+  ['Floodgate', 'P', 70, 95, 10, 'At the foot of a dam, a whole river comes through at once.', { trap: true }],
+]);
+group('ARMOR', [
+  ['Bone Tongue', 'P', 75, 100, 10, 'The tongue of an arapaima is bone. People dry it and use it as a scraper.', { sec: { ch: 100, foe: { def: -1 } } }],
+  ['Five Rows', 'P', 75, 100, 10, 'A sturgeon wears five rows of bony plates.', { sec: { ch: 100, self: { def: 1 } } }],
+]);
+group('VENOM', [['Long Sting', 'P', 75, 95, 10, 'The sting of a giant river ray can grow longer than a school ruler.', { sec: { ch: 50, st: 'tox' } }]]);
+group('FROST', [['No Hurry', 'P', 60, 100, 10, 'A Greenland shark cruises at less than a mile an hour. You walk faster.', { slow: true }]]);
+group('ABYSS', [['Bad News', 'S', 80, 100, 10, 'In Japan the oarfish is a messenger from the palace of the sea god.', { sec: { ch: 40, conf: true } }]]);
+group('ANCIENT', [['Back from the Dead', 'P', 85, 100, 10, 'Coelacanths were thought to be gone for 66 million years. In 1938 one came up in a net.', { clear: true }]]);
 /** What a fish does when it has nothing left. */
 group(null, [['Flop', 'P', 50, 0, 1, 'Out of ideas.', { recoil: 0.25 }]]);
 
@@ -299,10 +323,13 @@ export function describe(m: Move): string {
   if (m.seed) t.push("Drains the foe's HP every turn.");
   if (m.rest) t.push('Sleeps for 2 turns and heals completely.');
   if (m.cure) t.push("Cures the whole team's status problems.");
+  if (m.again) t.push('Double power if the foe uses the same move twice in a row.');
+  if (m.slow) t.push('Double power if the foe is faster.');
+  if (m.finish) t.push('Double power if the foe is down to half its HP.');
   if (m.mates) t.push(`${m.mates} more power for every healthy teammate.`);
   if (m.crew) t.push(`${m.crew} more power for every healthy Shoalmate.`);
   if (m.punish) t.push(`${m.punish} more power for every stage the foe has raised its stats.`);
-  if (m.clear) t.push('Clears all stat changes, on both sides.');
+  if (m.clear) t.push(m.pow ? 'Then clears all stat changes, on both sides.' : 'Clears all stat changes, on both sides.');
   if (m.pass) t.push('Swaps out and hands its stat changes to the next fish.');
   if (m.goad) t.push('For 3 turns the foe can only attack.');
   if (m.hex) t.push('Double power if the foe has a status problem.');
@@ -319,7 +346,7 @@ export function brief(m: Move): string {
   if (m.counter) return 'Returns double the hurt';
   if (m.pow) {
     const p = m.pow * (m.hits ? 2.9 : 1), hit = p <= 45 ? 'Light hit' : p <= 72 ? 'Good hit' : p <= 95 ? 'Big hit' : 'Huge hit', x = m.sec, sure = x?.ch === 100;
-    const fx = m.ambush ? 'first if foe attacks' : m.charge ? 'takes 2 turns' : m.pri && m.pri > 0 ? 'goes first' : m.drain ? 'heals you' : m.trap ? 'traps' : m.pivot ? 'then swap' : m.phaze ? 'forces a swap' : m.mates ? 'more with a full team' : m.punish ? 'more if foe is boosted' : m.hex ? 'x2 if foe is ill'
+    const fx = m.ambush ? 'first if foe attacks' : m.charge ? 'takes 2 turns' : m.pri && m.pri > 0 ? 'goes first' : m.drain ? 'heals you' : m.trap ? 'traps' : m.pivot ? 'then swap' : m.phaze ? 'forces a swap' : m.mates ? 'more with a full team' : m.punish ? 'more if foe is boosted' : m.again ? 'x2 if foe repeats a move' : m.slow ? 'x2 if foe is faster' : m.finish ? 'x2 if foe is weak' : m.clear ? 'wipes stat changes' : m.hex ? 'x2 if foe is ill'
       : x ? (x.st ? `may ${ILL[x.st]}` : x.conf ? 'may confuse' : x.foe ? change(x.foe, 'foe', sure ? '' : 'may') : change(x.self!, 'your', sure ? '' : 'may')) : m.recoil ? 'hurts you too' : m.self ? change(m.self, 'your') : m.flinch ? 'may flinch' : m.crit ? 'often critical' : m.hits ? `${m.hits[0]}-${m.hits[1]} times` : m.pri && m.pri < 0 ? 'goes last' : m.shake ? 'shakes off traps' : m.acc === 0 ? 'never misses' : '';
     return fx ? `${hit}, ${fx}` : hit;
   }

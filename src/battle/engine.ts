@@ -5,6 +5,7 @@
 
 import { ABILITIES, type Ability } from '../data/abilities.ts';
 import { ITEMS, type Item } from '../data/items.ts';
+import { LEGEND_BY } from '../data/legends.ts';
 import { MOVES, STAT_NAME, type Boosts, type Move, type Stat, type Status, type Weather } from '../data/moves.ts';
 import { effectiveness, type Type } from '../data/types.ts';
 import { bst, maxHp, spec, stats, xpFor, type Mon } from './mon.ts';
@@ -27,6 +28,8 @@ export type Ev =
   | { t: 'hurt'; side: Side; hp: number; why: string }
   | { t: 'heal'; side: Side; hp: number }
   | { t: 'faint'; side: Side }
+  /** a legend lost a health bar and has a full one again */
+  | { t: 'bar'; side: Side; hp: number }
   | { t: 'status'; side: Side; st: Status | null }
   | { t: 'boost'; side: Side; stat: Stat; n: number }
   | { t: 'weather'; w: Weather | null }
@@ -57,6 +60,10 @@ interface Vol {
   /** the move it used last, and how many times in a row */
   last: string;
   run: number;
+  /** legends: a health bar broke this turn, so it does nothing more until the next */
+  broke: boolean;
+  /** legends: had its one status problem for this health bar */
+  ill: boolean;
 }
 export interface SideState {
   name: string;
@@ -72,7 +79,7 @@ export interface SideState {
 }
 export interface Rules { seed: number; names?: [string, string]; xp?: boolean }
 
-const vol = (): Vol => ({ boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, conf: 0, seed: false, trap: 0, charge: null, guard: false, guardRun: 0, flinch: false, lock: null, fresh: true, physTaken: 0, moved: false, goad: 0, last: '', run: 0 });
+const vol = (): Vol => ({ boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 }, conf: 0, seed: false, trap: 0, charge: null, guard: false, guardRun: 0, flinch: false, lock: null, fresh: true, physTaken: 0, moved: false, goad: 0, last: '', run: 0, broke: false, ill: false });
 const FLOP = MOVES.flop, STRIKE = MOVES['shoal-strike'];
 /** the most a move can gain from a boosted target */
 const PUNISH_MAX = 140;
@@ -111,7 +118,7 @@ export class Battle {
 
   // ---- lookups used by the engine, the AI and the screen ----
   mon(s: Side): Mon { const x = this.sides[s]; return x.team[x.active]; }
-  name(s: Side): string { return (s ? 'Foe ' : '') + spec(this.mon(s)).name; }
+  name(s: Side): string { const m = this.mon(s); return (s && !LEGEND_BY[m.sp] ? 'Foe ' : '') + spec(m).name; }
   abil(s: Side): Ability { return ABILITIES[this.mon(s).abil]; }
   item(s: Side): Item | null { const i = this.mon(s).item; return i ? ITEMS[i] : null; }
   alive(s: Side): number[] { return this.sides[s].team.flatMap((m, i) => (m.hp > 0 ? [i] : [])); }
@@ -153,6 +160,9 @@ export class Battle {
     if (move.crew) pow += move.crew * this.crew(from);
     if (move.punish) pow = Math.min(PUNISH_MAX, pow + move.punish * Object.values(def.v.boosts).reduce((n, x) => n + Math.max(0, x), 0));
     if (move.hex && d.st) pow *= 2;
+    if (move.again && def.v.run > 1) pow *= 2;
+    if (move.finish && d.hp <= stats(d)[0] / 2) pow *= 2;
+    if (move.slow && this.speed(to) > this.speed(from)) pow *= 2;
     if (ab.technician && pow <= ab.technician) pow *= 1.5;
     if (ab.pinch && move.type === ab.pinch && a.hp <= stats(a)[0] / 3) pow *= 1.5;
     if (ab.ambusher && av.fresh) pow *= ab.ambusher;
@@ -165,6 +175,7 @@ export class Battle {
     n *= eff;
     if (P && a.st === 'brn') n *= 0.5;
     if (!crit && this.sides[to][P ? 'wallP' : 'wallS'] > 0) n *= 0.5;
+    if (d.wise?.includes(move.id)) n *= 0.5;
     if (db.filter && eff > 1) n *= db.filter;
     if (db.resist && db.resist === move.type) n *= 0.5;
     const top = stats(d)[0];
@@ -205,7 +216,7 @@ export class Battle {
       yield { t: 'msg', text: s ? 'The rival gave up!' : 'You swam away...' };
       return;
     }
-    for (const s of this.sides) { s.v.guard = false; s.v.flinch = false; s.v.physTaken = 0; s.v.moved = false; }
+    for (const s of this.sides) { s.v.guard = false; s.v.flinch = false; s.v.physTaken = 0; s.v.moved = false; s.v.broke = false; }
     const acts = ([0, 1] as Side[]).map((s) => {
       const c = [c0, c1][s] ?? { k: 'move' as const, i: 0 };
       const mv = c.k === 'move' ? this.moveOf(s, c.i) : null;
@@ -215,7 +226,7 @@ export class Battle {
     const started = acts.map((a) => this.mon(a.s));
     for (const [n, a] of acts.entries()) {
       if (this.over !== null) return;
-      if (this.mon(a.s) !== started[n] || this.mon(a.s).hp <= 0) continue; // knocked out or dragged away first
+      if (this.mon(a.s) !== started[n] || this.mon(a.s).hp <= 0 || this.sides[a.s].v.broke) continue; // knocked out, dragged away or shaken first
       if (a.c.read) yield { t: 'msg', text: `${this.sides[a.s].name} saw that coming!` };
       if (a.c.k === 'switch') yield* this.trade(a.s, a.c.i);
       else if (a.c.k === 'move') yield* this.act(a.s, a.c.i);
@@ -335,21 +346,39 @@ export class Battle {
   private *fainted(s: Side): Generator<Ev, boolean, Answer> {
     const m = this.mon(s);
     if (m.hp > 0) return false;
+    if (m.bars) { yield* this.rally(s); return false; }
     if (m.stT !== -1) {
       m.st = null; m.stT = -1; // counted
       yield { t: 'faint', side: s };
-      yield { t: 'msg', text: `${this.name(s)} is out of the fight!` };
-      if (s === 1 && this.rules.xp) yield* this.award(m);
+      yield { t: 'msg', text: LEGEND_BY[m.sp] ? `${this.name(s)} has had enough and swims away!` : `${this.name(s)} is out of the fight!` };
+      if (s === 1 && this.rules.xp) yield* this.award(m, 1 / (LEGEND_BY[m.sp]?.bars ?? 1));
       if (!this.alive(s).length) this.over = (1 - s) as Side;
     }
     return true;
   }
-  private *award(foe: Mon): Generator<Ev, void, Answer> {
+  /** A legend loses a health bar. What anybody built up is gone, it is healthy again, and it answers with a move of its own instead of its turn. */
+  private *rally(s: Side): Generator<Ev, void, Answer> {
+    const m = this.mon(s), x = this.sides[s], y = this.sides[(1 - s) as Side], l = LEGEND_BY[m.sp], mv = MOVES[l.rage];
+    if (s === 1 && this.rules.xp) yield* this.award(m, 1 / l.bars); // every bar teaches something, win or lose, but all of them together no more than one ordinary fish
+    m.bars!--; m.st = null; m.stT = 0; m.hp = maxHp(m);
+    x.v = { ...vol(), moved: x.v.moved, last: x.v.last, run: x.v.run, broke: true };
+    const any = Object.values(y.v.boosts).some((n) => n);
+    y.v.boosts = vol().boosts;
+    yield { t: 'bar', side: s, hp: m.hp };
+    yield { t: 'msg', text: m.bars ? `${this.name(s)} is not done yet!` : `${this.name(s)} is on its last health bar!` };
+    if (any) yield { t: 'msg', text: 'All stat changes are gone!' };
+    if (mv.weather && this.weather === mv.weather) { this.weatherT = 5; return; }
+    if ((mv.hazard === 'toxin' && y.toxin) || (mv.hazard === 'urchin' && y.urchin >= 3)) return;
+    yield { t: 'msg', text: `${this.name(s)} used ${mv.name}!`, quick: true };
+    yield { t: 'move', side: s, move: mv.id };
+    yield* this.statusMove(s, mv);
+  }
+  private *award(foe: Mon, part = 1): Generator<Ev, void, Answer> {
     const x = this.sides[0];
     for (const [i, m] of x.team.entries()) {
       if (m.hp <= 0 || m.lv >= 100) continue;
       const need = xpFor(m.lv + 1) - xpFor(m.lv), share = i === x.active ? 1 : 0.85;
-      m.xp += Math.max(1, Math.floor(need * 1.15 * share * Math.min(2.5, (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400)));
+      m.xp += Math.max(1, Math.floor(need * 1.15 * share * part * Math.min(2.5, (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400)));
       while (m.lv < 100 && m.xp >= xpFor(m.lv + 1)) {
         const was = maxHp(m);
         m.lv++;
@@ -388,6 +417,7 @@ export class Battle {
   canInflict(s: Side, st: Status): boolean {
     const m = this.mon(s), ty = spec(m).types;
     if (m.st || m.hp <= 0 || this.abil(s).immune?.includes(st)) return false;
+    if (this.sides[s].v.ill && LEGEND_BY[m.sp]) return false; // one for each health bar
     if ((st === 'psn' || st === 'tox') && (ty.includes('VENOM') || ty.includes('ARMOR'))) return false;
     if (st === 'brn' && ty.includes('VENT')) return false;
     if (st === 'frz' && (ty.includes('FROST') || this.weather === 'sun')) return false;
@@ -397,10 +427,10 @@ export class Battle {
   private *inflict(s: Side, st: Status, loud: boolean): Generator<Ev, boolean, Answer> {
     const m = this.mon(s);
     if (!this.canInflict(s, st)) {
-      if (loud && m.hp > 0) yield { t: 'msg', text: m.st === st ? `${this.name(s)} already has that problem!` : `It had no effect on ${this.name(s)}.` };
+      if (loud && m.hp > 0) yield { t: 'msg', text: !m.st && this.sides[s].v.ill && LEGEND_BY[m.sp] ? `${this.name(s)} will not fall for that twice!` : m.st === st ? `${this.name(s)} already has that problem!` : `It had no effect on ${this.name(s)}.` };
       return false;
     }
-    m.st = st;
+    m.st = st; this.sides[s].v.ill = true;
     m.stT = st === 'slp' ? this.rng.int(1, 3) : 0;
     yield { t: 'status', side: s, st };
     yield { t: 'msg', text: `${this.name(s)} ${{ brn: 'was burned', frz: 'was frozen solid', par: 'was paralyzed! It may not move', psn: 'was poisoned', tox: 'was badly poisoned', slp: 'fell asleep' }[st]}!` };
@@ -531,7 +561,10 @@ export class Battle {
     if (foe.st === 'frz' && move.type === 'VENT' && foe.hp > 0) { foe.st = null; yield { t: 'status', side: f, st: null }; yield { t: 'msg', text: `${this.name(f)} thawed out!` }; }
 
     if (move.drain && m.hp > 0 && (yield* this.gain(s, total * move.drain))) yield { t: 'msg', text: `${this.name(s)} drew strength from it!` };
-    const down = yield* this.fainted(f);
+    const learns = !!foe.bars && foe.hp <= 0 && move.type !== null && !foe.wise?.includes(move.id);
+    if (learns) foe.wise = [...(foe.wise ?? []), move.id];
+    const bars = foe.bars, down = yield* this.fainted(f), broke = foe.bars !== bars;
+    if (learns) yield { t: 'msg', text: `${this.name(f)} will remember ${move.name}!` };
     if (!down) yield* this.snack(f);
 
     if (m.hp > 0 && move.recoil && !(this.abil(s).noRecoil && move.type)) {
@@ -544,7 +577,8 @@ export class Battle {
     if (down && this.abil(s).frenzy && this.over === null) { yield { t: 'ability', side: s, name: this.abil(s).name }; yield* this.boost(s, { atk: 1 }, true); }
 
     if (move.self) yield* this.boost(s, move.self, true);
-    if (!down) {
+    if (move.sec?.self && broke && this.rng.pct(move.sec.ch)) yield* this.boost(s, move.sec.self, true);
+    if (!down && !broke) { // a legend that just shook everything off keeps nothing of the blow
       const x = move.sec;
       if (x && this.rng.pct(x.ch)) {
         if (x.st) yield* this.inflict(f, x.st, false);
@@ -556,6 +590,7 @@ export class Battle {
       if (move.trap && !fv.trap) { fv.trap = this.rng.int(3, 5); yield { t: 'msg', text: `${this.name(f)} is trapped!` }; }
     }
     if (move.shake) yield* this.shake(s);
+    if (move.clear) yield* this.still();
     if (move.phaze && foe.hp > 0 && this.bench(f).length) yield* this.drag(f);
     if (move.pivot && this.over === null && this.bench(s).length) yield* this.hop(s);
   }
@@ -575,6 +610,13 @@ export class Battle {
       yield* this.gain(s, maxHp(m) * it.snack);
       yield { t: 'msg', text: `${this.name(s)} ate its ${it.name}!` };
     }
+  }
+  /** Every stat change on both sides is gone. False if there were none. */
+  private *still(): Generator<Ev, boolean, Answer> {
+    if (!this.sides.some((z) => Object.values(z.v.boosts).some((n) => n))) return false;
+    for (const z of this.sides) z.v.boosts = vol().boosts;
+    yield { t: 'msg', text: 'The water went still. All stat changes are gone!' };
+    return true;
   }
   private *shake(s: Side): Generator<Ev, void, Answer> {
     const x = this.sides[s];
@@ -627,11 +669,7 @@ export class Battle {
     }
     if (move.cure) { for (const q of x.team) if (q.hp > 0) { q.st = null; q.stT = 0; } yield { t: 'status', side: s, st: null }; yield { t: 'msg', text: 'The whole team was cleaned up!' }; }
     if (move.goad) { if (y.v.goad) yield fail; else { y.v.goad = 3; yield { t: 'msg', text: `${this.name(f)} is furious! It can only attack for now.` }; } }
-    if (move.clear) {
-      const any = this.sides.some((z) => Object.values(z.v.boosts).some((n) => n));
-      for (const z of this.sides) z.v.boosts = vol().boosts;
-      if (any) yield { t: 'msg', text: 'The water went still. All stat changes are gone!' }; else yield fail;
-    }
+    if (move.clear && !(yield* this.still())) yield fail;
     if (move.phaze) { if (this.bench(f).length) yield* this.drag(f); else yield fail; }
     if (move.pass) { if (this.bench(s).length) yield* this.hop(s, x.v.boosts); else yield fail; }
   }

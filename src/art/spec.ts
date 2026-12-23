@@ -104,8 +104,10 @@ export interface ArtSpec {
   eye: { u: number; v: number; r: number; iris: string; ring?: string; slit?: boolean; both?: boolean; mood?: 'fierce' | 'sleepy' };
   /** flatfish: the second eye, on the same side */
   eye2?: { u: number; v: number };
-  /** jaw: mouth corner position, how far it hangs open (degrees) and teeth per side */
-  mouth: { u: number; v: number; open?: number; teeth?: number; in?: string; tooth?: number; lip?: string };
+  /** jaw: mouth corner position, how far it hangs open (degrees) and teeth per side. `tip` is how high the mouth
+   * starts at the snout (a slanted mouth, like a bass), `jut` how far the lower jaw sticks out past the upper one,
+   * and `bone` the plate of the upper jaw that lies along the cheek: its colour, height and how far past the corner it goes */
+  mouth: { u: number; v: number; open?: number; teeth?: number; in?: string; tooth?: number; lip?: string; tip?: number; jut?: number; bone?: { col: string; h: number; past?: number } };
   /** gill slits: position and count (1 for bony fish, 5 for sharks) */
   gill?: { u: number; n?: number; h?: number };
   /** swim style: side-to-side amplitude, how many waves fit along the body, and an up-down wave for serpents */

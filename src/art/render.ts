@@ -189,13 +189,13 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
   const mu = spec.mouth.u, open = ((spec.mouth.open ?? 0) + (opts.gape ?? 0)) * Math.PI / 180;
   const cornerY = (v: number, u: number) => (v >= 0 ? v * top(u) : v * bot(u));
   const mCorner = cornerY(spec.mouth.v, mu);
-  const mTip = cornerY(spec.mouth.v, 0) * 0.6 + mCorner * 0.4;
+  const mTip = spec.mouth.tip !== undefined ? cornerY(spec.mouth.tip, 0) : cornerY(spec.mouth.v, 0) * 0.6 + mCorner * 0.4;
   const mLine = (u: number) => mTip + (mCorner - mTip) * Math.min(1, u / mu);
   const hinge = place(mu, mCorner, 0);
   const hs = spine(mu);
   /** The lower jaw swings about the mouth corner. */
   const swing = (p: V3, a = open): V3 => {
-    const dx = p[0] - hinge[0], dy = p[1] - hinge[1], c = Math.cos(a), s = Math.sin(a);
+    const dx = (p[0] - hinge[0]) * (1 + (p[0] < hinge[0] ? spec.mouth.jut ?? 0 : 0)), dy = p[1] - hinge[1], c = Math.cos(a), s = Math.sin(a);
     return [hinge[0] + dx * c - dy * s, hinge[1] + dx * s + dy * c, p[2]];
   };
   void hs;
@@ -232,6 +232,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
   const pw = 2 / (spec.sq ?? 2);
   const NU = 56, NA = 28;
   const maw = spec.mouth.in ?? '#8a2f3c';
+  const bone = spec.mouth.bone, boneEnd = mu + (bone?.past ?? 0);
   const loft = (u0: number, u1: number, yT: (u: number) => number, yB: (u: number) => number, ws: number, xf: (p: V3) => V3, part: number, cut: 0 | 1 | -1) => {
     const rows: Vert[][] = [];
     const n = Math.max(6, Math.round(NU * (u1 - u0)));
@@ -250,8 +251,9 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     }
     smooth(rows);
     grid(rows, (u, v, s) => {
-      if (cut && u < mu - 0.004 && s * cut < -0.55) return maw;
+      if (cut && u < mu - 0.004 && s * cut < (bone ? -0.9 : -0.55)) return maw;
       if (spec.mouth.lip && cut && u < mu && s * cut < 0.05) return spec.mouth.lip;
+      if (bone && part === PART.body && u < boneEnd) { const up = cornerY(v, u) - mLine(u); if (up > -bone.h * 0.4 && up < bone.h * Math.min(1, 0.35 + u / mu) * Math.min(1, (boneEnd - u) / 0.02) ** 0.5) return bone.col; }
       return skinColor(spec, u, v, aspect);
     }, part);
   };
@@ -631,6 +633,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     if (view !== 'icon' && open < 0.1) {
       const pts: V3[] = [];
       for (let k = 0; k <= 8; k++) { const u = (mu * k) / 8; pts.push(place(u, mLine(u), wid(u) * 0.98 * side)); }
+      if (bone) pts.push(place(boneEnd, mCorner - bone.h * 0.2, wid(mu) * 0.98 * side), place(boneEnd + 0.004, mCorner + bone.h * 0.7, wid(mu) * 0.98 * side)); // round the end of the jaw bone
       strokes(pts, null, 3, true);
     }
     // teeth

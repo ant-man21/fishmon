@@ -1,4 +1,5 @@
 import { FISH } from '../data/dex.ts';
+import { LEGENDS } from '../data/legends.ts';
 import { DEX } from '../battle/mon.ts';
 import { home } from '../battle/fishing.ts';
 import { TALL, text, width } from '../gfx/font.ts';
@@ -13,6 +14,7 @@ import { SpotsScene } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { DexScene } from './dex.ts';
 import { OptionsScene, TypesScene } from './options.ts';
+import { LegendsScene, beaten, resumeLegend } from './legends.ts';
 import { resumeRival } from './rivals.ts';
 import { SetupScene, resumeQuick } from './setup.ts';
 import { StreakScene, resumeStreak } from './streak.ts';
@@ -69,11 +71,13 @@ export class TitleScene implements Scene {
     tiny('CATCH AND BATTLE REAL FISH', px, ly + 54, '#ffffff', { align: 'center', shadow: INK });
 
     const items: [string, string, string, () => void][] = [];
-    if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, angler: resumeRival })[this.quick!.mode](this.quick!)]);
+    if (this.quick) items.push(['Continue battle', `VS ${this.quick.foe}`, '#d8703c', () => ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, angler: resumeRival, legend: resumeLegend })[this.quick!.mode](this.quick!)]);
     const got = FISH.filter((f) => records[f.id]?.caught).length;
     items.push(['Go fishing', got ? `${got} OF ${FISH.length} CAUGHT` : 'CATCH A TEAM OF YOUR OWN', '#e09828', () => go(new SpotsScene())]);
     items.push(['Quick battle', 'RANDOM TEAMS', '#3c88c8', () => go(new SetupScene())]);
     items.push(['Streak', this.streak && !this.streak.done ? `${this.streak.wins} WON SO FAR` : totals.best ? `BEST ${totals.best}` : 'HOW FAR CAN ONE TEAM GO?', '#48a068', () => go(new StreakScene())]);
+    const down = LEGENDS.filter((l) => beaten(l)).length;
+    items.push(['Legends', down ? `${down} OF ${LEGENDS.length} BEATEN` : 'ONE GIANT AGAINST YOUR TEAM', '#7c58b0', () => go(new LegendsScene())]);
     items.push(['Fishdex', `${FISH.length} FISH`, '#c85870', () => go(new DexScene())]);
     const small = 24, gap = 4, room = land ? v.h - v.top - v.bottom - 12 : v.h - floor - 20 - v.bottom, bh = Math.min(38, Math.floor((room - small - gap * items.length) / items.length));
     const mx = Math.round(land ? cw + (v.w - v.right - cw - menuW) / 2 : (v.w - menuW) / 2);

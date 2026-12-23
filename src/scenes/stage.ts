@@ -111,7 +111,7 @@ export class Stage {
     const c = fish(a.id, s ? 'front' : 'back', a.beat * 0.9, a.gape ? 22 : 0);
     if (!c) return;
     const bob = a.st === 'frz' ? 0 : Math.round(Math.sin(this.t * (s ? 1.7 : 1.5) + s * 2) * 2);
-    const x = Math.round(p.x + a.dx), y = Math.round(p.y + a.dy + bob);
+    const x = Math.round(p.x + a.dx), y = Math.round(p.y + a.dy + bob) - (s ? Math.max(0, (c.height - 92) >> 1) : 0); // a legend is bigger, and floats a little higher
     if (!a.hidden) { // shadow on the platform
       const sw = Math.round((c.width * 0.32) * a.size * Math.max(0.3, 1 - Math.max(0, -a.dy) / 90));
       g.fillStyle = 'rgba(16,28,56,0.3)';
@@ -205,6 +205,15 @@ export class Stage {
     sfx('heal');
     for (let i = 0; i < 14; i++) this.bit({ x: p.x + R() * 70 - 35, y: p.y + R() * 36, vy: -34 - R() * 30, col: ['#80f0a0', '#c8ffd0', '#58d888'][i % 3], life: 0.8, k: i % 3 ? 'star' : 'bubble', r: 3 });
     yield* wait(0.35);
+  }
+  /** A legend shakes off a broken health bar. */
+  *rally(s: Side): Anim {
+    const a = this.a[s], p = this.spot(s);
+    cry(a.id, DEX[a.id].m); sfx('quake'); a.pace = 3; a.hidden = false; a.st = null;
+    this.puff(p.x, p.y, ['#ffffff', '#f8e060', '#f8a040'], 34, 170, { k: 'shard', ay: 120, life: 0.8 });
+    for (let i = 0; i < 3; i++) this.bit({ x: p.x, y: p.y, col: ['#ffffff', '#f8e060', '#f08838'][i], r: 60 + i * 26, life: 0.5 + i * 0.12, k: 'ring' });
+    yield* tween(0.8, (k) => { this.shake = 7 * (1 - k); this.dim = 0.45 * Math.sin(k * Math.PI); a.flash = k < 0.75 && Math.floor(k * 10) % 2 ? '#ffffff' : null; a.dx = Math.sin(k * 40) * 4 * (1 - k); });
+    this.dim = 0; a.flash = null; a.dx = 0; a.pace = 1;
   }
   *guard(s: Side): Anim {
     const p = this.spot(s);

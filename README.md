@@ -32,6 +32,7 @@ The address works once the repository is public and Pages is turned on: **Settin
 - **About 140 moves**, each a fantasy version of something fish really do. The Fishdex says what each is based on.
 - **Quick battle**: a random team of 1, 3 or 6 against somebody with a style of their own, Easy, Normal or Hard. Levels even it out, so small fish have a chance.
 - **Streak**: draft three fish and keep them battle after battle. They level up and learn moves, and you trade up to better fish along the way. The first loss ends it.
+- **Legends**: ten named fish out of real stories, from The Duchess, a bass bigger than the record, to Old Fourlegs, a coelacanth. Each takes on your whole team alone, with several health bars, a move of its own and a trick you have to see through. Bring your own fish or borrow six. You meet them nowhere else.
 - **Fishdex**: art from three sides, size next to a diver, facts, stats, weaknesses, moves, and how, where and when to catch it.
 - Statuses, abilities, held items, weather, two-turn moves, hazards, switching, critical hits and stat changes.
 
@@ -50,4 +51,4 @@ npm run balance      battles between random teams, with win rates (-- --tune eve
 npm run new-fish     start a new fish from a similar one
 ```
 
-Adding fish: [docs/ADDING_FISH.md](docs/ADDING_FISH.md).
+Adding fish: [docs/ADDING_FISH.md](docs/ADDING_FISH.md). Adding legends: [docs/ADDING_LEGENDS.md](docs/ADDING_LEGENDS.md).

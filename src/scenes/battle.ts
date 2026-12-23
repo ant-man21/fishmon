@@ -2,6 +2,7 @@
 // event at a time, and collects the player's choices.
 import { ABILITIES } from '../data/abilities.ts';
 import { ITEMS } from '../data/items.ts';
+import { LEGEND_BY } from '../data/legends.ts';
 import { STYLES } from '../data/styles.ts';
 import { MOVES, STAT_NAME, WEATHER_NAME, brief, type Move, type Stat } from '../data/moves.ts';
 import { TYPE_INFO, effectiveness } from '../data/types.ts';
@@ -29,7 +30,7 @@ function* together(...list: Anim[]): Anim {
 }
 
 export class BattleScene implements Scene {
-  music = 'battle';
+  music: string;
   save: BattleSave;
   b: Battle;
   stage: Stage;
@@ -39,7 +40,7 @@ export class BattleScene implements Scene {
   private msg = '';
   private typed = 0;
   private hurry = false;
-  private shown = [{ hp: 0, on: 0, xp: 0 }, { hp: 0, on: 0, xp: 0 }];
+  private shown = [{ hp: 0, on: 0, xp: 0, bars: 0 }, { hp: 0, on: 0, xp: 0, bars: 0 }];
   private banner: { side: Side; text: string; t: number } | null = null;
   private asking: 'turn' | 'switch' | null = null;
   private pick: Choice | null = null;
@@ -48,14 +49,18 @@ export class BattleScene implements Scene {
   private scroll = new Scroll();
   private used = new Set<string>();
   private beat: string[] = [];
+  /** do your fish learn from it? */
+  private xp: boolean;
   private onEnd: (o: Outcome) => void;
   private done = false;
 
   constructor(save: BattleSave, onEnd: (o: Outcome) => void) {
     this.save = save;
+    this.music = save.mode === 'legend' ? 'legend' : 'battle';
+    this.xp = save.mode !== 'quick' && !save.loan;
     this.onEnd = onEnd;
     const teams = JSON.parse(JSON.stringify(save.teams)) as [Mon[], Mon[]];
-    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode !== 'quick' });
+    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: this.xp });
     this.stage = new Stage(save.arena);
     this.ai = new Rng(save.seed ^ 0x5bd1e995 ^ save.log.length * 7919);
     trim(new Set(teams.flat().map((m) => m.sp)));
@@ -78,7 +83,7 @@ export class BattleScene implements Scene {
       r = run.next(e.t === 'ask' ? log[n++] : [null, null]);
     }
     if (n) yield* this.appear();
-    else { this.msg = ''; yield* wait(0.55); yield* this.say(`${this.save.foe} wants to battle!`); }
+    else { this.msg = ''; yield* wait(0.55); yield* this.say(this.save.mode === 'legend' ? 'The water goes quiet...' : `${this.save.foe} wants to battle!`); }
     while (!r.done) {
       const e: Ev = r.value;
       let a: Answer = [null, null];
@@ -107,7 +112,7 @@ export class BattleScene implements Scene {
   }
   private sync(s: Side): void {
     const m = this.b.mon(s);
-    this.shown[s].hp = m.hp;
+    this.shown[s].hp = m.hp; this.shown[s].bars = m.bars ?? 0;
     this.shown[s].xp = m.lv >= 100 ? 1 : (m.xp - xpFor(m.lv)) / (xpFor(m.lv + 1) - xpFor(m.lv));
   }
   private *until(id: string, s: Side): Anim { let t = 0; while (!ready(id, s ? 'front' : 'back') && t < 6) t += yield; }
@@ -134,7 +139,7 @@ export class BattleScene implements Scene {
       case 'send': {
         const m = b.mon(e.side), nm = spec(m).name;
         this.sync(e.side);
-        yield* together(this.say(e.side ? `${this.save.foe} sent out ${nm}!` : `Go, ${nm}!`, 0.2), this.until(m.sp, e.side));
+        yield* together(this.say(e.side ? (LEGEND_BY[m.sp] ? `${nm} swims up to you!` : `${this.save.foe} sent out ${nm}!`) : `Go, ${nm}!`, 0.2), this.until(m.sp, e.side));
         yield* st.enter(e.side, m.sp, m.st);
         yield* tween(0.18, (k) => { this.shown[e.side].on = k; });
         break;
@@ -158,6 +163,11 @@ export class BattleScene implements Scene {
       case 'faint':
         yield* st.faint(e.side);
         yield* tween(0.15, (k) => { this.shown[e.side].on = 1 - k; });
+        break;
+      case 'bar':
+        yield* st.rally(e.side);
+        this.shown[e.side].bars = b.mon(e.side).bars ?? 0;
+        sfx('heal'); yield* this.drain(e.side, e.hp);
         break;
       case 'status':
         st.a[e.side].st = e.st;
@@ -258,10 +268,15 @@ export class BattleScene implements Scene {
   private drawBox(s: Side): void {
     const m = this.b.mon(s), x = this.shown[s], st = this.stage, land = view.land;
     if (x.on <= 0) return;
-    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = Math.max(112, width(sp.name) + 34), h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
-    const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - 34)) : st.h - h - (land ? 5 : 14);
+    const sp = spec(m), l = LEGEND_BY[m.sp], xp = this.xp && s === 0, w = Math.max(l ? 126 : 112, width(sp.name) + 34), h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
+    const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - (l ? 92 : 34))) : st.h - h - (land ? 5 : 14);
     box({ x: bx + 1, y: by + 2, w, h }, 'rgba(20,28,60,0.35)', 'rgba(20,28,60,0.35)');
     box({ x: bx, y: by, w, h }, '#f8f8e8', INK, { lo: '#d0d4b8' });
+    if (l) { // the health bars it has left, the one above first
+      g.fillStyle = '#e8b030'; g.fillRect(bx + 1, by + 1, w - 2, 1); g.fillRect(bx + 1, by + h - 2, w - 2, 1);
+      const pw = Math.floor((w - 29) / l.bars);
+      for (let i = 0; i < l.bars; i++) { const on = i <= x.bars, X = bx + 23 + i * pw; g.fillStyle = INK; g.fillRect(X, by + 22, pw - 2, 4); g.fillStyle = !on ? '#8c94a0' : i === x.bars ? '#e87838' : '#f0c038'; g.fillRect(X + 1, by + 23, pw - 4, 2); }
+    }
     label(sp.name, bx + 5, by + 4, INK);
     tiny(`Lv${m.lv}`, bx + w - 5, by + 5, INK, { align: 'right' });
     if (m.st) statusBadge(m.st, bx + 5, by + 15); else tiny('HP', bx + 12, by + 16, '#d89020');
@@ -292,6 +307,7 @@ export class BattleScene implements Scene {
     if (!settings.hints || !m.pow || !m.type) return null;
     const foe = this.b.mon(1);
     if (foe.hp <= 0) return null;
+    if (foe.wise?.includes(m.id)) return ['REMEMBERED', '#7c58b0']; // a legend: half as strong
     const e = effectiveness(m.type, spec(foe).types);
     return e === 0 ? ['NO EFFECT', '#303848'] : e >= 4 ? ['STRONG x4', '#d83020'] : e > 1 ? ['STRONG', '#e06028'] : e <= 0.25 ? ['VERY WEAK', '#506080'] : e < 1 ? ['WEAK', '#506080'] : null;
   }
@@ -375,8 +391,9 @@ export class BattleScene implements Scene {
     const weak = (Object.keys(TYPE_INFO) as (keyof typeof TYPE_INFO)[]).map((t) => [t, effectiveness(t, sp.types)] as const);
     const bo = (Object.entries(d.v.boosts) as [Stat, number][]).filter(([, n]) => n).map(([k, n]) => `${STAT_NAME[k]} ${n > 0 ? '+' : ''}${n}`);
     rows.push(['STATS', bo.join(', ') || 'No changes']);
-    const style = s && this.save.style ? STYLES[this.save.style] : null;
-    if (style) rows.push(['STYLE', `${style.about} ${style.tip}`]);
+    const style = s && this.save.style ? STYLES[this.save.style] : null, l = LEGEND_BY[m.sp];
+    if (l) rows.push(['HEALTH', `${m.bars ? `${m.bars} more health bar${m.bars > 1 ? 's' : ''} behind this one` : 'This is its last health bar'}. When one breaks, all stat changes are gone.${m.wise?.length ? ` It remembers ${m.wise.map((x) => MOVES[x].name).join(' and ')}: half as strong now.` : ''}`], ['PLAN', l.plan], ['BEAT IT', l.tip]);
+    else if (style) rows.push(['STYLE', `${style.about} ${style.tip}`]);
     if (!s) rows.push(['ABILITY', `${ab.name}: ${ab.text}`]);
     if (!s && m.item) rows.push(['ITEM', `${ITEMS[m.item].name}: ${ITEMS[m.item].text}`]);
     const field = [d.urchin && `Urchins x${d.urchin}`, d.toxin && 'Poisoned floor', d.wallP && `Reef Wall (${d.wallP})`, d.wallS && `Kelp Curtain (${d.wallS})`, d.v.seed && 'Tangled', d.v.trap && 'Trapped', d.v.conf && 'Confused', d.v.goad && 'Can only attack'].filter(Boolean).join(', ');

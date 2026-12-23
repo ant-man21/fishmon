@@ -70,7 +70,7 @@ function statusValue(b: Battle, s: Side, mv: Move, danger: number): number {
 
 /** How things stand for side `s`: health, numbers left, and raised stats, which are worth something as long as the fish lives. */
 function standing(b: Battle, s: Side): number {
-  const side = (x: Side) => b.sides[x].team.reduce((t, m) => t + (m.hp > 0 ? 0.45 + m.hp / maxHp(m) - (m.st ? 0.12 : 0) : 0), 0);
+  const side = (x: Side) => b.sides[x].team.reduce((t, m) => t + (m.hp > 0 ? 0.45 + (m.bars ?? 0) + m.hp / maxHp(m) - (m.st ? 0.12 : 0) : 0), 0);
   const up = (x: Side) => (b.mon(x).hp > 0 ? Object.entries(b.sides[x].v.boosts).reduce((t, [k, n]) => t + (k === 'acc' || k === 'eva' ? 0.06 : 0.09) * Math.max(-3, Math.min(4, n)), 0) * Math.min(1, 0.4 + b.mon(x).hp / maxHp(b.mon(x))) : 0);
   return side(s) - side((1 - s) as Side) + up(s) - up((1 - s) as Side) + (b.over === s ? 3 : b.over !== null ? -3 : 0);
 }

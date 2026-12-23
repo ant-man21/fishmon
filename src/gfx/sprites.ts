@@ -3,6 +3,7 @@
 import type { Sprite, View } from '../art/render.ts';
 import { DETAIL, SWIMS, lengthPx, stepPx } from '../art/size.ts';
 import { DEX } from '../battle/mon.ts';
+import { LEGEND_BY } from '../data/legends.ts';
 
 export const FRAMES = 8;
 interface Slot { c: HTMLCanvasElement | null; /** last asked for */ at: number }
@@ -17,7 +18,9 @@ let sent: Job[] = [];
 const urgent = (j: Job) => (bank.get(j.key)?.at ?? 0) - (j.view === 'icon' ? 5 : j.frame ? 20 : 0);
 
 export interface Job { key: string; id: string; view: View; frame: number; gape: number; /** its length in pixels, where that is not up to the view */ px?: number }
-export const jobOpts = (j: Job) => ({ view: j.view, phase: j.frame / FRAMES, gape: j.gape, ...(j.px && { px: j.px, w: j.px + 8, h: j.px + 8 }) });
+/** A legend in battle is drawn bigger than any other fish. */
+const BIG = { w: 164, h: 126, k: 1.36 };
+export const jobOpts = (j: Job) => ({ view: j.view, phase: j.frame / FRAMES, gape: j.gape, ...(j.px && { px: j.px, w: j.px + 8, h: j.px + 8 }), ...(j.view === 'front' && LEGEND_BY[j.id] && { px: Math.round(DEX[j.id].art.px * BIG.k), w: BIG.w, h: BIG.h }) });
 function toCanvas(s: Sprite): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = s.w; c.height = s.h;
@@ -74,6 +77,8 @@ export function fish(id: string, view: View, t = 0, gape = 0): HTMLCanvasElement
   return get(id, view, f) ?? get(id, view, 0);
 }
 export const icon = (id: string): HTMLCanvasElement | null => get(id, 'icon', 0);
+/** A fish from the side, `px` pixels long: for small pictures. */
+export const pictured = (id: string, px: number, t = 0): HTMLCanvasElement | null => { const f = Math.floor((((t % 1) + 1) % 1) * FRAMES) % FRAMES; return get(id, 'side', f, 0, px) ?? get(id, 'side', 0, 0, px); };
 const lastSeen = new Map<string, HTMLCanvasElement>();
 /** A fish in the water, as long as `m` metres makes it. Until that is drawn you get the size it was last, or nothing. */
 export function swimming(id: string, m: number, t = 0): HTMLCanvasElement | null {

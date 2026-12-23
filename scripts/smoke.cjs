@@ -1,7 +1,7 @@
 // Plays the built game in a real browser, by tapping: every page, catching a fish
 // and beating a rival, weeds, snags, the net, bait, the shop and the anglers at the water,
 // a full quick battle (closed and reopened half-way), a streak with new moves and
-// trades, and offline.
+// trades, a legend, and offline.
 //   npm run build && npm run test:smoke        (needs Playwright with Chromium)
 // Add --shots to keep screenshots in sheets/.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
@@ -311,6 +311,24 @@ async function overworld(br, name, size) {
   await t.cx.close();
 }
 
+/** Legends: borrowed fish against the first one, closed half-way and picked up again, then the second with your own fish. */
+async function legends(br, name, size) {
+  const t = await open(br, size), { p, tap, wait, at, shot } = t, fish = () => p.evaluate(() => JSON.parse(localStorage.getItem('fishmon.angler.v1'))?.team[0].xp);
+  await wait('menu-Legends'); await tap('menu-Legends'); await wait('hazel'); await p.waitForTimeout(500); await shot(`${name}-list`);
+  await tap('the-duchess'); await wait('fight'); const none = await at('team'); await tap('other'); await tap('m-2'); await tap('lead'); await p.waitForTimeout(400); await shot(`${name}-page`);
+  await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); const n = await fight(t, 3), log = () => p.evaluate(() => { const s = window.fishmon.scene().save; return s.mode === 'legend' && s.loan ? JSON.stringify([s.seed, s.log]) : ''; }), was = await log(); await rate(p, 1); await shot(`${name}-battle`);
+  await p.reload(); await p.waitForFunction(() => window.fishmon?.scene()); await wait('menu-Continue battle'); await tap('menu-Continue battle'); await p.waitForFunction(() => window.fishmon.scene().save?.log); await rate(p, 60);
+  const same = !!was && was === (await log());
+  await fight(t); await rate(p, 1); await wait('again'); await shot(`${name}-done`); await tap('list'); await tap('back');
+  await tap('menu-Go fishing'); await tap('spot-pond'); await tap('place-pads'); await wait('cast'); // so that there is a save
+  await resave(p, 'return { team: x }', ready([['northern-pike', 60], ['largemouth-bass', 60], ['great-white', 60]])); const before = await fish();
+  await tap('menu-Legends'); await tap('hazel'); await wait('fight'); await wait('team'); await tap('own'); await shot(`${name}-own`); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); await rate(p, 6);
+  for (const end = Date.now() + 20000; !(await at('again')) && Date.now() < end;) { if (await at('no')) await tap('no'); else if (await at('ok')) await tap('ok'); else await p.waitForTimeout(40); }
+  await tap('list'); await wait('hazel'); const beat = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('fishmon.records.v1') ?? '{}')).includes('hazel'));
+  ok(`${name}: a legend can be fought with borrowed and with your own fish, and picked up again`, !none && n === 3 && same && (await fish()) > before && beat && !t.errors.length, `${n} ${same} ${before} ${await fish()} ${beat} ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
 async function streak(br) {
   const t = await open(br, [390, 844]), { p, tap, at, wait, shot } = t;
   await tap('menu-Streak');
@@ -355,7 +373,7 @@ async function offline(br) {
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No build found. Run: npm run build'); process.exit(1); }
   await new Promise((r) => server.listen(0, r));
-  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
+  const br = await chromium.launch(), t0 = Date.now(), jobs = { 'legends-portrait': () => legends(br, 'legends-portrait', [390, 844]), 'legends-landscape': () => legends(br, 'legends-landscape', [844, 390]), portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), streak: () => streak(br), offline: () => offline(br) };
   await Promise.all(Object.entries(jobs).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => ok(n, false, e.message.split('\n')[0]))));
   await br.close(); server.close();
   console.log(`${failed ? `${failed} failed` : 'all passed'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

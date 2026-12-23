@@ -44,7 +44,7 @@ export function recordCatch(id: string, m: number, kg: number): 'new' | 'best' |
 }
 
 /** A battle can be rebuilt by replaying its choices, so closing the app never loses one. */
-export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; /** how the foe battles: an id in styles.ts */ style?: string; log: Answer[]; /** fishing spot, for a rival or an angler */ spot?: string; /** what an angler pays */ stake?: Stake; rules?: string }
+export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler' | 'legend'; /** borrowed fish, against a legend: they learn nothing */ loan?: boolean; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; /** how the foe battles: an id in styles.ts */ style?: string; log: Answer[]; /** fishing spot, for a rival or an angler */ spot?: string; /** what an angler pays */ stake?: Stake; rules?: string }
 /** An update may drop or rename a fish or move; a save that mentions one is let go rather than crashing. */
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
