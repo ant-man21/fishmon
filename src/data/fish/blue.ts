@@ -85,7 +85,7 @@ export const blue: Entry[] = [
     dex: 'A special muscle heats its eyes and brain, so it can track fast squid in cold, dark water. Adults have no teeth and no scales.',
     base: [98, 124, 88, 62, 72, 108], apex: true, abil: ['firegill', 'burst-swimmer'],
     learn: 'scale-bash ember-spit bill-slash bullet-dart throat-flare crush-depth scald-tackle chrome-rush sail-slash hot-blood-rush plate-slam',
-    hook: { at: 'blue deep', cover: 'open deep', bait: 'squid cut glow', time: 'night', where: 'All but the coldest oceans', tip: 'Drift squid with a light stick at night, or sink one half a kilometre down by day.' },
+    hook: { at: 'blue deep', cover: 'open deep', bait: 'squid cut glow', time: 'night', where: 'All but the coldest oceans', tip: 'Drift squid with a light stick at night, or sink one 500 m down by day.' },
     art: {
       skin: 'smooth', px: 100, back: '#3c3848', side: '#706878', belly: '#c8c0c0', split: [0.35, -0.5], shine: 0.6, ...body('tuna', 0.115, 0.1),
       fins: [top(0.2, 0.36, [0.22, 0.12, 0.04], '#484454', { sweep: 1 }), top(0.88, 0.92, [0.03, 0.02], '#484454'), bot(0.58, 0.68, [0.12, 0.06, 0.02], '#585064', { sweep: 0.9 }), tail(0.5, [0.24, 0.06, 0.24], '#403c4c', { rays: 6 }), pec(0.25, -0.75, 0.17, '#585064', { rays: 3, fan: 0.1, lift: -0.5 })],

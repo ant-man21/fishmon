@@ -275,7 +275,7 @@ group('ARMOR', [
   ['Five Rows', 'P', 75, 100, 10, 'A sturgeon wears five rows of bony plates.', { sec: { ch: 100, self: { def: 1 } } }],
 ]);
 group('VENOM', [['Long Sting', 'P', 75, 95, 10, 'The sting of a giant river ray can grow longer than a school ruler.', { sec: { ch: 50, st: 'tox' } }]]);
-group('FROST', [['No Hurry', 'P', 60, 100, 10, 'A Greenland shark cruises at less than a mile an hour. You walk faster.', { slow: true }]]);
+group('FROST', [['No Hurry', 'P', 60, 100, 10, 'A Greenland shark cruises more slowly than you walk.', { slow: true }]]);
 group('ABYSS', [['Bad News', 'S', 80, 100, 10, 'In Japan the oarfish is a messenger from the palace of the sea god.', { sec: { ch: 40, conf: true } }]]);
 group('ANCIENT', [['Back from the Dead', 'P', 85, 100, 10, 'Coelacanths were thought to be gone for 66 million years. In 1938 one came up in a net.', { clear: true }]]);
 /** What a fish does when it has nothing left. */

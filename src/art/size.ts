@@ -11,5 +11,7 @@ export const stepPx = (px: number): number => { const [from, s] = px < 40 ? [0, 
 export const SWIMS = 44;
 /** From this length on there is room for teeth, gills and scales. */
 export const DETAIL = 64;
-/** What a passing fish measures, as a share of the biggest ever caught. */
-export const USUAL = 0.55;
+/** The fish on your line, or right behind your lure, is close to us, so it is drawn larger than those that swim by. It never stops growing, so a longer fish is still always drawn longer. */
+export const closePx = (m: number): number => 16 + (130 * m) / (m + 1);
+/** Fish near the dip net: a little closer than those that swim by, and small enough for its hoop. */
+export const netPx = (m: number): number => Math.min(38, 17 + 42 * m);

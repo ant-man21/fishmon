@@ -51,7 +51,7 @@ const dye = (fins: Fin[], col: string, edge?: string): Fin[] => fins.map((f) => 
 export const LEGENDS: Legend[] = [
   legend('the-duchess', {
     of: 'largemouth-bass', name: 'The Duchess', m: 0.76, kg: 11.4, lv: 13, fit: 13, bars: 3, at: 'pond-pads', style: 'ambusher', abil: 'weedbound',
-    story: 'In 2006 a bass of 25 pounds 1 ounce was weighed at a lake in California, bigger than any on record. She was hooked in the side by mistake, so she never counted.',
+    story: 'In 2006 a bass of 11.4 kg was weighed at a lake in California, bigger than any on record. She was hooked in the side by mistake, so she never counted.',
     moves: ['seen-it-before', 'weedbed-ambush', 'weed-whip', 'lip-lock'], rage: 'stalk',
     plan: 'She has seen every lure there is. Use a move twice in a row and she strikes twice as hard.',
     tip: 'Never use the same move twice in a row. Her ambush fails if you do not attack.',
@@ -74,7 +74,7 @@ export const LEGENDS: Legend[] = [
   }),
   legend('the-dam-keeper', {
     of: 'blue-catfish', name: 'The Dam Keeper', m: 3, kg: 300, lv: 28, fit: 25, bars: 3, at: 'pond-dam', style: 'trapper', abil: 'thick-slime',
-    story: 'All over the United States people tell of a diver who met a catfish as big as a car at the foot of a dam, and never dived again. The real record is 143 pounds.',
+    story: 'All over the United States people tell of a diver who met a catfish as big as a car at the foot of a dam, and never dived again. The real record is 65 kg.',
     moves: ['floodgate', 'seabed-slam', 'vacuum-maw', 'mud-puff'], rage: 'silt-storm',
     plan: 'It holds your fish at the bottom and lets the silt wear them down.',
     tip: 'Hook Shake breaks free. SILT, REEF and ARMOR fish do not mind the silt.',
@@ -98,7 +98,7 @@ export const LEGENDS: Legend[] = [
   }),
   legend('full-moon', {
     of: 'giant-river-ray', name: 'Full Moon', m: 3.98, kg: 300, total: 550, lv: 42, fit: 36, bars: 3, at: 'far-asia', style: 'poisoner', abil: 'ampullae',
-    story: 'In 2022 people on the Mekong caught a ray of 661 pounds, the heaviest freshwater fish on record. They called her Boramy, full moon, and let her go as the moon came up.',
+    story: 'In 2022 people on the Mekong caught a ray of 300 kg, the heaviest freshwater fish on record. They called her Boramy, full moon, and let her go as the moon came up.',
     moves: ['long-sting', 'necrotize', 'shock-pulse', 'numbing-field'], rage: 'toxic-shallows',
     plan: 'She poisons your fish, then makes the wound worse. After the first health bar the floor is poisoned too.',
     tip: 'VENOM and ARMOR fish cannot be poisoned, and a VENOM fish cleans up the floor.',
@@ -110,7 +110,7 @@ export const LEGENDS: Legend[] = [
   }),
   legend('old-iron', {
     of: 'white-sturgeon', name: 'Old Iron', m: 6.1, kg: 816, lv: 42, fit: 42, bars: 3, at: 'river', style: 'wall', abil: 'living-fossil',
-    story: 'White sturgeon can live for a hundred years. One called Herman, ten feet long and about 500 pounds, has had visitors at a hatchery in Oregon for decades.',
+    story: 'White sturgeon can live for a hundred years. One called Herman, 3 m long and about 230 kg, has had visitors at a hatchery in Oregon for decades.',
     moves: ['five-rows', 'primeval-rage', 'seabed-slam', 'whisker-sweep'], rage: 'harden-scales',
     plan: 'Its armour gets thicker with every blow it lands.',
     tip: 'Special moves go around the armour. Slack Tide strips it off.',
@@ -135,7 +135,7 @@ export const LEGENDS: Legend[] = [
   }),
   legend('grey-lady', {
     of: 'great-white', name: 'Grey Lady', m: 6.4, kg: 2000, total: 500, lv: 50, fit: 52, bars: 3, at: 'blue', style: 'bruiser', abil: 'blood-frenzy',
-    story: 'A great white called Deep Blue has been filmed off Mexico and Hawaii. She is thought to be close to 20 feet long, but nobody has ever put a tape measure to her.',
+    story: 'A great white called Deep Blue has been filmed off Mexico and Hawaii. She is thought to be close to 6 m long, but nobody has ever put a tape measure to her.',
     moves: ['bite-and-wait', 'slingjaw', 'wave-ram', 'undertow'], rage: 'blood-scent',
     plan: 'She bites once and waits. A fish down to half its health takes double, and every fish she knocks out makes her stronger.',
     tip: 'Swap a hurt fish out before she finishes it, or heal it. A broken health bar takes her boosts away.',

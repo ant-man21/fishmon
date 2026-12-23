@@ -26,7 +26,7 @@ export const settle = (a: Angler, then: () => void): void => grow(a, () => saveA
 const caughtAt = (s: Spot): [number, number] => { const l = here(s.id); return [l.filter((f) => records[f.id]?.caught).length, l.length]; };
 
 const keepY = { y: 0 };
-/** Every place to fish, in the order they open. */
+/** Every place to fish, in the order they open: the menu behind the map. */
 export class SpotsScene implements Scene {
   menu = true;
   music = 'calm';
@@ -39,7 +39,7 @@ export class SpotsScene implements Scene {
     const { a } = this;
     pageBg(this.t, ...BG);
     if (a.grew?.length) { settle(a, () => go(new SpotsScene())); a.grew = []; return; }
-    const back = header('Go fishing'), r = area(view.land ? 480 : 320), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 46, got = FISH.filter((f) => records[f.id]?.caught).length;
+    const back = header('All waters'), r = area(view.land ? 480 : 320), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 46, got = FISH.filter((f) => records[f.id]?.caught).length;
     tiny(`${TIME_INFO[timeAt(a.clock)].name.toUpperCase()} ${clockText(a.clock)}`, r.x + 2, r.y + 1, '#ffffff'); tiny(`${got} OF ${FISH.length} KINDS CAUGHT`, r.x + r.w - 6, r.y + 1, '#ffffff', { align: 'right' });
     const top: Rect = { x: r.x, y: r.y + 10, w: r.w, h: r.h - 10 - 28 };
     clipped(top, () => {
@@ -67,8 +67,8 @@ export class SpotsScene implements Scene {
     const bw = Math.floor((r.w - 8) / 3), foot = (i: number): Rect => ({ x: r.x + i * (bw + 4), y: r.y + r.h - 25, w: bw, h: 25 });
     if (button('mine', foot(0), 'MY FISH', { tiny: true, col: '#48a068', sub: `${a.team.length + a.tank.length} IN ALL` })) go(new MyFishScene(() => go(new SpotsScene())));
     if (button('shop', foot(1), 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new SpotsScene())));
-    if (button('map', foot(2), 'WALK', { tiny: true, col: '#5878c0', sub: 'ON THE MAP' })) go(new WorldScene());
-    if (back) go(new TitleScene());
+    if (button('home', foot(2), 'MAIN MENU', { tiny: true, col: '#687890', sub: 'SAVES, FISHDEX' })) go(new TitleScene());
+    if (back) go(new WorldScene());
   }
 }
 

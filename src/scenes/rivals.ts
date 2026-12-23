@@ -1,7 +1,7 @@
 // Who wants to battle at the water: the rival who opens the next spot, and
 // three anglers who are there today with fish they caught.
 import { collect, duels, stake, winRival, type Duel, type Stake } from '../battle/anglers.ts';
-import { grown, isOpen, order, rivalTeam, type Angler, type Caught } from '../battle/fishing.ts';
+import { grown, isOpen, local, order, rivalTeam, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, type Mon } from '../battle/mon.ts';
 import { rest } from '../battle/streak.ts';
 import { placeOf } from '../data/places.ts';
@@ -107,6 +107,7 @@ export class FoeScene implements Scene {
     const team = (t: string, list: Mon[], col: string) => {
       panel({ x: r.x, y, w: W, h: 50 }, col);
       tiny(t, r.x + 7, y + 6, INK);
+      const ace = list[list.length - 1]; if (list === foe && !d && ace.m) tiny(`ACE: ${sizeText(ace.m)}, ${weightText(ace.kg!)}`, r.x + W - 7, y + 6, '#b83828', { align: 'right' });
       const st = Math.min(38, (W - 12) / Math.max(1, list.length));
       list.forEach((m, i) => { drawIcon(m.sp, r.x + 6 + i * st + (st - 32) / 2, y + 13, this.t + i); tiny(`LV${m.lv}`, r.x + 6 + (i + 0.5) * st, y + 39, INK, { align: 'center' }); });
       if (!list.length) label('Nobody yet', r.x + W / 2, y + 22, DIM, { align: 'center' });
@@ -178,7 +179,7 @@ class DuelDoneScene implements Scene {
     panel({ x: r.x, y, w: r.w, h: 42 }); portrait(k.look, r.x + 4, y + 3, this.t); label(k.name, r.x + 42, y + 7, '#a05820'); l.slice(0, 2).forEach((q, i) => label(q, r.x + 42, y + 18 + i * 10, INK)); y += 46;
     if (won) {
       if (k.coins) { panel({ x: r.x, y, w: r.w, h: 25 }, '#d8a030'); tackleIcon('coin', r.x + 9, y + 6); label(`${k.coins} coins`, r.x + 28, y + 9, INK); tiny(`${a.coins} IN ALL`, r.x + r.w - 9, y + 10, DIM, { align: 'right' }); y += 29; }
-      const d = wrap(f.hook.tip, r.w - 52, TINY), h = Math.max(38, 21 + d.length * 7); // a true tip, so the next one you hook could be theirs
+      const d = wrap(local(f.hook.tip), r.w - 52, TINY), h = Math.max(38, 21 + d.length * 7); // a true tip, so the next one you hook could be theirs
       panel({ x: r.x, y, w: r.w, h }, '#48a068'); drawIcon(f.id, r.x + 6, y + 6, this.t); label(`${f.name}${caught(f.id) ? '' : ': not caught yet!'}`, r.x + 42, y + 7, '#2c7c58'); d.forEach((q, i) => tiny(q, r.x + 42, y + 18 + i * 7, INK)); y += h + 4;
     }
     y = row(a, r, y, this.t);

@@ -6,7 +6,7 @@ import { APEX, sizePower } from '../data/power.ts';
 import type { Species } from '../data/species.ts';
 import { TYPES, TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bst, extraMoves, learnset } from '../battle/mon.ts';
-import { home, sizeText, weightText } from '../battle/fishing.ts';
+import { home, local, sizeText, weightText } from '../battle/fishing.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { backdrop } from '../gfx/backdrop.ts';
 import { fish, silhouette, trim } from '../gfx/sprites.ts';
@@ -109,7 +109,7 @@ export class EntryScene implements Scene {
 
   private how(x: number, y: number, w: number): number { return y + catchCard(this.f, x, y, w); }
   private info(x: number, y: number, w: number): number {
-    const { f } = this, txt = wrap(f.dex, w - 14), rec = records[f.id], h = 42 + txt.length * 9;
+    const { f } = this, txt = wrap(local(f.dex), w - 14), rec = records[f.id], h = 42 + txt.length * 9;
     panel({ x, y, w, h }, TYPE_INFO[f.types[0]].col);
     label(`${f.kind} Fish`, x + 7, y + 6, INK);
     tiny(f.sci, x + 7, y + 17);

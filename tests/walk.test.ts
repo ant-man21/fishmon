@@ -71,6 +71,7 @@ test('leaving an area brings you to the matching edge of the next, and straight 
 test('coming back from the water leads to the place you fished, and old saves start at the pond', () => {
   const a: Angler = { ...newAngler(), beat: { pond: 1, creek: 1, lake: 1 } };
   assert.deepEqual(arrive(a), { ...AREA.pond.start, area: 'pond' });
+  assert.equal(arrive({ ...a, spot: 'creek' }).area, 'creek'); assert.equal(arrive({ ...a, spot: 'reef' }).area, 'pier'); assert.equal(arrive({ ...a, beat: {}, spot: 'reef' }).area, 'pond'); // never on the map before
   assert.equal(arrive({ ...a, walk: { x: 31, y: 14, dir: 'up' } }).area, 'pond');
   for (const { id, places } of AREAS) for (const p of places) assert.deepEqual(arrive({ ...a, place: { [id]: p.id } }, id), { ...p.at, area: id });
   const here = { x: 11, y: 19, dir: 'right' as Dir, area: 'lake' };

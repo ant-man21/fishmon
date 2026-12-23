@@ -138,7 +138,7 @@ export const shore: Entry[] = [
   {
     id: 'bull-shark', name: 'Bull Shark', sci: 'Carcharhinus leucas', types: ['BRAWL', 'TIDE'], kind: 'River Shark',
     water: 'COAST', salt: 'BOTH', m: 3.6, kg: 316.5,
-    dex: 'A shark that thrives in rivers, and has turned up thousands of km up the Amazon. A few lived for years in a golf course lake.',
+    dex: 'A shark that thrives in rivers, and has turned up over 3,500 km up the Amazon. A few lived for years in a golf course lake.',
     base: [108, 118, 86, 52, 74, 74], apex: true, abil: ['ampullae', 'blood-frenzy'],
     learn: 'tail-smack tide-slap quick-nip hook-shake riptide chase-off hammer-pin blood-scent wave-ram counter-thrash feeding-frenzy ramming-speed rogue-wave',
     hook: { teeth: true, at: 'flats jungle', cover: 'open wood', bait: 'cut minnow', time: 'dusk night dawn', where: 'Warm coasts and big rivers around the world', tip: 'Fish a big cut bait where a river turns the sea brown. Heavy wire, strong friends and no swimming.', rare: 3 },

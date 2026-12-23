@@ -2,7 +2,7 @@ import { refreshMusic } from '../audio.ts';
 import { TINY, text, wrap } from '../gfx/font.ts';
 import { TRIANGLES, TYPES, TYPE_INFO, WHY, eff1, type Type } from '../data/types.ts';
 import { DIM, INK, badge, button, clipped, g, header, hot, label, outline, panel, tiny, view } from '../gfx/ui.ts';
-import { records, saveRecords, saveSettings, settings, totals } from '../save.ts';
+import { records, saveRecords, saveSettings, settings, slotNow, totals } from '../save.ts';
 import { mix } from '../art/color.ts';
 import { go, type Scene } from './app.ts';
 import { TitleScene } from './title.ts';
@@ -29,10 +29,10 @@ export class OptionsScene implements Scene {
     row('MUSIC', ['ON', 'OFF'], settings.music ? 0 : 1, (i) => { settings.music = i === 0; refreshMusic(); });
     row('BATTLE SPEED', ['RELAXED', 'NORMAL', 'FAST'], settings.speed, (i) => { settings.speed = i; });
     row('SHOW STRONG AND WEAK MOVES', ['ON', 'OFF'], settings.hints ? 0 : 1, (i) => { settings.hints = i === 0; });
-    row('WEIGHTS AND SIZES', ['POUNDS, INCHES', 'KILOGRAMS, METRES'], settings.lb ? 0 : 1, (i) => { settings.lb = i === 0; });
+    row('WEIGHTS AND SIZES', ['FREEDOM: LB, FT', 'NERD: KG, M'], settings.lb ? 0 : 1, (i) => { settings.lb = i === 0; });
     const y = r.y + Math.ceil(n / cols) * 44;
     if (y + 22 < r.y + r.h) {
-      if (!this.sure) { if (button('clear', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, 'CLEAR RECORDS', { tiny: true, col: '#50647c' })) this.sure = true; }
+      if (!this.sure) { if (button('clear', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, `CLEAR RECORDS OF SAVE ${slotNow()}`, { tiny: true, col: '#50647c' })) this.sure = true; }
       else if (button('clear2', { x: r.x + r.w / 2 - 60, y: y + 2, w: 120, h: 18 }, 'TAP AGAIN TO CLEAR', { tiny: true, col: '#b8485c' })) { this.sure = false; for (const k of Object.keys(records)) delete records[k]; totals.won = totals.lost = totals.best = 0; saveRecords(); }
     }
     tiny(`BUILD ${__BUILD__}`, view.w / 2, view.h - view.bottom - 9, 'rgba(255,255,255,0.6)', { align: 'center' });

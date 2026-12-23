@@ -1,37 +1,46 @@
-// Everything kept on the phone: settings, Fishdex records, your fishing, the
-// streak and a battle in progress. Plain JSON in localStorage, under one key each.
+// Everything kept on the phone: settings, and three saves side by side, each with
+// its Fishdex records, fishing, streak and battle in progress. Plain JSON in
+// localStorage, under one key each.
 import type { Answer } from './battle/engine.ts';
 import type { Stake } from './battle/anglers.ts';
 import { pack } from './battle/bag.ts';
 import { count, instead, newAngler, owned, units, type Angler, type Grew } from './battle/fishing.ts';
-import { DEX, restore, type Mon } from './battle/mon.ts';
+import { DEX, regrow, restore, type Mon } from './battle/mon.ts';
 import { ABILITIES } from './data/abilities.ts';
 import { ITEMS } from './data/items.ts';
 import { MOVES } from './data/moves.ts';
 import { SPOT_BY, TACKLE_BY } from './data/tackle.ts';
 
-function load<T>(key: string, fallback: T): T {
+export const SLOTS = [1, 2, 3];
+/** What each save has of its own. The first one goes by the names from when there was only one, so nothing had to move. */
+const OWN = ['records', 'totals', 'battle', 'streak', 'angler'];
+let slot = 1;
+const keyOf = (key: string, n: number): string => `fishmon.${n > 1 && OWN.includes(key) ? `${n}.` : ''}${key}.v1`;
+function load<T>(key: string, fallback: T, n = slot): T {
   try {
-    const s = localStorage.getItem(`fishmon.${key}.v1`);
+    const s = localStorage.getItem(keyOf(key, n));
     if (!s) return fallback;
     const v = JSON.parse(s);
     return fallback && typeof fallback === 'object' && !Array.isArray(fallback) ? { ...fallback, ...v } : v;
   } catch { return fallback; }
 }
-function store(key: string, v: unknown): void {
-  try { if (v === null) localStorage.removeItem(`fishmon.${key}.v1`); else localStorage.setItem(`fishmon.${key}.v1`, JSON.stringify(v)); } catch { /* storage full or blocked: play on */ }
+function store(key: string, v: unknown, n = slot): void {
+  try { if (v === null) localStorage.removeItem(keyOf(key, n)); else localStorage.setItem(keyOf(key, n), JSON.stringify(v)); } catch { /* storage full or blocked: play on */ }
 }
 
 /** Weights in pounds where people use them, unless the options say otherwise. */
 const pounds = (): boolean => /-(US|LR|MM)$/.test(globalThis.navigator?.language ?? '');
-export const settings = load('settings', { sound: true, music: true, speed: 1, hints: true, size: 3, level: 1, lb: pounds() });
+/** The same for every save, with the one that was played last. */
+export const settings = load('settings', { sound: true, music: true, speed: 1, hints: true, size: 3, level: 1, lb: pounds(), slot: 1 });
 units.lb = settings.lb;
 export const saveSettings = (): void => { units.lb = settings.lb; store('settings', settings); };
+if (SLOTS.includes(settings.slot)) slot = settings.slot;
 
 /** Per fish: battles used in, times beaten, times caught and the biggest of those. */
 export interface Rec { used: number; beat: number; caught?: number; m?: number; kg?: number }
 export const records = load<Record<string, Rec>>('records', {});
-export const totals = load('totals', { won: 0, lost: 0, best: 0 });
+const none = () => ({ won: 0, lost: 0, best: 0 });
+export const totals = load('totals', none());
 export function saveRecords(): void { store('records', records); store('totals', totals); }
 export function record(id: string, k: 'used' | 'beat'): void { (records[id] ??= { used: 0, beat: 0 })[k]++; }
 /** Note a catch. Says whether it is the first of its kind, or the biggest so far. */
@@ -49,7 +58,7 @@ export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler' | 'l
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
 export const RULES = ((): string => {
-  const text = JSON.stringify([Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS]);
+  const text = JSON.stringify(['a big one is stronger', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS]);
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
@@ -67,12 +76,30 @@ export function loadStreak(): Streak | null { const s = load<Streak | null>('str
 export const saveStreak = (s: Streak | null): void => store('streak', s);
 
 /** Fishing progress. Fish or tackle that no longer exist are left out. */
-export function loadAngler(): Angler {
-  const a = load<Angler>('angler', newAngler()), ok = (m: Mon) => known([m]);
-  a.team = rested(a.team.filter(ok)); a.tank = rested(a.tank.filter(ok)); a.tackle = owned(a);
+export function loadAngler(n = slot): Angler {
+  const a = load<Angler>('angler', newAngler(), n), ok = (m: Mon) => known([m]);
+  a.team = a.team.filter(ok); a.tank = a.tank.filter(ok); [...a.team, ...a.tank].forEach(regrow); rested(a.team); rested(a.tank); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   pack(a);
   if (!TACKLE_BY[a.bait] || count(a, a.bait) < 1) instead(a);
   return a;
 }
 export const saveAngler = (a: Angler | null): void => store('angler', a);
+
+// ---- the three saves ----
+export const slotNow = (): number => slot;
+/** Has anything been played in this save? */
+export function begun(n: number): boolean { try { return OWN.some((k) => localStorage.getItem(keyOf(k, n)) !== null); } catch { return false; } }
+/** Play on in another save. */
+export function useSlot(n: number): void {
+  slot = settings.slot = n; saveSettings();
+  for (const k of Object.keys(records)) delete records[k];
+  Object.assign(records, load('records', {})); Object.assign(totals, load('totals', none()));
+}
+/** Empties a save for good. */
+export function erase(n: number): void { for (const k of OWN) store(k, null, n); if (n === slot) useSlot(n); }
+/** What is in a save, without opening it. */
+export function peek(n: number): { a: Angler; caught: number } {
+  const r = n === slot ? records : load<Record<string, Rec>>('records', {}, n);
+  return { a: loadAngler(n), caught: Object.keys(r).filter((id) => DEX[id] && r[id].caught).length };
+}

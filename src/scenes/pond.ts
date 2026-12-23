@@ -213,7 +213,7 @@ export class MyFishScene implements Scene {
     const back = [...this.fish].sort((p, q) => q.z - p.z), boxOf = (f: Swimmer): Rect => ({ x: f.x - Math.max(12, f.px / 2), y: f.y - Math.max(10, f.px * 0.24), w: Math.max(24, f.px), h: Math.max(20, f.px * 0.48) });
     angler(p, t, { way: 'rod', rod: rodOf(a), cast: 99, pull: 0, reel: false, on: false, fight: false, happy: false }); // first, so that nobody hides behind the dock
     clipped({ x: 0, y: surf + 2, w: W, h: H - surf }, () => {
-      for (const f of back) { const m = f.o.c.m, ph = t * (f.v / 13) + f.ph, c = swimming(f.o.c.sp, m, ph); if (c) swimmer(c, f.x, f.y, { face: f.face, haze: f.z * 0.2, al: 1, col: p.edge[3], t: ph, turn: 0, wriggle: f.px < SWIMS ? 0.5 + f.px / 26 : 0 }); }
+      for (const f of back) { const ph = t * (f.v / 13) + f.ph, c = swimming(f.o.c.sp, f.px, ph); if (c) swimmer(c, f.x, f.y, { face: f.face, haze: f.z * 0.2, al: 1, col: p.edge[3], t: ph, turn: 0, wriggle: f.px < SWIMS ? 0.5 + f.px / 26 : 0 }); }
       for (const c of this.crumbs) { g.fillStyle = '#6c3c20'; g.fillRect(Math.round(c.x) - 1, Math.round(c.y) - 1, 3, 2); g.fillStyle = '#e0a050'; g.fillRect(Math.round(c.x) - 1, Math.round(c.y) - 1, 2, 1); }
       for (const f of back) this.flag(f, boxOf(f));
     });

@@ -7,7 +7,7 @@ import { FIRST_BAG, FIRST_COINS, FIRST_TACKLE, HOOKS, RODS, SPOTS, SPOT_BY, TACK
 import { STYLES } from '../data/styles.ts';
 import type { Walk } from '../data/world.ts';
 import { train } from './crew.ts';
-import { DEX, bst, type Mon } from './mon.ts';
+import { DEX, bst, maxHp, sizedIv, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
 import { randomMon } from './teams.ts';
 
@@ -199,39 +199,60 @@ export function advice(a: Angler): string {
 }
 
 // ---- the catch ----
+const round = (v: number): number => +v.toPrecision(v < 10 ? 2 : 3);
+/** Makes it `k` of the record length. Its size makes it stronger or weaker than others of its kind. */
+export function sized<T extends Mon>(f: T, k: number, rng: Rng): T & { m: number; kg: number } {
+  const s = DEX[f.sp], m = round(s.m * k), out = { ...f, m, kg: round(s.kg * k ** 3), iv: sizedIv(s, m / s.m, rng) };
+  out.hp = maxHp(out);
+  return out;
+}
 /** `skill` is how well the lure was worked, 0 to 1: a lively lure draws bigger and stronger fish, and so does a large one.
  *  `luck` decides its length: pass the same number again for the same fish. It is never longer than `most` metres. */
 export function land(s: Species, spot: Spot, rng: Rng, skill = 0, size: Size = 1, luck = rng.next(), most = Infinity): Caught {
   const low = [0.24, 0.3, 0.42][size], k = Math.min(most / s.m, low + ([0.84, 0.92, 0.96][size] - low) * luck ** (1.7 - 0.8 * skill)), lv = Math.max(2, spot.lv + Math.round((k - 0.45) * 7 + skill * 2)); // share of the record length: most are middling, a few are giants
-  const m = randomMon(s, lv, rng, { extras: false, abil: rng.pick(s.abil) }), round = (v: number) => +v.toPrecision(v < 10 ? 2 : 3);
+  const m = randomMon(s, lv, rng, { extras: false, abil: rng.pick(s.abil) });
   if (!rng.pct(spot.lv < 12 ? 15 : 40)) m.item = null;
-  return { ...m, m: round(s.m * k), kg: round(s.kg * k ** 3), at: spot.id };
+  return sized({ ...m, at: spot.id }, k, rng);
 }
 /** How hard it fights, 0 to 1. */
 export const power = (s: Species, c: { m: number }): number => Math.max(0, Math.min(1, ((bst(s) - 280) / 300) * 0.75 + (c.m / s.m) * 0.25));
 
+/** Where it was hooked. A fish that took something on `top` fights up there: short, sharp bursts, one after the other, and leaps if it can. One
+ *  hooked `deep` digs for the bottom: heavy and slow until it is off it, and it dives once more when it sees you. */
+export type Fought = 'top' | 'mid' | 'deep';
+export const foughtOn = (bait: string): Fought => { const d = TACKLE_BY[bait].action?.deep ?? 0.5; return d < 0.12 ? 'top' : d > 0.7 ? 'deep' : 'mid'; };
+/** How long it runs and rests, how fast the line tightens meanwhile, how fast it comes in and how much line it takes. */
+const TEMPER: Record<Fought, { run: number; rest: number; pull: number; weight: number; reel: number; take: number }> = {
+  top: { run: 0.62, rest: 0.72, pull: 1.25, weight: 1, reel: 1.12, take: 1.2 },
+  mid: { run: 1, rest: 1, pull: 1, weight: 1, reel: 1, take: 1 },
+  deep: { run: 1.3, rest: 1.4, pull: 0.8, weight: 1.35, reel: 1, take: 0.9 },
+};
 /** The fight: hold to reel in, let go when it runs. Too tight snaps the line; too loose and it spits the hook. */
 export class Fight {
   tension = 0.35;
   /** how far out it is: 1 to start with, 0 is landed */
   line = 1;
   running = false;
+  readonly on: Fought;
+  /** hooked deep: it has yet to see you and dive */
+  private shy: boolean;
   private slack = 0;
   private left: number;
   private p: number;
   private rng: Rng;
-  private o: { teeth?: boolean; circle?: boolean };
+  private o: { teeth?: boolean; circle?: boolean; on?: Fought };
   /** `teeth` bite through the line when it runs, unless there is wire; a `circle` hook stays put when the line goes slack. */
-  constructor(p: number, rng: Rng, line = 1, o: { teeth?: boolean; circle?: boolean } = {}) { this.p = p; this.rng = rng; this.line = line; this.o = o; this.left = 0.7 + rng.next() * 0.8; }
+  constructor(p: number, rng: Rng, line = 1, o: { teeth?: boolean; circle?: boolean; on?: Fought } = {}) { this.p = p; this.rng = rng; this.line = line; this.o = o; this.on = o.on ?? 'mid'; this.shy = this.on === 'deep'; this.left = this.on === 'top' ? 0.35 : 0.7 + rng.next() * 0.8; }
   step(dt: number, hold: boolean): 'on' | 'in' | 'snap' | 'slack' | 'cut' {
-    const { p, rng } = this;
+    const { p, rng } = this, q = TEMPER[this.on];
+    if (this.shy && this.line < 0.24) { this.shy = false; if (!this.running) this.left = 0; }
     if ((this.left -= dt) <= 0) {
       this.running = !this.running;
       if (this.running && this.o.teeth && rng.next() < 0.12) return 'cut';
-      this.left = this.running ? 0.55 + p * 0.5 + rng.next() * 0.5 : 1.3 - p * 0.3 + rng.next() * 1.2;
+      this.left = this.running ? (0.55 + p * 0.5 + rng.next() * 0.5) * q.run : (1.3 - p * 0.3 + rng.next() * 1.2) * q.rest;
     }
-    if (hold) { this.tension += dt * (this.running ? 0.65 + p * 0.55 : 0.12 + p * 0.1); this.line -= dt * (this.running ? 0.03 : 0.36 - p * 0.22); }
-    else { this.tension -= dt * (this.running ? 0.45 : 0.7); this.line += dt * (this.running ? 0.05 + p * 0.07 : 0.01); }
+    if (hold) { this.tension += dt * (this.running ? (0.65 + p * 0.55) * q.pull : (0.12 + p * 0.1) * q.weight); this.line -= dt * (this.running ? 0.03 : (0.36 - p * 0.22) * q.reel * (this.on === 'deep' ? 1.25 - 0.75 * this.line : 1)); }
+    else { this.tension -= dt * (this.running ? 0.45 : 0.7); this.line += dt * (this.running ? (0.05 + p * 0.07) * q.take : 0.01); }
     this.line = Math.min(1, this.line);
     this.tension = Math.max(0, this.tension);
     this.slack = this.tension > 0 ? 0 : this.slack + dt;
@@ -243,11 +264,12 @@ export class Fight {
 export const order = (spot: string): number => SPOTS.findIndex((s) => s.id === spot);
 /** The first water is open; every rival keeps the next one shut. Whoever has beaten a later rival has been here before. */
 export const isOpen = (a: Angler, spot: string): boolean => { const i = order(spot); return i === 0 || SPOTS.slice(i - 1).some((s) => !!a.beat[s.id]); };
-/** The rival's own team, lead first and ace last. Beaten rivals come back with higher levels. */
+/** The rival's own team, lead first and ace last. The ace is a giant of its kind. Beaten rivals come back with higher levels, and an ace that has grown. */
 export function rivalTeam(a: Angler, spot: string): { team: Mon[]; level: number; style: string } {
   const s = SPOT_BY[spot], i = order(spot), won = a.beat[spot] ?? 0, rng = new Rng(977 + i * 7919 + won * 104729), ids = list(s.team);
   const avg = a.team.length ? Math.round(a.team.reduce((t, m) => t + m.lv, 0) / a.team.length) : 0, lv = won ? Math.max(s.lv + 1, Math.min(avg, s.lv + 20)) : s.lv + s.up; // set by scripts/ladder.ts: winnable after a few battles with the others there
-  return { team: train(ids.map((id, k) => ({ s: DEX[id], lv: lv + (k === ids.length - 1 ? 2 : 0) })), STYLES[s.style], rng, { extras: i >= 5, items: i >= 1, wary: i >= 1 }), level: i ? 2 : 1, style: s.style };
+  const team = train(ids.map((id, k) => ({ s: DEX[id], lv: lv + (k === ids.length - 1 ? 2 : 0) })), STYLES[s.style], rng, { extras: i >= 5, items: i >= 1, wary: i >= 1 });
+  return { team: team.map((m, k) => (k === ids.length - 1 ? sized(m, Math.min(0.96, 0.84 + won * 0.03), rng) : m)), level: i ? 2 : 1, style: s.style };
 }
 /** The tackle a player should have by now: an update may add some to a spot already won. */
 export const owned = (a: Angler): string[] => { const got = new Set([...a.tackle, ...FIRST_TACKLE, ...SPOTS.flatMap((s) => (a.beat[s.id] ? s.gift : []))]); return TACKLE.map((t) => t.id).filter((t) => got.has(t)); };
@@ -273,4 +295,17 @@ export function sizeText(m: number): string {
 export function weightText(kg: number): string {
   if (!units.lb) return kg < 1 ? `${+(kg * 1000).toPrecision(2)} G` : `${kg.toLocaleString('en')} KG`;
   const lb = kg / 0.45359237; return lb < 1 ? `${few(lb * 16)} OZ` : lb < 100 ? `${+lb.toFixed(1)} LB` : `${(+lb.toPrecision(3)).toLocaleString('en')} LB`;
+}
+const FEET: [string, number, number] = ['ft', 3.28084, 0], WORDS: Record<string, [string, number, number]> = {
+  km: ['miles', 0.621371, 0], m: FEET, metre: ['feet', FEET[1], 0], metres: ['feet', FEET[1], 0], cm: ['inches', 1 / 2.54, 0], kg: ['lb', 1 / 0.45359237, 0], tonnes: ['tons', 1.10231, 0], degrees: ['degrees', 1.8, 32],
+};
+/** Two figures are plenty, and nearly 10, 100 or 2,000 is just that. */
+function about(v: number): string { const one = +v.toPrecision(1); return (Math.abs(v - one) < 0.03 * v ? one : v < 10 && v > 6 ? Math.round(v * 2) / 2 : +v.toPrecision(2)).toLocaleString('en'); }
+/** A fact in the units of the reader. Facts are written in metres, kilograms and Celsius, with the numbers in digits: "600 to 800 m down". */
+export function local(s: string): string {
+  if (!units.lb) return s;
+  return s.replace(/(-?\d[\d,]*(?:\.\d+)?)((?: to | or |-| and )(?:over )?)?(\d[\d,]*(?:\.\d+)?)? (km|metres?|cm|kg|tonnes|degrees|m)\b/g, (_, a: string, mid = '', b = '', u: string) => {
+    const n = (x: string): number => +x.replace(/,/g, ''), short = u === 'km' && !b && n(a) < 1.6, [name, by, plus] = short ? FEET : WORDS[u], to = (x: string): string => (plus ? String(+(n(x) * by + plus).toFixed(1)) : about(n(x) * (short ? 1000 : 1) * by));
+    return `${to(a)}${mid}${b && to(b)} ${name}`;
+  });
 }

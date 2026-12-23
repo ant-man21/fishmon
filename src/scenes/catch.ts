@@ -1,16 +1,16 @@
 // What you caught: its size, whether it is a first or a record, and keep it or not.
 import { NEW_KIND } from '../battle/bag.ts';
-import { TANK, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
-import { DEX } from '../battle/mon.ts';
+import { TANK, local, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
+import { DEX, bonus, bst } from '../battle/mon.ts';
 import { cry } from '../audio.ts';
 import { placeOf } from '../data/places.ts';
 import { ITEMS } from '../data/items.ts';
 import { TYPE_INFO } from '../data/types.ts';
 import { backdrop } from '../gfx/backdrop.ts';
-import { wrap } from '../gfx/font.ts';
+import { TINY, wrap } from '../gfx/font.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { fish, ready, silhouette } from '../gfx/sprites.ts';
-import { DIM, INK, badge, box, button, clipped, g, header, label, panel, tiny, view, type Rect } from '../gfx/ui.ts';
+import { DIM, INK, badge, box, button, clipped, g, header, label, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { recordCatch, saveAngler } from '../save.ts';
 import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
@@ -53,14 +53,15 @@ export class CatchScene implements Scene {
     if (this.first) { const txt = this.first === 'new' ? 'NEW!' : 'YOUR BIGGEST!', w = this.first === 'new' ? 28 : 62; if (this.prize) { const n = `+${this.prize}`; box({ x: pic.x + pic.w - 44, y: pic.y + 6, w: 38, h: 15 }, '#f8f8e8', INK, { round: 1 }); tackleIcon('coin', pic.x + pic.w - 43, pic.y + 7); label(n, pic.x + pic.w - 28, pic.y + 10, '#a87010'); } box({ x: pic.x + 6, y: pic.y + 6, w, h: 13 }, '#e84838', '#ffffff', { round: 1 }); tiny(txt, pic.x + 6 + w / 2, pic.y + 10, '#ffffff', { align: 'center' }); }
     const x = land ? r.x + pw + 6 : r.x, w = land ? r.w - pw - 6 : r.w, full = a.team.length >= 6;
     let y = land ? r.y : r.y + ph + 5;
-    const it = c.item ? ITEMS[c.item] : null, h = 47 + (it ? 11 : 0);
+    const it = c.item ? ITEMS[c.item] : null, h = 58 + (it ? 11 : 0), more = bonus(c);
     panel({ x, y, w, h }, TYPE_INFO[s.types[0]].col);
     label(s.name, x + 8, y + 7, INK); tiny(`LV ${c.lv}`, x + w - 8, y + 8, INK, { align: 'right' });
     s.types.forEach((t, i) => badge(t, x + 8 + i * 41, y + 18));
     label(`${sizeText(c.m)}, ${weightText(c.kg)}`, x + 8, y + 32, '#2c6c98'); tiny(`${Math.round((c.m / s.m) * 100)}% OF THE RECORD`, x + w - 8, y + 33, DIM, { align: 'right' });
-    if (it) tiny(`IT WAS HOLDING: ${it.name.toUpperCase()}`, x + 8, y + 45, '#b06820');
+    const all = `STRENGTH ${bst(s) + more}`; tiny(all, x + 8, y + 45, INK); tiny(more ? `${more > 0 ? '+' : ''}${more} FOR ITS SIZE` : 'USUAL FOR ITS KIND', x + 13 + width(all, TINY), y + 45, more > 0 ? '#2c7c58' : more ? '#b83828' : DIM);
+    if (it) tiny(`IT WAS HOLDING: ${it.name.toUpperCase()}`, x + 8, y + 56, '#b06820');
     y += h + 5;
-    const foot = 2 * 30 + 20, room = r.y + r.h - foot - y, about = wrap(s.dex, w - 14);
+    const foot = 2 * 30 + 20, room = r.y + r.h - foot - y, about = wrap(local(s.dex), w - 14);
     if (room > 20 + 18) { const n = Math.min(about.length, Math.floor((room - 12) / 9)); panel({ x, y, w, h: 12 + n * 9 }); about.slice(0, n).forEach((q, i) => label(q, x + 7, y + 7 + i * 9, INK)); }
     y = r.y + r.h - foot;
     const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(new WaterScene(`${m} ${this.note}`.trim()));

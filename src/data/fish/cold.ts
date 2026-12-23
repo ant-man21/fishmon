@@ -77,7 +77,7 @@ export const cold: Entry[] = [
   {
     id: 'atlantic-salmon', name: 'Atlantic Salmon', sci: 'Salmo salar', types: ['TIDE', 'GLIDE'], kind: 'The Leaper',
     water: 'RIVER', salt: 'BOTH', m: 1.5, kg: 46,
-    dex: 'Its Latin name means leaper. It clears waterfalls over three metres high, and unlike Pacific salmon it can spawn more than once.',
+    dex: 'Its Latin name means leaper. It clears waterfalls over 3 metres high, and unlike Pacific salmon it can spawn more than once.',
     base: [84, 100, 72, 72, 72, 104], abil: ['tide-surge', 'burst-swimmer'],
     learn: 'tide-slap leap-strike fin-tap riptide wing-slap undertow updraft wave-ram sail-slash upstream-surge breach',
     hook: { at: 'trout', cover: 'open rocks', bait: 'fly spinner shrimp', time: 'dawn dusk', where: 'North Atlantic and its rivers', tip: 'The classic fly-rod prize. When it takes, count to three before you lift the rod.' },

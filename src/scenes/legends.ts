@@ -2,7 +2,7 @@
 // You meet them here and nowhere else. A list, a page for each of them where you
 // choose who fights, and what happened.
 import { borrow, chance, levelOf, summon, SMART } from '../battle/legend.ts';
-import { grown, sizeText, weightText, type Caught } from '../battle/fishing.ts';
+import { grown, local, sizeText, weightText, type Caught } from '../battle/fishing.ts';
 import { spec, type Mon } from '../battle/mon.ts';
 import { rest } from '../battle/streak.ts';
 import { LEGENDS, LEGEND_BY, type Legend } from '../data/legends.ts';
@@ -20,6 +20,7 @@ import { settle } from './angler.ts';
 import { go, type Scene } from './app.ts';
 import { BattleScene, type Outcome } from './battle.ts';
 import { MyFishScene, star } from './pond.ts';
+import { ModesScene } from './modes.ts';
 import { TitleScene } from './title.ts';
 import { Scroll, area, drawIcon, moveCard, pageBg, styleTag, summary } from './widgets.ts';
 
@@ -49,7 +50,7 @@ export class LegendsScene implements Scene {
   frame(dt: number): void {
     this.t += dt;
     pageBg(this.t, ...BG);
-    if (header('Legends', HEAD)) { go(new TitleScene()); return; }
+    if (header('Legends', HEAD)) { go(new ModesScene()); return; }
     const r = area(view.land ? 420 : 320), cols = view.land ? 2 : 1, gap = 4, w = Math.floor((r.w - 4 - gap * (cols - 1)) / cols), n = LEGENDS.filter((l) => beaten(l)).length;
     const say = wrap(n === LEGENDS.length ? 'You have beaten every one of them. They have grown since, and would like a word.' : 'Fish that people tell stories about. Each one takes on your whole team, alone.', r.w - 14), top = 11 + say.length * 10;
     panel({ x: r.x, y: r.y, w: r.w, h: top }, HEAD); say.forEach((q, i) => label(q, r.x + 7, r.y + 7 + i * 10, INK));
@@ -141,7 +142,7 @@ export class LegendScene implements Scene {
     clipped(q, () => {
       const w = q.w - 5, y0 = q.y - Math.round(this.in.y);
       let y = y0;
-      const story = wrap(l.fish.dex, w - 14);
+      const story = wrap(local(l.fish.dex), w - 14);
       panel({ x: q.x, y, w, h: 11 + story.length * 10 }, tint(l)); story.forEach((s, i) => label(s, q.x + 7, y + 7 + i * 10, INK)); y += 14 + story.length * 10;
       const a = wrap(l.plan, w - 14), b = wrap(l.tip, w - 14), h = 33 + (a.length + b.length) * 9;
       panel({ x: q.x, y, w, h }, STYLES[l.style].col); styleTag(l.style, q.x + 7, y + 5);

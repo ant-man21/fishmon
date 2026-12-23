@@ -20,6 +20,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 ## Rules for the roster
 
 - Real species only, with the correct scientific name. The Fishdex fact must be true.
+- Write facts in metres, kilograms and Celsius with the number in digits ("30 m down", "over 3 metres high"). Players who chose pounds and feet get them converted (`local` in `src/battle/fishing.ts`).
 - Types come from how the fish lives. A flatfish is SILT, an electric eel is VOLT.
 - There are no evolutions. Players trade up by catching something better.
 - The name shown has at most 20 letters.
@@ -43,7 +44,7 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 
 ### Strength
 
-`power.ts` turns weight into a stat total on a curve that rises fast for small fish and flattens for giants: a guppy is near 155, a bluegill 320, a largemouth bass 420, a pike 460, a great white 600. `apex` and `edge` are added to that. Keep `edge` for things that really change who wins, and say what it is. Only random battles even fish out, by level. Everywhere else a guppy is a guppy.
+`power.ts` turns weight into a stat total on a curve that rises fast for small fish and flattens for giants: a guppy is near 155, a bluegill 320, a largemouth bass 420, a pike 460, a great white 600. `apex` and `edge` are added to that. Keep `edge` for things that really change who wins, and say what it is. Every fish that is caught also gains or loses a little for its own size (`sizeBonus`): about 8% more for one of three quarters of the record length. Only random battles even fish out, by level. Everywhere else a guppy is a guppy.
 
 ### `hook`
 

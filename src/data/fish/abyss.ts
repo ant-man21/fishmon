@@ -23,7 +23,7 @@ export const abyss: Entry[] = [
     dex: 'You may know it as Chilean sea bass, a name a fish seller made up in 1977. It is not a bass, and sperm whales steal it off fishing lines.',
     base: [112, 104, 82, 64, 82, 56], apex: true, abil: ['ambusher', 'deep-calm'],
     learn: 'cold-snap gloom-nip quick-nip numbing-cold lightless-lunge ice-fin vacuum-maw deep-grudge floe-crash crush-depth feeding-frenzy',
-    hook: { at: 'deep ice', cover: 'deep', bait: 'squid cut', where: 'Cold seas around the far south', tip: 'Caught on long lines more than a kilometre down. Look for a certified label if you ever buy it.' },
+    hook: { at: 'deep ice', cover: 'deep', bait: 'squid cut', where: 'Cold seas around the far south', tip: 'Caught on long lines more than 1 km down. Look for a certified label if you ever buy it.' },
     art: {
       px: 92, back: '#40444c', side: '#6c7078', belly: '#94989c', split: [0.4, -0.6], shine: 0.35, scale: 0.6,
       top: S(0.025, 0.055, 0.09, 0.115, 0.09, 0.055, 0.034), bot: S(0.055, 0.085, 0.1, 0.11, 0.085, 0.05, 0.034), wid: S(0.055, 0.095, 0.105, 0.09, 0.06, 0.032, 0.016),
@@ -99,7 +99,7 @@ export const abyss: Entry[] = [
     dex: 'Its fangs do not fit inside its mouth; they curve up past its eyes. The first bone behind its skull works as a shock absorber.',
     base: [58, 114, 52, 96, 58, 84], edge: [120, 'Fangs too long for its mouth, and nothing escapes them.'], abil: ['lure-glow', 'ambusher'],
     learn: 'gloom-nip glimmer hypnotic-lure lightless-lunge photophore-flash slingjaw deep-grudge flash-fin stalk midnight-zone crush-depth',
-    hook: { at: 'deep', cover: 'open', bait: 'glow', time: 'night', where: 'Warm and mild oceans worldwide', tip: 'It rises hundreds of metres every night to feed, so night is the only time it is in reach.' },
+    hook: { at: 'deep', cover: 'open', bait: 'glow', time: 'night', where: 'Warm and mild oceans worldwide', tip: 'It rises out of the deep every night to feed, so night is the only time it is in reach.' },
     art: {
       skin: 'smooth', px: 86, back: '#1c2c3c', side: '#3c5c70', belly: '#7898a4', split: [0.4, -0.5], shine: 0.7,
       spine: [[0, 0.05], [0.2, 0.03], [0.5, 0], [0.8, -0.01], [1, 0]],

@@ -1,6 +1,6 @@
 # Adding a legend
 
-A legend is one named fish that people tell stories about, not a new species. You battle it from **Legends** in the menu, alone against your whole team, and meet it nowhere else: it is in `DEX` but never in `FISH`, which fishing, rivals, anglers, the streak and random teams pick from. The owner asked for that; `tests/legends.test.ts` checks it.
+A legend is one named fish that people tell stories about, not a new species. You battle it from **Legends** under **Battle modes** in the menu, alone against your whole team, and meet it nowhere else: it is in `DEX` but never in `FISH`, which fishing, rivals, anglers, the streak and random teams pick from. The owner asked for that; `tests/legends.test.ts` checks it.
 
 A legend is one block in `src/data/legends.ts`, plus one move of its own in `src/data/moves.ts`.
 
@@ -26,7 +26,7 @@ A legend is one block in `src/data/legends.ts`, plus one move of its own in `src
 | `style` | What the computer leans towards (`src/data/styles.ts`) |
 | `abil`, `moves` | Its ability and four moves, its own move first |
 | `rage` | A status move it uses for free whenever a health bar breaks |
-| `story` | The true story, up to 220 letters |
+| `story` | The true story, up to 220 letters. Weights and lengths in metric, with digits: `local` shows them in the units of the player |
 | `plan`, `tip` | How it battles and how to beat it, up to 140 letters each. Players read them before the battle and on the CHECK page, so they must be right |
 
 ## The rules of the battle

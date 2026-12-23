@@ -1,7 +1,7 @@
 // Fish sprites as canvases. A worker draws them so the game never stutters;
 // ask for one with fish(), and until it is ready you get null (or frame 0).
 import type { Sprite, View } from '../art/render.ts';
-import { DETAIL, SWIMS, lengthPx, stepPx } from '../art/size.ts';
+import { DETAIL, SWIMS, stepPx } from '../art/size.ts';
 import { DEX } from '../battle/mon.ts';
 import { LEGEND_BY } from '../data/legends.ts';
 
@@ -80,11 +80,11 @@ export const icon = (id: string): HTMLCanvasElement | null => get(id, 'icon', 0)
 /** A fish from the side, `px` pixels long: for small pictures. */
 export const pictured = (id: string, px: number, t = 0): HTMLCanvasElement | null => { const f = Math.floor((((t % 1) + 1) % 1) * FRAMES) % FRAMES; return get(id, 'side', f, 0, px) ?? get(id, 'side', 0, 0, px); };
 const lastSeen = new Map<string, HTMLCanvasElement>();
-/** A fish in the water, as long as `m` metres makes it. Until that is drawn you get the size it was last, or nothing. */
-export function swimming(id: string, m: number, t = 0): HTMLCanvasElement | null {
-  const px = stepPx(lengthPx(m)), view: View = px < DETAIL ? 'icon' : 'side', f = px < SWIMS ? 0 : Math.floor((((t % 1) + 1) % 1) * FRAMES) % FRAMES, c = get(id, view, f, 0, px) ?? get(id, view, 0, 0, px);
-  if (c) lastSeen.set(id, c);
-  return c ?? lastSeen.get(id) ?? null;
+/** A fish in the water, `long` pixels from end to end (art/size.ts). Until that is drawn you get the size it was last, or nothing. `near` is the one on the line or by the net, which is not to be mixed up with others of its kind that swim by. */
+export function swimming(id: string, long: number, t = 0, near = false): HTMLCanvasElement | null {
+  const px = stepPx(long), who = near ? `${id}+` : id, view: View = px < DETAIL ? 'icon' : 'side', f = px < SWIMS ? 0 : Math.floor((((t % 1) + 1) % 1) * FRAMES) % FRAMES, c = get(id, view, f, 0, px) ?? get(id, view, 0, 0, px);
+  if (c) lastSeen.set(who, c);
+  return c ?? lastSeen.get(who) ?? null;
 }
 /** Queue everything one fish needs in battle. */
 export function warm(id: string, view: 'front' | 'back'): void {

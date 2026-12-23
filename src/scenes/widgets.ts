@@ -6,12 +6,12 @@ import { STYLES } from '../data/styles.ts';
 import { ITEMS } from '../data/items.ts';
 import { COVER } from '../data/places.ts';
 import { RODS, SPOT_BY, TACKLE_BY, TIMES, TIME_INFO } from '../data/tackle.ts';
-import { RARITY, needs, rarity, sizeText, waysOf, weightText, type Caught } from '../battle/fishing.ts';
+import { RARITY, local, needs, rarity, sizeText, waysOf, weightText } from '../battle/fishing.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { records } from '../save.ts';
 import { MOVES, describe, type Move } from '../data/moves.ts';
 import { TYPE_INFO } from '../data/types.ts';
-import { NATURES, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
+import { NATURES, bonus, bst, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
 import { backdrop, bands } from '../gfx/backdrop.ts';
 import type { Species } from '../data/species.ts';
 import { fish, icon } from '../gfx/sprites.ts';
@@ -79,7 +79,7 @@ export function monRow(id: string, r: Rect, m: Mon, o: { t: number; act?: string
 const CAT = { P: ['PHYS', '#c85838'], S: ['SPEC', '#4878c0'], '-': ['STATUS', '#808890'] } as const;
 /** A move with everything there is to say about it. Returns its height. */
 export function moveCard(m: Move, x: number, y: number, w: number, o: { pp?: number; lv?: string; draw?: boolean; real?: boolean } = {}): number {
-  const a = wrap(describe(m), w - 10), b = o.real === false ? [] : wrap(m.real, w - 12, TINY), h = 27 + a.length * 9 + b.length * 7 + (b.length ? 3 : 0);
+  const a = wrap(describe(m), w - 10), b = o.real === false ? [] : wrap(local(m.real), w - 12, TINY), h = 27 + a.length * 9 + b.length * 7 + (b.length ? 3 : 0);
   if (o.draw === false) return h;
   const col = m.type ? TYPE_INFO[m.type].col : '#80889c';
   box({ x, y, w, h }, '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.14)' });
@@ -128,8 +128,7 @@ export function summary(m: Mon, r: Rect, sc: Scroll, t: number, more?: (x: numbe
     if (m.st) statusBadge(m.st, tx + 62, y + 49);
     const f = m.lv >= 100 ? 1 : (m.xp - xpFor(m.lv)) / (xpFor(m.lv + 1) - xpFor(m.lv));
     tiny('XP', tx, y + 62); g.fillStyle = '#c8d4d8'; g.fillRect(tx + 11, y + 63, w - 133, 3); g.fillStyle = '#4890d8'; g.fillRect(tx + 11, y + 63, Math.round((w - 133) * Math.max(0, Math.min(1, f))), 3);
-    const size = m as Partial<Caught>;
-    tiny(!more && size.m && size.kg ? `${sizeText(size.m)}, ${weightText(size.kg)}` : s.kind, tx, y + 72);
+    tiny(!more && m.m && m.kg ? `${sizeText(m.m)}, ${weightText(m.kg)}` : s.kind, tx, y + 72);
     y += 88; if (more) y += more(x, y, w);
     const lines = [...wrap(ab.text, w - 12), ...(it ? wrap(it.text, w - 12) : [])], la = wrap(ab.text, w - 12).length, ph = 14 + lines.length * 9 + (it ? 13 : 0) + 3;
     panel({ x, y, w, h: ph });
@@ -137,9 +136,11 @@ export function summary(m: Mon, r: Rect, sc: Scroll, t: number, more?: (x: numbe
     lines.slice(0, la).forEach((q, i) => label(q, x + 6, y + 14 + i * 9));
     if (it) { const yy = y + 15 + la * 9; tiny('ITEM', x + 6, yy + 1); label(it.name, x + 42, yy, '#b06820'); lines.slice(la).forEach((q, i) => label(q, x + 6, yy + 10 + i * 9)); }
     y += ph + 4;
-    panel({ x, y, w, h: 68 });
+    const extra = bonus(m), big = m.m ? 11 : 0; // only a fish somebody measured is known to be big or small
+    panel({ x, y, w, h: 68 + big });
+    if (big) { const all = `STRENGTH ${bst(s) + extra}`; tiny(all, x + 6, y + 67, INK); tiny(extra ? `${Math.abs(extra)} ${extra > 0 ? 'ABOVE' : 'BELOW'} THE USUAL ${bst(s)}` : 'USUAL FOR ITS KIND', x + 12 + width(all, TINY), y + 67, extra > 0 ? '#2c7c58' : extra ? '#b83828' : DIM); }
     statBars(st, x + 6, y + 5, w - 14, m.lv * 2.4 + 60, { up: up === down ? -1 : up, down: up === down ? -1 : down });
-    y += 72;
+    y += 72 + big;
     for (const v of m.moves) y += moveCard(MOVES[v.id], x, y, w, { pp: v.pp }) + 3;
     H = y - y0;
   });
@@ -169,7 +170,7 @@ export function catchCard(f: Species, x: number, y: number, w: number): number {
   k.cover.forEach((c, i) => { const X = x + 7 + i * (tw + 3); box({ x: X, y: y + 14, w: tw, h: 11 }, COVER[c].col, INK, { round: 1 }); tiny(COVER[c].name, X + tw / 2, y + 17, '#ffffff', { align: 'center' }); });
   if (bite) tiny('ITS TEETH CUT THE LINE, UNLESS THERE IS A WIRE LEADER', x + 7, y + 28, '#c05028');
   y += 34 + bite;
-  for (const [name, txt] of [['ROD', k.bait.every((b) => TACKLE_BY[b].kind === 'GEAR') ? `None. Take the ${TACKLE_BY[k.bait[0]].name}` : needs(f) < 2 ? 'Any rod will do' : `${needs(f)}: ${RODS[needs(f) - 1].name}${needs(f) < RODS.length ? ' or better' : ''}`], ['FISHING SPOTS', k.at.map((s) => SPOT_BY[s].name).join(', ')], ['IN THE REAL WORLD', f.hook.where], ['TIP', f.hook.tip]] as const) {
+  for (const [name, txt] of [['ROD', k.bait.every((b) => TACKLE_BY[b].kind === 'GEAR') ? `None. Take the ${TACKLE_BY[k.bait[0]].name}` : needs(f) < 2 ? 'Any rod will do' : `${needs(f)}: ${RODS[needs(f) - 1].name}${needs(f) < RODS.length ? ' or better' : ''}`], ['FISHING SPOTS', k.at.map((s) => SPOT_BY[s].name).join(', ')], ['IN THE REAL WORLD', local(f.hook.where)], ['TIP', local(f.hook.tip)]] as const) {
     const l = wrap(txt, w - 14);
     panel({ x, y, w, h: 18 + l.length * 9 });
     tiny(name, x + 7, y + 6); l.forEach((s, i) => label(s, x + 7, y + 15 + i * 9, INK));
