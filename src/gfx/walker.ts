@@ -12,6 +12,22 @@ const HAT = `
 .kkhHHHhhhhhdkk.
 khhHHhhhhhhhhhdk
 .kkddddddddddkk.`;
+/** Pulled over the ears where it snows, and hard for those who build. */
+const BOBBLE = `
+......krrk......
+.....kkrrkk.....
+....khHhhhdk....
+...khHhhhhhdk...
+...khHhhhhhdk...
+..krrdrrdrrdrk..
+..krrdrrdrrdrk..`, HARD = `
+................
+.....kkkkkk.....
+....kHHhrhdk....
+...kHHhhrhhdk...
+...kHhhhrhhdk...
+..kkhhhhrhhdkk..
+..kddddddddddk..`;
 const FACE = { down: `
 ..knnssssssnnk..
 ..knskssssksnk..
@@ -105,11 +121,28 @@ const DRESS: Record<string, string>[] = [COL,
   dress('#a4dc68 #6cbc50 #40984c', '#744c3c', '#f0d8a0 #d8b478', '#40984c #287048 #a4dc68', '#a83c30', '#fcd0a8 #e09c70', '#287048 #1c4c40'),
   dress('#ec7060 #c84850 #8c3048', '#f8d050', '#fffcec #d8c4a4', '#505870 #28304c #f8d050', '#58382c', '#e8b088 #c08058', '#505870 #38405c'),
   dress('#707890 #505870 #38405c', '#505870', '#a0a8b8 #707890', '#f8d050 #e0a038 #fcf0a0', '#28304c', '#a06840 #7c4c30', '#e0a038 #a87048'),
+  // Walt in tweed with flies on his vest, Cole in a rain jacket, Sven in lumberjack plaid, Nils in a thick blue parka
+  dress('#d8c4a4 #a89484 #744c3c', '#c84850', '#f0d8a0 #d8b478', '#a89484 #744c3c #f8d050', '#d0d4d8', '#fcd0a8 #e09c70', '#707890 #505870'),
+  dress('#a4dc68 #40984c #287048', '#287048', '#40984c #287048', '#6cbc50 #40984c #fffcec', '#744c3c', '#d89c70 #b07850', '#a87048 #744c3c'),
+  dress('#ec7060 #8c3048 #682840', '#28304c', '#c84850 #8c3048', '#c84850 #8c3048 #28304c', '#f0d8a0', '#fcd0a8 #e09c70', '#3484bc #28649c'),
+  dress('#a0e4f0 #3484bc #28649c', '#fffcec', '#48a4d4 #3484bc', '#3484bc #28649c #fffcec', '#f8d050', '#fcd0a8 #e09c70', '#28304c #20283c'),
+  // Earl in brown overalls, Remy in the green of the swamp, Marisol in white and coral
+  dress('#d09c60 #a87048 #744c3c', '#f8d050', '#fffcec #d8c4a4', '#a87048 #744c3c #d09c60', '#d0d4d8', '#e8b088 #c08058', '#a87048 #744c3c'),
+  dress('#bccc70 #84a450 #406440', '#ec7060', '#505870 #38405c', '#84a450 #5c8448 #bccc70', '#28304c', '#8c5c40 #6c4430', '#406440 #2c4838'),
+  dress('#ffffff #f4e8cc #d8c4a4', '#50d4d4', '#ffffff #d0d4d8', '#fca890 #ec7060 #fffcec', '#4c3028', '#c88858 #a06840', '#34b4cc #248cb4'),
+  // those who build: hard hats and bright vests
+  dress('#fcf0a0 #f8d050 #e0a038', '#fffcec', '#48a4d4 #3484bc', '#f8b038 #dc7c28 #fffcec', '#4c3028', '#b07850 #885838', '#505870 #38405c'),
+  dress('#ffffff #d0d4d8 #a0a8b8', '#ec7060', '#c84850 #8c3048', '#f8b038 #dc7c28 #fffcec', '#a83c30', '#fcd0a8 #e09c70', '#744c3c #58382c'),
+  dress('#fcf0a0 #f8d050 #e0a038', '#fffcec', '#6cbc50 #40984c', '#f8b038 #dc7c28 #fffcec', '#28304c', '#8c5c40 #6c4430', '#707890 #505870'),
 ];
+/** Your own bobble hat, the one you fish the ice in. */
+const COLD = { ...COL, H: '#fca890', h: '#ec7060', d: '#c84850', r: '#fffcec' };
+/** From this outfit on, hats are hard. */
+const BUILDS = 21;
 const cache = new Map<string, HTMLCanvasElement>();
 /** Sixteen by twenty-five pixels, feet at the bottom. `step` 0 stands, 1 to 4 is a walk. */
-export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0): HTMLCanvasElement {
-  const id = `${dir}${step}${key}${look}`;
+export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0, warm = false): HTMLCanvasElement {
+  const id = `${dir}${step}${key}${look}${warm}`;
   let c = cache.get(id);
   if (c) return c;
   const side = dir === 'left' || dir === 'right', v = side ? 'side' : dir, flip = dir === 'left', f = step === 1 ? 1 : step === 3 ? 2 : 0, up = f ? 1 : 0, p = new Pix(30, 40), x = 7, y = 14;
@@ -119,7 +152,7 @@ export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0):
   if (side) { arm(7 - 1 - w * 3 * (flip ? -1 : 1), 14 - up); put(BODY.side, 0, 14 - up); }
   else put(BODY[v as 'down' | 'up'], 0, 14 - up);
   if (side) arm(6 + w * 3 * (flip ? -1 : 1), 14 - up, true); else { arm(1, 14 - up + (w > 0 ? -1 : 0)); arm(12, 14 - up + (w < 0 ? -1 : 0)); }
-  put(FACE[v], 0, 7 - up + 3); put(HAT, 0, 3 - up);
+  put(FACE[v], 0, 7 - up + 3); put(look >= BUILDS ? HARD : warm ? BOBBLE : HAT, 0, 3 - up, flip, warm && !look ? COLD : DRESS[look]);
   c = p.canvas(G); if (cache.size > 90) cache.clear(); cache.set(id, c);
   return c;
 }

@@ -6,8 +6,9 @@
 import { TILE, tile, under, type Board } from '../data/world.ts';
 import type { Time } from '../data/tackle.ts';
 import { HOUSES, PANES, house } from './houses.ts';
-import { P, at, INKY, outline } from './tone.ts';
+import { P, at, INKY, outline, tint, type Clime } from './tone.ts';
 import { C, Pix, stamp, type Grade } from './pix.ts';
+import { TREE, TREES, WIDE, WILD, snowed } from './wilds.ts';
 
 /** The light of the hour, laid over the whole map alike. */
 export const LIGHT: Record<Time, Grade> = { dawn: [1, 0.95, 0.92, 6, 2, 8], day: [1, 1, 1, 0, 0, 0], dusk: [0.96, 0.88, 0.85, 6, 2, 16], night: [0.42, 0.5, 0.74, 2, 8, 26] };
@@ -223,21 +224,36 @@ function boat(): Pix {
   for (let i = 0; i < 34; i++) { const y = 13 + Math.round(i * 0.2); p.dot(9 + i, y, INKY); p.dot(9 + i, y + 1, at(P.wall, 1)); p.dot(9 + i, y + 2, at(P.wall, 2)); p.dot(9 + i, y + 3, INKY); } p.rect(39, 18, 7, 5, INKY); p.rect(40, 19, 6, 3, at(P.wall, 1)); // an oar
   return outline(p);
 }
-const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, O: rock, l: lily, r: reeds, n: () => snag(0), m: () => snag(1), L: log, p: () => post(0), i: (v) => post(1 + v), g: weed, X: barrier, G: gate, U: boat };
+const MAKE: Record<string, (v: number) => Pix> = { T: tree, b: bush, '"': grass, '*': (v) => flowers(v), '+': (v) => flowers(2 + v), c: corn, S: sign, F: fence, o: rock, O: rock, l: lily, r: reeds, n: () => snag(0), m: () => snag(1), L: log, p: () => post(0), i: (v) => post(1 + v), g: weed, X: barrier, G: gate, U: boat, ...WILD };
 for (const k of Object.keys(HOUSES)) MAKE[k] = (v) => house(k, v === 1);
 /** How many tiles a thing covers, where it is not one. */
-export const SPAN: Record<string, [number, number]> = { T: [2, 2], L: [3, 1], U: [3, 2], ...Object.fromEntries(Object.keys(HOUSES).map((k) => [k, [6, 5]])) };
+export const SPAN: Record<string, [number, number]> = { T: [2, 2], L: [3, 1], U: [3, 2], ...WIDE, ...Object.fromEntries(Object.keys(HOUSES).map((k) => [k, [6, 5]])) };
 const cut = new Map<string, HTMLCanvasElement>();
-/** A thing on a tile, in the light of the hour. Its feet are at the bottom of the picture, one pixel below the tile. */
-export function thing(kind: string, v: number, time: Time): HTMLCanvasElement {
-  const key = `${kind}${v}`, id = `${time}${key}`;
+/** What can be in more than one picture: how many there are. */
+const FRAMES: Record<string, number> = { g: 8, '*': 2, '+': 2, J: 5, '&': 3, a: 2, N: 2, y: 2, u: 2, A: 4, '%': 2, T: 1, Y: 1 };
+/** The trees of an area, by the letter: where they grow decides what T and Y are. */
+export const treeOf = (b: Board, k: string): number => TREE[b.area.trees?.[k === 'Y' ? 1 : 0] ?? 'leafy'];
+/** One picture, painted once. Trees that are not the leafy kind have numbers from 10 up. */
+function pic(kind: string, v: number, clime?: Clime): Pix {
+  const key = `${clime ?? ''}${kind}${v}`; let p = pics.get(key);
+  if (!p) {
+    const other = 'TY'.includes(kind) && v >= 10; p = other ? TREES[Math.floor(v / 10) - 1](v % 10) : (MAKE[kind] ?? tree)(v);
+    if (clime === 'snow' && !other && ('bOoSFUEXP$!A'.includes(kind) || HOUSES[kind])) snowed(p, HOUSES[kind] ? 9 : 3);
+    pics.set(key, tint(p, clime));
+  }
+  return p;
+}
+/** A thing on a tile, in the light of the hour and the colours of the climate. Its feet are at the bottom of the picture, one pixel below the tile. */
+export function thing(kind: string, v: number, time: Time, clime?: Clime): HTMLCanvasElement {
+  const id = `${time}${clime ?? ''}${kind}${v}`;
   let c = cut.get(id);
   if (!c) {
-    let p = pics.get(key); if (!p) pics.set(key, (p = MAKE[kind](v)));
-    if (cut.size > 120) cut.clear();
-    cut.set(id, (c = p.canvas(LIGHT[time])));
+    if (cut.size > 160) cut.clear();
+    cut.set(id, (c = pic(kind, v, clime).canvas(LIGHT[time])));
     if (v === 1 && PANES[kind]) { const q = c.getContext('2d')!; q.fillStyle = P.gold[1]; for (const [x, y, w, h] of PANES[kind]) q.fillRect(x, y, w, h); }
     if (kind === 'i' && v === 1) { const q = c.getContext('2d')!; q.fillStyle = P.gold[0]; q.fillRect(7, 5, 4, 6); }
+    if (time === 'night' && kind === 'J') { const q = c.getContext('2d')!; q.fillStyle = P.gold[0]; q.fillRect(37, 33, 2, 6); q.fillRect(40, 33, 2, 6); }
+    if (time === 'night' && kind === '&') { const q = c.getContext('2d')!; q.drawImage(pic(kind, v, clime).canvas(), 0, 0); } // fire keeps its own light
   }
   return c;
 }
@@ -257,6 +273,10 @@ function flags(size: number, stones: [number, number, number][]): Uint8Array {
   return id.map((v, n) => { const x = n % size, y = Math.floor(n / size); return !v ? 3 : !get(x, y - 1) || !get(x - 1, y) ? 0 : !get(x, y + 1) || !get(x, y + 2) ? 2 : 1; });
 }
 const DAM = flags(32, [[7, 6, 5], [22, 4, 7], [14, 15, 3], [28, 14, 3], [5, 20, 6], [21, 22, 6], [12, 28, 2], [30, 26, 2]]), PIER = flags(32, [[9, 8, 8], [26, 5, 5], [24, 17, 5], [7, 23, 5], [17, 27, 3], [29, 28, 3], [15, 18, 1]]);
+/** Where the brink of a cliff dips, and the light and dark ribs down its face, both by hand. */
+const BRINK = [0, 0, 1, 1, 2, 2, 1, 0, 0, -1, -1, 0, 0, 1, 1, 1, 0, 0, 0, -1, -1, -2, -1, 0, 0, 1, 2, 2, 1, 1, 0, 0], FACE = '2132222112322221132222212223 122'.replace(' ', '2');
+/** Joints in bare rock: where they start, how long they are, and after how many pixels they drop by one. */
+const JOINTS: [number, number, number, number][] = [[4, 10, 22, 5], [34, 6, 15, 7], [47, 22, 14, 3], [12, 34, 26, 6], [40, 44, 18, 5], [2, 54, 13, 4]];
 /** Pebbles on a bar of gravel: a few big ones with small ones beside them. */
 const PEBBLES = `
 ................................
@@ -294,27 +314,32 @@ abbc.......................abbc.
 
 /** Painted in small pieces, so it can be done quietly while the title shows or while you walk about next door. */
 function* paint(b: Board): Generator<void, Raw> {
-  const { cols } = b, rows = b.rows.length, W = cols * TILE, H = rows * TILE, tl = (x: number, y: number) => tile(b, x, y), wet: Mask = (x, y) => under(b, x, y), mask = (m: Mask, r: number, q: number) => shape(cols, rows, m, r, q);
+  const { cols } = b, clime = b.area.clime, rows = b.rows.length, W = cols * TILE, H = rows * TILE, tl = (x: number, y: number) => tile(b, x, y), wet: Mask = (x, y) => tl(x, y) !== 'e' && under(b, x, y), mask = (m: Mask, r: number, q: number) => shape(cols, rows, m, r, q);
   const ground = new Pix(W, H), deep = new Pix(W, H), foam = [new Pix(W, H), new Pix(W, H)], edge = (x: number, y: number) => Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x));
   const all = (x: number, y: number) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) return false; return true; };
-  /** What the bank next to some water is made of: 0 earth, 1 sand, 2 stone, 3 gravel. */
-  const kind = (k: string) => (k === ',' ? 1 : 'wk'.includes(k) ? 2 : k === ':' ? 3 : 0), bank = (x: number, y: number) => { const n = [0, 0, 0, 0]; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) n[kind(tl(x + i, y + j))] += i && j ? 1 : 2.1; return n.indexOf(Math.max(...n)); };
+  /** What the bank next to some water is made of: 0 earth, 1 sand, 2 stone, 3 gravel, 4 cliff, 5 ice. */
+  const hot = clime === 'beach', rock = clime === 'mountain' ? P.clay : P.stone, still = (k: string) => 'IeJ%'.includes(k), props = 'TYabOXVPqAK!Z&^UE*+';
+  const kind = (k: string) => (k === ',' || (hot && 'Tab!KPzV'.includes(k)) ? 1 : 'wk='.includes(k) ? 2 : k === ':' ? 3 : 'R['.includes(k) ? 4 : 'IJ%&'.includes(k) ? 5 : 0), bank = (x: number, y: number) => { const n = [0, 0, 0, 0, 0, 0]; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) n[kind(tl(x + i, y + j))] += i && j ? 1 : 2.1; return n.indexOf(Math.max(...n)); };
   const banks = b.rows.map((_, y) => Array.from({ length: cols }, (_c, x) => (wet(x, y) && !all(x, y) ? bank(x, y) : 0)));
   const water = mask(wet, 8, 5); yield;
   const low = mask(all, 7, 5); yield;
   const way = mask((x, y) => '#BG'.includes(tl(x, y)) || (tl(x, y) === 'S' && tl(x - 1, y) === '#'), 6, 5); yield;
   const soil = mask((x, y) => tl(x, y) === 'c', 5, 4); yield;
   const light = mask((x, y) => '*+'.includes(tl(x, y)), 6, 5); yield; // brighter where flowers grow
-  const sand = mask((x, y) => ',U'.includes(tl(x, y)) || ('dk'.includes(tl(x, y)) && [-1, 1, -3, 3].some((i) => tl(x + i, y) === ',')) || ('=X'.includes(tl(x, y)) && ',dk'.includes(tl(x, y + 1))) || banks[y]?.[x] === 1, 7, 5); yield;
+  const sand = mask((x, y) => ',U'.includes(tl(x, y)) || (hot && props.includes(tl(x, y)) && !'*+Y'.includes(tl(x, y))) || tl(x, y) === 'z' || ('dk'.includes(tl(x, y)) && [-1, 1, -3, 3].some((i) => tl(x + i, y) === ',')) || ('=X'.includes(tl(x, y)) && ',dk'.includes(tl(x, y + 1))) || banks[y]?.[x] === 1, 7, 5); yield;
   const gravel = mask((x, y) => tl(x, y) === ':' || (tl(x, y) === 'O' && [-1, 1].some((i) => tl(x + i, y) === ':')) || banks[y]?.[x] === 3, 7, 6); yield;
+  const cliff = mask((x, y) => tl(x, y) === 'R', 7, 4), bare = mask((x, y) => tl(x, y) === '[' || (tl(x, y) === 'O' && [-1, 1].some((i) => tl(x + i, y) === '[')) || banks[y]?.[x] === 4, 7, 5); yield;
+  const ice = clime === 'snow' ? mask((x, y) => still(tl(x, y)) || (props.includes(tl(x, y)) && [-1, 1, -2, 2].some((i) => tl(x + i, y) === 'I')) || banks[y]?.[x] === 5, 8, 6) : null; yield;
   const white = mask((x, y) => tl(x, y) === 'W' || (tl(x, y) === 'o' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => tl(x + i, y + j) === 'W')), 8, 5), bed = mask((x, y) => 'g'.includes(tl(x, y)) || (tl(x, y) === 'l' && [-1, 1].some((i) => tl(x + i, y) === 'g')), 8, 6); yield;
   const shade = new Uint8Array(W * H), dark = (cx: number, cy: number, rx: number, ry: number) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / (rx + 0.5)) ** 2 + (y / (ry + 0.5)) ** 2 <= 1) shade[edge(cx + x, cy + y)] = 1; };
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const k = tl(x, y), X = x * 16, Y = y * 16;
-    if (k === 'T' && x % 2 === 0 && y % 2 === 0) dark(X + 18, Y + 28, 15, 5);
+    if ('TY'.includes(k) && x % 2 === 0 && y % 2 === 0) dark(X + 18, Y + 28, treeOf(b, k) === TREE.palm ? 10 : 15, 5); const size = WIDE[k], corner = size && tl(x - 1, y) !== k && (y === 0 || tl(x, y - 1) !== k);
+    if (corner && 'QJ^aAPqK!'.includes(k)) dark(X + size[0] * 8 + 3, Y + size[1] * 16 - 3, size[0] * 8 - 1, 4); if ('fEZV&z'.includes(k)) dark(X + 9, Y + 14, 7, 2);
     if (k === 'b' || k === 'O') dark(X + 9, Y + 13, 8, 3); if ('SXG'.includes(k)) dark(X + 9, Y + 15, 6, 2); if (k === 'U' && tl(x - 1, y) !== 'U' && tl(x, y - 1) !== 'U') dark(X + 26, Y + 27, 23, 5);
     if (k === 'F') for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) shade[edge(X + i, Y + 14 + j)] = 1;
     if (HOUSES[k]) for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { shade[edge(X + i + 3, Y + j + 3)] = 1; }
+    if (k === 'R' && !cliff[edge(X + 16, Y + 8)] && !wet(x + 1, y)) for (let j = 0; j < 16; j++) for (let i = 0; i < 4; i++) shade[edge(X + 15 + i, Y + j + 4)] = 1;
     if ('wk'.includes(k) && !wet(x + 1, y)) for (let j = 0; j < 16; j++) for (let i = 0; i < 3; i++) shade[edge(X + 16 + i, Y + j + 2)] = 1;
   }
   yield;
@@ -336,8 +361,11 @@ function* paint(b: Board): Generator<void, Raw> {
           continue;
         }
         if (mat === 2 && (up < 7 || side < 2 || down < 1)) { ground.d[n] = up === 0 || side < 1 || down < 1 ? INKY : at(P.stone, up < 7 && up > 5 ? 3 : up < 7 && (x + (up > 3 ? 5 : 0)) % 11 === 0 ? 3 : up < 3 ? 2 : 3); if (up > 1 && up < 6 && side >= 1 && ground.d[n] === at(P.stone, 3) && (x + (up > 3 ? 5 : 0)) % 11) ground.d[n] = at(P.stone, 2); continue; }
-        if (mat !== 2 && up < 6) { ground.d[n] = up === 0 ? at(P.grass, 4) : at(P.wood, up === 1 ? 3 : up < 4 ? 1 : up < 5 ? 2 : 3); if (up > 1 && up < 5 && (x + up * 3) % 9 === 0) ground.d[n] = at(P.wood, 2); continue; } // the bank under the far side
-        if (side < 2 || down < 1) { ground.d[n] = side < 1 || down < 1 ? at(P.wood, 3) : at(P.wood, 1); continue; }
+        if (mat === 5) { // the thick edge of the ice
+          if (up < 5 || side < 2 || down < 1) { ground.d[n] = at(P.ice, up < 5 ? (up === 0 ? 0 : up < 3 ? 2 : 3) : 1); continue; }
+        } else if (mat === 4) { if (up < 7 || side < 2 || down < 1) { ground.d[n] = up === 0 || side < 1 || down < 1 ? INKY : at(rock, up < 3 ? 2 : 3); continue; } }
+        else if (mat !== 2 && up < 6) { ground.d[n] = up === 0 ? at(P.grass, 4) : at(P.wood, up === 1 ? 3 : up < 4 ? 1 : up < 5 ? 2 : 3); if (up > 1 && up < 5 && (x + up * 3) % 9 === 0) ground.d[n] = at(P.wood, 2); continue; } // the bank under the far side
+        if (mat < 4 && (side < 2 || down < 1)) { ground.d[n] = side < 1 || down < 1 ? at(P.wood, 3) : at(P.wood, 1); continue; }
         deep.d[n] = at(P.water, white[edge(x, y + [0, 1, 2, 2, 1, 0, -1, -1][x & 7] * 2)] ? 2 : bed[n] ? 5 : low[n] ? 4 : up < 9 ? 5 : 3);
         for (const q of [0, 1]) { const w = Math.floor((x + q * 8) / 8) % 2; if ((up === 8 + w && up < 10) || (up > 8 && side === 2 + (Math.floor((y + q * 8) / 8) % 2)) || (up > 8 && side > 1 && down === 1 + w)) foam[q].d[n] = at(P.water, 0); }
         continue;
@@ -368,17 +396,41 @@ function* paint(b: Board): Generator<void, Raw> {
       } else if (gravel[n] || banks[ty][tx] === 3) {
         const rim = !gravel[edge(x, y - 1)] || !gravel[edge(x - 1, y)] || !gravel[edge(x + 1, y)] || !gravel[edge(x, y + 1)], q = PEBBLES[y & 31][x & 31];
         c = rim ? at(P.path, 3) : q === '.' ? at(P.path, shade[n] ? 3 : 2) : at(P.stone, 'abc'.indexOf(q) + (shade[n] ? 1 : 0));
+      } else if (cliff[n]) { // a wall of rock seen from the south: a flat top, a bright brink, then the steep face
+        let down = 0; while (down < 27 && cliff[edge(x, y + down + 1)] && y + down + 1 < H) down++;
+        const up1 = !cliff[edge(x, y - 1)], l1 = !cliff[edge(x - 1, y)], r1 = !cliff[edge(x + 1, y)], brink = 23 + BRINK[(x >> 1) % 32];
+        if ((up1 && y) || (l1 && x) || (r1 && x < W - 1) || (down < 1 && y < H - 1)) c = INKY;
+        else if (down < brink) { const j = brink - down, q = FACE[(x + (ty % 2) * 0) & 31]; c = at(rock, j < 2 ? 0 : down < 3 ? 3 : q === '3' && j > 3 ? 3 : q === '1' && j < 16 ? 1 : j > 9 && j < 11 && (x & 15) > 3 ? 3 : j === 11 && (x & 15) > 3 ? 1 : 2); }
+        else { const X = x & 31, Y = y & 31, chip = (a: number, d: number, w: number) => (Y === d && X >= a && X < a + w) || (Y === d + 1 && X === a + w); c = at(rock, down < brink + 2 ? 0 : !cliff[edge(x, y - 2)] || !cliff[edge(x - 2, y)] ? 0 : chip(4, 6, 6) || chip(19, 13, 8) || chip(9, 24, 5) || chip(24, 28, 4) ? 2 : 1); if (c === at(rock, 1) && even && tuft(9, 10) && ty % 2) c = at(P.grass, 3); }
+      } else if (bare[n]) { // rock worn smooth, with a few joints and lit along the near side
+        const X = x & 63, Y = y & 63, rim = (d: number) => !bare[edge(x, y - d)] || !bare[edge(x - d, y)], low = !bare[edge(x, y + 1)] || !bare[edge(x + 1, y)], joint = JOINTS.some(([a, d, w, f]) => X >= a && X < a + w && Y === d + Math.floor((X - a) / f));
+        c = at(rock, low ? 3 : rim(1) ? 0 : shade[n] ? 2 : joint ? 2 : JOINTS.some(([a, d, w, f]) => X >= a && X < a + w && Y === d + 1 + Math.floor((X - a) / f)) ? 0 : 1);
+      } else if (ice?.[n]) { // swept clean by the wind, with long scratches of light and a few cracks
+        const X = x & 63, Y = y & 63, streak = (a: number, d: number, l: number) => Y - d >= 0 && Y - d < l && (X - a + (Y - d) === 0 || X - a + (Y - d) === 1), crack = (list: [number, number, number, number][]) => list.some(([a, d, e, f]) => { const m = Math.max(Math.abs(e - a), Math.abs(f - d)), i = Math.abs(e - a) >= Math.abs(f - d) ? Math.abs(X - a) : Math.abs(Y - d); return i <= m && X === Math.round(a + ((e - a) * i) / m) && Y === Math.round(d + ((f - d) * i) / m); });
+        const top = !ice[edge(x, y - 1)] || !ice[edge(x, y - 3)] || !ice[edge(x - 2, y)];
+        c = at(P.ice, top || shade[n] ? 2 : streak(24, 5, 11) || streak(30, 8, 6) || streak(58, 38, 13) || streak(16, 46, 8) ? 0 : crack([[36, 20, 45, 24], [45, 24, 50, 21], [45, 24, 47, 31], [6, 30, 12, 35], [12, 35, 11, 40]]) ? 2 : 1);
+        if (k === 'e') { const d = Math.hypot((u - 7.5) / 6.6, (v - 8.5) / 4.8), q = Math.hypot((u - 7.5) / 7.8, (v - 8.5) / 6.4); if (d < 1) c = at(P.water, v < 6 ? 5 : d > 0.7 && v > 9 ? 3 : 4); else if (q < 1) c = at(P.snow, v > 11 ? 1 : 0); else if (q < 1.14) c = at(P.ice, 3); if (d < 0.5 && v === 9 && u > 4 && u < 9) c = at(P.water, 1); }
       } else if (soil[n]) {
         const rim = !soil[edge(x, y - 1)] || !soil[edge(x, y + 1)] || !soil[edge(x - 1, y)] || !soil[edge(x + 1, y)];
         c = at(P.wood, rim ? 3 : v < 3 ? 3 : v < 11 ? 1 : 2);
       } else if (way[edge(x, y + 1)] && x % 5 < 2) c = at(P.grass, 3); // blades that lean over the path
       if (k === '"') c = at(P.grass, 3);
+      if (k === '-') { // rails on their sleepers, in a bed of broken stone
+        c = v < 1 || v > 14 ? at(P.stone, 3) : u % 8 < 4 && v > 1 && v < 14 ? at(P.wood, v === 2 ? 1 : v > 12 ? 3 : 2) : at(P.stone, (x + y * 3) % 7 === 0 ? 1 : (x * 2 + y) % 5 === 0 ? 3 : 2);
+        if (v === 4 || v === 10) c = at(P.stone, 0); if (v === 5 || v === 11) c = at(P.iron, 2); if (v === 6 || v === 12) c = INKY;
+      }
       ground.d[n] = c;
     }
   }
+  // a railway bridge: the same rails on an iron deck, with legs that stand in the water
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (tl(x, y) === '_') {
+    const X = x * 16, Y = y * 16; ground.rect(X, Y, 16, 17, at(P.iron, 2)); ground.rect(X, Y, 16, 1, INKY); ground.rect(X, Y + 1, 16, 1, at(P.iron, 0)); for (const i of [0, 8]) ground.rect(X + i, Y + 2, 4, 12, at(P.wood, 2)); for (const j of [4, 10]) { ground.rect(X, Y + j, 16, 1, at(P.stone, 0)); ground.rect(X, Y + j + 1, 16, 1, INKY); }
+    ground.rect(X, Y + 14, 16, 5, at(P.red, 2)); ground.rect(X, Y + 14, 16, 1, at(P.red, 0)); ground.rect(X, Y + 19, 16, 1, INKY); for (let i = 0; i < 16; i++) if ((x * 16 + i) % 8 === 3) ground.dot(X + i, Y + 16, at(P.red, 3));
+    if (x % 3 === 1 && wet(x, y + 1)) { ground.rect(X + 4, Y + 19, 8, 14, INKY); ground.rect(X + 5, Y + 20, 6, 12, at(P.stone, 2)); ground.rect(X + 5, Y + 20, 2, 12, at(P.stone, 1)); ground.rect(X + 3, Y + 30, 10, 3, INKY); ground.rect(X + 4, Y + 30, 8, 2, at(P.stone, 1)); }
+  }
   yield;
   // decks over the water and the sand: the boards run across the way you walk
-  const deck = (x: number, y: number) => 'DBd'.includes(tl(x, y)), across = new Map<number, boolean>();
+  const deck = (x: number, y: number) => 'DBdN'.includes(tl(x, y)), across = new Map<number, boolean>();
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (deck(x, y) && !across.has(y * cols + x)) {
     const all = [[x, y]], seen = new Set([y * cols + x]); let [l, r, t, d] = [x, x, y, y];
     for (const [a, c] of all) { l = Math.min(l, a); r = Math.max(r, a); t = Math.min(t, c); d = Math.max(d, c); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + i, ny = c + j; if (nx >= 0 && ny >= 0 && nx < cols && ny < rows && deck(nx, ny) && !seen.has(ny * cols + nx)) { seen.add(ny * cols + nx); all.push([nx, ny]); } } }
@@ -408,18 +460,19 @@ function* paint(b: Board): Generator<void, Raw> {
     }
   }
   // a bright ring where something stands in the water
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const k = tl(x, y), [rx, up] = 'nm'.includes(k) ? [9, 3] : k === 'i' ? [7, 3] : k === 'p' ? [6, 3] : [0, 0]; if (rx) for (const q of [0, 1]) for (let a = 0; a < 40; a++) { const X = Math.round(x * 16 + 8 + Math.cos(a * 0.157) * (rx + q)), Y = Math.round(y * 16 + 16 - up + Math.sin(a * 0.157) * (3 + q)); if ((a + q * 5) % 10 < 7) foam[q].dot(X, Y, at(P.water, 0)); } }
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const k = tl(x, y), big = 't'.includes(k) && x % 2 === 0 && y % 2 === 0, [rx, up] = big ? [12, -14] : k === 'y' ? [7, 3] : 'nm'.includes(k) ? [9, 3] : k === 'i' ? [7, 3] : k === 'p' ? [6, 3] : [0, 0]; if (rx) for (const q of [0, 1]) for (let a = 0; a < 40; a++) { const X = Math.round(x * 16 + (big ? 16 : 8) + Math.cos(a * 0.157) * (rx + q)), Y = Math.round(y * 16 + 16 - up + Math.sin(a * 0.157) * (3 + q)); if ((a + q * 5) % 10 < 7) foam[q].dot(X, Y, at(P.water, 0)); } }
   // roots that hang into the water under the trees on the bank
-  for (let y = 0; y < rows; y += 2) for (let x = 1; x < cols; x += 2) if (tl(x, y) === 'T' && wet(x + 1, y) && wet(x + 1, y + 1)) for (const [dy, n, sag] of [[8, 10, 7], [15, 17, 11], [24, 11, 5]]) for (let i = 0; i < n; i++) { const X = x * 16 + 14 + i, Y = y * 16 + dy + Math.round(sag * (i / n) ** 2), w = i < n * 0.4 ? 3 : i < n * 0.75 ? 2 : 1; for (let j = -1; j <= w; j++) ground.dot(X, Y + j, j < 0 || j === w ? INKY : at(P.wood, j ? 2 : 1)); if (i === n - 1) ground.dot(X + 1, Y, INKY); }
+  for (let y = 0; y < rows; y += 2) for (let x = 1; x < cols; x += 2) if (tl(x, y) === 'T' && treeOf(b, 'T') < 0 && wet(x + 1, y) && wet(x + 1, y + 1)) for (const [dy, n, sag] of [[8, 10, 7], [15, 17, 11], [24, 11, 5]]) for (let i = 0; i < n; i++) { const X = x * 16 + 14 + i, Y = y * 16 + dy + Math.round(sag * (i / n) ** 2), w = i < n * 0.4 ? 3 : i < n * 0.75 ? 2 : 1; for (let j = -1; j <= w; j++) ground.dot(X, Y + j, j < 0 || j === w ? INKY : at(P.wood, j ? 2 : 1)); if (i === n - 1) ground.dot(X + 1, Y, INKY); }
   yield;
-  for (const row of b.rows) for (const k of row) if (MAKE[k] && !pics.has(`${k}0`)) { pics.set(`${k}0`, MAKE[k](0)); for (let i = 1; i < (k === 'g' ? 8 : '*+'.includes(k) ? 2 : 1); i++) pics.set(`${k}${i}`, MAKE[k](i)); yield; }
+  if (clime) for (const p of [ground, deep, ...foam]) for (let y = 0; y < H; y += 32) { tint(p, clime, y, Math.min(H, y + 32)); if (y % 128 === 0) yield; }
+  for (const k of new Set(b.rows.join(''))) if (MAKE[k] || k === 'Y') { const n = 'TY'.includes(k) ? treeOf(b, k) : 0; for (let i = 0; i < (k === 'T' || k === 'Y' ? (n === TREE.palm ? 2 : 1) : FRAMES[k] ?? 1); i++) { pic(k, 'TY'.includes(k) && n >= 0 ? (n + 1) * 10 + i : i, clime); yield; } }
   return { ground, deep, foam };
 }
 /** Paint for a few milliseconds, if any of these is not painted yet. */
 export function work(ms: number, ...list: Board[]): void {
   const b = list.find((q) => !raws.has(keyOf(q))); if (!b) return;
   const key = keyOf(b); if (job?.key !== key) job = { key, run: paint(b) };
-  for (const end = performance.now() + ms; job && performance.now() < end;) { const r = job.run.next(); if (r.done) { if (raws.size > 4) raws.delete(raws.keys().next().value!); raws.set(key, r.value); job = null; } }
+  for (const end = performance.now() + ms; job && performance.now() < end;) { const r = job.run.next(); if (r.done) { if (raws.size > 6) raws.delete(raws.keys().next().value!); raws.set(key, r.value); job = null; } }
 }
 /** A whole area in the light of the hour. */
 export function land(b: Board, time: Time): Land {
@@ -432,7 +485,7 @@ export function land(b: Board, time: Time): Land {
 }
 
 /** A close look at one piece of the map, to gather bait on: a clearing in the meadow, a cornfield, a damp bank with bare soil, or the shallows. It is laid out by hand and framed by tall things, so the middle stays free. */
-export function clearing(kind: 'meadow' | 'corn' | 'soil' | 'shallows', w: number, h: number, time: Time): HTMLCanvasElement {
+export function clearing(kind: 'meadow' | 'corn' | 'soil' | 'shallows', w: number, h: number, time: Time, clime?: Clime): HTMLCanvasElement {
   const p = new Pix(w, h), wet = kind === 'shallows', sand = h - 30;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const u = x & 15, v = y & 15, even = ((x >> 4) + (y >> 4)) & 1, tuft = (a: number, b: number) => (v === b && (u === a || u === a + 4)) || (v === b + 1 && (u === a + 1 || u === a + 3)) || (v === b + 2 && u === a + 2);
@@ -453,7 +506,7 @@ export function clearing(kind: 'meadow' | 'corn' | 'soil' | 'shallows', w: numbe
     }
     p.dot(x, y, c);
   }
-  const c = p.canvas(LIGHT[time]), q = c.getContext('2d')!, set = (k: string, v: number, x: number, y: number) => { const i = thing(k, v, time); q.drawImage(i, Math.round(x - i.width / 2), Math.round(y - i.height)); };
+  const c = tint(p, clime).canvas(LIGHT[time]), q = c.getContext('2d')!, set = (k: string, v: number, x: number, y: number) => { const i = thing(k, v, time, clime); q.drawImage(i, Math.round(x - i.width / 2), Math.round(y - i.height)); };
   if (wet) { // two groups of stones and reeds, one of them bigger, and lilies in the far corner
     set('r', 0, 14, 40); set('r', 0, 28, 34); set('r', 0, 8, 54); set('o', 0, w - 16, 34); set('o', 0, w - 31, 42); set('l', 1, w - 52, 30); set('l', 0, 48, 24); set('o', 0, 16, h - 10);
   } else if (kind === 'corn') { // you stand between the rows, with corn on every side
@@ -477,19 +530,20 @@ export function clearing(kind: 'meadow' | 'corn' | 'soil' | 'shallows', w: numbe
 }
 
 const waves = new Map<string, HTMLCanvasElement[]>();
-export type Flow = 'still' | 'south' | 'east' | 'sea' | 'white' | 'whiteeast';
+export type Flow = 'still' | 'south' | 'east' | 'sea' | 'white' | 'whiteeast' | 'fall';
 /** Little waves in a square of 32 pixels that repeats, four frames of them: they rock on a pond, run down a river, roll in from the sea, or tumble over stones. */
-export function ripple(flow: Flow, time: Time): HTMLCanvasElement[] {
-  const key = `${flow}${time}`;
+export function ripple(flow: Flow, time: Time, clime?: Clime): HTMLCanvasElement[] {
+  const key = `${flow}${time}${clime ?? ''}`;
   let r = waves.get(key);
   if (!r) {
     r = [0, 1, 2, 3].map((f) => {
       const p = new Pix(32, 32), east = flow.endsWith('east'), dot = (x: number, y: number, c: number) => (east ? p.dot((y + 32) % 32, (x + 32) % 32, c) : p.dot((x + 32) % 32, (y + 32) % 32, c)), a = at(P.water, 2), b = at(P.water, 1), w = at(P.water, 0);
-      if (flow === 'south' || flow === 'east') for (const [x, y, n] of [[3, 2, 7], [11, 17, 9], [19, 7, 6], [27, 22, 8], [7, 26, 5]]) for (let j = 0; j < n; j++) dot(x + (j === 0 ? 1 : 0), y + j + f * 8, j < 2 ? b : a);
+      if (flow === 'fall') for (let x = 0; x < 32; x++) { const q = FACE[x], n = [9, 13, 7, 11][x % 4]; for (let y = 0; y < 32; y++) { const j = (y + ((x * 0.4) | 0) * 7 + (x % 3) - f * 8 + 320) % 16; dot(x, y, q === '1' ? (j < n ? w : b) : q === '3' ? (j < 5 ? b : at(P.water, 3)) : j < 6 ? w : j < 12 ? b : a); } }
+      else if (flow === 'south' || flow === 'east') for (const [x, y, n] of [[3, 2, 7], [11, 17, 9], [19, 7, 6], [27, 22, 8], [7, 26, 5]]) for (let j = 0; j < n; j++) dot(x + (j === 0 ? 1 : 0), y + j + f * 8, j < 2 ? b : a);
       else if (flow.startsWith('white')) for (const [x, y, n, k] of [[1, 1, 13, 3], [6, 14, 9, 2], [10, 3, 15, 3], [15, 20, 11, 3], [19, 7, 12, 2], [23, 16, 14, 3], [28, 1, 11, 2], [4, 24, 8, 2], [27, 26, 6, 1], [13, 12, 5, 1]]) for (let j = 0; j < n; j++) for (let i = 0; i < k; i++) dot(x + i + (j < 2 ? 1 : 0), y + j + f * 8, j < n - 3 ? w : b);
       else if (flow === 'sea') for (const [x, y, n] of [[1, 3, 13], [17, 11, 12], [5, 19, 10], [20, 27, 11]]) for (let i = 0; i < n; i++) { const u = i / (n - 1), h = Math.round(Math.sin(u * 3.1416) * 2), s = [0, 1, 1, 0][f]; dot(x + i, y - h + s * 2, i > 2 && i < n - 3 ? b : a); if (i > 3 && i < n - 4 && f < 3) dot(x + i, y - h + s * 2 + 1, a); }
       else for (const [x, y] of [[2, 4], [18, 12], [6, 21], [23, 28]]) { const s = [0, 1, 2, 1][f]; for (let i = 0; i < 7; i++) dot(x + i + s, y + (i === 0 || i === 6 ? 1 : 0), i > 1 && i < 5 ? b : a); for (let i = 0; i < 4; i++) dot(x + 8 + i + s, y + 1 + (i === 3 ? -1 : 0), a); }
-      return p.canvas(LIGHT[time]);
+      return tint(p, clime).canvas(LIGHT[time]);
     });
     waves.set(key, r);
   }

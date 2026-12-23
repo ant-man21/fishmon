@@ -1,6 +1,6 @@
 // Plays the built game in a real browser, by tapping: every page, catching a fish
-// and beating a rival, weeds, snags, the net, bait, the shop and the anglers at the water,
-// a full quick battle (closed and reopened half-way), saves side by side, a streak with new moves and
+// (through the ice too) and beating a rival, both roads of the map, weeds, snags, the net, bait, the
+// shop and the anglers at the water, a full quick battle (closed and reopened half-way), saves side by side, a streak with new moves and
 // trades, and offline.
 //   npm run build && npm run test:smoke        (needs Playwright with Chromium)
 // Add --shots to keep screenshots in sheets/.
@@ -311,6 +311,47 @@ async function overworld(br, name, size) {
   await t.cx.close();
 }
 
+/** Both roads from the town, as far as they go, and the builders at the end of them who point to the list of waters. */
+async function roads(br, name, size, first, list) {
+  const t = await open(br, size), { p, tap, wait, shot } = t, here = () => p.evaluate(() => window.fishmon.scene().area), beat = Object.fromEntries('pond creek lake pier trout rainy north frozen river swamp flats'.split(' ').map((k) => [k, 1])), team = ready([['northern-pike', 60], ['largemouth-bass', 60], ['channel-catfish', 60]]);
+  await tap('menu-Go fishing'); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await wait('cast'); // so that there is a save
+  await resave(p, 'return { ...x, clock: 600, walk: { area: "pier", x: 44, y: 14, dir: "right" } }', { team, beat });
+  await tap('menu-Go fishing'); await wait('next-1'); await shot(`${name}-fork`);
+  const seen = [];
+  for (const id of list) { await tap(seen.length ? 'next' : first); await p.waitForFunction((x) => window.fishmon.scene().area === x && !window.fishmon.busy(), id, { timeout: 9000 }); await wait('prev', 9000); seen.push(await here()); await shot(`${name}-${id}`); }
+  const last = list.at(-1), spot = { frozen: [40, 14], flats: [46, 12] }[last];
+  await resave(p, 'return { walk: { area: x[0], x: x[1], y: x[2], dir: "right" }, spot: x[0] }', [last, ...spot]);
+  await tap('menu-Go fishing'); await tap('fish'); await wait('all'); await shot(`${name}-builders`); await tap('stay'); await wait('fish'); await tap('fish'); await tap('all'); await wait('spot-pond');
+  ok(`${name}: the road leads through ${list.length} waters, and the builders at its end send you to the list`, seen.join() === list.join() && !t.errors.length, `${seen} ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
+/** Ice fishing: drill where the finder says, bob above a fish until it follows, strike and pull it through the hole. */
+async function frozen(br, name, size) {
+  const t = await open(br, size), { p, tap, at, wait, shot } = t, mid = [size[0] / 2, size[1] * 0.55], once = new Set();
+  const sc = () => p.evaluate(() => { const s = window.fishmon.scene(), j = s.jig; return { phase: s.phase, msg: s.msg, at: s.ice?.at, j: j && { y: j.y, deep: j.deep, near: j.near, i: j.interest, fish: j.fish }, run: s.fight?.running, pull: s.fight?.tension }; });
+  const still = async (n) => { if (once.has(n)) return; once.add(n); await rate(p, 0); await shot(`${name}-${n}`); await rate(p, 1); };
+  await tap('menu-Go fishing'); await tap('back'); await tap('spot-pond'); await tap('place-pads'); await tap('place-dock'); await wait('cast');
+  await resave(p, 'return { ...x, clock: 600, spot: "frozen", place: { frozen: "huts" }, rod: 4, bait: "jig", tackle: [...s.tackle, "jig"], stock: { ...s.stock, jig: 9 } }', { team: ready([['northern-pike', 60]]), beat: { pond: 1, creek: 1, lake: 1, pier: 1, trout: 1, rainy: 1, north: 1 } });
+  await tap('menu-Go fishing'); await tap('back'); await tap('spot-frozen'); await wait('cast'); let holes = 0, caught = false;
+  for (const end = Date.now() + 60000; Date.now() < end && !caught;) {
+    const s = await sc(); caught = !!(await at('keep')); if (caught) break;
+    if (s.phase === 'idle') { const side = /left|right/.exec(s.msg ?? '')?.[0], seat = side && (await at(`seat-${s.at + (side === 'left' ? -1 : 1)}`)); if (seat) { await p.touchscreen.tap(seat[0], seat[1]); await p.waitForTimeout(700); } if (await at('cast')) { await tap('cast'); holes++; } await p.waitForTimeout(120); }
+    else if (s.phase === 'drill') { await p.mouse.move(...mid); await p.mouse.down(); await p.waitForTimeout(700); await still('drill'); await p.waitForFunction(() => window.fishmon.scene().phase !== 'drill', null, { timeout: 6000 }); await p.mouse.up(); }
+    else if (s.phase === 'jig') { // bob until it is interested, then hold still in front of its nose
+      let y = mid[1], bob = 0; await p.mouse.move(mid[0], y); await p.mouse.down();
+      for (let q = s, t0 = Date.now(); q.phase === 'jig'; q = await sc()) { const { j } = q; if (j.i > 0.5) await still('jig'); const off = j.fish ? j.deep - j.y - 0.08 : 0, nb = j.near ? bob : Math.sin(((Date.now() - t0) / 1000) * 9) * 9; y += (j.near ? 0 : Math.max(-6, Math.min(6, off * 40))) + nb - bob; bob = nb; await p.mouse.move(mid[0], y); await p.waitForTimeout(25); }
+      await p.mouse.up();
+    } else if (s.phase === 'bite') { await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForTimeout(30); }
+    else if (s.phase === 'fight') { await p.mouse.move(...mid); let down = false; for (let q = s; q.phase === 'fight'; q = await sc()) { const want = !q.run && q.pull < 0.7; if (want !== down) { down = want; await (down ? p.mouse.down() : p.mouse.up()); } await p.waitForTimeout(12); } if (down) await p.mouse.up(); }
+    else await p.waitForTimeout(30);
+  }
+  await shot(`${name}-caught`); if (caught) { await tap('keep'); await wait('cast'); }
+  const a = await saved(p);
+  ok(`${name}: drill, jig, strike and pull a fish through the ice`, caught && a.team.concat(a.tank).some((f) => f.at === 'frozen') && !t.errors.length, `${holes} times down ${t.errors.slice(0, 3).join(' | ')}`);
+  await t.cx.close();
+}
+
 async function streak(br) {
   const t = await open(br, [390, 844]), { p, tap, at, wait, shot } = t;
   await tap('menu-Battle modes'); await tap('mode-Streak');
@@ -375,7 +416,7 @@ async function offline(br) {
 (async () => {
   if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No build found. Run: npm run build'); process.exit(1); }
   await new Promise((r) => server.listen(0, r));
-  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), 'saves-portrait': () => saves(br, 'saves-portrait', [390, 844]), 'saves-landscape': () => saves(br, 'saves-landscape', [844, 390]), 'saves-small': () => saves(br, 'saves-small', [320, 568]), streak: () => streak(br), offline: () => offline(br) };
+  const br = await chromium.launch(), t0 = Date.now(), jobs = { portrait: () => pages(br, 'portrait', [390, 844]), landscape: () => pages(br, 'landscape', [844, 390]), small: () => pages(br, 'small', [320, 568]), 'quick-portrait': () => quick(br, 'quick-portrait', [390, 844]), 'quick-landscape': () => quick(br, 'quick-landscape', [844, 390]), 'fishing-portrait': () => fishing(br, 'fishing-portrait', [390, 844]), 'fishing-landscape': () => fishing(br, 'fishing-landscape', [844, 390]), 'waters-portrait': () => waters(br, 'waters-portrait', [390, 844]), 'waters-landscape': () => waters(br, 'waters-landscape', [844, 390]), 'lure-portrait': () => lure(br, 'lure-portrait', [390, 844]), 'lure-landscape': () => lure(br, 'lure-landscape', [844, 390]), 'pond-portrait': () => home(br, 'pond-portrait', [390, 844]), 'pond-landscape': () => home(br, 'pond-landscape', [844, 390]), 'map-portrait': () => overworld(br, 'map-portrait', [390, 844]), 'map-landscape': () => overworld(br, 'map-landscape', [844, 390]), 'roads-portrait': () => roads(br, 'roads-portrait', [390, 844], 'next', ['trout', 'rainy', 'north', 'frozen']), 'roads-landscape': () => roads(br, 'roads-landscape', [844, 390], 'next-1', ['river', 'swamp', 'flats']), 'ice-portrait': () => frozen(br, 'ice-portrait', [390, 844]), 'ice-landscape': () => frozen(br, 'ice-landscape', [844, 390]), 'net-portrait': () => net(br, 'net-portrait', [390, 844]), 'net-landscape': () => net(br, 'net-landscape', [844, 390]), 'saves-portrait': () => saves(br, 'saves-portrait', [390, 844]), 'saves-landscape': () => saves(br, 'saves-landscape', [844, 390]), 'saves-small': () => saves(br, 'saves-small', [320, 568]), streak: () => streak(br), offline: () => offline(br) };
   await Promise.all(Object.entries(jobs).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => ok(n, false, e.message.split('\n')[0]))));
   await br.close(); server.close();
   console.log(`${failed ? `${failed} failed` : 'all passed'} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
