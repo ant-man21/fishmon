@@ -143,7 +143,7 @@ async function catchOne(t, name) {
       await p.waitForTimeout(10);
     }
     await press(false);
-    if (await wait('keep', 1500).then(() => true, () => false)) return casts;
+    if (await wait('keep', (await sc()).phase ? 1500 : 8000).then(() => true, () => false)) return casts; // no phase: the page with the catch is up, however slow the machine
   }
   return 0;
 }

@@ -86,6 +86,6 @@ Players look through their own pond by family (bass, trout, sharks). `KIN` in `s
 
 ## New moves and abilities
 
-Moves live in `src/data/moves.ts`: name, category, power, accuracy, PP, what real behaviour it is based on, then any effects. Effect text is written from the data, so there is nothing to keep in step. A move plays the animation for its type unless it is listed in `STYLE` in `src/scenes/styles.ts`.
+Moves live in `src/data/moves.ts`: name, category, power, accuracy, PP, what real behaviour it is based on, then any effects. Effect text is written from the data, so there is nothing to keep in step. Every move has an animation of its own in `src/scenes/shows.ts`, under its id: write one that says what its `real` line says, from the parts in `act.ts`, `brush.ts` and `props.ts`. `node scripts/moves.cjs --shots the-move` paints it from both sides.
 
 Abilities (`src/data/abilities.ts`) and items (`src/data/items.ts`) are sets of flags. Reusing a flag needs no code. A new flag needs a line in `src/battle/engine.ts`, and a test.

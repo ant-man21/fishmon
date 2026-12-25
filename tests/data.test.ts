@@ -1,5 +1,6 @@
 // Every fish, move and ability is checked here, so a typo in new data fails fast.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { FISH } from '../src/data/dex.ts';
 import { ABILITIES } from '../src/data/abilities.ts';
@@ -8,7 +9,6 @@ import { TRIANGLES, WHY, TYPES, eff1 } from '../src/data/types.ts';
 import { DEX, bst, extraMoves, learnset } from '../src/battle/mon.ts';
 import { fairLevel } from '../src/battle/teams.ts';
 import { renderFish } from '../src/art/render.ts';
-import { STYLE } from '../src/scenes/styles.ts';
 
 test('fish data is complete', () => {
   assert.equal(new Set(FISH.map((f) => f.id)).size, FISH.length, 'ids are unique');
@@ -59,7 +59,10 @@ test('every fish draws, fits its canvas and is not blank', () => {
     assert.ok(edge < 8, `${f.id} ${view}: runs off the canvas`);
   }
 });
-test('every special move animation belongs to a real move', () => { assert.deepEqual(Object.keys(STYLE).filter((id) => !MOVES[id]), []); });
+test('every move has a show of its own', () => { // read as text: the scenes need a browser
+  const shows = [...readFileSync(new URL('../src/scenes/shows.ts', import.meta.url), 'utf8').matchAll(/^  \*(?:'([\w-]+)'|([\w-]+))\(q\)/gm)].map((m) => m[1] ?? m[2]);
+  assert.deepEqual(shows.filter((id) => !MOVES[id]), [], 'shows without a move'); assert.deepEqual(Object.keys(MOVES).filter((id) => !shows.includes(id)), [], 'moves without a show'); assert.equal(new Set(shows).size, shows.length);
+});
 test('every strong or useless matchup has a reason to learn it by, and no other does', () => {
   const need = TYPES.flatMap((a) => TYPES.filter((d) => [0, 2].includes(eff1(a, d))).map((d) => `${a}>${d}`));
   assert.deepEqual(Object.keys(WHY).sort(), need.sort());

@@ -35,7 +35,7 @@ The address works once the repository is public and Pages is turned on: **Settin
 - **Size matters**: a fish's strength comes from its record weight, on a curve that flattens out for giants. Top predators and fish with a special trait (venom, spines, electricity) get more. A big one also beats a small one of its kind, for good, so a ten pound bass fights above its rank.
 - **16 types that come from fish life**: TIDE, KELP, VENT, VOLT, FROST, VENOM, ABYSS, LUMEN, ARMOR, SILT, REEF, HUNTER, BRAWL, GLIDE, ANCIENT and SCHOOL. Each beats some and loses to others; the Type chart page says why.
 - **Fish at their real size**: a shiner is a flicker in the water, a marlin fills it. The one on your line is up close. On a frog it stays on top and jumps, on a jig it digs for the bottom.
-- **About 140 moves**, each a fantasy version of something fish really do. The Fishdex says what each is based on.
+- **About 140 moves**, each a fantasy version of something fish really do and with an animation of its own. The Fishdex says what each is based on.
 - **Quick battle**: a random team of 1, 3 or 6 against somebody with a style of their own, Easy, Normal or Hard. Levels even it out, so small fish have a chance.
 - **Streak**: draft three fish and keep them battle after battle. They level up and learn moves, and you trade up to better fish along the way. The first loss ends it.
 - **Fishdex**: art from three sides, size next to a diver, facts, stats, weaknesses, moves, and how, where and when to catch it.
