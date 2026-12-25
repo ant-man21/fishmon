@@ -14,14 +14,31 @@ export const PAINT: Paint = { grass: '#7ca44c', dry: '#a8b058', path: '#c49c6c',
 /** The same art in lighter colours, nearer to the map as it is today. */
 export const BRIGHT: Partial<Paint> = { grass: '#8cc454', dry: '#b8d460', path: '#e0bc84', earth: '#a87c54', leaf: ['#68ac48', '#54a050', '#84b848'], plank: '#c09058', roof: '#7c9cc0', wall: '#d05440' };
 
+// ---- laid out by hand ----
+/** Something that stands on the map: its middle and its foot in pixels, which one it is, and how far it hangs over what stands behind it. */
+export interface Prop { kind: string; x: number; y: number; v: number; over: number }
+/** A place that was composed instead of built from tiles. */
+export interface Hand {
+  rows: string[];
+  /** Curves people walk along: across, down, how wide there. */
+  ways: [number, number, number][][];
+  worn: [number, number, number, number, number][];
+  /** A rise in the land that runs out at both ends, with steps between two points across. */
+  ledge: { line: [number, number][]; high: number; steps: [number, number] };
+  /** Beds of dug earth. */ plots: [number, number, number, number][];
+  blooms: [number, number, number][];
+  /** Where nobody mows: middle and reach. */ long: [number, number, number, number][];
+  props: Prop[];
+}
+
 // ---- shapes ----
-const cell = (x: number, y: number, s: number): number => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+export const cell = (x: number, y: number, s: number): number => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
 /** Smooth randomness over an area, 0 to 1. */
-function soft(x: number, y: number, s: number): number {
+export function soft(x: number, y: number, s: number): number {
   const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
   return (cell(i, j, s) * (1 - u) + cell(i + 1, j, s) * u) * (1 - v) + (cell(i, j + 1, s) * (1 - u) + cell(i + 1, j + 1, s) * u) * v;
 }
-const cloudy = (x: number, y: number, s: number): number => soft(x, y, s) * 0.62 + soft(x * 2.3 + 7, y * 2.3 + 3, s + 1) * 0.26 + soft(x * 5.1, y * 5.1, s + 2) * 0.12;
+export const cloudy = (x: number, y: number, s: number): number => soft(x, y, s) * 0.62 + soft(x * 2.3 + 7, y * 2.3 + 3, s + 1) * 0.26 + soft(x * 5.1, y * 5.1, s + 2) * 0.12;
 
 /** Tiles of a kind as one shape with a drawn edge instead of steps: blurred, then cut where it is half full. */
 function melt(b: Board, on: (x: number, y: number) => boolean, r: number, wild: number, seed: number): Uint8Array {
@@ -46,12 +63,12 @@ function reach(m: Uint8Array, W: number, H: number): Float32Array {
 }
 
 /** The tones of something that grows, its brightest one held back: in the sun it is yellow, never white. */
-const greens = (c: string): Tones => { const t = T(c); return [t[0], t[1], t[2], t[3], t[4], blend(t[4], blend(t[5], C('#e8e070'), 0.55), 0.4)]; };
+export const greens = (c: string): Tones => { const t = T(c); return [t[0], t[1], t[2], t[3], t[4], blend(t[4], blend(t[5], C('#e8e070'), 0.55), 0.4)]; };
 
 // ---- leaves ----
-type Lump = [x: number, y: number, rx: number, ry: number];
+export type Lump = [x: number, y: number, rx: number, ry: number];
 /** Leaves in round lumps that lie on each other, the front ones last: one light from the upper left, scalloped edges, dark where one hangs over another. */
-function leafy(p: Pix, lumps: Lump[], cx: number, cy: number, t: Tones, s: number, flip = false): void {
+export function leafy(p: Pix, lumps: Lump[], cx: number, cy: number, t: Tones, s: number, flip = false): void {
   const L = lumps.map(([x, y, rx, ry]) => ({ x: cx + (flip ? -x : x), y: cy + y, rx, ry })), who = new Int8Array(p.w * p.h).fill(-1), at = (x: number, y: number) => (x < 0 || y < 0 || x >= p.w || y >= p.h ? -1 : who[y * p.w + x]);
   let top = 1e9, low = -1e9; for (const l of L) { top = Math.min(top, l.y - l.ry); low = Math.max(low, l.y + l.ry); }
   L.forEach((l, n) => { const k = Math.max(5, Math.round((l.rx + l.ry) * 0.62)); for (let y = Math.floor(l.y - l.ry - 3); y <= l.y + l.ry + 3; y++) for (let x = Math.floor(l.x - l.rx - 3); x <= l.x + l.rx + 3; x++) { if (x < 0 || y < 0 || x >= p.w || y >= p.h) continue; const u = (x - l.x) / l.rx, v = (y - l.y) / l.ry, a = Math.atan2(v, u); if (Math.hypot(u, v) < 0.93 + Math.abs(Math.sin((a * k) / 2 + n * 1.7 + s)) * 0.17) who[y * p.w + x] = n; } });
@@ -68,7 +85,7 @@ function leafy(p: Pix, lumps: Lump[], cx: number, cy: number, t: Tones, s: numbe
   edge(p, t[0]);
 }
 /** A thin edge in the darkest tone of the thing itself; lighter where the light comes from. */
-function edge(p: Pix, dark: number, lit = dark): void {
+export function edge(p: Pix, dark: number, lit = dark): void {
   const s = p.d.slice(), on = (x: number, y: number) => x >= 0 && y >= 0 && x < p.w && y < p.h && s[y * p.w + x] !== 0;
   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) if (!s[y * p.w + x]) { if (on(x, y - 1) || on(x - 1, y)) p.d[y * p.w + x] = dark; else if (on(x + 1, y) || on(x, y + 1)) p.d[y * p.w + x] = lit; }
 }
@@ -82,6 +99,14 @@ function tree(v: number, q: Paint): Pix {
   const dx = Math.round((hash(v, 3) - 0.5) * 6), pad = Math.abs(dx), p = new Pix(42 + pad * 2, 54), cx = 21 + pad + dx, w = T(q.wood), up = v % 3 === 1 ? 1 : 0;
   for (let y = 38 - up; y < 53; y++) { const f = Math.max(0, y - 49) * 1.1, a = Math.round(cx - 3 - f), z = Math.round(cx + 3 + f); for (let x = a; x < z; x++) p.dot(x, y, y < 43 ? w[1] : x === a ? w[4] : x > z - 3 ? w[1] : (x + (y >> 2)) % 3 ? w[3] : w[2]); }
   leafy(p, CROWNS[v % 3], cx, 24 - up, T(q.leaf[Math.floor(hash(v, 9) * 3)]), v, hash(v, 5) > 0.5);
+  return p;
+}
+const SIZES: [number, number, number][] = [[1, 1, 0], [0.82, 0.8, 1], [1.2, 1.16, 2], [0.92, 1.12, 1], [1.1, 0.92, 0], [0.74, 0.9, 2], [1.26, 1.05, 1], [0.96, 1.2, 0], [0.86, 0.94, 2], [1.12, 1.1, 1], [1.04, 0.86, 2], [0.9, 1.04, 0]];
+/** The same trees grown wild: each has its own size and stands where its seed fell. */
+export function wildTree(v: number): Pix {
+  const [sx, sy, k] = SIZES[v % 12], dx = Math.round((hash(v, 23) - 0.5) * 15), up = Math.round(hash(v, 24) * 9), pad = Math.abs(dx), hw = Math.round(24 * sx) + 2, h = Math.round(48 * sy) + 12, p = new Pix(hw * 2 + pad * 2, h + up), cx = hw + pad + dx, foot = h - 1, w = T(['#7c5838', '#6c5444', '#846040'][v % 3]), l = Math.round(26 * sy), tw = Math.max(2, Math.round(3 * sx));
+  for (let y = foot - 16; y <= foot; y++) { const f = Math.max(0, y - foot + 3) * 1.1, lean = Math.round(((foot - y) / 16) * (hash(v, 25) - 0.5) * 4), a = Math.round(cx - tw - f) + lean, z = Math.round(cx + tw + f) + lean; for (let x = a; x < z; x++) p.dot(x, y, y < foot - 9 ? w[1] : x === a ? w[4] : x > z - 3 ? w[1] : (x + (y >> 2)) % 3 ? w[3] : w[2]); }
+  leafy(p, CROWNS[k].map(([x, y, a, b]) => [x * sx, y * sy, a * (0.6 + sx * 0.4), b * (0.6 + sy * 0.4)]), cx, h - l - 3, greens(['#5c9444', '#4c8844', '#74a044', '#689848', '#548c50', '#889c48'][Math.floor(hash(v, 26) * 6)]), v, hash(v, 5) > 0.5);
   return p;
 }
 function bush(v: number, q: Paint): Pix {
@@ -230,13 +255,18 @@ function planks(p: Pix, x0: number, y0: number, w: number, h: number, across: bo
 
 export interface Raw { ground: Pix; deep: Pix; foam: Pix[] }
 const done = new Map<string, Raw>();
-export function scene(b: Board, q: Paint = PAINT): Raw {
-  const key = `${b.area.id}${b.open}`, had = done.get(key); if (had) return had;
+/** Every pixel near a curve that gets wider and narrower. */
+function trail(W: number, H: number, ways: Hand['ways']): Uint8Array {
+  const m = new Uint8Array(W * H); ways.forEach((w, n) => { for (let i = 0; i + 1 < w.length; i++) { const a = w[Math.max(0, i - 1)], c = w[i], d = w[i + 1], e = w[Math.min(w.length - 1, i + 2)], N = Math.ceil(Math.hypot(d[0] - c[0], d[1] - c[1])); for (let j = 0; j <= N; j++) { const t = j / N, f = (k: 0 | 1 | 2) => 0.5 * (2 * c[k] + (d[k] - a[k]) * t + (2 * a[k] - 5 * c[k] + 4 * d[k] - e[k]) * t * t + (3 * c[k] - a[k] - 3 * d[k] + e[k]) * t ** 3), x = f(0), y = f(1), rr = f(2) / 2 + (soft((i * 40 + j) / 13, n, 110) - 0.5) * 5; for (let v = Math.floor(y - rr); v <= y + rr; v++) for (let u = Math.floor(x - rr); u <= x + rr; u++) if (u >= 0 && v >= 0 && u < W && v < H && Math.hypot(u - x, (v - y) * 1.12) < rr) m[v * W + u] = 1; } } });
+  return m;
+}
+export function scene(b: Board, q: Paint = PAINT, hand?: Hand): Raw {
+  const key = `${b.area.id}${b.open}${hand ? 'hand' : ''}`, had = done.get(key); if (had) return had;
   const W = b.cols * TILE, H = b.rows.length * TILE, id = b.area.id, look = lookOf(id), sea = look.water, bedCol = mix(look.floor, '#d8b888', 0.42), k0 = (x: number, y: number) => tile(b, x, y);
   const ground = new Pix(W, H), deep = new Pix(W, H), foam = [new Pix(W, H), new Pix(W, H)];
-  const wetTile = (x: number, y: number) => under(b, x, y), water = melt(b, wetTile, 5, 0.56, 3), wd = reach(water, W, H), dry = new Uint8Array(W * H); for (let i = 0; i < dry.length; i++) dry[i] = +!water[i];
-  const ld = reach(dry, W, H), way = melt(b, (x, y) => '#xX'.includes(k0(x, y)), 5, 0.82, 7), pd = reach(way, W, H), rest = new Uint8Array(W * H); for (let i = 0; i < rest.length; i++) rest[i] = +!way[i];
-  const gd = reach(rest, W, H), shoreRow = b.rows.findIndex((r) => r.includes(',')), shingle = melt(b, (x, y) => ':,'.includes(k0(x, y)) || (shoreRow >= 0 && y >= shoreRow && under(b, x, y)), 5, 0.5, 11), sd = reach(shingle, W, H), deepG = melt(b, (x, y) => k0(x, y) === '"', 4, 0.5, 17), wood = melt(b, (x, y) => 'TY'.includes(k0(x, y)), 6, 0.3, 13), td = reach(wood, W, H);
+  const wetTile = (x: number, y: number) => under(b, x, y), water = hand ? melt(b, wetTile, 9, 0.62, 3) : melt(b, wetTile, 5, 0.56, 3), wd = reach(water, W, H), dry = new Uint8Array(W * H); for (let i = 0; i < dry.length; i++) dry[i] = +!water[i];
+  const ld = reach(dry, W, H), way = hand ? trail(W, H, hand.ways) : melt(b, (x, y) => '#xX'.includes(k0(x, y)), 5, 0.82, 7), pd = reach(way, W, H), rest = new Uint8Array(W * H); for (let i = 0; i < rest.length; i++) rest[i] = +!way[i];
+  const gd = reach(rest, W, H), shoreRow = b.rows.findIndex((r) => r.includes(',')), shingle = melt(b, (x, y) => ':,'.includes(k0(x, y)) || (shoreRow >= 0 && y >= shoreRow && under(b, x, y)), 5, 0.5, 11), sd = reach(shingle, W, H), deepG = melt(b, (x, y) => k0(x, y) === '"', 4, 0.5, 17), wood = melt(b, (x, y) => 'TY'.includes(k0(x, y)), hand ? 8 : 6, hand ? 0.7 : 0.3, 13), td = reach(wood, W, H);
   const g = greens(q.grass), dryG = greens(q.dry), e = T(q.path), dirt = T(q.earth), stone = q.stone.map((c) => T(c)), gravel = stone.map((t) => [blend(t[0], t[2], 0.45), blend(t[1], t[2], 0.5), t[2], t[3], t[4], t[5]]), sand = T(id === 'pier' ? '#e4c890' : mix(q.path, '#d8c8a0', 0.5)), beach = id === 'pier';
   // the water: the bed shows along the banks, and further out it is as deep and as green as when you fish it
   const S = [mix(bedCol, sea[0], 0.28), mix(bedCol, sea[0], 0.6), mix(sea[0], sea[1], 0.35), mix(sea[0], sea[1], 0.72), sea[1], mix(sea[1], sea[2], 0.3), mix(sea[1], sea[2], 0.52), mix(sea[1], sea[2], 0.7)].map(C), glow = C(mix(sea[0], '#ffffff', 0.45));
@@ -275,22 +305,49 @@ export function scene(b: Board, q: Paint = PAINT): Raw {
       const pv = T(mix('#d4bc98', ['#ccbca4', '#dcc49c', '#c8b494', '#d4bc98'][Math.floor(cell(Math.floor((x + row * 37) / sum) * 8 + n, row, 89) * 4)], 0.6)); c = jj === 11 || u === WI[n] - 1 ? pv[1] : jj === 0 || u === 0 ? pv[5] : jj === 10 || u === WI[n] - 2 ? pv[2] : cloudy(x / 9, y / 7, 90) > 0.64 ? pv[4] : pv[3]; if ((jj === 11 || u === WI[n] - 1) && cloudy(x / 14, y / 14, 92) > 0.62) c = g[2]; }
     ground.dot(x, y, c);
   }
+  const wear = new Float32Array(hand ? W * H : 0), ridge = new Int16Array(W).fill(-1), drop = new Uint8Array(W), rough = new Float32Array(hand ? W * H : 0);
+  if (hand) {
+    const { line: L, high } = hand.ledge; for (let i = 0; i + 1 < L.length; i++) for (let x = L[i][0]; x < L[i + 1][0]; x++) { const t = (x - L[i][0]) / (L[i + 1][0] - L[i][0]), u = t * t * (3 - 2 * t), k = (x - L[0][0]) / (L.at(-1)![0] - L[0][0]); ridge[x] = Math.round(L[i][1] + (L[i + 1][1] - L[i][1]) * u + (soft(x / 9, 1, 111) - 0.5) * 5); drop[x] = Math.round(high * Math.min(1, Math.sin(k * Math.PI) * 1.9) * (0.78 + soft(x / 15, 2, 112) * 0.44)); }
+    const muck = [C(mix('#' + hx(e[3]), '#' + hx(g[2]), 0.45)), C(mix('#' + hx(e[3]), '#' + hx(g[3]), 0.2))];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (water[i]) continue;
+      let v = way[i] ? 0.62 + Math.min(0.4, pd[i] / 14) : Math.max(0, 0.5 - gd[i] / 15); for (const [mx, my, rx, ry, k] of hand.worn) { const d = Math.hypot((x - mx) / rx, (y - my) / ry); if (d < 1) v = Math.max(v, v * 0.4 + k * (1 - d * d) * 1.5); }
+      v += (cloudy(x / 9, y / 7, 113) - 0.5) * 0.62 + (dither(x, y) - 0.5) * 0.05; wear[i] = v; const n = cloudy(x / 30, y / 20, 81) + (dither(x, y) - 0.5) * 0.08, tn = tone(x, y);
+      let lng = 0; for (const [mx, my, rx, ry] of hand.long) lng = Math.max(lng, 1 - Math.hypot((x - mx) / rx, (y - my) / ry)); if (td[i] === 0) for (const o of [10, 20]) if (y > o && td[i - o * W]) lng = Math.max(lng, 0.5 - o / 60); rough[i] = lng + (cloudy(x / 12, y / 9, 114) - 0.5) * 0.5 - v * 0.7;
+      let c = tn === 2 ? lightG : tn === 0 ? darkG : baseG; const low = ridge[x] > 0 && y > ridge[x] + drop[x]; if (low && tn === 2) c = baseG; else if (low && tn === 1 && y < ridge[x] + 34) c = darkG;
+      if (td[i]) { const s = td[i] + (cloudy(x / 9, y / 9, 71) - 0.5) * 12 + (dither(x, y) - 0.5) * 3; if (s > 1.5) c = s > 11 ? C(mix('#' + hx(g[1]), q.shade, 0.35)) : s > 6 ? g[1] : g[2]; }
+      if (v > 0.3) c = v > 0.88 && n > 0.5 ? mixAt(e[3], e[4], n > 0.62 ? 0.75 : 0.35) : v > 0.58 ? (n < 0.36 ? mixAt(e[2], e[3], 0.55) : e[3]) : v > 0.44 ? muck[1] : v > 0.36 ? muck[0] : dither(x, y) > (v - 0.3) * 16 ? c : muck[0];
+      ground.dot(x, y, c);
+    }
+    // dug earth, turned over by hand: crooked rows, crumbs, weeds in between
+    for (const [mx, my, rx, ry] of hand.plots) for (let y = my - ry; y <= my + ry; y++) for (let x = mx - rx; x <= mx + rx; x++) { const d = Math.max(Math.abs(x - mx) / rx, Math.abs(y - my) / ry) + (soft(x / 5, y / 5, 115) - 0.5) * 0.3; if (d > 0.92) continue; const j = (y - my + ry + Math.round(soft(x / 9, 3, 116) * 3)) % 9, t = T(q.wood); ground.dot(x, y, cell(x >> 1, y >> 1, 117) > 0.9 ? t[1] : t[j < 2 ? 4 : j < 6 ? 3 : 2]); }
+    // the rise: grass hangs over, earth and roots show, and stones that rolled down lie at its foot
+    for (let x = 1; x < W - 1; x++) { const y0 = ridge[x], h = drop[x]; if (y0 < 0 || h < 2) continue; const [s0, s1] = hand.ledge.steps, step = x >= s0 && x < s1;
+      for (let j = 0; j < h; j++) { const n = soft(x / 5, (y0 + j) / 2.6, 25) + (dither(x, y0 + j) - 0.5) * 0.25; ground.dot(x, y0 + j, j < 2 ? dirt[1] : j === h - 1 ? dirt[0] : dirt[n > 0.66 ? 4 : n < 0.34 ? 2 : 3]); }
+      for (let j = 0; j < 6; j++) { const c = ground.at(x, y0 + h + j); if (c && (j < 3 || dither(x, y0 + h + j) > (j - 2) * 0.26)) ground.dot(x, y0 + h + j, mixAt(c, C(q.shade), 0.3)); }
+      if (step) continue; const l = 1 + Math.floor(cell(x, 6, 118) ** 2 * Math.min(7, h)); for (let j = -1; j < l; j++) ground.dot(x, y0 + j, g[j === l - 1 ? 1 : j < 1 ? 4 : 3]); if (cell(x, 7, 118) > 0.93 && h > 7) for (let j = 2; j < h + 1; j++) ground.dot(x + Math.round(Math.sin(j * 0.7) * 1.3), y0 + j, dirt[1]); }
+    for (const [x, d, rr, k] of [[96, 5, 3.4, 0], [103, 8, 2.2, 1], [122, 6, 2.8, 2], [148, 7, 4, 1], [156, 10, 2.4, 0], [170, 5, 2.6, 2], [213, 6, 4.2, 0], [221, 9, 2.6, 1], [236, 4, 2.4, 2], [262, 8, 3.6, 2], [270, 10, 2, 0], [296, 6, 3, 1], [338, 6, 3.6, 0], [346, 9, 2.2, 2], [382, 5, 2.6, 1]]) if (ridge[x] > 0) cobble(ground, x, ridge[x] + d + 3, rr, rr * 0.76, stone[k]);
+    const [s0, s1] = hand.ledge.steps, m = (s0 + s1) >> 1; for (const [o, dx, w, k] of [[-3, 1, 17, 2], [3, -1, 19, 0], [9, 1, 21, 2]]) { const t = stone[k], x0 = m + dx - (w >> 1), y0 = ridge[m] + o; for (let j = 0; j < 7; j++) for (let i = 0; i < w; i++) { if ((i < 1 || i > w - 2) && (j < 1 || j > 5)) continue; ground.dot(x0 + i, y0 + j, j === 0 ? t[5] : j < 4 ? (cloudy((x0 + i) / 5, y0 + j, 119) > 0.6 ? t[3] : t[4]) : j === 6 ? t[0] : t[2]); } if (k === 0) { ground.rect(x0 + 12, y0 + 1, 1, 5, t[1]); } }
+    for (const [mx, my, v] of hand.blooms) ground.put(flowers(v * 4 + (mx % 3), 0, q), mx - 13, my - 14);
+    // grass nobody mows, drawn from back to front, with seed heads
+    for (let y = 4; y < H; y += 3) for (let x = 2; x < W - 2; x += 4) { const X = Math.round(x + (cell(x, y, 120) - 0.5) * 4), Y = Math.round(y + (cell(x, y, 121) - 0.5) * 3), i = Math.min(H - 1, Y) * W + X; if (water[i] || rough[i] < 0.16 || wear[i] > 0.3 || td[i] > 12) continue; if (ridge[X] > 0 && Y > ridge[X] - 1 && Y < ridge[X] + drop[X] + 3) continue; const k = cell(x, y, 122), hh = 4 + Math.min(6, rough[i] * 9) * (0.6 + k * 0.6), t = k > 0.66 ? dryG : k > 0.3 ? greens('#6c9c44') : g; blades(ground, X, Y, 3, hh, t, x + y * 3, 0.9); if (k > 0.93) { ground.dot(X, Y - hh, C('#d8c480')); ground.dot(X, Y - hh - 1, C('#e8d8a0')); } }
+  }
   // blades of grass: thick along every edge, sparse and quiet in the open
   for (let y = 3; y < H; y += 4) for (let x = 2; x < W; x += 5) {
-    const X = Math.round(x + (cell(x, y, 12) - 0.5) * 5), Y = Math.round(y + (cell(x, y, 13) - 0.5) * 4), i = Math.min(H - 1, Y) * W + Math.min(W - 1, Math.max(0, X)); if (water[i] || way[i] || shingle[i] || td[i] > 9) continue;
+    const X = Math.round(x + (cell(x, y, 12) - 0.5) * 5), Y = Math.round(y + (cell(x, y, 13) - 0.5) * 4), i = Math.min(H - 1, Y) * W + Math.min(W - 1, Math.max(0, X)); if (water[i] || way[i] || shingle[i] || td[i] > 9) continue; if (hand && (wear[i] > 0.42 || rough[i] > 0.16 || (ridge[X] > 0 && Y > ridge[X] - 2 && Y < ridge[X] + drop[X] + 4))) continue;
     const near = Math.min(gd[i], ld[i] < 90 ? ld[i] + 1 : 99), v = tone(Math.max(0, Math.min(W - 1, X)), Math.min(H - 1, Y)), k = cell(x, y, 14), pal = v === 2 ? dryG : g;
-    if (near < 5 && k > 0.52) { blades(ground, X, Y + 1, 3, 3 + k * 2, pal, x + y); continue; }
+    if (near < 5 && k > (hand ? 0.74 : 0.52)) { blades(ground, X, Y + 1, 3, 3 + k * 2, pal, x + y); continue; }
     const patch = cloudy(X / 17, Y / 14, 63); if (patch < 0.56 || k < 0.5) continue;
     const c = v === 2 ? (k > 0.85 ? dryG[5] : g[3]) : v === 0 ? (k > 0.8 ? g[3] : C(mix('#' + hx(g[2]), '#' + hx(g[1]), 0.3))) : k > 0.83 ? lightG : darkG;
     ground.dot(X, Y, c); ground.dot(X, Y - 1, c); if (k > 0.9) { ground.dot(X + 2, Y, c); ground.dot(X + 2, Y - 1, c); ground.dot(X + 1, Y + 1, c); }
   }
   // ways: grass leans in from both sides, small stones lie where nobody walks, and a strip stays green between the wheels
-  for (let y = 2; y < H; y++) for (let x = 2; x < W; x++) { const i = y * W + x; if (!way[i]) continue; const d = pd[i], k = cell(x, y, 15);
-    if (d < 1.5 && k > 0.62) blades(ground, x, y + (way[i - W] ? 0 : 2), 2, 3 + k * 2, g, x + y);
-    if (id === 'pond' && d > 13.4 && cloudy(x / 26, y / 26, 91) > 0.44 && k > 0.72) blades(ground, x, y, 2, 2 + k * 2, k > 0.86 ? dryG : g, x * 3 + y);
+  for (let y = 2; y < H; y++) for (let x = 2; x < W; x++) { const i = y * W + x; if (!way[i] || (hand && (wear[i] < 0.5 || (ridge[x] > 0 && y > ridge[x] - 5 && y < ridge[x] + 18)))) continue; const d = pd[i], k = cell(x, y, 15);
+    if (d < 1.5 && k > (hand ? 0.86 : 0.62)) blades(ground, x, y + (way[i - W] ? 0 : 2), 2, 3 + k * 2, g, x + y);
+    if (id === 'pond' && !hand && d > 13.4 && cloudy(x / 26, y / 26, 91) > 0.44 && k > 0.72) blades(ground, x, y, 2, 2 + k * 2, k > 0.86 ? dryG : g, x * 3 + y);
     if (d > 7 && k > 0.992) { ground.dot(x, y, e[2]); ground.dot(x + 1, y, e[2]); ground.dot(x, y - 1, e[4]); } }
   const KIN: [number, number, number, number][][] = [[[0, 0, 3.6, 0], [5, 2, 2.2, 1], [-4, 2.4, 1.6, 2]], [[0, 0, 2.8, 1], [4.4, 1, 1.8, 2]], [[0, 0, 3.2, 2], [-4.6, 1.6, 2.1, 0], [1.6, 3.6, 1.7, 1], [6, 2.6, 1.3, 0]]];
-  for (let y = 20; y < H; y += 44) for (let x = 16; x < W; x += 52) { let best = -1, far = 1e9; const X = x + (cell(x, y, 96) - 0.5) * 40, Y = y + (cell(x, y, 97) - 0.5) * 34; for (let j = -24; j <= 24; j += 2) for (let i = -24; i <= 24; i += 2) { const u = Math.round(X + i), v = Math.round(Y + j); if (u < 8 || v < 8 || u > W - 9 || v > H - 9) continue; const n = v * W + u; if (gd[n] > 1.5 && gd[n] < 4 && !water[n] && !td[n] && Math.hypot(i, j) < far) { far = Math.hypot(i, j); best = n; } } if (best < 0 || cell(x, y, 98) < 0.66 || shingle[best]) continue; const set = KIN[Math.floor(cell(x, y, 99) * 3)], bx = best % W, by = Math.floor(best / W); for (const [i, j, z, c] of set) cobble(ground, bx + i, by + j + 1, z, z * 0.72, stone[c]); blades(ground, bx - 3, by + 2, 3, 4, g, bx); }
+  for (let y = 20; y < H; y += 44) for (let x = 16; x < W; x += 52) { let best = -1, far = 1e9; const X = x + (cell(x, y, 96) - 0.5) * 40, Y = y + (cell(x, y, 97) - 0.5) * 34; for (let j = -24; j <= 24; j += 2) for (let i = -24; i <= 24; i += 2) { const u = Math.round(X + i), v = Math.round(Y + j); if (u < 8 || v < 8 || u > W - 9 || v > H - 9) continue; const n = v * W + u; if (gd[n] > 1.5 && gd[n] < 4 && !water[n] && !td[n] && Math.hypot(i, j) < far) { far = Math.hypot(i, j); best = n; } } if (best < 0 || (hand && ridge[X | 0] > 0 && Math.abs(Y - ridge[X | 0]) < 40) || cell(x, y, 98) < 0.66 || shingle[best]) continue; const set = KIN[Math.floor(cell(x, y, 99) * 3)], bx = best % W, by = Math.floor(best / W); for (const [i, j, z, c] of set) cobble(ground, bx + i, by + j + 1, z, z * 0.72, stone[c]); blades(ground, bx - 3, by + 2, 3, 4, g, bx); }
   // shingle: pebbles lie thick at the water and thin out towards the grass
   for (let y = 2; y < H; y += 5) for (let x = 2; x < W; x += 6) { const X = Math.round(x + (cell(x, y, 18) - 0.5) * 6 + ((y / 5) % 2) * 3), Y = Math.round(y + (cell(x, y, 19) - 0.5) * 5), i = Math.min(H - 1, Y) * W + Math.min(W - 1, X); if (!shingle[i] || sd[i] < 2.5 || beach) continue; if (cell(x, y, 20) > 1.05 - Math.min(0.8, 10 / Math.max(6, ld[i]))) continue; const r = 1.3 + cell(x, y, 21) ** 2 * 3.4; cobble(ground, X, Y, r, r * 0.68, gravel[Math.floor(cell(x, y, 22) * 3)]); }
   // the plot with corn: dark ridges
@@ -311,6 +368,11 @@ export function scene(b: Board, q: Paint = PAINT): Raw {
   for (let y = 0; y < b.rows.length; y++) for (let x = 0; x < b.cols; x++) { const k = k0(x, y), X = x * 16, Y = y * 16, start = k0(x - 1, y) !== k && k0(x, y - 1) !== k;
     if ('TY'.includes(k) && !(x % 2) && !(y % 2)) cast(X + 23, Y + 29, 19, 8, 0.5); if (k === 'b') cast(X + 11, Y + 13, 9, 4, 0.4); if (k === 'S') cast(X + 11, Y + 14, 8, 2.4); if (k === 'O') cast(X + 11, Y + 13, 9, 4); if (k === 'F') for (let i = 0; i < 16; i++) for (const j of [16, 17]) dark[(Y + j) * W + X + i] = 1;
     if (HOMES[k] && start) for (let j = 0; j < 40; j++) for (let i = 0; i < 100; i++) { const yy = Y + 46 + j, xx = X + i + Math.round(j * 0.1); if (j > 37 ? i < 97 : i < 105) if (xx < W && yy < H) dark[yy * W + xx + 0] = 1; } }
+  if (hand) { // the evening side of everything: long and soft under trees, with holes where light falls through
+    const S: Record<string, [number, number, number, number]> = { oak: [17, -2, 40, 13], sapling: [6, -1, 9, 4], shrub: [5, -2, 17, 5], fern: [2, -1, 9, 3], wood: [5, -3, 18, 5], stump: [3, -2, 9, 3], barrel: [6, -2, 9, 3], hen: [2, -1, 5, 2], mail: [4, -1, 6, 2], cabbage: [2, -1, 5, 2], sun: [4, -1, 5, 2], crow: [6, -1, 10, 3], O: [4, -3, 11, 4], S: [4, -2, 9, 3], c: [4, -1, 7, 3] };
+    for (const { kind, x, y, v } of hand.props) { const s = S[kind]; if (s) cast(x + s[0], y + s[1], s[2], s[3], 0.5); if (kind === 'wash') for (const [o, w] of [[-14, 9], [3, 6], [16, 5]]) cast(x + o + 8, y + 4, w, 2.4, 0.3); if (kind === 'boat' && !v) cast(x + 4, y - 2, 25, 5, 0.2); if (kind === 'house') { cast(x + 70, y - 12, 26, 15, 0.12); cast(x + 46, y + 1, 40, 5, 0.16); cast(x - 50, y - 4, 24, 4, 0.2); } }
+    for (let i = 0; i < dark.length; i++) if (dark[i]) { const x = i % W, y = (i / W) | 0; if (cloudy(x / 5, y / 4, 123) > 0.66) dark[i] = 0; }
+  }
   for (let i = 0; i < dark.length; i++) if (dark[i] && ground.d[i]) ground.d[i] = mixAt(ground.d[i], C(q.shade), 0.3);
   // what people built over the water
   const span = (ks: string) => { const seen = new Set<number>(), on = (x: number, y: number) => x >= 0 && y >= 0 && x < b.cols && y < b.rows.length && ks.includes(k0(x, y)); for (let y = 0; y < b.rows.length; y++) for (let x = 0; x < b.cols; x++) { if (!on(x, y) || seen.has(y * 999 + x)) continue; let w = 0, h = 0; while (on(x + w, y)) w++; const same = (r: number) => { for (let i = 0; i < w; i++) if (!on(x + i, r)) return false; return !on(x - 1, r) && !on(x + w, r); }; while (same(y + h)) h++; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) seen.add((y + j) * 999 + x + i); const X = x * 16, Y = y * 16, w1 = w * 16, h1 = h * 16, flat = w >= h, post = T(mix(q.wood, sea[2], 0.25));
@@ -351,8 +413,8 @@ function post(v: number, q: Paint): Pix { const p = new Pix(16, 22), t = T(mix(q
 
 const pics = new Map<string, Pix>();
 /** What stands at a tile, or nothing if it is not painted yet. */
-export function piece(kind: string, x: number, y: number, v: number, lit: boolean, q: Paint = PAINT): Pix | null {
-  const n = Math.floor(cell(x, y, 60) * 12), key = `${kind}${'TYb"lr*+cOop'.includes(kind) ? n : ''}${kind === 'F' ? x % 6 : ''}${v}${lit}`, had = pics.get(key); if (had) return had;
+export function piece(kind: string, x: number, y: number, v: number, lit: boolean, q: Paint = PAINT, own = false): Pix | null {
+  const n = own ? v % 12 : Math.floor(cell(x, y, 60) * 12), key = `${kind}${'TYb"lr*+cOop'.includes(kind) ? n : ''}${kind === 'F' ? x % 6 : ''}${v}${lit}`, had = pics.get(key); if (had) return had;
   const p = kind === 'T' ? tree(n, q) : kind === 'b' ? bush(n, q) : kind === '"' ? tall(n) : '*+'.includes(kind) ? flowers(n + (kind === '+' ? 4 : 0), v % 2, q) : kind === 'r' ? reeds(n) : kind === 'l' ? lily(n) : kind === 'S' ? sign(q) : kind === 'F' ? fence(v, x, q) : kind === 'c' ? corn(n) : kind === 'O' || kind === 'o' ? boulder(n, q) : kind === 'L' ? trunk(q) : kind === 'p' ? post(n, q) : kind === 'i' ? lamp(lit, q) : HOMES[kind] ? house(HOMES[kind], lit, q) : null;
   if (p) pics.set(key, p); return p;
 }
