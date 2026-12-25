@@ -130,7 +130,7 @@ function paint(p: Pattern, u: number, v: number, aspect: number): string | null 
 }
 
 const LIGHT: V3 = (() => { const l: V3 = [-0.42, 0.8, 0.5], n = Math.hypot(...l); return [l[0] / n, l[1] / n, l[2] / n]; })();
-const PART = { body: 1, jaw: 2, maw: 3, fin: 4, extra: 5 };
+const PART = { body: 1, jaw: 2, maw: 3, fin: 4, extra: 5, disc: 6 };
 
 export interface RenderOpts {
   view: View;
@@ -275,7 +275,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     return place(u, y, z * side);
   };
   const addFin = (f: Fin, fi: number) => {
-    const h = curve(f.h), NT = f.spikes ? Math.max(24, f.spikes * 4) : Math.max(22, (f.rays ?? 0) * 4), NS = 5;
+    const h = curve(f.h), NT = f.spikes ? Math.max(24, f.spikes * 4) : Math.max(f.disc ? 30 : 22, (f.rays ?? 0) * 4), NS = f.disc ? 10 : 5;
     const scallop = f.rays && !f.spikes && f.rays > 3 ? (f.at === 'tail' ? 0.05 : 0.09) : 0;
     const saw = (t: number) => {
       if (!f.spikes) return scallop ? 1 - scallop * (1 - Math.abs(Math.sin(Math.PI * t * f.rays!)) ** 0.5) : 1;
@@ -289,13 +289,35 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
       void u; void v;
       if (f.edge && s > 1 - (f.edgeW ?? 0.25)) return f.edge;
       if (f.spots) {
-        const x = t * f.spots.n, y = s * Math.max(2, f.spots.n * 0.6);
+        const y = s * Math.max(2, f.spots.n * 0.6), row = Math.floor(y);
+        if (f.disc) { // on a ray they lie loosely, not in lines
+          const X = t * f.spots.n + (row % 2) * 0.5, xi = Math.floor(X); return Math.hypot(X - xi - 0.5 - (hash(xi, row, 3) - 0.5) * 0.36, y - row - 0.5 - (hash(xi, row, 8) - 0.5) * 0.36) < f.spots.r * (0.78 + hash(xi, row, 5) * 0.4) ? f.spots.col : f.col;
+        }
+        const x = t * f.spots.n;
         if (Math.hypot(x - Math.floor(x) - 0.5, y - Math.floor(y) - 0.5) < f.spots.r) return f.spots.col;
       }
       if (f.bars && Math.floor(s * f.bars.n * 2 + 0.3) % 2) return f.bars.col;
+      if (f.mott && noise(t * f.mott.scale + 3, s * f.mott.scale * 0.8, fi + 5) > 1 - f.mott.cover) return f.mott.col;
       return f.col;
     };
+    /** One point of a side fin at a moment of the swim cycle. */
+    const sidePoint = (t: number, s: number, H: number, side: number, ph: number): V3 => {
+      const u = f.u![0] + (f.u![1] - f.u![0]) * t, r = surf(u, f.v ?? -0.2, side), sr2 = spine(u);
+      const out = Math.max(0, Math.min(1, (f.out ?? 0.35) + flutter * (f.flap ? 0 : 0.06)));
+      const lift = (f.lift ?? -0.15) + (f.flap ?? 0) * Math.sin(TAU * ph - s * 1.2) * (0.3 + s);
+      let d: V3 = [(1 - out) * sr2.t[0] + lift * sr2.n[0], (1 - out) * sr2.t[1] + lift * sr2.n[1], out * side];
+      const l = Math.hypot(...d);
+      d = [d[0] / l, d[1] / l, d[2] / l];
+      const spread = (0.5 - t) * (f.fan ?? 0.6) * hm * s, L = H * s, sw = (f.sweep ?? 0) * L;
+      const p: V3 = [r[0] + d[0] * L + sr2.n[0] * spread + sr2.t[0] * sw, r[1] + d[1] * L + sr2.n[1] * spread + sr2.t[1] * sw, r[2] + d[2] * L];
+      if (f.disc) { // thick by the body, thin and a little wavy at the rim, where the swimming shows
+        const y = f.disc * (Math.sin(Math.min(1, s * 1.15 + 0.12) * 2.6) - 0.31) * hm + 0.035 * Math.sin(TAU * (ph - t * 1.3)) * s * s * (0.4 + t);
+        p[0] += sr2.n[0] * y; p[1] += sr2.n[1] * y;
+      }
+      return p;
+    };
     const build = (side: number) => {
+      if (f.flap && !fit) for (const ph of [0, 0.2, 0.4, 0.6, 0.8]) for (let i = 0; i <= 10; i++) reach.push(sidePoint(i / 10, 1, h(i / 10), side, ph)); // the picture has to hold the whole beat of the wings
       const rows: Vert[][] = [];
       for (let i = 0; i <= NT; i++) {
         const t = i / NT, H = h(t) * saw(t), row: Vert[] = [];
@@ -307,14 +329,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
             const e = 1 - Math.pow(1 - s, 1.5);
             p = place(0.985, y0 + (y1 - y0) * e, amp * 1.1 * Math.sin(TAU * (phase - waves * (1 + s * 0.35))) * s, H * s);
           } else if (f.at === 'side') {
-            const u = f.u![0] + (f.u![1] - f.u![0]) * t, r = surf(u, f.v ?? -0.2, side), sr2 = spine(u);
-            const out = Math.max(0, Math.min(1, (f.out ?? 0.35) + flutter * (f.flap ? 0 : 0.06)));
-            const lift = (f.lift ?? -0.15) + (f.flap ?? 0) * Math.sin(TAU * phase - s * 1.2) * (0.3 + s);
-            let d: V3 = [(1 - out) * sr2.t[0] + lift * sr2.n[0], (1 - out) * sr2.t[1] + lift * sr2.n[1], out * side];
-            const l = Math.hypot(...d);
-            d = [d[0] / l, d[1] / l, d[2] / l];
-            const spread = (0.5 - t) * (f.fan ?? 0.6) * hm * s, L = H * s, sw = (f.sweep ?? 0) * L;
-            p = [r[0] + d[0] * L + sr2.n[0] * spread + sr2.t[0] * sw, r[1] + d[1] * L + sr2.n[1] * spread + sr2.t[1] * sw, r[2] + d[2] * L];
+            p = sidePoint(t, s, H, side, phase);
           } else {
             const u = f.u![0] + (f.u![1] - f.u![0]) * t, sg = f.at === 'top' ? 1 : -1;
             const root = (f.at === 'top' ? top(u) : bot(u)) * 0.9;
@@ -325,12 +340,20 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
         }
         rows.push(row);
       }
+      if (f.disc) {
+        for (let i = 0; i <= NT; i++) for (let j = 0; j <= NS; j++) {
+          const a = rows[Math.max(0, i - 1)][j].p, b = rows[Math.min(NT, i + 1)][j].p, c = rows[i][Math.max(0, j - 1)].p, d = rows[i][Math.min(NS, j + 1)].p;
+          const e: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q: V3 = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], n: V3 = [e[1] * q[2] - e[2] * q[1], e[2] * q[0] - e[0] * q[2], e[0] * q[1] - e[1] * q[0]], l = (Math.hypot(...n) || 1) * (n[1] < 0 ? -1 : 1);
+          rows[i][j].n = [n[0] / l, n[1] / l, n[2] / l];
+        }
+        grid(rows, paintFin, PART.disc); return;
+      }
       grid(rows, paintFin, PART.fin, 1);
       if (f.rays) rayFins.push({ det, rays: f.rays });
     };
     if (f.at === 'side') { build(1); if (!f.one) build(-1); } else build(0);
   };
-  const rayFins: { det: number; rays: number }[] = [];
+  const rayFins: { det: number; rays: number }[] = [], reach: V3[] = [];
   spec.fins.forEach(addFin);
 
   // --- extras that are solid shapes ---
@@ -377,10 +400,10 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     } else if (e.k === 'hammer') {
       const rows: Vert[][] = [], y = cornerY(0.15, e.u);
       for (let i = -12; i <= 12; i++) {
-        const k = i / 12, ta = Math.sqrt(1 - Math.min(0.97, Math.abs(k) ** 5)), row: Vert[] = [];
+        const k = i / 12, ta = Math.sqrt(1 - Math.min(0.97, Math.abs(k) ** (e.round ? 2.2 : 5))), row: Vert[] = [];
         for (let j = 0; j <= 12; j++) {
           const a = (j / 12) * TAU;
-          row.push({ p: place(e.u, y + Math.sin(a) * e.h * ta, k * e.w, Math.cos(a) * e.len * ta + Math.abs(k) * e.len * 0.45), u: 0.05, v: Math.sin(a), s: 0, t: 0 });
+          row.push({ p: place(e.u, y + Math.sin(a) * e.h * ta, k * e.w, Math.cos(a) * e.len * ta + (e.round ? k * k * 0.7 : Math.abs(k) * 0.45) * e.len), u: 0.05, v: Math.sin(a), s: 0, t: 0 });
         }
         rows.push(row);
       }
@@ -406,12 +429,18 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
         const z = wid(0.04) * 0.8 * side, w = e.w;
         flatShape([place(0.05, w, z), place(0, w * 1.1, z * 1.15, -e.len * 0.6), place(0, -w * 0.4, z * 0.95, -e.len), place(0, -w * 1.2, z * 0.9, -e.len * 0.75), place(0.05, -w, z)], e.col, 0.9);
       }
+    } else if (e.k === 'sucker') { // a disc that faces forward, a little toward us
+      const o = place(0, 0, 0), t0 = spine(0).t, ring = (r: number, z: number, n = 14): V3[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU, y = Math.sin(a) * r, w = Math.cos(a) * r; return [o[0] - t0[0] * z + w * 0.62 - y * 0.2, o[1] - t0[1] * z + y * 0.95, o[2] + w * 0.75 + z]; });
+      flatShape(ring(e.r, 0), e.col, 1.5); flatShape(ring(e.r * 0.78, 0.012), e.in, 1.2); const T = ring(e.r * 0.6, 0.02, 9);
+      for (const p of T) { const w = e.r * 0.13; flatShape([[p[0] - w, p[1] - w, p[2]], [p[0] + w, p[1] - w, p[2]], [p[0] + w, p[1] + w, p[2]], [p[0] - w, p[1] + w, p[2]]], e.tooth, 1.7); }
+      flatShape(ring(e.r * 0.3, 0.02), '#2c1018', 0.8);
     } else if (e.k === 'whisker') {
       for (const side of e.both === false ? [1] : [1, -1]) {
         const o = surf(e.u, e.v, side), pts: V3[] = [];
         for (let i = 0; i <= 10; i++) {
-          const k = i / 10, c = (e.curl ?? 0.3) * Math.sin(k * 3 + TAU * phase) * 0.06 * k;
-          pts.push([o[0] + e.dx * k, o[1] + e.dy * k + c, o[2] + (e.dz ?? 0.1) * side * k]);
+          // out in the way it points, then bent back by the water
+          const k = i / 10, c = (e.curl ?? 0.3) * Math.sin(k * 3 + TAU * phase) * 0.06 * k, l = Math.hypot(e.dx, e.dy), b = l > 0.06 && !spec.spine ? k * k * l : 0;
+          pts.push([o[0] + e.dx * k + b * (e.dx > 0.06 ? 0.2 : e.dx < -0.045 ? 0.22 : e.dy > 0 ? 0.3 : 0.7), o[1] + e.dy * (k - (b ? 0.28 * k * k : 0)) + c, o[2] + (e.dz ?? 0.1) * side * k]);
         }
         lines.push({ pts, col: e.col ?? spec.back, shade: 1, test: true });
       }
@@ -434,6 +463,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
       if (t.part === PART.body) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); }
     }
+    for (const p of reach) { const [x, y] = project(p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     for (const l of lines) if (!l.test) for (const p of l.pts) { const [x, y] = project(p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const px = opts.px ?? (view === 'icon' ? 28 : view === 'back' ? spec.px * 1.38 : spec.px * 1.16), m = view === 'icon' ? 1 : 3;
     const want = px / Math.max(x1 - x0, (y1 - y0) * 1.05);
@@ -498,6 +528,9 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     const skinCol = t.paint(u, v, s, tt);
     cb[i] = idOf(skinCol);
     if (t.part === PART.body || t.part === PART.jaw) { if (skinCol !== maw) lb[i] += relief(u, v); }
+    if (t.part === PART.disc) { // the front rim catches the light, the muscles run outward in fine lines, and the back edge is thin and dark
+      const f = tt * 11 - Math.floor(tt * 11); lb[i] += -0.24 + (tt < 0.16 ? 0.16 : 0) - (tt > 0.72 ? (tt - 0.72) * 0.7 : 0) - (f < 0.2 && s > 0.3 && s < 0.85 ? 0.13 : 0); if (tt < 0.45) lb[i] = Math.max(lb[i], 0.34);
+    }
     if (t.flat !== undefined) {
       if (t.part === PART.fin) { // dark at the root, thin and bright toward the tip, with a lit side to every ray
         lb[i] = 0.52 + 0.42 * s * s - (s < 0.2 ? 0.34 * (1 - s / 0.2) : 0);
@@ -558,7 +591,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     const o = y * W + x;
     if (!pc[o]) continue;
     for (const q of [o - 1, o + 1, o - W, o + W]) {
-      if (!pc[q] || pd[q] === pd[o]) continue;
+      if (!pc[q] || pd[q] === pd[o] || pp[q] === PART.disc || pp[o] === PART.disc) continue;
       if (pz[q] - pz[o] > 0.035 || (pz[q] > pz[o] && pp[q] === PART.fin && pp[o] !== PART.fin)) { sh[o] = Math.max(0, Math.min(sh[o] - 1, 1)); break; }
     }
   }
@@ -641,6 +674,11 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
       strokes([up, [up[0], up[1] - len, up[2]]], [248, 248, 232], 0, false);
       strokes([lo, [lo[0], lo[1] + len, lo[2]]], [232, 232, 216], 0, false);
     }
+    if (spec.mouth.fangs && view !== 'icon') for (const k of [0.62, 0.16]) { // the near one and the far one, each two pixels wide at the root
+      const o = swing(place(mu * k, mLine(mu * k), wid(mu * k) * 0.9 * side)), len = spec.mouth.fangs, P = 1 / S;
+      for (const x of [-1, 2]) strokes([[o[0] + x * P, o[1] - P, o[2]], [o[0] + (x < 0 ? 0 : 1) * P, o[1] + len * 0.85, o[2]]], null, 2, false); // an edge, or white would be lost on silver
+      strokes([[o[0] + P, o[1] - P, o[2]], [o[0] + P, o[1] + len * 0.55, o[2]]], [214, 218, 206], 0, false); strokes([[o[0], o[1] - P, o[2]], [o[0], o[1] + len, o[2]]], [255, 255, 248], 0, false);
+    }
   }
 
   // eyes
@@ -678,8 +716,9 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
     for (const side of [-1, 1]) {
       const c = toPx(place(e.u, cornerY(0.15, e.u), side * e.w * 0.98, e.len * 0.3));
       if (side < 0 && !seenAt(c, 0.05)) continue;
-      const x = Math.round(c[0]) - 1, y = Math.round(c[1]) - 1;
-      put(x, y, [255, 255, 255]); put(x + 1, y, [16, 16, 24]); put(x, y + 1, [16, 16, 24]); put(x + 1, y + 1, [16, 16, 24]);
+      const x = Math.round(c[0]) - 1, y = Math.round(c[1]) - 1, big = view === 'front' || view === 'back' ? 3 : 2, d: RGB = [16, 16, 24];
+      for (let j = 0; j < big; j++) for (let i = 0; i < big; i++) put(x + i, y + j, d);
+      put(x, y, [255, 255, 255]); if (big > 2) { put(x + 2, y + 2, [92, 92, 104]); put(x + 1, y + 2, [92, 92, 104]); }
     }
   }
   for (const l of lures) {

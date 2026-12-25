@@ -2,7 +2,7 @@
 import { S, barbel, bars, blotch, body, bot, even, pec, pelv, ray, sharkFins, spots, stripe, tail, top } from '../../art/parts.ts';
 import type { Entry } from '../species.ts';
 
-const torpedo = ray({ back: '#4c3c48', hump: '#403440', belly: '#f0e8e8', edge: '#6c5864', disc: [0.34, 0.44, 0.45, 0.38, 0.2, 0.04], px: 88, pats: [spots('#6c5864', 13, 0.14, { v0: 0.2, to: 0.55, seed: 2 })], eye: '#a89ca8' });
+const torpedo = ray({ back: '#4c3c48', hump: '#403440', belly: '#f0e8e8', edge: '#6c5864', disc: [0.34, 0.44, 0.45, 0.38, 0.2, 0.04], px: 88, pats: [], mott: { col: '#443640', scale: 6, cover: 0.42 }, eye: '#a89ca8' });
 
 export const shore: Entry[] = [
   {
@@ -59,7 +59,7 @@ export const shore: Entry[] = [
     art: {
       px: 84, back: '#2c6880', side: '#c0d4d8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, scale: 0.4, ...body('tuna', 0.085, 0.055, 0.085),
       pats: [spots('#e8b030', 15, 0.32, { v0: -0.45, v1: 0.4, from: 0.22, to: 0.95, seed: 6 })],
-      fins: [top(0.26, 0.48, [0.08, 0.06, 0.03], '#2c3848', { spikes: 11, notch: 0.25 }), top(0.5, 0.6, [0.09, 0.05, 0.02], '#6c94a0', { sweep: 0.8 }), top(0.63, 0.93, [0.02, 0.025, 0.02], '#6c94a0', { spikes: 8, notch: 0.9 }), bot(0.53, 0.62, [0.09, 0.05, 0.02], '#c0ccc8', { sweep: 0.8 }), bot(0.65, 0.93, [0.02, 0.025, 0.02], '#c0ccc8', { spikes: 8, notch: 0.9 }), tail(0.36, [0.27, 0.04, 0.27], '#4c7484', { rays: 7 }), pec(0.24, 0.05, 0.11, '#8cacb4', { rays: 4 }), pelv(0.28, 0.05, '#e0e8e8')],
+      fins: [top(0.26, 0.48, [0.08, 0.06, 0.03], '#2c3848', { spikes: 11, notch: 0.25 }), top(0.5, 0.6, [0.09, 0.05, 0.02], '#6c94a0', { sweep: 0.8 }), top(0.63, 0.93, [0.02, 0.025, 0.02], '#6c94a0', { spikes: 8, notch: 0.9 }), bot(0.53, 0.62, [0.09, 0.05, 0.02], '#c0ccc8', { sweep: 0.8 }), bot(0.65, 0.93, [0.02, 0.025, 0.02], '#c0ccc8', { spikes: 8, notch: 0.9 }), tail(0.4, [0.27, 0.13, 0.06, 0.13, 0.27], '#4c7484'), pec(0.24, 0.05, 0.11, '#8cacb4', { rays: 4 }), pelv(0.28, 0.05, '#e0e8e8')],
       eye: { u: 0.1, v: 0.2, r: 0.023, iris: '#e8d880' }, mouth: { u: 0.12, v: -0.05, open: 7, teeth: 7, tooth: 0.014, in: '#c89090' }, gill: { u: 0.23, h: 0.7 },
     },
   },
@@ -127,12 +127,12 @@ export const shore: Entry[] = [
     learn: 'weed-whip static-nip electrosense frond-flurry taser-tail root-drain numbing-field shock-pulse kelp-cutter volt-slip green-water',
     hook: { at: 'flats', cover: 'weeds open', bait: 'crab shrimp cut', time: 'day dusk night', where: 'Shallow warm coasts of the Americas', tip: 'Put a piece of blue crab on the seagrass and wait for a small fin to come winding upwind.' },
     art: {
-      skin: 'smooth', px: 82, yaw: 8, pitch: 6, back: '#6c7468', side: '#98a090', belly: '#f4f2ea', split: [0.4, -0.2], shine: 0.35,
-      top: S(0.02, 0.045, 0.07, 0.085, 0.07, 0.04, 0.024), bot: S(0.018, 0.042, 0.065, 0.078, 0.058, 0.034, 0.02), wid: S(0.05, 0.065, 0.075, 0.075, 0.052, 0.028, 0.013),
+      skin: 'smooth', px: 84, yaw: 14, pitch: 17, back: '#6c7468', side: '#98a090', belly: '#f4f2ea', split: [0.4, -0.2], shine: 0.35,
+      top: S(0.02, 0.05, 0.078, 0.095, 0.08, 0.045, 0.026), bot: S(0.018, 0.045, 0.072, 0.085, 0.064, 0.037, 0.022), wid: S(0.05, 0.07, 0.085, 0.086, 0.06, 0.032, 0.015),
       pats: [spots('#4c5448', 15, 0.15, { v0: 0, seed: 3 })],
-      fins: sharkFins('#78806f', { at: 0.33, h: 0.17, low: '#a0a898' }),
-      extras: [{ k: 'hammer', u: 0.05, w: 0.16, len: 0.075, h: 0.022, col: '#808878' }],
-      eye: { u: 0.05, v: 0.2, r: 0.016, iris: '#d8d098' }, mouth: { u: 0.13, v: -0.7, open: 4, in: '#a86868' }, gill: { u: 0.18, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.9 },
+      fins: sharkFins('#78806f', { at: 0.33, h: 0.18, low: '#a0a898' }),
+      extras: [{ k: 'hammer', u: 0.05, w: 0.14, len: 0.085, h: 0.026, col: '#848c7c', round: true }],
+      eye: { u: 0.05, v: 0.2, r: 0.016, iris: '#d8d098' }, mouth: { u: 0.13, v: -0.8, open: 2, in: '#a86868' }, gill: { u: 0.18, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.9 },
     },
   },
   {
@@ -156,7 +156,7 @@ export const shore: Entry[] = [
     base: [84, 68, 70, 64, 68, 80], abil: ['slipstream', 'schooling', 'shoalmate'],
     learn: 'leap-strike spine-jab wing-slap air-glide toxic-mucus sail-slash all-together venom-spines updraft breach necrotize dive-bomb',
     hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp cut', time: 'day dawn dusk', where: 'Bays from New England to Brazil', tip: 'Watch for wing tips breaking the surface in pairs. It pulls like a kite, so set the drag light.' },
-    art: ray({ back: '#8c6438', hump: '#74502c', belly: '#f8f0e0', edge: '#a87c48', disc: [0.04, 0.12, 0.34, 0.58, 0.3, 0.03], px: 90, tailH: 0.03, snout: 0.045, pats: [], eye: '#d8b870' }),
+    art: ray({ back: '#8c6438', hump: '#845c34', belly: '#f8f0e0', edge: '#a87c48', disc: [0.02, 0.1, 0.3, 0.6, 0.36, 0.14, 0.03], px: 90, tailH: 0.02, snout: 0.045, bulge: 0.2, mott: { col: '#7c5830', scale: 6, cover: 0.35 }, pats: [], extras: [{ k: 'horns', len: 0.055, w: 0.04, col: '#9c7444' }], eye: '#d8b870' }),
   },
   {
     id: 'striped-mullet', name: 'Striped Mullet', sci: 'Mugil cephalus', types: ['GLIDE', 'KELP'], kind: 'Jumping Jack',
@@ -181,10 +181,10 @@ export const shore: Entry[] = [
     learn: 'quick-nip ember-spit hot-blood-rush fin-nip throat-flare feeding-frenzy scald-tackle vacuum-maw heat-current slingjaw sear',
     hook: { at: 'flats', cover: 'open', bait: 'minnow topwater swim fly', time: 'dawn dusk day', where: 'Pacific beaches from Mexico to Peru', tip: 'Run along the sand and cast ahead of the comb. It turns away at the last second, so speed up.', rare: 2 },
     art: {
-      px: 90, back: '#4c6c84', side: '#c8d8dc', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, scale: 0.6,
+      px: 96, back: '#4c6c84', side: '#c8d8dc', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, scale: 0.6,
       top: S(0.03, 0.1, 0.14, 0.14, 0.105, 0.05, 0.03), bot: S(0.03, 0.085, 0.13, 0.14, 0.1, 0.045, 0.027), wid: S(0.03, 0.065, 0.08, 0.075, 0.055, 0.028, 0.014),
       pats: [bars('#2c3440', 2, 0.02, 0.24, 0.3, { v0: 0, lean: 0.6 }), stripe('#2c3440', 0.5, 0.13, { from: 0.32, to: 0.98, wob: 0.15, freq: 1 }), stripe('#2c3440', 0.02, 0.12, { from: 0.36, to: 0.98, wob: 0.2, freq: 1 })],
-      fins: [top(0.29, 0.44, [0.38, 0.42, 0.32, 0.18], '#4c6878', { spikes: 7, notch: 0.72, sweep: 0.6, bars: { col: '#e8f0f0', n: 4 } }), top(0.5, 0.88, [0.1, 0.05, 0.04, 0.03], '#7c98a8', { rays: 14, sweep: 0.7 }), bot(0.6, 0.88, [0.08, 0.05, 0.03], '#a8bcc4', { rays: 10, sweep: 0.7 }), tail(0.4, [0.27, 0.06, 0.27], '#5c7c90', { rays: 8 }), pec(0.28, -0.25, 0.22, '#a0b8c0', { rays: 5, sweep: 0.5 }), pelv(0.33, 0.13, '#e0e8e8')],
+      fins: [...[[0.27, 0.34, 0.2], [0.31, 0.43, 0.38], [0.355, 0.41, 0.6], [0.4, 0.34, 0.85], [0.445, 0.25, 1.15]].map(([u, h, sweep]) => top(u, u + 0.028, [h, h], '#2c3c50', { sweep, bars: { col: '#dce8ec', n: 3 } })), top(0.26, 0.5, [0.05, 0.13, 0.13, 0.05], '#5c7890', { sweep: 0.4 }), top(0.5, 0.88, [0.1, 0.05, 0.04, 0.03], '#7c98a8', { rays: 14, sweep: 0.7 }), bot(0.6, 0.88, [0.08, 0.05, 0.03], '#a8bcc4', { rays: 10, sweep: 0.7 }), tail(0.4, [0.27, 0.06, 0.27], '#5c7c90', { rays: 8 }), pec(0.28, -0.25, 0.22, '#a0b8c0', { rays: 5, sweep: 0.5 }), pelv(0.33, 0.13, '#e0e8e8')],
       eye: { u: 0.12, v: 0.25, r: 0.025, iris: '#e8d890', mood: 'fierce' }, mouth: { u: 0.1, v: -0.05, open: 6, in: '#c89090' }, gill: { u: 0.25, h: 0.7 },
     },
   },

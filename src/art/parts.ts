@@ -60,17 +60,19 @@ export const spots = (col: string, n: number, r: number, o: P<'spots'> = {}): Pa
 export const blotch = (col: string, scale: number, cover: number, o: P<'blotch'> = {}): Pattern => ({ k: 'blotch', col, scale, cover, ...o });
 export const dot = (col: string, u: number, v: number, r: number, o: P<'dot'> = {}): Pattern => ({ k: 'dot', col, u, v, r, ...o });
 export const zone = (col: string, from: number, to: number, o: P<'zone'> = {}): Pattern => ({ k: 'zone', col, from, to, ...o });
+/** Round spots in rows along the back of a ray, every second row half a step on. */
+export const rows = (col: string, from: number, to: number, n: number, r: number, vs = [0.98, 0.62, 0.2]): Pattern[] => vs.flatMap((v, j) => Array.from({ length: n - (j % 2) }, (_, i) => dot(col, from + ((to - from) * (i + (j % 2) / 2)) / (n - 1), v, r, { rv: v > 0.9 ? 0.035 : 0.13 })));
 /** A pair of barbels. */
 export const barbel = (u: number, v: number, dx: number, dy: number, col: string, dz = 0.05): Extra => ({ k: 'whisker', u, v, dx, dy, dz, col });
 
 /** A whole ray: a flat disc with a whip tail. `disc` is how far the wings reach, nose to tail root; `hump` is the middle, a bit darker because it catches more light. */
-export function ray(o: { px: number; back: string; hump?: string; belly: string; edge: string; disc: number[]; tailH?: number; pats?: Pattern[]; finSpots?: Fin['spots']; yaw?: number; eye?: string; extras?: Extra[]; snout?: number }): ArtSpec {
+export function ray(o: { px: number; back: string; hump?: string; belly: string; edge: string; disc: number[]; tailH?: number; pats?: Pattern[]; finSpots?: Fin['spots']; yaw?: number; eye?: string; extras?: Extra[]; snout?: number; mott?: Fin['mott']; bulge?: number; pitch?: number }): ArtSpec {
   const t = o.tailH ?? 0.03, n = o.snout ?? 0.02;
   return {
-    skin: 'smooth', px: o.px, pitch: 24, yaw: o.yaw ?? 4, back: o.hump ?? o.back, side: o.hump ?? o.back, belly: o.belly, split: [0, -0.05], shine: 0,
+    skin: 'smooth', px: o.px, pitch: o.pitch ?? 34, yaw: o.yaw ?? -7, back: o.hump ?? o.back, side: o.hump ?? o.back, belly: o.belly, split: [0, -0.05], shine: 0,
     top: [[0, n], [0.1, 0.055], [0.28, 0.08], [0.5, 0.05], [0.62, 0.018], [1, 0.008]], bot: [[0, n], [0.2, 0.035], [0.5, 0.025], [0.62, 0.014], [1, 0.006]], wid: [[0, 0.06], [0.12, 0.13], [0.3, 0.16], [0.5, 0.09], [0.62, 0.018], [1, 0.006]],
     pats: o.pats,
-    fins: [{ at: 'side', u: [0.01, 0.58], v: 0.05, h: even(...o.disc), out: 1, lift: 0.05, fan: 0, flap: 0.16, col: o.back, edge: o.edge, edgeW: 0.12, spots: o.finSpots }, top(0.6, 0.78, [0.008, t, 0.008], o.edge), top(0.76, 0.84, [0.012, 0.05, 0.004], '#f0ecd8', { sweep: 1.6 })],
+    fins: [{ at: 'side', u: [0.01, 0.58], v: 0.05, h: even(...o.disc), out: 1, lift: 0.05, fan: 0, flap: 0.12, col: o.back, edge: o.edge, edgeW: 0.12, spots: o.finSpots, disc: o.bulge ?? 0.16, mott: o.mott }, top(0.6, 0.78, [0.008, t, 0.008], o.edge), top(0.75, 0.8, [0.01, 0.034, 0.004], '#f0ecd8', { sweep: 2.2 })],
     extras: o.extras,
     eye: { u: 0.12, v: 0.72, r: 0.019, iris: o.eye ?? '#e8c858', both: true }, mouth: { u: 0.03, v: -0.8 }, swim: { amp: 0.03, waves: 0.7 },
   };

@@ -1,5 +1,5 @@
 // Open ocean travellers
-import { S, blotch, body, bot, even, pec, pelv, sharkFins, stripe, tail, top } from '../../art/parts.ts';
+import { S, blotch, body, bot, pec, pelv, sharkFins, stripe, tail, top, zone, bars } from '../../art/parts.ts';
 import type { Entry } from '../species.ts';
 
 export const open: Entry[] = [
@@ -68,10 +68,10 @@ export const open: Entry[] = [
     learn: 'scale-bash leap-strike harden-scales air-glide bullet-dart mirror-scale wing-slap updraft chrome-rush sail-slash plate-slam',
     hook: { at: 'reef blue', cover: 'deep open', bait: 'cut shrimp squid', time: 'day dusk dawn', where: 'Warm seas around the world', tip: 'Hook a shark and it may come along for free. If it grips your arm, push it forward to let go.' },
     art: {
-      skin: 'smooth', px: 84, back: '#3c4048', side: '#6c7078', belly: '#b0b4b8', split: [0.35, -0.5], shine: 0.35, pitch: 3,
-      top: S(0.018, 0.038, 0.05, 0.055, 0.048, 0.032, 0.018), bot: S(0.03, 0.045, 0.052, 0.055, 0.046, 0.03, 0.016), wid: S(0.05, 0.065, 0.06, 0.05, 0.036, 0.022, 0.011),
-      pats: [stripe('#1c2028', 0, 0.36, { from: 0.03 }), stripe('#e8ecec', 0.42, 0.1, { from: 0.1 }), stripe('#e8ecec', -0.42, 0.1, { from: 0.14 })],
-      fins: [{ at: 'top', u: [0.02, 0.27], h: even(0.03, 0.05, 0.05, 0.03), col: '#c8ccc4', sweep: 0, bars: { col: '#4c5058', n: 2 }, rays: 16 }, top(0.52, 0.92, [0.09, 0.06, 0.04, 0.02], '#2c3038', { rays: 16, sweep: 0.5, edge: '#e8ecec', edgeW: 0.12 }), bot(0.52, 0.92, [0.09, 0.06, 0.04, 0.02], '#2c3038', { rays: 16, sweep: 0.5, edge: '#e8ecec', edgeW: 0.12 }), tail(0.2, [0.12, 0.1, 0.12], '#1c2028', { rays: 7, edge: '#e8ecec', edgeW: 0.12 }), pec(0.23, 0.2, 0.13, '#34383f', { rays: 5 }), pelv(0.26, 0.1, '#34383f')],
+      skin: 'smooth', px: 92, back: '#3c4048', side: '#6c7078', belly: '#b0b4b8', split: [0.35, -0.5], shine: 0.35, pitch: 17,
+      top: S(0.018, 0.038, 0.05, 0.055, 0.048, 0.032, 0.018), bot: S(0.03, 0.045, 0.052, 0.055, 0.046, 0.03, 0.016), wid: S(0.06, 0.085, 0.08, 0.05, 0.036, 0.022, 0.011),
+      pats: [stripe('#1c2028', 0, 0.36, { from: 0.03 }), stripe('#e8ecec', 0.42, 0.1, { from: 0.1 }), stripe('#e8ecec', -0.42, 0.1, { from: 0.14 }), zone('#d8dcd4', 0.02, 0.27, { v0: 0.5 }), bars('#4c5058', 9, 0.02, 0.27, 0.42, { v0: 0.5 })],
+      fins: [top(0.52, 0.92, [0.09, 0.06, 0.04, 0.02], '#2c3038', { rays: 16, sweep: 0.5, edge: '#e8ecec', edgeW: 0.12 }), bot(0.52, 0.92, [0.09, 0.06, 0.04, 0.02], '#2c3038', { rays: 16, sweep: 0.5, edge: '#e8ecec', edgeW: 0.12 }), tail(0.2, [0.12, 0.1, 0.12], '#1c2028', { rays: 7, edge: '#e8ecec', edgeW: 0.12 }), pec(0.23, 0.2, 0.13, '#34383f', { rays: 5 }), pelv(0.26, 0.1, '#34383f')],
       eye: { u: 0.12, v: 0.05, r: 0.014, iris: '#e0d090' }, mouth: { u: 0.08, v: 0.35, open: 4, in: '#c8a098' }, gill: { u: 0.2, h: 0.5 }, swim: { amp: 0.05, waves: 1.2 },
     },
   },

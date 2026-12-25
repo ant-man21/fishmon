@@ -1,5 +1,5 @@
 // Blacktip Reef Shark, Great White, plus the Great Hammerhead, Greenland and Whale Sharks
-import { S, bot, tail, top, wing } from '../../art/parts.ts';
+import { S, bot, tail, top, wing, blotch, stripe } from '../../art/parts.ts';
 import type { Entry } from '../species.ts';
 
 export const sharks: Entry[] = [
@@ -41,11 +41,11 @@ export const sharks: Entry[] = [
     extra: 'shock-pulse seabed-slam wave-ram ramming-speed',
     hook: { teeth: true, at: 'blue flats', cover: 'deep open', bait: 'dive cut', time: 'dusk night', where: 'Warm seas worldwide', tip: 'Critically endangered. It follows stingrays over the sand.' },
     art: {
-      px: 100, yaw: 8, pitch: 6, back: '#6c6c5c', side: '#8c8c78', belly: '#f0eee4', split: [0.35, -0.2], shine: 0.35,
-      top: S(0.028, 0.045, 0.075, 0.095, 0.075, 0.042, 0.024), bot: S(0.022, 0.045, 0.075, 0.085, 0.062, 0.035, 0.02), wid: S(0.05, 0.06, 0.075, 0.08, 0.055, 0.03, 0.014),
-      fins: [top(0.32, 0.45, [0.06, 0.25, 0.06], '#74745f', { sweep: 0.6 }), top(0.74, 0.81, [0.04, 0.06, 0.02], '#74745f', { sweep: 0.8 }), bot(0.72, 0.8, [0.04, 0.06, 0.02], '#9c9c88', { sweep: 0.8 }), tail(0.42, [0.14, 0.11, 0.04, 0.05, 0.21, 0.29], '#74745f', { lift: 0.08 }), wing(0.23, 0.19, '#74745f'), { at: 'side', u: [0.56, 0.62], v: -0.8, h: [[0, 0.08], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#9c9c88' }],
-      extras: [{ k: 'hammer', u: 0.045, w: 0.19, len: 0.045, h: 0.022, col: '#7c7c68' }],
-      eye: { u: 0.05, v: 0.2, r: 0.016, iris: '#d8d098' }, mouth: { u: 0.12, v: -0.6, open: 10, teeth: 4, tooth: 0.014, in: '#a85860' }, gill: { u: 0.17, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.9 },
+      px: 104, yaw: 16, pitch: 15, back: '#6c6c5c', side: '#8c8c78', belly: '#f0eee4', split: [0.35, -0.2], shine: 0.35,
+      top: S(0.028, 0.05, 0.085, 0.11, 0.09, 0.048, 0.026), bot: S(0.022, 0.05, 0.085, 0.1, 0.072, 0.04, 0.022), wid: S(0.05, 0.065, 0.09, 0.098, 0.066, 0.034, 0.016),
+      fins: [top(0.32, 0.46, [0.08, 0.27, 0.07], '#74745f', { sweep: 0.55 }), top(0.74, 0.82, [0.04, 0.07, 0.02], '#74745f', { sweep: 0.8 }), bot(0.72, 0.8, [0.04, 0.06, 0.02], '#9c9c88', { sweep: 0.8 }), tail(0.42, [0.16, 0.12, 0.05, 0.06, 0.22, 0.3], '#74745f', { lift: 0.08 }), wing(0.23, 0.2, '#74745f'), { at: 'side', u: [0.56, 0.62], v: -0.8, h: [[0, 0.08], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#9c9c88' }],
+      extras: [{ k: 'hammer', u: 0.03, w: 0.21, len: 0.05, h: 0.026, col: '#84846e' }],
+      eye: { u: 0.05, v: 0.2, r: 0.016, iris: '#d8d098' }, mouth: { u: 0.12, v: -0.75, open: 0, in: '#a85860' }, gill: { u: 0.18, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.9 },
     },
   },
   {
@@ -57,11 +57,12 @@ export const sharks: Entry[] = [
     extra: 'slingjaw seabed-slam marine-snow brinicle',
     hook: { teeth: true, at: 'ice deep', cover: 'deep open', bait: 'cut squid', where: 'Arctic and North Atlantic', tip: 'Slow and often nearly blind, it finds food by smell.' },
     art: {
-      px: 98, back: '#54504c', side: '#6c6864', belly: '#8c8880', split: [0.4, -0.5], shine: 0.15,
-      top: S(0.045, 0.08, 0.1, 0.11, 0.09, 0.055, 0.034), bot: S(0.04, 0.08, 0.105, 0.11, 0.085, 0.05, 0.03), wid: S(0.05, 0.085, 0.1, 0.105, 0.075, 0.04, 0.018),
-      pats: [{ k: 'blotch', col: '#5c5854', scale: 12, cover: 0.45, seed: 2 }, { k: 'spots', col: '#98948c', n: 13, r: 0.14, seed: 6 }],
-      fins: [top(0.45, 0.54, [0.03, 0.06, 0.03], '#54504c', { sweep: 0.8 }), top(0.74, 0.81, [0.03, 0.05, 0.02], '#54504c', { sweep: 0.8 }), tail(0.34, [0.15, 0.08, 0.08, 0.15, 0.22], '#54504c', { lift: 0.04 }), wing(0.26, 0.13, '#54504c'), { at: 'side', u: [0.66, 0.72], v: -0.8, h: [[0, 0.07], [1, 0.03]], out: 0.5, lift: -0.5, fan: 0, col: '#5c5854' }],
-      eye: { u: 0.085, v: 0.25, r: 0.017, iris: '#b8e0dc', mood: 'sleepy' }, mouth: { u: 0.1, v: -0.55, open: 7, teeth: 4, tooth: 0.01, in: '#5c3c40' }, gill: { u: 0.2, n: 5, h: 0.25 }, swim: { amp: 0.03, waves: 0.8 },
+      px: 104, back: '#54504c', side: '#746e68', belly: '#948c84', split: [0.4, -0.5], shine: 0.2, pitch: 3,
+      top: S(0.055, 0.098, 0.125, 0.135, 0.11, 0.066, 0.038), bot: S(0.05, 0.095, 0.125, 0.135, 0.105, 0.06, 0.034), wid: S(0.06, 0.105, 0.125, 0.13, 0.09, 0.046, 0.02),
+      pats: [blotch('#5c5854', 9, 0.42, { seed: 2 }), blotch('#8c867e', 17, 0.27, { seed: 8, v0: -0.6 }), stripe('#a8a298', 0.32, 0.05, { from: 0.42, to: 0.55 }), stripe('#a8a298', 0.02, 0.05, { from: 0.62, to: 0.72 })],
+      fins: [top(0.44, 0.55, [0.04, 0.075, 0.035], '#5c5854', { sweep: 0.7 }), top(0.74, 0.82, [0.03, 0.06, 0.02], '#5c5854', { sweep: 0.7 }), tail(0.4, [0.18, 0.1, 0.09, 0.17, 0.25], '#5c5854', { lift: 0.04 }), wing(0.26, 0.16, '#5c5854'), { at: 'side', u: [0.66, 0.73], v: -0.8, h: [[0, 0.09], [1, 0.03]], out: 0.5, lift: -0.5, fan: 0, col: '#6c6660' }],
+      extras: [{ k: 'whisker', u: 0.105, v: 0.16, dx: 0.035, dy: -0.045, dz: 0.01, col: '#f0e0b8', both: false }],
+      eye: { u: 0.09, v: 0.25, r: 0.022, iris: '#90b8b0' }, mouth: { u: 0.11, v: -0.5, open: 5, teeth: 5, tooth: 0.01, in: '#5c3c40' }, gill: { u: 0.21, n: 5, h: 0.25 }, swim: { amp: 0.03, waves: 0.8 },
     },
   },
   {

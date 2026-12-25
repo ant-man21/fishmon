@@ -1,5 +1,5 @@
 // Coral gardens: reef fish, small sharks and a ray
-import { S, barbel, bars, blotch, bot, dot, even, pec, pelv, ray, spots, stripe, tail, top, zone } from '../../art/parts.ts';
+import { S, barbel, bars, blotch, bot, dot, even, pec, pelv, ray, rows, spots, stripe, tail, top, zone } from '../../art/parts.ts';
 import type { Extra } from '../../art/spec.ts';
 import type { Entry } from '../species.ts';
 
@@ -198,6 +198,6 @@ export const gardens: Entry[] = [
     base: [66, 60, 58, 78, 66, 66], abil: ['toxic-skin', 'ampullae'],
     learn: 'spine-jab glimmer toxic-mucus dazzle-display venom-spines flash-fin fan-display starfield red-tide necrotize prism-beam',
     hook: { at: 'reef flats', cover: 'open rocks', bait: 'shrimp crab worm', time: 'day dawn dusk', where: 'Reefs from the Red Sea to the Solomon Islands', tip: 'Fish the sand under coral ledges as the tide rises. Shuffle your feet, so it moves before you step on it.' },
-    art: ray({ back: '#c89838', hump: '#b08030', belly: '#f8f4e0', edge: '#4878e8', disc: [0.16, 0.3, 0.37, 0.35, 0.22, 0.03], px: 78, tailH: 0.03, pats: [spots('#3c78f0', 13, 0.3, { v0: 0.1, to: 0.56, seed: 4 }), stripe('#3c78f0', 0.5, 0.35, { from: 0.62 })], finSpots: { col: '#3c78f0', n: 9, r: 0.3 }, eye: '#f8e060' }),
+    art: ray({ back: '#c89838', hump: '#b08030', belly: '#f8f4e0', edge: '#4878e8', disc: [0.16, 0.3, 0.37, 0.35, 0.22, 0.03], px: 78, tailH: 0.03, pats: [...rows('#3c78f0', 0.2, 0.54, 5, 0.022), stripe('#3c78f0', 0.5, 0.35, { from: 0.62 })], finSpots: { col: '#3c78f0', n: 9, r: 0.3 }, eye: '#f8e060' }),
   },
 ];

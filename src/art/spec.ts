@@ -57,6 +57,10 @@ export interface Fin {
   one?: boolean;
   /** side fins: how much they flap (wings: about 0.35) */
   flap?: number;
+  /** side fins: the wings of a ray. They run into the body without a seam, bulge by this much and are lit like a body */
+  disc?: number;
+  /** disc only: darker or lighter clouds on the skin */
+  mott?: { col: string; scale: number; cover: number };
 }
 
 export type Extra =
@@ -67,13 +71,15 @@ export type Extra =
   /** a sword / bill growing from the snout; `w` makes it wide and flat, `teeth` turns it into a saw */
   | { k: 'bill'; len: number; h: number; col: string; v?: number; drop?: number; w?: number; teeth?: number }
   /** a hammer-shaped head */
-  | { k: 'hammer'; u: number; w: number; len: number; h: number; col: string }
+  | { k: 'hammer'; u: number; w: number; len: number; h: number; col: string; /** a shovel, like a bonnethead's */ round?: boolean }
   /** a leafy or spiky appendage at (u, v) with an angle in degrees (90 = straight up) */
   | { k: 'leaf'; u: number; v: number; ang: number; len: number; w: number; col: string; z?: number }
   /** body-wide spines, like a porcupinefish */
   | { k: 'spines'; n: number; len: number; col: string; from?: number; to?: number }
   /** a rounded lump on the body */
   | { k: 'lump'; u: number; v: number; r: number; col?: string }
+  /** a round sucking mouth full of teeth, like a lamprey's */
+  | { k: 'sucker'; r: number; col: string; in: string; tooth: string }
   /** a pair of fleshy horns, like a manta */
   | { k: 'horns'; len: number; w: number; col: string };
 
@@ -105,7 +111,7 @@ export interface ArtSpec {
   /** flatfish: the second eye, on the same side */
   eye2?: { u: number; v: number };
   /** jaw: mouth corner position, how far it hangs open (degrees) and teeth per side */
-  mouth: { u: number; v: number; open?: number; teeth?: number; in?: string; tooth?: number; lip?: string };
+  mouth: { u: number; v: number; open?: number; teeth?: number; in?: string; tooth?: number; lip?: string; /** two long fangs standing up from the lower jaw: how long */ fangs?: number };
   /** gill slits: position and count (1 for bony fish, 5 for sharks) */
   gill?: { u: number; n?: number; h?: number };
   /** swim style: side-to-side amplitude, how many waves fit along the body, and an up-down wave for serpents */

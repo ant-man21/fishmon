@@ -87,10 +87,11 @@ export const blue: Entry[] = [
     learn: 'scale-bash ember-spit bill-slash bullet-dart throat-flare crush-depth scald-tackle chrome-rush sail-slash hot-blood-rush plate-slam',
     hook: { at: 'blue deep', cover: 'open deep', bait: 'squid cut glow', time: 'night', where: 'All but the coldest oceans', tip: 'Drift squid with a light stick at night, or sink one 500 m down by day.' },
     art: {
-      skin: 'smooth', px: 100, back: '#3c3848', side: '#706878', belly: '#c8c0c0', split: [0.35, -0.5], shine: 0.6, ...body('tuna', 0.115, 0.1),
-      fins: [top(0.2, 0.36, [0.22, 0.12, 0.04], '#484454', { sweep: 1 }), top(0.88, 0.92, [0.03, 0.02], '#484454'), bot(0.58, 0.68, [0.12, 0.06, 0.02], '#585064', { sweep: 0.9 }), tail(0.5, [0.24, 0.06, 0.24], '#403c4c', { rays: 6 }), pec(0.25, -0.75, 0.17, '#585064', { rays: 3, fan: 0.1, lift: -0.5 })],
-      extras: [{ k: 'bill', len: 0.42, h: 0.02, w: 0.026, col: '#544c5c', v: 0.1 }],
-      eye: { u: 0.085, v: 0.1, r: 0.034, iris: '#7898d0' }, mouth: { u: 0.11, v: -0.35, open: 6, in: '#a87078' }, gill: { u: 0.2, h: 0.75 }, swim: { amp: 0.035, waves: 0.8 },
+      skin: 'smooth', px: 108, back: '#3c3850', side: '#7c7488', belly: '#d8d4d8', split: [0.3, -0.35], shine: 0.7, ...body('tuna', 0.15, 0.125),
+      pats: [stripe('#54506c', 0.3, 0.2, { from: 0.1 })],
+      fins: [top(0.2, 0.36, [0.28, 0.2, 0.06], '#484460', { sweep: 0.75 }), top(0.88, 0.93, [0.03, 0.03], '#484460'), bot(0.6, 0.7, [0.13, 0.08, 0.02], '#585470', { sweep: 0.9 }), { at: 'tail', span: 0.62, h: [[0, 0.3], [0.2, 0.17], [0.5, 0.05], [0.8, 0.17], [1, 0.3]], col: '#403c54' }, pec(0.25, -0.7, 0.19, '#585470', { rays: 3, fan: 0.15, lift: -0.5 })],
+      extras: [{ k: 'bill', len: 0.44, h: 0.03, w: 0.034, col: '#5c5870', v: 0.15 }],
+      eye: { u: 0.1, v: 0.12, r: 0.042, iris: '#7898d0' }, mouth: { u: 0.12, v: -0.35, open: 7, in: '#a87078' }, gill: { u: 0.22, h: 0.75 }, swim: { amp: 0.035, waves: 0.8 },
     },
   },
   {
@@ -117,10 +118,10 @@ export const blue: Entry[] = [
     learn: 'tail-smack leap-strike wing-slap startle updraft chase-off counter-thrash sail-slash hammer-pin breach ramming-speed dive-bomb',
     hook: { teeth: true, at: 'blue', cover: 'open deep', bait: 'cut minnow skirt', time: 'dawn dusk day', where: 'Mild oceans worldwide', tip: 'It hits baits with its tail first, so it is often hooked there. Most anglers cut the line and release it.' },
     art: {
-      skin: 'smooth', px: 100, back: '#3c3c58', side: '#6c6c88', belly: '#f0f0f0', split: [0.3, -0.2], shine: 0.45,
-      top: S(0.025, 0.085, 0.125, 0.135, 0.095, 0.05, 0.028), bot: S(0.025, 0.08, 0.12, 0.13, 0.085, 0.045, 0.026), wid: S(0.03, 0.08, 0.1, 0.1, 0.065, 0.032, 0.018),
-      fins: [top(0.4, 0.53, [0.06, 0.16, 0.05], '#48486a', { sweep: 0.65 }), top(0.82, 0.86, [0.02, 0.03], '#48486a'), bot(0.84, 0.88, [0.02, 0.03], '#6c6c88'), tail(0.5, [0.12, 0.1, 0.05, 0.2, 0.42, 0.62], '#48486a', { lift: 0.24 }), wing(0.26, 0.3, '#48486a'), { at: 'side', u: [0.6, 0.66], v: -0.8, h: [[0, 0.09], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#6c6c88' }],
-      eye: { u: 0.085, v: 0.2, r: 0.03, iris: '#c0c8d8' }, mouth: { u: 0.075, v: -0.45, open: 5, in: '#a86870' }, gill: { u: 0.22, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.8 },
+      skin: 'smooth', px: 108, yaw: -4, back: '#3c3c58', side: '#6c6c88', belly: '#f0f0f0', split: [0.3, -0.2], shine: 0.45,
+      top: S(0.03, 0.095, 0.14, 0.15, 0.108, 0.058, 0.034), bot: S(0.03, 0.09, 0.135, 0.145, 0.095, 0.05, 0.03), wid: S(0.03, 0.085, 0.11, 0.11, 0.072, 0.036, 0.02),
+      fins: [top(0.4, 0.54, [0.07, 0.18, 0.05], '#48486a', { sweep: 0.65 }), top(0.82, 0.86, [0.02, 0.03], '#48486a'), bot(0.84, 0.88, [0.02, 0.03], '#6c6c88'), { at: 'tail', span: 0.3, h: [[0, 0.1], [0.3, 0.1], [0.5, 0.26], [0.7, 0.6], [0.88, 0.84], [1, 0.8]], lift: 0.14, col: '#48486a' }, wing(0.26, 0.32, '#48486a'), { at: 'side', u: [0.6, 0.66], v: -0.8, h: [[0, 0.09], [1, 0.02]], out: 0.5, lift: -0.5, fan: 0, col: '#6c6c88' }],
+      eye: { u: 0.095, v: 0.22, r: 0.03, iris: '#585878' }, mouth: { u: 0.075, v: -0.45, open: 5, in: '#a86870' }, gill: { u: 0.22, n: 5, h: 0.4 }, swim: { amp: 0.045, waves: 0.8 },
     },
   },
   {

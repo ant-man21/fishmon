@@ -1,5 +1,5 @@
 // More of the coral reef: snapper, grouper, surgeonfish, stonefish, rays and the nurse shark
-import { S, bars, barbel, blotch, body, bot, dot, even, pec, pelv, ray, spots, stripe, tail, top, wing, zone } from '../../art/parts.ts';
+import { S, bars, barbel, blotch, body, bot, dot, even, pec, pelv, ray, rows, spots, stripe, tail, top, wing, zone } from '../../art/parts.ts';
 import type { Entry } from '../species.ts';
 
 export const coral: Entry[] = [
@@ -156,7 +156,7 @@ export const coral: Entry[] = [
     base: [94, 86, 80, 88, 86, 96], abil: ['slipstream', 'ampullae', 'shoalmate'],
     learn: 'wing-slap pebble-flick leap-strike updraft rockfall air-glide venom-spines sail-slash coral-beam spray-gale breach',
     hook: { at: 'reef flats', cover: 'open deep', bait: 'dive', time: 'day', where: 'Warm Atlantic and Caribbean', tip: 'Watch deep channels beside sand flats, where groups fly past on the tide. Protected in Florida.' },
-    art: ray({ back: '#28344c', hump: '#202a40', belly: '#f0f4f4', edge: '#3c4c68', disc: [0.03, 0.14, 0.42, 0.6, 0.34, 0.03], px: 98, tailH: 0.05, snout: 0.034, pats: [spots('#e4ecf0', 11, 0.24, { v0: 0.1, from: 0.2, to: 0.55, seed: 3 })], finSpots: { col: '#e4ecf0', n: 11, r: 0.24 }, eye: '#a0b8d0' }),
+    art: ray({ back: '#2c3850', hump: '#28344c', belly: '#f0f4f4', edge: '#44547a', disc: [0.03, 0.12, 0.36, 0.62, 0.34, 0.14, 0.03], px: 98, tailH: 0.04, snout: 0.04, bulge: 0.2, pats: rows('#e4ecf0', 0.2, 0.54, 6, 0.019), finSpots: { col: '#e4ecf0', n: 11, r: 0.24 }, eye: '#a0b8d0' }),
   },
   {
     id: 'nurse-shark', name: 'Nurse Shark', sci: 'Ginglymostoma cirratum', types: ['SILT', 'HUNTER'], kind: 'Reef Napper',

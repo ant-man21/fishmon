@@ -1,5 +1,5 @@
 // Warm coasts: beaches, piers, bays and mangrove flats
-import { S, bars, barbel, blotch, body, bot, dot, pec, pelv, ray, spots, stripe, tail, top, zone } from '../../art/parts.ts';
+import { S, bars, barbel, blotch, body, bot, dot, pec, pelv, ray, rows, spots, stripe, tail, top, zone } from '../../art/parts.ts';
 import type { Entry } from '../species.ts';
 
 export const coast: Entry[] = [
@@ -211,7 +211,7 @@ export const coast: Entry[] = [
     base: [100, 78, 88, 80, 88, 54], edge: [20, 'A venomous barb on its tail.'], abil: ['ampullae', 'toxic-skin'],
     learn: 'mud-puff spine-jab wing-slap whisker-sweep toxic-mucus bottom-burrow electrosense mudslide venom-spines seabed-slam necrotize',
     hook: { at: 'flats pier', cover: 'open', bait: 'shrimp squid cut', time: 'night dusk', where: 'New Jersey to Brazil', tip: 'Bait on the sand at night. Shuffle your feet when wading so it hears you and leaves.' },
-    art: ray({ back: '#6c6450', hump: '#544c3c', belly: '#f4f0e8', edge: '#a09478', disc: [0.05, 0.28, 0.5, 0.47, 0.26, 0.03], px: 94, tailH: 0.025, pats: [spots('#8c8468', 16, 0.18, { v0: 0.2, to: 0.55, seed: 3 })] }),
+    art: ray({ back: '#746a50', hump: '#6a6048', belly: '#f4f0e8', edge: '#9c9074', disc: [0.05, 0.24, 0.42, 0.5, 0.42, 0.2, 0.03], px: 94, tailH: 0.02, mott: { col: '#665c44', scale: 7, cover: 0.42 }, pats: rows('#a89c78', 0.2, 0.56, 7, 0.012, [0.98]) }),
   },
   {
     id: 'smalltooth-sawfish', name: 'Smalltooth Sawfish', sci: 'Pristis pectinata', types: ['HUNTER', 'SILT'], kind: 'Living Saw',
@@ -221,11 +221,12 @@ export const coast: Entry[] = [
     learn: 'quick-nip mud-puff bill-slash whisker-sweep electrosense fin-nip bottom-burrow sail-slash mudslide death-roll seabed-slam',
     hook: { at: 'flats', cover: 'wood open', bait: 'dive', time: 'day night', where: 'Florida and the Bahamas', tip: 'Strictly protected. If you ever hook one, keep it in the water, cut the line and report it.' },
     art: {
-      skin: 'smooth', px: 98, pitch: 17, yaw: 5, back: '#6c6c58', side: '#8c8a70', belly: '#f4f0e4', split: [0.2, -0.25], shine: 0.15,
-      top: S(0.018, 0.04, 0.065, 0.075, 0.06, 0.04, 0.024), bot: S(0.018, 0.035, 0.045, 0.05, 0.045, 0.03, 0.02), wid: S(0.045, 0.1, 0.12, 0.09, 0.06, 0.035, 0.015),
-      fins: [top(0.5, 0.6, [0.06, 0.13, 0.04], '#7c7a64', { sweep: 0.7 }), top(0.75, 0.84, [0.05, 0.12, 0.03], '#7c7a64', { sweep: 0.7 }), tail(0.3, [0.1, 0.09, 0.06, 0.12, 0.2], '#7c7a64', { lift: 0.04 }), { at: 'side', u: [0.12, 0.36], v: -0.3, h: [[0, 0.02], [0.6, 0.15], [1, 0.04]], out: 1, lift: 0, fan: 0, flap: 0.05, col: '#7c7a64' }, { at: 'side', u: [0.44, 0.56], v: -0.3, h: [[0, 0.02], [0.6, 0.08], [1, 0.02]], out: 1, lift: 0, fan: 0, col: '#7c7a64' }],
-      extras: [{ k: 'bill', len: 0.34, h: 0.012, w: 0.034, col: '#94907c', v: 0, teeth: 11 }],
-      eye: { u: 0.1, v: 0.55, r: 0.015, iris: '#e0d090', both: true }, mouth: { u: 0.08, v: -0.98 }, swim: { amp: 0.045, waves: 0.9 },
+      skin: 'smooth', px: 104, pitch: 24, yaw: -4, back: '#6c6c58', side: '#8c8a70', belly: '#f4f0e4', split: [0.2, -0.25], shine: 0.15,
+      top: S(0.022, 0.055, 0.09, 0.105, 0.085, 0.052, 0.03), bot: S(0.02, 0.04, 0.055, 0.06, 0.055, 0.038, 0.024), wid: S(0.05, 0.12, 0.16, 0.13, 0.085, 0.045, 0.018),
+      pats: [blotch('#605e4a', 8, 0.34, { v0: 0.2, seed: 5 })],
+      fins: [top(0.5, 0.62, [0.07, 0.16, 0.05], '#7c7a64', { sweep: 0.6 }), top(0.76, 0.86, [0.06, 0.14, 0.04], '#7c7a64', { sweep: 0.6 }), tail(0.34, [0.13, 0.11, 0.08, 0.15, 0.24], '#7c7a64', { lift: 0.05 }), { at: 'side', u: [0.1, 0.38], v: -0.1, h: [[0, 0.02], [0.6, 0.21], [0.85, 0.18], [1, 0.03]], out: 1, lift: 0, fan: 0, flap: 0.06, disc: 0.1, col: '#7c7a64' }, { at: 'side', u: [0.46, 0.6], v: -0.1, h: [[0, 0.02], [0.6, 0.12], [1, 0.02]], out: 1, lift: 0, fan: 0, disc: 0.1, col: '#7c7a64' }],
+      extras: [{ k: 'bill', len: 0.36, h: 0.016, w: 0.046, col: '#a09c84', v: 0, teeth: 11 }],
+      eye: { u: 0.1, v: 0.62, r: 0.02, iris: '#e0d090', both: true }, mouth: { u: 0.08, v: -0.98 }, swim: { amp: 0.045, waves: 0.9 },
     },
   },
 ];

@@ -87,7 +87,7 @@ export const distant: Entry[] = [
     base: [134, 78, 98, 82, 92, 44], abil: ['toxic-skin', 'ampullae'],
     learn: 'spine-jab static-nip toxic-mucus electrosense venom-spines shock-pulse red-tide numbing-field necrotize 860-volt-jolt',
     hook: { at: 'far', cover: 'open', bait: 'cut minnow shrimp', time: 'night dusk day', where: 'Big rivers of Southeast Asia', tip: 'Lay a whole fish on the bottom of the deepest pool. Keep clear of the tail: the spine is dangerous.', rare: 3 },
-    art: ray({ back: '#7c6850', hump: '#5c4c3c', belly: '#f4f0e8', edge: '#a08c70', disc: [0.03, 0.34, 0.52, 0.5, 0.32, 0.03], px: 98, tailH: 0.012, snout: 0.02, pats: [blotch('#6c5844', 9, 0.4, { v0: 0.2, to: 0.55, seed: 4 })], eye: '#c8b080' }),
+    art: ray({ back: '#806c54', hump: '#74604a', belly: '#f4f0e8', edge: '#a8947a', disc: [0.03, 0.3, 0.46, 0.52, 0.46, 0.26, 0.03], px: 98, tailH: 0.012, snout: 0.02, mott: { col: '#6e5a46', scale: 5, cover: 0.45 }, pats: [blotch('#625040', 8, 0.35, { v0: 0.2, to: 0.55, seed: 4 })], eye: '#c8b080' }),
   },
   {
     id: 'walking-catfish', name: 'Walking Catfish', sci: 'Clarias batrachus', types: ['SILT', 'BRAWL'], kind: 'Night Walker',
@@ -129,12 +129,12 @@ export const distant: Entry[] = [
     hook: { at: 'far', cover: 'wood', bait: 'net worm', time: 'night dusk', where: 'Forest rivers of the Congo basin', tip: 'Shine a light under floating logs at night. Yes, it is meant to be that way up.' },
     // drawn the way it swims: what looks like its back is its belly
     art: {
-      skin: 'smooth', px: 54, back: '#3c3028', side: '#8c7454', belly: '#c8b088', split: [0.4, -0.5], shine: 0.35, pitch: -4,
-      top: S(0.03, 0.07, 0.095, 0.105, 0.09, 0.06, 0.045), bot: S(0.045, 0.095, 0.125, 0.13, 0.095, 0.06, 0.045), wid: S(0.05, 0.09, 0.1, 0.085, 0.055, 0.03, 0.016),
-      pats: [blotch('#4c3c2c', 10, 0.5, { v0: -0.8, seed: 6 })],
-      fins: [bot(0.3, 0.44, [0.17, 0.14, 0.05], '#8c7454', { rays: 5, spots: { col: '#4c3c2c', n: 5, r: 0.25 } }), bot(0.62, 0.86, [0.05, 0.08, 0.04], '#8c7454'), top(0.66, 0.8, [0.09, 0.08, 0.03], '#6c5840', { rays: 5 }), tail(0.34, [0.22, 0.09, 0.22], '#8c7454', { rays: 8, spots: { col: '#4c3c2c', n: 6, r: 0.22 } }), { at: 'side', u: [0.25, 0.32], v: 0.4, h: even(0.17, 0.15, 0.08), out: 0.6, lift: 0.4, fan: 0.7, rays: 5, col: '#8c7454' }, { at: 'side', u: [0.5, 0.55], v: 0.6, h: even(0.1, 0.08), out: 0.5, lift: 0.3, fan: 0.5, col: '#8c7454' }],
-      extras: [barbel(0.03, 0.4, -0.08, 0.1, '#4c3c2c', 0.12), barbel(0.05, 0.8, -0.03, 0.09, '#a08c68', 0.05), barbel(0.08, 0.85, 0.01, 0.08, '#a08c68', 0.07)],
-      eye: { u: 0.13, v: -0.2, r: 0.036, iris: '#e0c878' }, mouth: { u: 0.05, v: 0.6, lip: '#a89070' }, gill: { u: 0.24, h: 0.55 },
+      skin: 'smooth', px: 60, back: '#5c4a34', side: '#a88c64', belly: '#cdb48c', split: [0.45, -0.5], shine: 0.35, pitch: -6,
+      top: S(0.03, 0.08, 0.105, 0.11, 0.095, 0.065, 0.05), bot: S(0.05, 0.115, 0.155, 0.16, 0.115, 0.068, 0.05), wid: S(0.05, 0.095, 0.115, 0.1, 0.062, 0.034, 0.018),
+      pats: [blotch('#6c5238', 8, 0.44, { v0: -0.9, from: 0.2, seed: 9 }), spots('#54402c', 14, 0.18, { from: 0, to: 0.24, seed: 4 })],
+      fins: [bot(0.3, 0.42, [0.24, 0.2, 0.07], '#b89c74', { rays: 5, sweep: 0.35, bars: { col: '#705638', n: 2 } }), bot(0.64, 0.86, [0.06, 0.1, 0.05], '#a88c64'), top(0.62, 0.78, [0.12, 0.1, 0.03], '#8c7250', { rays: 5 }), tail(0.44, [0.27, 0.1, 0.27], '#b89c74', { rays: 8, bars: { col: '#705638', n: 2 } }), { at: 'side', u: [0.26, 0.31], v: 0.15, h: even(0.2, 0.17, 0.08), out: 0.45, lift: 0.18, fan: 0.55, rays: 4, one: true, col: '#b89c74' }],
+      extras: [barbel(0.03, 0.4, -0.1, 0.07, '#5c4630', 0.12), barbel(0.05, 0.85, -0.05, 0.09, '#7c6444', 0.05)],
+      eye: { u: 0.13, v: -0.18, r: 0.046, iris: '#e0c878' }, mouth: { u: 0.06, v: 0.62, lip: '#d0b890' }, gill: { u: 0.25, h: 0.55 },
     },
   },
   {

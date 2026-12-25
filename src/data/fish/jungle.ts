@@ -11,9 +11,9 @@ export const jungle: Entry[] = [
     learn: 'glimmer fin-tap quick-dart photophore-flash countershade startle starfield silver-scatter dazzle-display prism-beam',
     hook: { at: 'jungle', cover: 'open', bait: 'net', time: 'day', where: 'Trinidad and northern South America', tip: 'One sweep of a net along a weedy ditch is enough. Let loose, it has spread worldwide.' },
     art: {
-      px: 50, back: '#7c8858', side: '#c8c08c', belly: '#f0e8d0', split: [0.5, -0.4], shine: 0.6, ...body('trout', 0.13, 0.075, 0.12),
-      pats: [dot('#f07830', 0.5, 0.1, 0.07, { rv: 0.4 }), dot('#3878d8', 0.68, 0.2, 0.07, { rv: 0.4 }), dot('#1c1c24', 0.36, 0.25, 0.028), dot('#e84c38', 0.84, -0.1, 0.08, { rv: 0.6 })],
-      fins: [top(0.5, 0.62, [0.12, 0.24, 0.2], '#f08838', { rays: 5, sweep: 1 }), bot(0.52, 0.6, [0.07, 0.08, 0.02], '#d8c890'), tail(0.62, [0.5, 0.56, 0.6, 0.56, 0.5], '#f07838', { rays: 9, spots: { col: '#2c50c0', n: 8, r: 0.3 }, edge: '#f8d048', edgeW: 0.16 }), pec(0.28, -0.1, 0.12, '#e8e0c0', { rays: 3 })],
+      px: 56, back: '#7c8858', side: '#c8c08c', belly: '#f0e8d0', split: [0.5, -0.4], shine: 0.6, ...body('trout', 0.125, 0.075, 0.125),
+      pats: [dot('#f07830', 0.48, 0.1, 0.07, { rv: 0.45 }), dot('#3878d8', 0.66, 0.2, 0.07, { rv: 0.45 }), dot('#1c1c24', 0.35, 0.25, 0.03), dot('#e84c38', 0.84, -0.1, 0.09, { rv: 0.7 })],
+      fins: [top(0.46, 0.64, [0.13, 0.24, 0.27, 0.2], '#f08838', { rays: 6, sweep: 0.7, spots: { col: '#2c50c0', n: 5, r: 0.28 } }), bot(0.52, 0.6, [0.07, 0.08, 0.02], '#d8c890'), tail(0.86, [0.54, 0.66, 0.7, 0.66, 0.54], '#f07838', { rays: 9, spots: { col: '#2c50c0', n: 7, r: 0.3 }, edge: '#f8d048', edgeW: 0.14 }), pec(0.28, -0.1, 0.12, '#e8e0c0', { rays: 3 })],
       eye: { u: 0.1, v: 0.35, r: 0.042, iris: '#e8e0b0' }, mouth: { u: 0.04, v: 0.35 }, gill: { u: 0.24, h: 0.65 },
     },
   },
@@ -25,9 +25,9 @@ export const jungle: Entry[] = [
     learn: 'weed-whip leap-strike root-drain wing-slap countershade tangle air-glide green-water updraft sun-soak spray-gale',
     hook: { at: 'jungle', cover: 'wood', bait: 'net worm', time: 'day', where: 'Slow rivers of the Amazon basin', tip: 'Look among flooded roots and reeds. Nearly every one in a shop was raised on a farm.' },
     art: {
-      px: 64, back: '#7c8478', side: '#ccd0c4', belly: '#e4e4dc', split: [0.6, -0.6], shine: 0.7, ...body('disc', 0.33, 0.06, 0.33),
+      px: 78, back: '#7c8478', side: '#ccd0c4', belly: '#e4e4dc', split: [0.6, -0.6], shine: 0.7, ...body('disc', 0.33, 0.06, 0.33),
       pats: [bars('#24242c', 4, 0.06, 1.02, 0.3, { lean: 0.4 }), zone('#d8b860', 0.02, 0.4, { v0: 0.55 })],
-      fins: [top(0.34, 0.86, [0.14, 0.46, 0.4, 0.14, 0.06], '#b8bcac', { rays: 12, sweep: 0.9, bars: { col: '#84887c', n: 3 } }), bot(0.38, 0.86, [0.14, 0.46, 0.4, 0.14, 0.06], '#b8bcac', { rays: 12, sweep: 0.9, bars: { col: '#84887c', n: 3 } }), tail(0.44, [0.3, 0.2, 0.3], '#c4c8bc', { rays: 8 }), pec(0.33, -0.15, 0.15, '#dcdcd0', { rays: 3 }), pelv(0.34, 0.45, '#dce0d8', { fan: 0.02, lift: -1.2 })],
+      fins: [top(0.3, 0.88, [0.08, 0.3, 0.58, 0.34, 0.14, 0.06], '#c0c4b4', { rays: 12, sweep: 0.62, edge: '#e8ecdc', edgeW: 0.1, mott: { col: '#4c5054', scale: 5, cover: 0.3 } }), bot(0.36, 0.88, [0.08, 0.3, 0.58, 0.34, 0.14, 0.06], '#c0c4b4', { rays: 12, sweep: 0.62, edge: '#e8ecdc', edgeW: 0.1, mott: { col: '#4c5054', scale: 5, cover: 0.3 } }), tail(0.44, [0.3, 0.2, 0.3], '#c4c8bc', { rays: 8 }), pec(0.33, -0.15, 0.15, '#dcdcd0', { rays: 3 }), pelv(0.34, 0.6, '#e8ecdc', { fan: 0.03, lift: -0.9 })],
       eye: { u: 0.13, v: 0.18, r: 0.045, iris: '#e04830' }, mouth: { u: 0.05, v: 0.05 }, gill: { u: 0.27, h: 0.55 },
     },
   },
@@ -101,11 +101,11 @@ export const jungle: Entry[] = [
     learn: 'quick-nip tide-slap fin-nip riptide undertow slingjaw show-off-snap stalk wave-ram death-roll upstream-surge feeding-frenzy',
     hook: { teeth: true, at: 'jungle', cover: 'rocks', bait: 'minnow crank jerk spinner', time: 'dawn dusk', where: 'Fast rivers of the Amazon and Orinoco', tip: 'Cast big plugs into white water below rapids. Those fangs make most hook-ups slip.' },
     art: {
-      scale: 0.5, px: 84, back: '#5c6c74', side: '#c4ced0', belly: '#e8eeec', split: [0.5, -0.6], shine: 0.95, pitch: -3,
+      scale: 0.5, px: 90, back: '#5c6c74', side: '#c4ced0', belly: '#e8eeec', split: [0.5, -0.6], shine: 0.95, pitch: -3,
       top: S(0.05, 0.075, 0.1, 0.115, 0.095, 0.06, 0.03), bot: S(0.05, 0.13, 0.155, 0.135, 0.1, 0.055, 0.03), wid: S(0.02, 0.05, 0.065, 0.065, 0.05, 0.028, 0.012),
       pats: [dot('#24282c', 0.27, 0.15, 0.025, { rv: 0.3 })],
       fins: [top(0.56, 0.68, [0.11, 0.08, 0.03], '#7c8c90', { rays: 5 }), bot(0.62, 0.92, [0.08, 0.07, 0.04], '#98a4a4', { rays: 11 }), tail(0.34, [0.18, 0.14, 0.18], '#6c7c80', { rays: 7, edge: '#383c40', edgeW: 0.2 }), pec(0.27, -0.5, 0.18, '#a4b0b0', { rays: 4 }), pelv(0.48, 0.08, '#a4b0b0')],
-      eye: { u: 0.1, v: 0.3, r: 0.034, iris: '#e8e4c0', mood: 'fierce' }, mouth: { u: 0.15, v: 0.15, open: 26, teeth: 4, tooth: 0.095, in: '#8c4448' }, gill: { u: 0.25, h: 0.7 },
+      eye: { u: 0.135, v: 0.42, r: 0.034, iris: '#e8e4c0', mood: 'fierce' }, mouth: { u: 0.17, v: 0.02, open: 27, teeth: 5, tooth: 0.014, fangs: 0.115, in: '#8c3438' }, gill: { u: 0.25, h: 0.7 },
     },
   },
   {

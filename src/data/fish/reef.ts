@@ -12,11 +12,11 @@ export const reef: Entry[] = [
     extra: 'sail-slash scald-tackle slingjaw kelp-cutter',
     hook: { at: 'far', cover: 'weeds', bait: 'net cricket', time: 'dawn day', where: 'Rice fields and ponds of Thailand', tip: 'It breathes air, so look in still, shallow water full of plants.' },
     art: {
-      px: 76, back: '#28388c', side: '#3858d0', belly: '#4878e8', split: [0.4, -0.5], shine: 0.8,
-      top: S(0.03, 0.075, 0.105, 0.115, 0.1, 0.075, 0.06), bot: S(0.03, 0.075, 0.115, 0.125, 0.11, 0.08, 0.06), wid: S(0.025, 0.055, 0.07, 0.07, 0.05, 0.03, 0.015),
+      px: 84, back: '#28388c', side: '#3858d0', belly: '#4878e8', split: [0.4, -0.5], shine: 0.8,
+      top: S(0.03, 0.08, 0.115, 0.125, 0.11, 0.08, 0.065), bot: S(0.035, 0.085, 0.125, 0.135, 0.12, 0.085, 0.065), wid: S(0.025, 0.06, 0.075, 0.075, 0.053, 0.032, 0.016),
       pats: [{ k: 'zone', col: '#30306c', from: 0, to: 0.17 }, { k: 'scales', col: '#58a8f8', n: 17, from: 0.24 }, { k: 'dot', col: '#d83858', u: 0.21, v: -0.3, r: 0.045 }],
-      fins: [top(0.42, 0.72, [0.16, 0.34, 0.3, 0.12], '#d02850', { rays: 7, sweep: 0.75, edge: '#5070f0', edgeW: 0.22 }), bot(0.32, 0.96, [0.1, 0.24, 0.32, 0.36, 0.2], '#d02850', { rays: 12, sweep: 0.55, edge: '#5070f0', edgeW: 0.2 }), tail(0.78, [0.3, 0.5, 0.56, 0.5, 0.3], '#d82c54', { rays: 11, edge: '#5070f0', edgeW: 0.18 }), pec(0.27, -0.2, 0.12, '#e86080', { rays: 3 }), pelv(0.28, 0.26, '#d02850', { fan: 0.06 })],
-      eye: { u: 0.1, v: 0.3, r: 0.026, iris: '#e8d068', mood: 'fierce' }, mouth: { u: 0.045, v: 0.15 }, gill: { u: 0.2, h: 0.65 },
+      fins: [top(0.36, 0.86, [0.12, 0.32, 0.44, 0.46, 0.3], '#d02850', { rays: 9, sweep: 0.6, edge: '#5070f0', edgeW: 0.18 }), bot(0.32, 0.96, [0.1, 0.28, 0.4, 0.46, 0.34], '#d02850', { rays: 12, sweep: 0.5, edge: '#5070f0', edgeW: 0.17 }), tail(1.05, [0.42, 0.68, 0.74, 0.7, 0.44], '#d82c54', { rays: 11, edge: '#5070f0', edgeW: 0.15 }), pec(0.27, -0.2, 0.12, '#e86080', { rays: 3 }), pelv(0.28, 0.32, '#d02850', { fan: 0.06 })],
+      eye: { u: 0.1, v: 0.3, r: 0.03, iris: '#e8d068', mood: 'fierce' }, mouth: { u: 0.045, v: 0.15 }, gill: { u: 0.2, h: 0.65 },
     },
   },
   {

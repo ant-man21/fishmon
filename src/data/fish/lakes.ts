@@ -109,9 +109,9 @@ export const lakes: Entry[] = [
     learn: 'tide-slap fin-tap pebble-flick jet-spit slack-tide quick-nip riptide undertow scale-bash wave-ram upstream-surge',
     hook: { at: 'creek', cover: 'open wood', bait: 'worm cricket fly spinner', time: 'day dawn dusk', where: 'Creeks of eastern North America', tip: 'It bites almost anything. For many people it is the first fish they ever catch in a creek.' },
     art: {
-      px: 56, back: '#5c5c40', side: '#a8a488', belly: '#f0ecdc', split: [0.45, -0.45], shine: 0.5, ...body('trout', 0.125, 0.085, 0.12),
-      pats: [stripe('#4c4838', 0.05, 0.2, { from: 0.04 }), dot('#1c1c1c', 0.46, 0.92, 0.03), dot('#1c1c1c', 0.96, 0.05, 0.022)],
-      fins: [top(0.45, 0.6, [0.11, 0.1, 0.04], '#8c8460', { rays: 5 }), bot(0.66, 0.77, [0.08, 0.06, 0.03], '#b0a078', { rays: 4 }), tail(0.32, [0.2, 0.11, 0.2], '#98906c', { rays: 7 }), pec(0.26, -0.5, 0.13, '#c0a870', { rays: 4 }), pelv(0.47, 0.09, '#c0a870')],
+      px: 60, back: '#5c5c40', side: '#b8a88c', belly: '#f0ecdc', split: [0.45, -0.45], shine: 0.5, ...body('trout', 0.125, 0.085, 0.12),
+      pats: [stripe('#d08070', -0.3, 0.3, { from: 0.06, to: 0.7 }), stripe('#4c4838', 0.08, 0.2, { from: 0.04 }), dot('#1c1c1c', 0.46, 0.92, 0.03), dot('#1c1c1c', 0.96, 0.05, 0.022)],
+      fins: [top(0.45, 0.6, [0.11, 0.1, 0.04], '#8c8460', { rays: 5 }), bot(0.66, 0.77, [0.09, 0.07, 0.03], '#e09850', { rays: 4 }), tail(0.32, [0.2, 0.11, 0.2], '#98906c', { rays: 7 }), pec(0.26, -0.5, 0.14, '#e09850', { rays: 4 }), pelv(0.47, 0.1, '#e09850')],
       eye: { u: 0.1, v: 0.35, r: 0.032, iris: '#d8b858' }, mouth: { u: 0.1, v: -0.1 }, gill: { u: 0.23, h: 0.68 },
     },
   },
@@ -137,7 +137,8 @@ export const lakes: Entry[] = [
     learn: 'mud-puff tail-smack fin-tap whisker-sweep bottom-burrow startle undertow mudslide mucus-cocoon seabed-slam',
     hook: { at: 'creek north', cover: 'open rocks', bait: 'worm corn', time: 'dusk night dawn', where: 'Canada and the eastern United States', tip: 'Let a worm lie still on the bottom of a pool. The bite is only a slow, gentle pull.' },
     art: {
-      px: 68, back: '#6c6440', side: '#b8a878', belly: '#f4f0e4', split: [0.35, -0.35], shine: 0.4, ...body('trout', 0.12, 0.095, 0.11),
+      px: 74, back: '#6c6440', side: '#b8a878', belly: '#f4f0e4', split: [0.35, -0.35], shine: 0.4, ...body('trout', 0.13, 0.1, 0.12),
+      pats: [stripe('#b0584c', 0.08, 0.3, { from: 0.16 }), stripe('#54492c', 0.34, 0.14, { from: 0.1 })],
       fins: [top(0.44, 0.6, [0.12, 0.09, 0.05], '#8c8058', { rays: 6 }), bot(0.76, 0.86, [0.13, 0.08, 0.03], '#c0a070', { rays: 4 }), tail(0.32, [0.2, 0.1, 0.2], '#90845c', { rays: 7 }), pec(0.23, -0.6, 0.14, '#c8a068', { rays: 4 }), pelv(0.5, 0.1, '#c8a878')],
       eye: { u: 0.13, v: 0.45, r: 0.024, iris: '#d0b060', mood: 'sleepy' }, mouth: { u: 0.06, v: -0.8, lip: '#d8a898' }, gill: { u: 0.24, h: 0.65 },
     },

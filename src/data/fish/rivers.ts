@@ -11,11 +11,11 @@ export const rivers: Entry[] = [
     learn: 'scale-bash quick-nip bullet-dart harden-scales bill-slash show-off-snap slingjaw stalk chrome-rush death-roll plate-slam',
     hook: { teeth: true, at: 'river lake swamp', cover: 'weeds open', bait: 'minnow cut spinner', time: 'day night', where: 'Eastern and central North America', tip: 'Hooks bounce off its bony beak. Some anglers use frayed rope, which tangles in its teeth.' },
     art: {
-      skin: 'plated', scale: 1, px: 92, back: '#5c6440', side: '#8c9060', belly: '#eceacc', split: [0.4, -0.45], shine: 0.35,
-      top: S(0.008, 0.012, 0.022, 0.062, 0.072, 0.06, 0.036), bot: S(0.008, 0.012, 0.024, 0.06, 0.07, 0.056, 0.034), wid: S(0.01, 0.014, 0.026, 0.056, 0.058, 0.042, 0.018),
-      pats: [spots('#3c4028', 13, 0.28, { from: 0.5, v0: -0.2, seed: 4 })],
-      fins: [top(0.8, 0.9, [0.06, 0.09, 0.04], '#7c7444', { rays: 5, spots: { col: '#3c3820', n: 4, r: 0.25 } }), bot(0.78, 0.89, [0.06, 0.09, 0.04], '#8c7c48', { rays: 5, spots: { col: '#3c3820', n: 4, r: 0.25 } }), tail(0.22, [0.1, 0.15, 0.13], '#7c7444', { rays: 7, spots: { col: '#3c3820', n: 5, r: 0.25 } }), pec(0.38, -0.5, 0.07, '#8c8450', { rays: 3 }), pelv(0.6, 0.06, '#8c8450')],
-      eye: { u: 0.25, v: 0.35, r: 0.017, iris: '#e8c858' }, mouth: { u: 0.22, v: 0, open: 7, teeth: 10, tooth: 0.016, in: '#a87068' }, gill: { u: 0.35, h: 0.75 },
+      skin: 'plated', scale: 1, px: 104, back: '#5c6440', side: '#8c9060', belly: '#eceacc', split: [0.4, -0.45], shine: 0.35,
+      top: [[0, 0.013], [0.04, 0.014], [0.24, 0.016], [0.32, 0.04], [0.42, 0.066], [0.66, 0.076], [0.85, 0.056], [1, 0.036]], bot: [[0, 0.012], [0.04, 0.013], [0.24, 0.018], [0.32, 0.038], [0.42, 0.064], [0.66, 0.074], [0.85, 0.054], [1, 0.034]], wid: [[0, 0.016], [0.05, 0.014], [0.24, 0.018], [0.33, 0.042], [0.45, 0.06], [0.7, 0.058], [1, 0.018]],
+      pats: [spots('#3c4028', 14, 0.3, { from: 0.44, v0: -0.25, seed: 4 }), stripe('#4c5434', 0.05, 0.14, { from: 0.02, to: 0.42 })],
+      fins: [top(0.8, 0.91, [0.07, 0.11, 0.05], '#8c7c48', { rays: 5, spots: { col: '#3c3820', n: 4, r: 0.28 } }), bot(0.78, 0.89, [0.07, 0.11, 0.05], '#9c8448', { rays: 5, spots: { col: '#3c3820', n: 4, r: 0.28 } }), tail(0.26, [0.11, 0.17, 0.15], '#8c7c48', { rays: 7, spots: { col: '#3c3820', n: 5, r: 0.28 } }), pec(0.43, -0.5, 0.08, '#8c8450', { rays: 3 }), pelv(0.62, 0.07, '#8c8450')],
+      eye: { u: 0.325, v: 0.4, r: 0.02, iris: '#e8c858' }, mouth: { u: 0.29, v: 0, open: 4, teeth: 13, tooth: 0.009, in: '#a87068' }, gill: { u: 0.4, h: 0.75 },
     },
   },
   {
@@ -140,12 +140,12 @@ export const rivers: Entry[] = [
     learn: 'relic-nip static-nip fossil-force electrosense numbing-field undertow volt-slip ancestral-pulse shock-pulse marine-snow quake-omen',
     hook: { at: 'river', cover: 'open', bait: 'dive net', time: 'day', where: 'Mississippi River basin', tip: 'It strains plankton and never bites. Where it is legal, anglers snag it with bare hooks.' },
     art: {
-      skin: 'smooth', px: 96, back: '#586470', side: '#94a0a8', belly: '#eceeea', split: [0.3, -0.3], shine: 0.5,
+      skin: 'smooth', px: 104, back: '#586470', side: '#94a0a8', belly: '#eceeea', split: [0.3, -0.3], shine: 0.5,
       top: S(0.03, 0.08, 0.105, 0.115, 0.09, 0.055, 0.04), bot: S(0.05, 0.11, 0.12, 0.115, 0.08, 0.045, 0.035), wid: S(0.04, 0.08, 0.1, 0.1, 0.07, 0.035, 0.016),
       pats: [blotch('#6c7884', 16, 0.32, { v0: 0, seed: 3 }), zone('#a8b0b4', 0.2, 0.36, { v0: -0.6, v1: 0.25, lean: -1 })],
       fins: [top(0.68, 0.8, [0.11, 0.08, 0.03], '#647080', { rays: 5 }), bot(0.7, 0.8, [0.09, 0.06, 0.03], '#7c8894', { rays: 5 }), tail(0.38, [0.18, 0.09, 0.09, 0.2, 0.24], '#647080', { rays: 7, lift: 0.03 }), pec(0.33, -0.7, 0.11, '#7c8894', { rays: 4 }), pelv(0.6, 0.08, '#8c98a0')],
-      extras: [{ k: 'bill', len: 0.36, h: 0.034, col: '#7c8894', v: 0.35, drop: -0.02 }],
-      eye: { u: 0.045, v: 0.25, r: 0.013, iris: '#e0e0d0' }, mouth: { u: 0.17, v: -0.3, open: 12, in: '#c89890' }, gill: { u: 0.31, h: 0.7 },
+      extras: [{ k: 'bill', len: 0.44, h: 0.02, w: 0.062, col: '#8c98a4', v: 0.3, drop: -0.03 }],
+      eye: { u: 0.05, v: 0.2, r: 0.018, iris: '#e0e0d0' }, mouth: { u: 0.17, v: -0.3, open: 20, in: '#c89890' }, gill: { u: 0.31, h: 0.7 },
     },
   },
   {
@@ -160,7 +160,8 @@ export const rivers: Entry[] = [
       spine: [[0, 0.1], [0.14, 0.12], [0.3, 0.05], [0.48, -0.05], [0.66, -0.04], [0.84, 0.05], [1, 0.08]], ...body('eel', 0.046, 0.042),
       pats: [blotch('#3c3424', 24, 0.45, { v0: -0.5, seed: 5 })],
       fins: [top(0.55, 0.7, [0.02, 0.04, 0.02], '#6c5c40', { rays: 6 }), top(0.72, 0.99, [0.03, 0.045, 0.03], '#6c5c40', { rays: 10 }), bot(0.82, 0.99, [0.02, 0.03, 0.02], '#8c7850', { rays: 6 })],
-      eye: { u: 0.09, v: 0.3, r: 0.015, iris: '#70a8c0' }, mouth: { u: 0.05, v: -0.2, open: 38, teeth: 7, tooth: 0.022, in: '#b85c48', lip: '#c8a078' }, gill: { u: 0.12, n: 7, h: 0.22 }, swim: { amp: 0.05, waves: 1.4, yamp: 0.02 },
+      extras: [{ k: 'sucker', r: 0.062, col: '#d0a880', in: '#a84c40', tooth: '#f8d878' }],
+      eye: { u: 0.095, v: 0.3, r: 0.018, iris: '#70a8c0' }, mouth: { u: 0.02, v: -0.6 }, gill: { u: 0.12, n: 7, h: 0.22 }, swim: { amp: 0.05, waves: 1.4, yamp: 0.02 },
     },
   },
 ];
