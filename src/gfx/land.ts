@@ -276,6 +276,8 @@ function onIce({ snow, cracks, rink, tracks, glints }: NonNullable<Board['area']
 /** ground with holes where the water shows, what lies deep in the water, and the foam along the shore in two frames */
 export interface Land { ground: HTMLCanvasElement; deep: HTMLCanvasElement; foam: HTMLCanvasElement[] }
 interface Raw { ground: Pix; deep: Pix; foam: Pix[] }
+/** Another painter for the map can be tried out here from outside; the game itself never sets one. */
+export const trial: { land?: (b: Board, time: Time) => Land; thing?: (kind: string, x: number, y: number, v: number, time: Time) => HTMLCanvasElement | null; still?: boolean; fish?: string } = {};
 const raws = new Map<string, Raw>(), lands = new Map<string, Land>(), keyOf = (b: Board): string => `${b.area.id}${b.open}`;
 let job: { key: string; run: Generator<void, Raw> } | null = null;
 
@@ -490,6 +492,7 @@ export function work(ms: number, ...list: Board[]): void {
 }
 /** A whole area in the light of the hour. */
 export function land(b: Board, time: Time): Land {
+  if (trial.land) return trial.land(b, time);
   const key = keyOf(b), id = key + time, had = lands.get(id);
   if (had) return had;
   while (!raws.has(key)) work(1e9, b);

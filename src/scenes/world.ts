@@ -11,7 +11,7 @@ import { COVER, PLACES } from '../data/places.ts';
 import { SPOT_BY, TIME_INFO, type Time } from '../data/tackle.ts';
 import { STEP, TILE, board, free, inside, placeAt, rivalAt, shopDoor, tile, under, type Board, type Area, type Dir, type Walk } from '../data/world.ts';
 import { HOUSES } from '../gfx/houses.ts';
-import { LIGHT, SPAN, land, ripple, thing, treeOf, work, type Flow, type Land } from '../gfx/land.ts';
+import { LIGHT, SPAN, land, ripple, thing, treeOf, trial, work, type Flow, type Land } from '../gfx/land.ts';
 import { graded, hash } from '../gfx/pix.ts';
 import { hue } from '../gfx/tone.ts';
 import { TREE } from '../gfx/wilds.ts';
@@ -202,11 +202,11 @@ export class WorldScene implements Scene {
   private base(b: Board, L: Land, x0: number, y0: number, w: number, h: number, time: Time, fish = true): void {
     const { t } = this, night = time === 'night', whole = (c: HTMLCanvasElement) => g.drawImage(c, x0, y0, w, h, x0, y0, w, h), S = stageOf(b);
     whole(L.deep);
-    for (const { kind, box: [l, u, r, d] } of b.area.flow) { // waves only where there is water
+    if (!trial.still) for (const { kind, box: [l, u, r, d] } of b.area.flow) { // waves only where there is water
       const c = ripple(kind, time, b.area.clime)[Math.floor(t * (kind === 'still' ? 2.5 : kind === 'sea' ? 2 : 7)) % 4];
       for (let y = Math.max(u * 16, y0) & ~31; y < Math.min((d + 1) * 16, y0 + h); y += 32) for (let x = Math.max(l * 16, x0) & ~31; x < Math.min((r + 1) * 16, x0 + w); x += 32) g.drawImage(c, x, y);
     }
-    for (const [x, y, flow] of S.rapids) if (x * 16 > x0 - 16 && x * 16 < x0 + w && y * 16 > y0 - 16 && y * 16 < y0 + h) g.drawImage(ripple(flow, time, b.area.clime)[Math.floor(t * 9) % 4], (x % 2) * 16, (y % 2) * 16, 16, 16, x * 16, y * 16, 16, 16);
+    for (const [x, y, flow] of trial.still ? [] : S.rapids) if (x * 16 > x0 - 16 && x * 16 < x0 + w && y * 16 > y0 - 16 && y * 16 < y0 + h) g.drawImage(ripple(flow, time, b.area.clime)[Math.floor(t * 9) % 4], (x % 2) * 16, (y % 2) * 16, 16, 16, x * 16, y * 16, 16, 16);
     if (fish) this.fish(night, S.middle);
     whole(L.foam[Math.floor(t * 1.6) % 2]);
     whole(L.ground);
@@ -235,7 +235,7 @@ export class WorldScene implements Scene {
       if (!drawn && q.foot > Y) { you(); drawn = true; }
       const x = q.x * TILE, y = q.y * TILE, k = q.kind;
       if (x < cx - 100 || x > cx + w || y < cy - 100 || y > cy + h + 48) continue;
-      const [wide, tall] = SPAN[k] ?? [1, 1], sway = Math.floor(t * 1.6 + 0.5 + (k === 'g' ? (q.x * 5 + q.y * 3) % 7 * 0.29 : 0)) % 2, pic = thing(k, HOUSES[k] || k === 'i' ? +(night || time === 'dusk') : '*+'.includes(k) ? sway : k === 'g' ? q.v + sway : frameOf(k, q.x, t) ?? q.v, time, clime);
+      const [wide, tall] = SPAN[k] ?? [1, 1], sway = Math.floor(t * 1.6 + 0.5 + (k === 'g' ? (q.x * 5 + q.y * 3) % 7 * 0.29 : 0)) % 2, v2 = HOUSES[k] || k === 'i' ? +(night || time === 'dusk') : '*+'.includes(k) ? sway : k === 'g' ? q.v + sway : frameOf(k, q.x, t) ?? q.v, pic = trial.thing?.(k, q.x, q.y, v2, time) ?? thing(k, v2, time, clime);
       const big = 'NQv'.includes(k), swing = busy && (k === 'G' || big) ? Math.max(0, Math.min(1, (this.gate - 1.5) / (big ? 1.1 : 0.28))) : 0, off = k === 'N' ? 46 : k === 'v' ? 0 : 12; if (swing) g.globalAlpha = 1 - swing ** (big ? 3 : 1);
       g.drawImage(pic, x + ((wide * TILE - pic.width) >> 1) + Math.round(swing * off), y + tall * TILE - pic.height + ('SFbOXG'.includes(k) ? 0 : 1) + (big ? Math.round(swing * (k === 'v' ? 30 : 4)) : 0)); if (swing) g.globalAlpha = 1;
     }
@@ -330,7 +330,7 @@ export class WorldScene implements Scene {
   }
   /** Dark shapes under the surface, and rings where something rises. */
   private fish(night: boolean, middle: number[]): void {
-    const { t } = this, { fish } = this.b.area, col = night ? '#142c5c' : this.b.area.clime ? graded(hue('water', 5, this.b.area.clime), [0.8, 0.84, 0.9, 0, 0, 0]) : '#205890', rise: [number, number][] = [];
+    const { t } = this, { fish } = this.b.area, col = trial.fish ?? (night ? '#142c5c' : this.b.area.clime ? graded(hue('water', 5, this.b.area.clime), [0.8, 0.84, 0.9, 0, 0, 0]) : '#205890'), rise: [number, number][] = [];
     const swim = (x: number, y: number, dx: number, dy: number, n: number, ph: number) => { for (let i = 0; i < n; i++) { const k = i / n, wag = Math.sin(t * 5 + ph - k * 3) * k * k * 2.4, r = k < 0.76 ? Math.sin((k / 0.8) ** 0.7 * 3.1416) * n * 0.13 : (k - 0.7) * n * 0.42, q = Math.max(2, Math.round(r * 2)); px(col, x - dx * i - dy * wag - q / 2, y - dy * i + dx * wag - q / 2, q, q); } };
     fish.forEach(([mx, my, wide, high, count], j) => {
       for (let i = 0; i < count; i++) { const v = (i % 2 ? 0.1 : -0.08) * (1 + (i % 3) * 0.3), an = t * v + i * 1.9 + j, k = 0.35 + (i % 4) * 0.17, rx = wide * 16 * k, ry = high * 16 * k, dx = -Math.sin(an) * rx * Math.sign(v), dy = Math.cos(an) * ry * Math.sign(v), n = Math.hypot(dx, dy); swim(mx * 16 + 8 + Math.cos(an) * rx, my * 16 + 8 + Math.sin(an) * ry, dx / n, dy / n, [12, 17, 10, 23][(i + j) % 4], i * 2); }
