@@ -34,7 +34,8 @@ export function photo(p: Photo, r: Rect, t: number, hop = 0): void {
     });
     return;
   }
-  shoreline(r, SPOT_BY[p.spot] ? p.spot : 'pond', p.look, time, t);
+  const W = Math.max(w, 210); // a small picture shows a part of the shore, not all of it squeezed together
+  clipped(r, () => shoreline({ ...r, x: r.x - Math.round((W - w) * 0.36), w: W }, SPOT_BY[p.spot] ? p.spot : 'pond', p.look, time, t));
   clipped(r, () => {
     const c = swimming(p.sp, long, 0), a = cheer(LIGHT[time === 'night' ? 'day' : time], time === 'night' ? 'day' : time, COLD.includes(p.spot)), floor = Math.round(r.y + r.h - 6), q = c && ink(c), x = Math.round(r.x + (big ? Math.max(14, (w - long - 34) / 2 + 10) : Math.max(long / 2 + 5, w * 0.43))), y = floor - 1 - Math.round(hop);
     g.fillStyle = 'rgba(16,28,56,0.28)'; g.fillRect(x - 7, floor - 2, 14, 3);

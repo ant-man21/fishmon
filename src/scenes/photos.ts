@@ -81,6 +81,9 @@ export class AlbumScene implements Scene {
       const kg = weightText(p.kg); tiny(kg, z.x + z.w / 2, z.y + z.h - 9, '#a85820', { align: 'center' }); tiny(DEX[p.sp].name.toUpperCase(), z.x + z.w / 2, z.y + z.h - 16, INK, { align: 'center' });
       if (b.focus) outline(z); if (b.hit) this.open = p;
     });
+    if (!this.open && l.length) for (let i = l.length - this.page * per; i < per; i++) { // room for more: only the paper corners
+      const x = r.x + 6 + (i % cols) * (w + 5) + 4, y = r.y + 6 + Math.floor(i / cols) * (h + 5) + ((h - H) >> 1) + 4, W = w - 8, V = H - 8; g.fillStyle = '#5c5068'; for (let j = 0; j < 7; j++) for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.fillRect(u ? x + W - 7 + j : x, v ? y + V - 1 - j : y + j, 7 - j, 1);
+    }
     if (this.ready < per) this.ready++;
     if (this.open) {
       const q = large(this.open, { x: r.x + 6, y: r.y + Math.max(6, (r.h - 172) * 0.36), w: r.w - 12, h: r.h - 12 }, 0.4), s = `${Math.round(share(this.open) * 100)}% OF THE LONGEST EVER CAUGHT`; if (q.y + q.h + 14 < r.y + r.h) tiny(s, r.x + r.w / 2, q.y + q.h + 9, '#f0e8d8', { align: 'center' });
