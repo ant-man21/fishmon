@@ -126,7 +126,7 @@ export const winter: Entry[] = [
     dex: "The walleye's smaller cousin. Its eyes work even better in muddy water, so it hunts where others are lost. The spotted back fin gives it away.",
     base: [66, 80, 60, 56, 62, 78], abil: ['ambusher', 'elusive'],
     learn: 'mud-puff quick-nip fin-nip whisker-sweep stalk vacuum-maw silt-storm show-off-snap bottom-burrow slingjaw mudslide feeding-frenzy',
-    hook: { at: 'north river frozen', cover: 'open rocks deep', bait: 'jig minnow spoon worm crank', time: 'dusk night dawn', where: 'Big rivers and murky lakes, middle of North America', tip: 'Where the river runs muddy, hop a jig and minnow along the bottom. It hardly ever leaves it.' },
+    hook: { at: 'north river frozen', cover: 'open rocks deep', bait: 'jig ned minnow spoon worm crank', time: 'dusk night dawn', where: 'Big rivers and murky lakes, middle of North America', tip: 'Where the river runs muddy, hop a jig and minnow along the bottom. It hardly ever leaves it.' },
     art: {
       px: 74, back: '#5c4828', side: '#b8904c', belly: '#f8f0dc', split: [0.45, -0.4], shine: 0.4, scale: 0.7, ...body('pike', 0.1, 0.076),
       pats: [bars('#58401c', 4, 0.26, 0.96, 0.44, { v0: -0.25, wob: 0.9 }), blotch('#6c5024', 14, 0.3, { v0: -0.3, from: 0.2, seed: 11 })],

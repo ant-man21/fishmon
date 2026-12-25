@@ -32,16 +32,19 @@ export class CatchScene implements Scene {
   private sure = '';
   /** coins for a kind you never caught before */
   private prize: number;
+  /** the other one that was on the rig, and what became of the first */
+  private next: Caught | null;
+  private said: string;
   /** `note` is something to say afterwards, such as that the bait ran out. */
-  constructor(a: Angler, c: Caught, first?: 'new' | 'best' | '', note = '') {
-    this.a = a; this.c = c; this.note = note; this.first = first ?? recordCatch(c.sp, c.m, c.kg); this.prize = this.first === 'new' ? rarity(DEX[c.sp]) * NEW_KIND : 0;
+  constructor(a: Angler, c: Caught, first?: 'new' | 'best' | '', note = '', next: Caught | null = null, said = '') {
+    this.a = a; this.c = c; this.note = note; this.next = next; this.said = said; this.first = first ?? recordCatch(c.sp, c.m, c.kg); this.prize = this.first === 'new' ? rarity(DEX[c.sp]) * NEW_KIND : 0;
     if (first === undefined) { a.coins = (a.coins ?? 0) + this.prize; jot(a, c.sp, { bait: a.bait, time: timeAt(a.clock - CAST_MINUTES), spot: a.spot, place: placeOf(a.spot, a.place?.[a.spot]).id }); saveAngler(a); }
   }
   frame(dt: number): void {
     this.t += dt;
     const { a, c } = this, s = DEX[c.sp], dive = a.bait === 'dive', land = view.land, r = area(land ? 420 : 300);
     pageBg(this.t, '#58b0b8', '#1c4c78');
-    header(this.first === 'new' ? 'A new kind of fish!' : dive ? 'You tagged a fish!' : 'You caught a fish!', '#2c7c58', false);
+    header(this.next ? 'Two at once! The first:' : this.said ? 'And the second one:' : this.first === 'new' ? 'A new kind of fish!' : dive ? 'You tagged a fish!' : 'You caught a fish!', '#2c7c58', false);
     if (ready(c.sp, 'front')) { if (!this.show) cry(c.sp, s.m); this.show += dt; }
     const pw = land ? Math.round(r.w * 0.5) : r.w, ph = land ? r.h : Math.min(140, Math.round(r.h * 0.42)), pic: Rect = { x: r.x, y: r.y, w: pw, h: ph };
     box(pic, '#1c4478');
@@ -70,11 +73,11 @@ export class CatchScene implements Scene {
     const foot = 2 * 30 + 20, room = r.y + r.h - foot - y, about = wrap(local(s.dex), w - 14);
     if (room > 20 + 18) { const n = Math.min(about.length, Math.floor((room - 12) / 9)); panel({ x, y, w, h: 12 + n * 9 }); about.slice(0, n).forEach((q, i) => label(q, x + 7, y + 7 + i * 9, INK)); }
     y = r.y + r.h - foot;
-    const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(new WaterScene(`${m} ${this.note}`.trim()));
+    const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(this.next ? new CatchScene(a, this.next, undefined, this.note, null, m) : new WaterScene([this.said === m ? '' : this.said, m, this.said === m ? 'So did the other one.' : '', this.note].filter(Boolean).join(' ')));
     if (button('keep', { x, y, w, h: 27 }, tank ? 'Your pond is full' : dive ? 'It joins you' : 'Keep it', { col: '#d8703c', off: tank || !ok, sub: tank ? undefined : full ? 'GOES TO YOUR POND' : 'JOINS YOUR TEAM' })) {
       c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id;
       (full ? a.tank : a.team).push(c); saveAngler(a);
-      if (full && a.tank.length === 1) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your pond at home. This is where the rest of your fish live.', 'pond')); else back(full ? `${s.name} went to your pond.` : `${s.name} joined your team!`);
+      if (full && a.tank.length === 1 && !this.next) go(new MyFishScene(() => go(new WaterScene()), 'Your team is full, so it went to your pond at home. This is where the rest of your fish live.', 'pond')); else back(full ? `${s.name} went to your pond.` : `${s.name} joined your team!`);
     }
     const pal = friend(s), half = pal ? w : Math.floor((w - 4) / 2), space = a.tank.length < TANK;
     if (!pal && button('tag', { x, y: y + 30, w: half, h: 24 }, this.sure === 'tag' ? 'Sure?' : 'For the shop', { col: this.sure === 'tag' ? '#d02c2c' : '#a86848', off: !ok || !space, sub: this.sure === 'tag' ? 'YOUR ONLY ONE!' : space ? `WORTH ${price(a, c)} COIN${price(a, c) > 1 ? 'S' : ''}` : 'YOUR POND IS FULL' })) {
@@ -82,6 +85,6 @@ export class CatchScene implements Scene {
       else { c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id; c.sell = true; a.tank.push(c); saveAngler(a); back(`${s.name} waits in your pond, tagged for the shop.`); }
     }
     if (button('free', { x: x + w - half, y: y + 30, w: half, h: 24 }, this.sure === 'free' ? 'Sure?' : 'Let it go', { col: this.sure === 'free' ? '#d02c2c' : '#48a068', off: !ok, sub: this.sure === 'free' ? 'YOU HAVE NO OTHER' : undefined })) { if (!many && this.sure !== 'free') this.sure = 'free'; else back(`${s.name} swam away.`); }
-    if (button('entry', { x, y: y + 57, w, h: 17 }, 'SEE IT IN THE FISHDEX', { tiny: true, col: '#a83c50', off: !ok })) go(new EntryScene(s, [s], 0, () => go(new CatchScene(a, c, this.first))));
+    if (button('entry', { x, y: y + 57, w, h: 17 }, 'SEE IT IN THE FISHDEX', { tiny: true, col: '#a83c50', off: !ok })) go(new EntryScene(s, [s], 0, () => go(new CatchScene(a, c, this.first, this.note, this.next, this.said))));
   }
 }

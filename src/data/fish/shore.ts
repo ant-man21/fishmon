@@ -55,7 +55,7 @@ export const shore: Entry[] = [
     dex: 'Gold spots on silver, and teeth that cut a line like scissors. Schools slash through baitfish and leap clear of the water.',
     base: [56, 82, 46, 48, 48, 104], abil: ['burst-swimmer', 'pack-hunter', 'shoalmate'],
     learn: 'quick-nip leap-strike fin-nip air-glide feeding-frenzy wing-slap show-off-snap all-together vacuum-maw sail-slash updraft dive-bomb slingjaw',
-    hook: { teeth: true, at: 'pier', cover: 'open', bait: 'spinner spoon jig minnow', time: 'dawn dusk day', where: 'Atlantic coast from New England to Mexico', tip: 'Reel a small shiny spoon as fast as you can. Too slow, and it sees the line and bites that instead.' },
+    hook: { teeth: true, at: 'pier', cover: 'open', bait: 'spinner alabama spoon jig minnow', time: 'dawn dusk day', where: 'Atlantic coast from New England to Mexico', tip: 'Reel a small shiny spoon as fast as you can. Too slow, and it sees the line and bites that instead.' },
     art: {
       px: 84, back: '#2c6880', side: '#c0d4d8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 1, scale: 0.4, ...body('tuna', 0.085, 0.055, 0.085),
       pats: [spots('#e8b030', 15, 0.32, { v0: -0.45, v1: 0.4, from: 0.22, to: 0.95, seed: 6 })],

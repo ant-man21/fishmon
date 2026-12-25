@@ -7,7 +7,7 @@ import { START_COINS, add, asBait, buy, buyRod, chum, friend, gathered, goods, H
 import { PER_DAY, collect, duels, stake, waiting, winRival } from '../src/battle/anglers.ts';
 import { Drag, Gunk, Snag } from '../src/battle/foul.ts';
 import { Dip, QUIET } from '../src/battle/net.ts';
-import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, hooksFor, instead, isOpen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, usable, waitFor, waysOf, beatRival, before, climateAt, lvAt, order, shutBy, type Angler } from '../src/battle/fishing.ts';
+import { Fight, advice, bestBait, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, hooksFor, instead, isOpen, keen, land, lost, needs, newAngler, odds, owned, power, rarity, rigged, risk, rivalTeam, rodOf, school, sizeOf, stays, timeAt, twice, usable, waitFor, waysOf, beatRival, before, climateAt, lvAt, order, shutBy, type Angler } from '../src/battle/fishing.ts';
 import { Work } from '../src/battle/lure.ts';
 import { DEX, bst, maxHp } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
@@ -249,6 +249,18 @@ test('every lure is worth buying: enough fish take it, and it draws stronger one
   const good = (spot: string, id: string): number => { const q = odds(spot, id, 'dawn'), all = q.fish.reduce((x, [, w]) => x + w, 0); return q.fish.reduce((x, [f, w]) => x + bst(f) * w, 0) / all; };
   for (const s of ['pond', 'creek', 'lake', 'trout', 'river', 'north', 'swamp']) assert.ok(good(s, 'swim') > good(s, 'worm') + 10, `${s}: ${good(s, 'swim').toFixed(0)} and ${good(s, 'worm').toFixed(0)}`);
   const rng = new Rng(9), bass = DEX['largemouth-bass'], lv = (skill: number): number => { let n = 0; for (let i = 0; i < 300; i++) n += land(bass, SPOT_BY.lake, rng, skill).lv; return n / 300; }; assert.ok(lv(1) > lv(0) + 1.5, 'and a lure worked well brings them bigger');
+});
+test('a ned rig still gets bites when nothing is feeding, mostly from small ones', () => {
+  const small = (id: string, time: (typeof TIMES)[number]): number => odds('north', id, time, { place: 'granite' }).fish.reduce((n, [f, w]) => n + (rarity(f) < 3 ? w : 0), 0);
+  for (const id of ['walleye', 'largemouth-bass', 'yellow-perch']) { const s = DEX[id], off = TIMES.find((t) => !waysOf(s).time.includes(t))!, on = waysOf(s).time[0], k = keen(s, 'ned', off) / keen(s, 'ned', on); assert.ok(k > 0.4 && k < 1, `${id}: ${k}`); for (const b of waysOf(s).bait) if (b !== 'ned') assert.ok(keen(s, b, off) < keen(s, 'ned', off), `${id}, ${b}`); }
+  for (const t of TIMES) assert.ok(small('ned', t) > small('swim', t), t);
+});
+test('an Alabama rig: two at once from a pack, stronger fish, and it catches on everything', () => {
+  const bass = DEX['striped-bass'], pike = DEX['northern-pike'];
+  assert.ok(twice(bass, 'alabama', 1) > 0.5 && twice(bass, 'alabama', 1) > twice(bass, 'alabama', 0)); assert.ok(twice(pike, 'alabama', 1) < 0.15); assert.equal(twice(bass, 'swim', 1), 0);
+  const good = (id: string): number => odds('river', id, 'dawn').fish.reduce((n, [f, w]) => n + bst(f) * w, 0); assert.ok(good('alabama') > good('spinner') + 20);
+  const at = (bait: string) => ({ ...newAngler(), spot: 'river', place: { river: 'jam' }, bait }); assert.ok(risk(at('alabama')).p > risk(at('spinner')).p * 1.4 && risk(at('alabama')).p < 0.8);
+  assert.deepEqual(hooksFor('alabama'), []); assert.deepEqual(hooksFor('ned'), [], 'they bring hooks of their own');
 });
 test('the net: slow hands catch, quick ones frighten, and a fish that looks wants you to stop', () => {
   const play = (seed: number, rar: number, speed: number, stop = true): boolean => {

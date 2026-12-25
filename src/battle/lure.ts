@@ -39,7 +39,7 @@ export class Work {
   private since = 9;
   private fair = true;
   private ease = false;
-  /** steady: up to speed at least once, and when the finger last came down */
+  /** up to speed, or off the bottom, at least once; and when the finger last came down */
   private going = false;
   private press = -9;
   private fresh = true;
@@ -56,6 +56,7 @@ export class Work {
     const { act, k } = this;
     if (act.style === 'steady') return this.ease ? { text: 'EASE OFF', do: 'rest' } : { text: 'HOLD TO REEL', do: 'hold' };
     if (act.style === 'pop') return this.pops > 0 && this.pops < act.n! && this.since < BURST ? { text: 'POP AGAIN!', do: 'tap' } : !this.pops || k >= act.lo + 0.03 ? { text: 'POP!', do: 'tap' } : { text: 'PAUSE...', do: 'rest' };
+    if (act.stand && this.going && this.fresh && !k && this.rest < act.stand * 0.6) return { text: 'LEAVE IT ALONE', do: 'rest' };
     if (act.style === 'hop') return this.fresh && k < act.lo + 0.03 ? { text: 'HOLD TO LIFT', do: 'hold' } : { text: 'LET IT FALL', do: 'rest' };
     if (act.style === 'flutter') return this.ease ? { text: 'LET IT FLUTTER', do: 'rest' } : { text: 'REEL IT UP', do: 'hold' };
     return k >= act.lo + 0.03 ? { text: 'MEND THE LINE!', do: 'tap' } : { text: 'LET IT DRIFT', do: 'rest' };
@@ -75,7 +76,7 @@ export class Work {
   /** How far it has sunk towards the weeds, 0 to 1. Kept moving the way it should, a lure swims over most of them. */
   get low(): number {
     const { act, k } = this, { lo, hi, style } = act;
-    return style === 'steady' ? +(this.going && k < lo) : style === 'pop' ? +(this.pops > 0 && this.since > hi * PAUSE) : style === 'hop' ? (k > 0.05 ? 0 : this.rest > 0.6 ? 1 : 0.35) : style === 'flutter' ? +(k < lo - 0.1) : +(k > hi);
+    return style === 'steady' ? +(this.going && k < lo) : style === 'pop' ? +(this.pops > 0 && this.since > hi * PAUSE) : style === 'hop' ? (k > 0.05 ? 0 : this.rest > 0.6 && !act.stand ? 1 : 0.35) : style === 'flutter' ? +(k < lo - 0.1) : +(k > hi);
   }
   /** Weeds got on it. `off` when the fish behind it saw that and turned away. */
   weeds(off: boolean): void { if (off) { this.fish = 0; this.interest = 0; } this.say('WEEDS!'); }
@@ -112,16 +113,20 @@ export class Work {
       this.k = this.pops ? Math.min(1, this.since / PAUSE) : 0;
       ripe = this.pops >= act.n! && this.since > 0.35;
     } else if (act.style === 'hop') {
-      if (hold) { this.k = Math.min(1, this.k + dt * 0.62); this.out -= dt * 0.11; this.rest = 0; if (this.k >= 1) this.wrong('TOO HIGH', dt * 0.2, dt); }
+      if (hold) { this.k = Math.min(1, this.k + dt * (act.stand ? 0.45 : 0.62)); this.out -= dt * (act.stand ? 0.17 : 0.11); this.rest = 0; if (this.k >= 1) this.wrong('TOO HIGH', dt * 0.2, dt); }
       else {
         if (this.held && this.fresh && this.k > 0.01) {
           this.fresh = false; this.falling = true;
           if (this.k > hi) this.wrong('TOO HIGH', 0.08); else if (this.k < lo) this.wrong('TOO LOW', 0.02); else { this.right(0.3); this.say('NICE!', true); }
         }
         this.k = Math.max(0, this.k - dt * 0.8);
-        if (!this.k) { this.fresh = true; this.falling = false; if ((this.rest += dt) > 1.5) this.wrong('TOO SLOW', dt * 0.16, dt * 0.5); }
+        if (!this.k) {
+          this.fresh = true; this.falling = false; this.rest += dt;
+          if (this.rest > (act.stand ?? 1.5)) this.wrong('TOO SLOW', dt * 0.16, dt * 0.5); else if (act.stand && this.going) this.right(dt * 0.17, dt * 0.4);
+        }
       }
-      ripe = this.falling && !hold;
+      if (this.k) this.going = true;
+      ripe = act.stand ? !hold && this.rest > 0.4 && this.rest < act.stand : this.falling && !hold;
     } else if (act.style === 'flutter') {
       this.k = Math.max(0, Math.min(1, this.k + dt * (hold ? 0.52 : -0.38))); this.out -= dt * (hold ? 0.13 : 0.012);
       if (tap) { if (this.time - this.press < 0.5) this.wrong('JERKY', 0.1); this.press = this.time; }

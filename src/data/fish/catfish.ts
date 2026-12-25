@@ -25,7 +25,7 @@ export const catfish: Entry[] = [
     dex: 'It has taste buds all over its skin, tens of thousands of them, and can follow a flavour through pitch-dark water.',
     base: [80, 76, 70, 56, 66, 54], abil: ['barbel-sense', 'thick-slime'],
     learn: 'tail-smack@1 mud-puff@1 spine-jab@7 whisker-sweep@12 startle@17 bottom-burrow@20 fan-display@25 venom-spines@30 mudslide@35 seabed-slam@41',
-    hook: { at: 'river lake pond swamp', cover: 'open wood rocks', bait: 'cut worm minnow shrimp crank', time: 'dusk night', where: 'Central and eastern North America', tip: 'The smellier the bait the better. It has taste buds all over its skin.' },
+    hook: { at: 'river lake pond swamp', cover: 'open wood rocks', bait: 'cut worm minnow shrimp crank ned', time: 'dusk night', where: 'Central and eastern North America', tip: 'The smellier the bait the better. It has taste buds all over its skin.' },
     art: {
       skin: 'smooth', px: 80, back: '#4a5a68', side: '#8494a0', belly: '#ecece0', split: [0.4, -0.35], shine: 0.45, pitch: 3,
       top: S(0.025, 0.07, 0.115, 0.13, 0.105, 0.07, 0.045), bot: S(0.03, 0.07, 0.11, 0.125, 0.105, 0.065, 0.04), wid: S(0.06, 0.1, 0.12, 0.105, 0.075, 0.04, 0.018),

@@ -9,7 +9,7 @@ export const lakes: Entry[] = [
     dex: 'It crushes snails with flat teeth in its throat. Where there are more snails, the local fish grow stronger jaws.',
     base: [50, 60, 58, 46, 54, 54], abil: ['weedbound', 'steadfast'],
     learn: 'tail-smack weed-whip quick-nip frond-flurry chase-off lip-lock tangle spiny-dorsal gill-flare kelp-cutter hammer-pin',
-    hook: { at: 'pond north', cover: 'weeds open', bait: 'worm cricket jig', time: 'day dusk', where: 'Eastern North America, now also Europe', tip: 'Small hook, small worm, shallow water by a dock. Look for the red spot on the ear flap.' },
+    hook: { at: 'pond north', cover: 'weeds open', bait: 'worm cricket jig ned', time: 'day dusk', where: 'Eastern North America, now also Europe', tip: 'Small hook, small worm, shallow water by a dock. Look for the red spot on the ear flap.' },
     art: {
       px: 60, back: '#5a7434', side: '#c8963c', belly: '#f08c28', split: [0.5, -0.35], shine: 0.4, ...body('disc', 0.26, 0.09, 0.23),
       pats: [spots('#4c9cb4', 13, 0.24, { v0: -0.4, v1: 0.8, seed: 4 }), stripe('#48b0d0', 0.05, 0.1, { from: 0.02, to: 0.27, wob: 0.25 }), stripe('#48b0d0', -0.4, 0.1, { from: 0.03, to: 0.26, wob: 0.25 }), dot('#1c2028', 0.29, 0.12, 0.035, { rv: 0.15 }), dot('#e83c28', 0.335, 0.1, 0.016, { rv: 0.12 })],
@@ -23,7 +23,7 @@ export const lakes: Entry[] = [
     dex: 'Its lips are so thin that a hook tears free if you pull hard. Groups hang in sunken trees and feed in the dark, even past midnight.',
     base: [62, 66, 58, 60, 62, 70], abil: ['schooling', 'weedbound', 'shoalmate'],
     learn: 'fin-tap weed-whip quick-dart swarm root-drain tangle all-together flash-turn bait-ball kelp-cutter school-rush silver-scatter',
-    hook: { at: 'lake pond swamp north', cover: 'wood weeds', bait: 'minnow jig spinner worm swim', time: 'dawn dusk night', where: 'Eastern and central North America', tip: 'Drop a tiny jig or minnow into sunken brush. Lift gently: its mouth is like paper.' },
+    hook: { at: 'lake pond swamp north', cover: 'wood weeds', bait: 'minnow jig ned spinner worm swim', time: 'dawn dusk night', where: 'Eastern and central North America', tip: 'Drop a tiny jig or minnow into sunken brush. Lift gently: its mouth is like paper.' },
     art: {
       px: 68, back: '#48584c', side: '#b4c0b0', belly: '#eef0e6', split: [0.5, -0.5], shine: 0.6, ...body('disc', 0.22, 0.075, 0.2),
       pats: [blotch('#38443c', 17, 0.42, { v0: -0.6, seed: 3 })],
@@ -37,7 +37,7 @@ export const lakes: Entry[] = [
     dex: 'It sleeps on the bottom at night and schools by day. Its eggs come out in one long zigzag ribbon, draped over the weeds.',
     base: [50, 60, 52, 48, 52, 66], abil: ['schooling', 'pack-hunter', 'shoalmate'],
     learn: 'fin-tap quick-dart quick-nip swarm startle lead-change flash-turn all-together spine-jab bait-ball school-rush spiny-dorsal',
-    hook: { at: 'north pond frozen', cover: 'weeds open', bait: 'worm minnow jig spinner swim spoon', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
+    hook: { at: 'north pond frozen', cover: 'weeds open', bait: 'worm minnow jig ned spinner swim spoon', time: 'day', where: 'Northern and eastern North America', tip: 'Where you catch one there are more, so stay put. A favourite through the ice.' },
     art: {
       px: 68, back: '#5c6c28', side: '#d8b438', belly: '#f4f0dc', split: [0.5, -0.45], shine: 0.4, scale: 0.8, ...body('bass', 0.15, 0.085, 0.13),
       pats: [bars('#4c5c24', 7, 0.24, 0.98, 0.5, { v0: -0.4, taper: 0.7 })],
@@ -51,7 +51,7 @@ export const lakes: Entry[] = [
     dex: 'A mirror layer behind its eyes makes them glow in torchlight. It sees far better in the dark than the perch it hunts.',
     base: [76, 98, 70, 74, 72, 86], abil: ['ambusher', 'apex-stare'],
     learn: 'quick-nip glimmer fin-nip photophore-flash slingjaw countershade show-off-snap stalk flash-fin death-roll dazzle-display feeding-frenzy',
-    hook: { at: 'north frozen', cover: 'rocks weeds open', bait: 'minnow jig swim crank worm jerk plastic spoon', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
+    hook: { at: 'north frozen', cover: 'rocks weeds open', bait: 'minnow jig alabama ned swim crank worm jerk plastic spoon', time: 'dusk night dawn', where: 'Canada and the northern United States', tip: 'Fish the last light. A jig and minnow hopped slowly along the bottom is the classic.' },
     art: {
       px: 80, back: '#5c5428', side: '#b09840', belly: '#f4f0e0', split: [0.45, -0.45], shine: 0.45, scale: 0.7, ...body('pike', 0.112, 0.08),
       pats: [blotch('#5c4c24', 13, 0.42, { v0: -0.1, from: 0.2, seed: 6 }), spots('#dcc060', 26, 0.2, { v0: -0.4, from: 0.2, seed: 2 })],
@@ -65,7 +65,7 @@ export const lakes: Entry[] = [
     dex: 'Bowfins are the last of a family that swam beside dinosaurs. It breathes air, survives hot, stale swamps and guards its young like a dog.',
     base: [90, 96, 84, 58, 76, 62], edge: [20, 'Breathes air and never backs down.'], abil: ['living-fossil', 'steadfast'],
     learn: 'relic-nip quick-nip fossil-force vacuum-maw startle serpent-coil show-off-snap slingjaw stalk ancestral-pulse death-roll primeval-rage',
-    hook: { at: 'lake swamp', cover: 'weeds wood', bait: 'cut minnow plastic swim spinner jig', time: 'dusk night dawn', where: 'Swamps of eastern North America', tip: 'Look in thick weeds and still backwater. It hits hard and never seems to tire.' },
+    hook: { at: 'lake swamp', cover: 'weeds wood', bait: 'cut minnow plastic ned swim spinner jig', time: 'dusk night dawn', where: 'Swamps of eastern North America', tip: 'Look in thick weeds and still backwater. It hits hard and never seems to tire.' },
     art: {
       px: 84, back: '#4c5430', side: '#7c7c44', belly: '#d8d4a8', split: [0.45, -0.5], shine: 0.35, scale: 1.4, ...body('cat', 0.112, 0.1),
       pats: [blotch('#444c28', 15, 0.45, { from: 0.2, v0: -0.5, seed: 9 }), stripe('#383c20', 0.05, 0.12, { from: 0.06, to: 0.26 }), stripe('#383c20', -0.35, 0.12, { from: 0.08, to: 0.26 }), dot('#1c2018', 0.95, 0.35, 0.03, { ring: '#f0a838' })],

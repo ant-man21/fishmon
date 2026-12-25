@@ -51,7 +51,7 @@ export const chill: Entry[] = [
     dex: 'It cruises the cold floor of big northern lakes and picks up snails with a small soft mouth. Some live 50 years.',
     base: [86, 58, 66, 66, 72, 66], edge: [-20, 'A tiny mouth without teeth.'], abil: ['schooling', 'ice-blood', 'shoalmate'],
     learn: 'cold-snap fin-tap quick-dart numbing-cold swarm lead-change antifreeze ice-fin silver-scatter bait-ball brinicle school-rush',
-    hook: { at: 'north frozen', cover: 'open', bait: 'jig spoon worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
+    hook: { at: 'north frozen', cover: 'open', bait: 'jig ned spoon worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
     art: {
       px: 78, back: '#4c5c54', side: '#c0ccc8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.95, scale: 1.2,
       top: S(0.03, 0.06, 0.105, 0.145, 0.12, 0.065, 0.045), bot: S(0.022, 0.05, 0.095, 0.125, 0.105, 0.06, 0.04), wid: S(0.03, 0.055, 0.075, 0.08, 0.06, 0.032, 0.016),

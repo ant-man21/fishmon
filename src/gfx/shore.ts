@@ -341,6 +341,8 @@ const TACKLE_ART: Record<string, string> = {
   jig: '.......k/......k/...###/..##k##/..#####g/..r###rg/.r.r.r.rg/.r.r.r..g/r..r..r.g/..g...gg/...ggg',
   skirt: '.../..###/.#k#+##/.##++#####/.#k#+##r#r#/..###.r#r#/....r#.r.r#/......#..r',
   glow: '.....k/....+#+/...+###+/...+#w#+/...+###+/...+###+/....###/....+#+/.....k/...g.g.g/....g.g',
+  ned: '...##/..#++#/..#++#/...#+#/...#+#..g/...#+#...g/...###...g/...rrr..gg/..rrrrrg/..rr+rr/...rrr',
+  alabama: '.....###..#/....#k####/...gwww##/..g..ww...#/.g/wg/.g/..g..rrr..r/...grkrrrr/....wwwrr/.....ww...r',
   net: 'k/.k/..k..####/...k#w.w.#/...#.w.w.w#/...#w.w.w.#/...#.w.w.w#/....#.w.w#/.....####',
   plain: '......##/.....#..#/......##/......#/......#/.#....#/.##...#/.#....#/.##..##/..####',
   weedless: '......##/.....#..#/....G.##/...G..#/...G..#/..G...#/.##...#/.##...#/.##..##/..####',
@@ -374,6 +376,31 @@ export function tackleIcon(id: string, x: number, y: number, size: Size = 1): vo
     drawn.set(key, c);
   }
   g.drawImage(c, Math.round(x) + ((13 - c.width) >> 1), Math.round(y) + ((13 - c.height) >> 1));
+}
+/** The five of an Alabama rig in the water, by how far behind the hub and how far above or below it they swim. */
+const FIVE: [number, number][] = [[10, -13], [17, -6], [23, 1], [16, 8], [9, 14]];
+/** One of them, nose to the left, its tail kicked up or down: small, medium and large. */
+const BAIT5 = [['.oo.o/k##o./.ww..', '.oo../k##o./.ww.o'], ['.ooo..o/k####o./.www...', '.ooo.../k####o./.www..o'], ['..oooo..o/.######o./#k####o.o/..wwww...', '..oooo.../.######o.o/#k####o../..wwww..o']];
+function bait5(size: Size, up: number, mid: boolean): HTMLCanvasElement {
+  const key = `five${size}${up}${mid}`; let c = drawn.get(key);
+  if (!c) {
+    const rows = BAIT5[size][up].split('/'), w = rows[0].length, h = rows.length, main = mid ? '#f09848' : TACKLE_BY.alabama.col, col: Record<string, string> = { '#': main, o: mix(main, '#203058', 0.45), w: '#ffffff', k: INK }, at = (i: number, j: number) => (rows[j]?.[i] ?? '.') !== '.';
+    c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const q = c.getContext('2d')!;
+    for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if (at(i, j) || at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { q.fillStyle = at(i, j) ? col[rows[j][i]] : INK; q.fillRect(i + 1, j + 1, 1, 1); }
+    drawn.set(key, c);
+  }
+  return c;
+}
+/** An Alabama rig: wires that spread from one hub, and a small paddle-tailed fish on each, nose to the rod. `limp` lets them hang when nobody reels, `gone` leaves out those that a fish has in its mouth. */
+export function school5(x: number, y: number, t: number, o: { size?: Size; limp?: number; gone?: number } = {}): void {
+  const limp = o.limp ?? 0; x = Math.round(x); y = Math.round(y);
+  FIVE.forEach(([dx, dy], i) => {
+    if (i < (o.gone ?? 0)) return;
+    const X = x + Math.round(dx * (1 - limp * 0.35) + Math.sin(t * 3 + i * 1.9)), Y = y + Math.round(dy * (1 - limp * 0.25) + limp * 5 + Math.sin(t * 4.3 + i * 2.3) * 0.8), n = Math.max(X - x, Math.abs(Y - y), 1), c = bait5(o.size ?? 1, +(Math.sin(t * (12 - limp * 8) + i * 1.3) > 0), i === 2);
+    for (let k = 1; k < n; k++) { g.fillStyle = k % 5 === 2 ? '#ffffff' : '#b8c4d4'; g.fillRect(Math.round(x + ((X - x) * k) / n), Math.round(y + ((Y - y) * k) / n), 1, 1); }
+    g.drawImage(c, X - 1, Y - (c.height >> 1));
+  });
+  g.fillStyle = INK; g.fillRect(x - 2, y - 2, 3, 5); g.fillRect(x - 3, y - 1, 5, 3); g.fillStyle = '#d8dee8'; g.fillRect(x - 2, y - 1, 3, 3); g.fillStyle = '#ffffff'; g.fillRect(x - 2, y - 1, 1, 1);
 }
 /** Pictures of spots that are still to be made: one a frame, so a list never stutters. */
 let made = 0;

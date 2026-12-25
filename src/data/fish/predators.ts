@@ -9,7 +9,7 @@ export const predators: Entry[] = [
     dex: 'All its fins are at the back, like the flights of an arrow. It can hit top speed from a dead stop.',
     base: [66, 86, 58, 46, 52, 78], apex: true, abil: ['ambusher'],
     learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 show-off-snap@14 weedbed-ambush@17 slingjaw@23 stalk@29 lightless-lunge@35 death-roll@41',
-    hook: { teeth: true, at: 'north frozen far', cover: 'weeds wood', bait: 'spinner spoon minnow swim jerk crank topwater fluke', time: 'dawn day', where: 'Northern lakes of America, Europe and Asia', tip: 'Throw flashy lures along the weeds. It bites under the ice too.' },
+    hook: { teeth: true, at: 'north frozen far', cover: 'weeds wood', bait: 'spinner alabama ned spoon minnow swim jerk crank topwater fluke', time: 'dawn day', where: 'Northern lakes of America, Europe and Asia', tip: 'Throw flashy lures along the weeds. It bites under the ice too.' },
     art: {
       px: 88, back: '#44582c', side: '#7a8c44', belly: '#ece8c8', split: [0.45, -0.55], shine: 0.4,
       top: S(0.015, 0.03, 0.06, 0.085, 0.085, 0.07, 0.038), bot: S(0.022, 0.035, 0.06, 0.08, 0.08, 0.06, 0.035), wid: S(0.03, 0.038, 0.055, 0.065, 0.06, 0.04, 0.016),
@@ -25,7 +25,7 @@ export const predators: Entry[] = [
     base: [90, 125, 76, 48, 70, 96], apex: true, abil: ['ambusher', 'elusive'],
     learn: 'quick-nip@1 fin-nip@1 weed-whip@6 startle@11 weedbed-ambush@17 slingjaw@23 show-off-snap@26 stalk@29 lightless-lunge@33 hook-shake@38 death-roll@43 ramming-speed@49 feeding-frenzy@56',
     extra: 'spiny-dorsal wave-ram kelp-cutter',
-    hook: { teeth: true, at: 'north', cover: 'weeds wood', bait: 'crank topwater swim jerk spinner spoon minnow', time: 'dawn dusk', where: 'Great Lakes region and nearby rivers', tip: 'Known as the fish of ten thousand casts. Many strike right beside the boat.' },
+    hook: { teeth: true, at: 'north', cover: 'weeds wood', bait: 'crank alabama topwater swim jerk spinner spoon minnow', time: 'dawn dusk', where: 'Great Lakes region and nearby rivers', tip: 'Known as the fish of ten thousand casts. Many strike right beside the boat.' },
     art: {
       px: 98, back: '#6a6a3c', side: '#b0ac74', belly: '#f0ecd4', split: [0.45, -0.5], shine: 0.5,
       top: S(0.015, 0.035, 0.068, 0.09, 0.09, 0.07, 0.038), bot: S(0.025, 0.042, 0.066, 0.085, 0.082, 0.06, 0.035), wid: S(0.034, 0.042, 0.06, 0.07, 0.062, 0.042, 0.016),

@@ -81,7 +81,7 @@ export const rivers: Entry[] = [
     dex: 'Males drum with muscles against the swim bladder. People carry its ear stones, big ivory-like otoliths, as lucky charms.',
     base: [82, 66, 72, 62, 64, 50], abil: ['steadfast', 'hard-head'],
     learn: 'tail-smack mud-puff lip-lock hook-shake slack-tide whisker-sweep sonic-grunt gill-flare bottom-burrow hammer-pin mudslide',
-    hook: { at: 'river lake creek', cover: 'open rocks', bait: 'worm minnow jig crab crank', time: 'day dusk night', where: 'Central North America, Canada to Guatemala', tip: 'Fish the bottom with worms or crayfish. If your catch grunts at you, it is this one.' },
+    hook: { at: 'river lake creek', cover: 'open rocks', bait: 'worm minnow jig ned crab crank', time: 'day dusk night', where: 'Central North America, Canada to Guatemala', tip: 'Fish the bottom with worms or crayfish. If your catch grunts at you, it is this one.' },
     art: {
       px: 76, back: '#5c6468', side: '#b0b8b8', belly: '#f4f4ec', split: [0.4, -0.45], shine: 0.7, scale: 1.2, ...body('drum', 0.19, 0.1, 0.125),
       fins: [top(0.3, 0.52, [0.06, 0.13, 0.08, 0.03], '#78808a', { spikes: 8, notch: 0.35, rays: 8 }), top(0.53, 0.88, [0.08, 0.1, 0.08, 0.04], '#848c94', { rays: 12 }), bot(0.64, 0.74, [0.09, 0.07, 0.03], '#a0a8a8', { rays: 4 }), tail(0.26, [0.12, 0.17, 0.12], '#7c848c', { rays: 7 }), pec(0.28, -0.45, 0.15, '#c0c4bc', { rays: 4 }), pelv(0.32, 0.12, '#e0ddd0')],
@@ -94,7 +94,7 @@ export const rivers: Entry[] = [
     dex: 'It lives in the sea and runs up rivers to spawn. Its eggs must drift in moving water for about two days or they sink and die.',
     base: [90, 104, 74, 64, 72, 88], abil: ['pack-hunter', 'tide-surge', 'shoalmate'],
     learn: 'tide-slap fin-tap quick-dart swarm riptide quick-nip all-together flash-turn wave-ram bait-ball school-rush upstream-surge',
-    hook: { at: 'river pier rainy', cover: 'open rocks wood', bait: 'minnow cut swim topwater jig crank fluke jerk spoon', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
+    hook: { at: 'river pier rainy', cover: 'open rocks wood', bait: 'minnow cut swim alabama topwater jig crank fluke jerk spoon', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
     art: {
       px: 86, back: '#4c5c50', side: '#ccd2ca', belly: '#f8f8f2', split: [0.5, -0.5], shine: 0.8, ...body('bass', 0.145, 0.09, 0.14),
       pats: [stripe('#38403c', 0.5, 0.09, { from: 0.24 }), stripe('#38403c', 0.27, 0.09, { from: 0.24 }), stripe('#38403c', 0.04, 0.09, { from: 0.24 }), stripe('#38403c', -0.19, 0.09, { from: 0.24 }), stripe('#38403c', -0.42, 0.08, { from: 0.26 })],

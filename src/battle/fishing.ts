@@ -118,10 +118,13 @@ export const rodOf = (a: Angler): number => (free(a) ? RODS.length : Math.max(1,
 
 /** Small fish get to a small bait first, so a big one hardly ever finds it, unless it is just what that one was looking for. */
 const SMALL_BAIT = ['worm', 'cricket', 'corn', 'shrimp'], LEFT = [0, 1, 1, 0.6, 0.4];
+/** A crumb of a lure is mostly for small ones; what looks like a whole school is for those that hunt schools. */
+const CRUMB = [0, 1.1, 1, 0.65, 0.4], FEAST = [0, 0.5, 0.9, 1.3, 1.5];
 /** How keen a fish is: 0 will not touch it, 1 its favourite at the right time. The first lure on its list is nearly as good, and so is the first bait. */
 export function keen(s: Species, bait: string, time: Time): number {
   const w = waysOf(s), i = w.bait.indexOf(bait), kind = TACKLE_BY[bait].kind;
-  return i < 0 ? 0 : (i === 0 ? 1 : (w.bait.find((b) => TACKLE_BY[b].kind === kind) === bait ? 0.85 : 0.6) * (SMALL_BAIT.includes(bait) ? LEFT[rarity(s)] : 1)) * (w.time.includes(time) ? 1 : 0.12);
+  const { calm, many } = TACKLE_BY[bait];
+  return i < 0 ? 0 : (i === 0 ? 1 : (w.bait.find((b) => TACKLE_BY[b].kind === kind) === bait ? 0.85 : 0.6) * (SMALL_BAIT.includes(bait) ? LEFT[rarity(s)] : calm ? CRUMB[rarity(s)] : many ? FEAST[rarity(s)] : 1)) * (w.time.includes(time) ? 1 : calm ?? 0.12);
 }
 /** Only lures come in sizes. */
 export const sizeOf = (a: Angler): Size => (TACKLE_BY[a.bait].action ? a.size ?? 1 : 1);
@@ -186,7 +189,7 @@ export const rigged = (a: Angler): Rigged => ({ place: a.place?.[a.spot], size: 
 export function risk(a: Angler): { how: '' | 'gunk' | 'snag'; p: number } {
   const c = COVER[placeOf(a.spot, a.place?.[a.spot]).cover], t = TACKLE_BY[a.bait];
   if (!c.how || t.kind === 'GEAR') return { how: '', p: 0 };
-  return { how: c.how, p: (hookOf(a) === 'weedless' ? c.guarded : c.foul) * (t.action && t.action.deep < 0.1 && c.how === 'snag' ? 0.3 : 1) }; // on top it passes over rocks and wood
+  return { how: c.how, p: (hookOf(a) === 'weedless' ? c.guarded : c.foul) * (t.action && t.action.deep < 0.1 && c.how === 'snag' ? 0.3 : 1) * (t.many ? 1.6 : 1) }; // on top it passes over rocks and wood; with five hooks it catches on all of them
 }
 /** Does this cast catch on something before a fish finds it? */
 export function fouls(a: Angler, rng: Rng): '' | 'gunk' | 'snag' { const { how, p } = risk(a); return rng.next() < p ? how : ''; }
@@ -265,6 +268,8 @@ export function land(s: Species, spot: Spot, rng: Rng, skill = 0, size: Size = 1
   if (!rng.pct(spot.lv < 12 ? 15 : 40)) m.item = null;
   return sized({ ...m, at: spot.id }, k, rng);
 }
+/** The chance that a second one of its kind hangs on a rig with many lures: they rush in together if they hunt together. */
+export const twice = (s: Species, bait: string, skill: number): number => (TACKLE_BY[bait].many ? (s.abil.includes('shoalmate') ? 0.25 + 0.3 * skill : 0.12 * skill) : 0);
 /** How hard it fights, 0 to 1. */
 export const power = (s: Species, c: { m: number }): number => Math.max(0, Math.min(1, ((bst(s) - 280) / 300) * 0.75 + (c.m / s.m) * 0.25));
 

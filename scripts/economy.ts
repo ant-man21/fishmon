@@ -3,7 +3,7 @@
 // days. Prints what they earned, spent and lost: node scripts/economy.ts [runs]
 import { duels, winRival } from '../src/battle/anglers.ts';
 import { NEW_KIND, buy, buyRod, gathered, nextRod, goods, pack, price, toGather } from '../src/battle/bag.ts';
-import { CAST_MINUTES, cast, count, eaten, hookOf, instead, land, lost, newAngler, odds, risk, rigged, spotFor, timeAt, usable, waitFor, wears, rarity, type Angler } from '../src/battle/fishing.ts';
+import { CAST_MINUTES, cast, count, eaten, hookOf, instead, land, lost, newAngler, odds, risk, rigged, spotFor, timeAt, twice, usable, waitFor, wears, rarity, type Angler } from '../src/battle/fishing.ts';
 import { DEX, bst } from '../src/battle/mon.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { PLACES } from '../src/data/places.ts';
@@ -26,7 +26,7 @@ for (const [who, p] of Object.entries(PLAYERS)) {
         /** what a cast with it is worth: good fish (a lure worked well brings them a level or two higher), less what it uses up */
         const worth = (id: string): number => { const key = `${who} ${s.id} ${a.place![s.id]} ${time} ${id} ${thrift()} ${a.rod}`; let v = known.get(key); if (v === undefined) known.set(key, (v = value(id))); return v; };
         const thrift = (): number => (a.coins! < 120 ? 1 : a.coins! < 400 ? 0.5 : 0.2); // the richer, the less a torn lure hurts
-        const value = (id: string): number => { const q = odds(s.id, id, time, { ...rigged(a), size: 1 }), l = TACKLE_BY[id].kind === 'LURE'; return q.bite * q.fish.reduce((x, [f, w]) => x + w * (bst(f) - 230 + (l ? p.skill * 40 : 0)) / 14, 0) * (l ? 0.6 + p.skill * 0.6 : 1) - thrift() * q.bite * (wears(id) ? cost(id) : (1 - p.land) * p.snap * cost(id)); };
+        const value = (id: string): number => { const q = odds(s.id, id, time, { ...rigged(a), size: 1 }), l = TACKLE_BY[id].kind === 'LURE'; return q.bite * q.fish.reduce((x, [f, w]) => x + w * (1 + twice(f, id, p.skill)) * (bst(f) - 230 + (l ? p.skill * 40 : 0)) / 14, 0) * (l ? 0.6 + p.skill * 0.6 : 1) - thrift() * q.bite * (wears(id) ? cost(id) : (1 - p.land) * p.snap * cost(id)); };
         const shelf = goods(a).map((g) => g.id).filter((id) => TACKLE_BY[id]).sort((x, y) => worth(y) - worth(x)), best = shelf[0];
         if (count(a, best) < 1) buyIf(best, shelfOf(best) === 'LURE' ? 25 : 8);
         const bait = Object.keys(a.stock!).filter((id) => TACKLE_BY[id]?.kind === 'BAIT').reduce((x, id) => x + (odds(s.id, id, time, rigged(a)).bite > 0.25 ? count(a, id) : 0), 0), g = toGather(a);
@@ -39,7 +39,7 @@ for (const [who, p] of Object.entries(PLAYERS)) {
           const ok = rng.next() < p.land;
           if (!ok && rng.next() < p.snap && id !== 'net') { lost(a); if (lure) t.gone += 1 / runs; }
           if (count(a, id) && a.bait === id && wears(id)) eaten(a);
-          if (ok) { const c = land(f, spotFor(a, s.id), rng, lure ? p.skill : 0), had = seen.get(f.id); if (had === undefined) { const v = rarity(DEX[f.id]) * NEW_KIND; a.coins! += v; t.kinds += v / runs; } else { const v = price(a, c); a.coins! += v; t.fish += v / runs; } seen.set(f.id, 1); }
+          if (ok) for (let left = lure && rng.next() < twice(f, id, p.skill) ? 2 : 1; left > 0; left--) { const c = land(f, spotFor(a, s.id), rng, lure ? p.skill : 0), had = seen.get(f.id); if (had === undefined) { const v = rarity(DEX[f.id]) * NEW_KIND; a.coins! += v; t.kinds += v / runs; } else { const v = price(a, c); a.coins! += v; t.fish += v / runs; } seen.set(f.id, 1); }
         }
         if (count(a, a.bait) < 1) instead(a);
         a.clock += CAST_MINUTES;

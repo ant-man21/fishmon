@@ -27,7 +27,7 @@ test('ice: a hook that never moves, or never stops, catches next to nothing', ()
 });
 test('ice: what has to be cast is no use at a hole, and is taken off when you get there', () => {
   const no = TACKLE.filter((x) => castOnly('frozen', x.id)).map((x) => x.id);
-  assert.deepEqual(no.sort(), ['crank', 'fly', 'jerk', 'skirt', 'spinner', 'topwater']);
+  assert.deepEqual(no.sort(), ['alabama', 'crank', 'fly', 'jerk', 'skirt', 'spinner', 'topwater']);
   for (const id of no) { assert.equal(odds('frozen', id, 'day').bite, 0); assert.equal(cast('frozen', id, 'day', new Rng(1)), null); assert.equal(castOnly('lake', id), false); }
   assert.ok(odds('frozen', 'net', 'day').fish.length > 0, 'the free net always works'); assert.ok(newAngler().tackle.includes('net'));
   for (const s of here('frozen')) assert.ok(waysOf(s).bait.some((b) => !castOnly('frozen', b)), `${s.name} can be caught through the ice`);

@@ -9,7 +9,7 @@ export const ponds: Entry[] = [
     dex: 'The first sunfish into a new pond and the last to leave. It copes with heat, mud and thin air, and its mouth is big for its family.',
     base: [54, 62, 52, 40, 48, 54], abil: ['weedbound', 'steadfast'],
     learn: 'tail-smack weed-whip gill-flare lip-lock chase-off frond-flurry tangle hook-shake weedbed-ambush counter-thrash kelp-cutter',
-    hook: { at: 'pond creek lake', cover: 'rocks weeds wood', bait: 'worm cricket spinner jig', time: 'day dawn dusk', where: 'Ponds and slow creeks, eastern North America', tip: 'Drop a worm beside rocks or the dam wall. It bites hard and often swallows the hook.' },
+    hook: { at: 'pond creek lake', cover: 'rocks weeds wood', bait: 'worm cricket spinner ned jig', time: 'day dawn dusk', where: 'Ponds and slow creeks, eastern North America', tip: 'Drop a worm beside rocks or the dam wall. It bites hard and often swallows the hook.' },
     art: {
       px: 60, back: '#3c5c48', side: '#5c8c60', belly: '#e0c860', split: [0.45, -0.5], shine: 0.4, ...body('bass', 0.175, 0.09, 0.165),
       pats: [spots('#58c8c0', 17, 0.22, { v0: -0.4, v1: 0.5, seed: 4 }), stripe('#48c0c8', -0.2, 0.08, { from: 0.03, to: 0.24, wob: 0.4 }), dot('#1c2820', 0.285, 0.12, 0.04, { ring: '#e8d890' })],
@@ -23,7 +23,7 @@ export const ponds: Entry[] = [
     dex: 'Its long ear is a soft flap on the gill cover. Males sweep gravel nests clean and guard them side by side in noisy colonies.',
     base: [46, 48, 48, 64, 54, 54], abil: ['weedbound', 'elusive'],
     learn: 'glimmer weed-whip dazzle-display provoke flash-fin frond-flurry countershade starfield root-drain sun-soak bloom-burst',
-    hook: { at: 'creek river swamp', cover: 'rocks open', bait: 'cricket worm fly spinner', time: 'day dusk', where: 'Clear streams, central and eastern United States', tip: 'Wade a clear creek in June and look for clean gravel circles. A small fly over one gets hit at once.' },
+    hook: { at: 'creek river swamp', cover: 'rocks open', bait: 'cricket worm fly ned spinner', time: 'day dusk', where: 'Clear streams, central and eastern United States', tip: 'Wade a clear creek in June and look for clean gravel circles. A small fly over one gets hit at once.' },
     art: {
       px: 58, back: '#486858', side: '#d87838', belly: '#f0702c', split: [0.55, -0.4], shine: 0.45, ...body('disc', 0.225, 0.085, 0.2),
       pats: [spots('#48c0d8', 16, 0.25, { v0: -0.5, v1: 0.7, seed: 6 }), stripe('#40b8d8', 0.05, 0.09, { from: 0.03, to: 0.25, wob: 0.4 }), stripe('#40b8d8', -0.4, 0.09, { from: 0.03, to: 0.25, wob: 0.4 }), dot('#181c20', 0.33, 0.16, 0.055, { rv: 0.13, ring: '#f4f0e0' })],
@@ -37,7 +37,7 @@ export const ponds: Entry[] = [
     dex: 'It hides in stumps and swamp mud where other sunfish cannot breathe well. War paint on its cheeks gave it its name, some say.',
     base: [58, 62, 54, 42, 50, 42], abil: ['ambusher', 'elusive'],
     learn: 'quick-nip mud-puff stalk fin-nip whisker-sweep show-off-snap bottom-burrow vacuum-maw mudslide slingjaw silt-storm',
-    hook: { at: 'pond lake swamp', cover: 'weeds wood', bait: 'worm cricket minnow jig spinner', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
+    hook: { at: 'pond lake swamp', cover: 'weeds wood', bait: 'worm cricket minnow jig ned spinner', time: 'dawn dusk day', where: 'Swamps and weedy ponds, eastern United States', tip: 'Lower a worm right against a stump or cypress knee. If it is home, you will know in seconds.' },
     art: {
       px: 60, back: '#4c4030', side: '#8c7048', belly: '#d8b060', split: [0.45, -0.5], shine: 0.25, ...body('bass', 0.18, 0.095, 0.165),
       pats: [blotch('#5c4830', 13, 0.45, { v0: -0.7, seed: 8 }), stripe('#3c2c24', 0.25, 0.08, { from: 0.04, to: 0.26 }), stripe('#3c2c24', -0.1, 0.08, { from: 0.06, to: 0.26 }), dot('#241c18', 0.285, 0.15, 0.034)],
@@ -51,7 +51,7 @@ export const ponds: Entry[] = [
     dex: 'Anglers call it red-eye or goggle-eye. It changes colour quickly to match the rocks, from silver to almost black.',
     base: [60, 60, 58, 44, 52, 46], abil: ['ambusher', 'elusive'],
     learn: 'pebble-flick quick-nip rockfall provoke stalk show-off-snap fin-nip coral-crunch vacuum-maw reef-wall slingjaw',
-    hook: { at: 'creek north', cover: 'rocks wood', bait: 'worm minnow jig spinner crank plastic', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
+    hook: { at: 'creek north', cover: 'rocks wood', bait: 'worm minnow jig ned spinner crank plastic', time: 'dusk dawn night', where: 'Rocky streams and lakes, eastern North America', tip: 'Cast to boulders and undercut banks. Where one bites there is usually a whole gang.' },
     art: {
       px: 62, back: '#4c5038', side: '#98905c', belly: '#dcd8b0', split: [0.45, -0.5], shine: 0.35, ...body('bass', 0.18, 0.09, 0.165),
       pats: [blotch('#5c5838', 9, 0.4, { v0: -0.1, seed: 5 }), spots('#38382c', 19, 0.24, { v0: -0.65, v1: 0.4, from: 0.25, seed: 1 })],
@@ -65,7 +65,7 @@ export const ponds: Entry[] = [
     dex: 'Packs of them drive shad to the surface until the water boils. Each spring they crowd up rivers by the thousand to spawn.',
     base: [60, 62, 50, 48, 50, 72], abil: ['pack-hunter', 'schooling', 'shoalmate'],
     learn: 'fin-tap quick-nip quick-dart fin-nip swarm flash-turn all-together vacuum-maw silver-scatter feeding-frenzy school-rush',
-    hook: { at: 'lake river', cover: 'open', bait: 'spinner jig minnow swim crank spoon', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
+    hook: { at: 'lake river', cover: 'open', bait: 'spinner alabama ned jig minnow swim crank spoon', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
     art: {
       px: 68, back: '#5c7080', side: '#d4dce0', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, ...body('bass', 0.155, 0.075, 0.13),
       pats: [stripe('#4c5c6c', 0.5, 0.06, { from: 0.24 }), stripe('#4c5c6c', 0.27, 0.06, { from: 0.24 }), stripe('#4c5c6c', 0.04, 0.06, { from: 0.24 }), stripe('#5c6c7c', -0.2, 0.05, { from: 0.26, wob: 0.05 })],
