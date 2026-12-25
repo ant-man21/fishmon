@@ -16,9 +16,9 @@ import { go, type Scene } from './app.ts';
 import { EntryScene } from './dex.ts';
 import { grow } from './learn.ts';
 import { paper, shade } from './logbook.ts';
+import { MenuScene } from './menu.ts';
 import { MyFishScene } from './pond.ts';
 import { ShopScene } from './shop.ts';
-import { TitleScene } from './title.ts';
 import { WaterScene, came } from './water.ts';
 import { WorldScene } from './world.ts';
 import { Scroll, area, climateTag, pageBg } from './widgets.ts';
@@ -28,7 +28,7 @@ const BG = ['#58b0b8', '#1c4c78'] as const;
 export const settle = (a: Angler, then: () => void): void => grow(a, () => saveAngler(a), then);
 const caughtAt = (s: Spot): [number, number] => { const l = here(s.id); return [l.filter((f) => records[f.id]?.caught).length, l.length]; };
 
-const keepY = { y: 0 };
+const keepY = { y: 0, from: 'map' };
 /** Every place to fish, in the order they open: the menu behind the map. */
 export class SpotsScene implements Scene {
   menu = true;
@@ -36,7 +36,8 @@ export class SpotsScene implements Scene {
   private t = 0;
   private a = loadAngler();
   private sc = new Scroll();
-  constructor() { this.sc.y = keepY.y; }
+  /** Where it was opened from is remembered while you look around: going back leads there. */
+  constructor(from?: 'map' | 'menu') { this.sc.y = keepY.y; if (from) keepY.from = from; }
   frame(dt: number): void {
     this.t += dt;
     const { a } = this;
@@ -54,10 +55,10 @@ export class SpotsScene implements Scene {
         box(q, !open ? '#90a0ac' : b!.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
         const c = spotThumb(s.id, 58, 40);
         if (!open) g.globalAlpha = 0.3; if (c) g.drawImage(c, q.x + 3, q.y + 3); g.globalAlpha = 1;
-        label(open ? s.name : '???', q.x + 67, q.y + 6, INK); if (open && s.climate) climateTag(s.climate, q.x + w - 5, q.y + 5, true); else if (open && s.road) tiny(`${s.road.toUpperCase()} ROAD`, q.x + w - 6, q.y + 8, DIM, { align: 'right' });
+        label(open ? s.name : '???', q.x + 67, q.y + 6, INK); if (open && s.climate) climateTag(s.climate, q.x + w - 5, q.y + 5, true); else if (open && s.road) tiny(s.hard ? 'HARD, BETTER FISH' : `${s.road.toUpperCase()} ROAD`, q.x + w - 6, q.y + 8, s.hard ? '#b83828' : DIM, { align: 'right' });
         if (open) {
           tiny(s.about, q.x + 67, q.y + 17, DIM);
-          const lv = `FISH LV${lvAt(a, s.id)}`; tiny(lv, q.x + 67, q.y + 27, INK); if (s.hard) tiny('HARD, BETTER FISH', q.x + 73 + width(lv, TINY), q.y + 27, '#b83828');
+          tiny(`FISH LV${lvAt(a, s.id)}`, q.x + 67, q.y + 27, INK);
           tiny(`${n}/${all} CAUGHT`, q.x + w - 6, q.y + 27, n === all ? '#2c7c58' : INK, { align: 'right' });
           tiny(wins(a, s.id) ? 'RIVAL BEATEN' : `RIVAL: ${s.rival.toUpperCase()}`, q.x + 67, q.y + 35, wins(a, s.id) ? '#2c7c58' : '#b83828');
           const wait = waiting(a, s.id); tiny(wait ? `${wait} TO BATTLE` : 'ALL BEATEN', q.x + w - 6, q.y + 35, wait ? '#c07020' : DIM, { align: 'right' });
@@ -70,8 +71,8 @@ export class SpotsScene implements Scene {
     const bw = Math.floor((r.w - 8) / 3), foot = (i: number): Rect => ({ x: r.x + i * (bw + 4), y: r.y + r.h - 25, w: bw, h: 25 });
     if (button('mine', foot(0), 'MY FISH', { tiny: true, col: '#48a068', sub: `${a.team.length + a.tank.length} IN ALL` })) go(new MyFishScene(() => go(new SpotsScene())));
     if (button('shop', foot(1), 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new SpotsScene())));
-    if (button('home', foot(2), 'MAIN MENU', { tiny: true, col: '#687890', sub: 'SAVES, FISHDEX' })) go(new TitleScene());
-    if (back) go(new WorldScene());
+    if (button('menu', foot(2), 'MENU', { tiny: true, col: '#50647c', sub: 'EVERYTHING ELSE' })) go(new MenuScene());
+    if (back) go(keepY.from === 'menu' ? new MenuScene() : new WorldScene());
   }
 }
 

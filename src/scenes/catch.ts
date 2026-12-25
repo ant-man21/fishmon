@@ -3,7 +3,8 @@ import { NEW_KIND, friend, price } from '../battle/bag.ts';
 import { CAST_MINUTES, TANK, local, timeAt, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, bonus, bst } from '../battle/mon.ts';
 import { jot } from '../battle/log.ts';
-import { against } from '../battle/pond.ts';
+import { against, trophy } from '../battle/pond.ts';
+import { snap, worth } from '../battle/photos.ts';
 import { cry } from '../audio.ts';
 import { placeOf } from '../data/places.ts';
 import { ITEMS } from '../data/items.ts';
@@ -15,18 +16,25 @@ import { fish, ready, silhouette } from '../gfx/sprites.ts';
 import { DIM, INK, badge, box, button, clipped, g, header, label, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { recordCatch, saveAngler } from '../save.ts';
 import { MyFishScene } from './pond.ts';
+import { PhotoScene } from './photos.ts';
 import { go, type Scene } from './app.ts';
 import { EntryScene } from './dex.ts';
 import { WaterScene } from './water.ts';
 import { area, pageBg } from './widgets.ts';
 
+/** Something is on land, or tagged. A big one gets its picture taken first. */
+export function landed(a: Angler, c: Caught, note = '', next: Caught | null = null, said = ''): void {
+  const s = new CatchScene(a, c, undefined, note, next, said); // this also writes it down
+  if (!worth(c, s.first)) { go(s); return; }
+  const p = snap(a, c, a.bait === 'dive'); saveAngler(a); go(new PhotoScene(p, trophy(c) ? 'TROPHY!' : 'YOUR FIRST ONE!', () => go(s)));
+}
 export class CatchScene implements Scene {
   music = 'win';
   private t = 0;
   private show = 0;
   private a: Angler;
   private c: Caught;
-  private first: 'new' | 'best' | '';
+  readonly first: 'new' | 'best' | '';
   private note: string;
   /** a second tap before the only one of its kind goes */
   private sure = '';
@@ -73,7 +81,7 @@ export class CatchScene implements Scene {
     const foot = 2 * 30 + 20, room = r.y + r.h - foot - y, about = wrap(local(s.dex), w - 14);
     if (room > 20 + 18) { const n = Math.min(about.length, Math.floor((room - 12) / 9)); panel({ x, y, w, h: 12 + n * 9 }); about.slice(0, n).forEach((q, i) => label(q, x + 7, y + 7 + i * 9, INK)); }
     y = r.y + r.h - foot;
-    const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => go(this.next ? new CatchScene(a, this.next, undefined, this.note, null, m) : new WaterScene([this.said === m ? '' : this.said, m, this.said === m ? 'So did the other one.' : '', this.note].filter(Boolean).join(' ')));
+    const ok = this.t > 0.5, tank = full && a.tank.length >= TANK, back = (m: string) => this.next ? landed(a, this.next, this.note, null, m) : go(new WaterScene([this.said === m ? '' : this.said, m, this.said === m ? 'So did the other one.' : '', this.note].filter(Boolean).join(' ')));
     if (button('keep', { x, y, w, h: 27 }, tank ? 'Your pond is full' : dive ? 'It joins you' : 'Keep it', { col: '#d8703c', off: tank || !ok, sub: tank ? undefined : full ? 'GOES TO YOUR POND' : 'JOINS YOUR TEAM' })) {
       c.on = a.clock; c.place = placeOf(a.spot, a.place?.[a.spot]).id;
       (full ? a.tank : a.team).push(c); saveAngler(a);

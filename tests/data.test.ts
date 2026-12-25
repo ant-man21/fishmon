@@ -30,7 +30,7 @@ test('every type and move is used, and every move has effect text', () => {
   const used = new Set(FISH.flatMap((f) => [...learnset(f).map((x) => x[1]), ...extraMoves(f)]));
   assert.deepEqual(Object.keys(MOVES).filter((id) => !HIDDEN.includes(id) && !used.has(id)), []);
   assert.ok(HIDDEN.every((id) => MOVES[id] && !used.has(id)));
-  const abil = new Set(FISH.flatMap((f) => f.abil));
+  const abil = new Set(Object.values(DEX).flatMap((f) => f.abil)); // the legends have some of their own
   assert.deepEqual(Object.keys(ABILITIES).filter((a) => !abil.has(a)), []);
   for (const m of Object.values(MOVES)) assert.ok(describe(m).length > 5, m.id);
 });

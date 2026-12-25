@@ -53,12 +53,12 @@ export function recordCatch(id: string, m: number, kg: number): 'new' | 'best' |
 }
 
 /** A battle can be rebuilt by replaying its choices, so closing the app never loses one. */
-export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; /** how the foe battles: an id in styles.ts */ style?: string; log: Answer[]; /** fishing spot, for a rival or an angler */ spot?: string; /** what an angler pays */ stake?: Stake; rules?: string }
+export interface BattleSave { mode: 'quick' | 'streak' | 'rival' | 'angler' | 'legend'; teams: [Mon[], Mon[]]; seed: number; level: number; arena: string; foe: string; /** how the foe battles: an id in styles.ts */ style?: string; log: Answer[]; /** fishing spot, for a rival or an angler */ spot?: string; /** what an angler pays */ stake?: Stake; rules?: string }
 /** An update may drop or rename a fish or move; a save that mentions one is let go rather than crashing. */
 const known = (team: Mon[]): boolean => team.length > 0 && team.every((m) => DEX[m.sp] && m.moves.every((v) => MOVES[v.id]));
 /** Changes whenever an update changes what fish, moves, abilities or items do. */
 export const RULES = ((): string => {
-  const text = JSON.stringify(['a big one is stronger', 'xp fades when you are ahead', Object.values(DEX).map((f) => [f.id, f.types, f.base]), MOVES, ABILITIES, ITEMS, SPOTS.map((s) => [s.id, s.climate])]);
+  const text = JSON.stringify(['a big one is stronger', 'xp fades when you are ahead', Object.values(DEX).map((f) => [f.id, f.types, f.base, f.giant]), MOVES, ABILITIES, ITEMS, SPOTS.map((s) => [s.id, s.climate])]);
   let h = 0;
   for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);

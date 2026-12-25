@@ -18,6 +18,9 @@ import { loadAngler, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { ShopScene } from './shop.ts';
 import { SortScene } from './sorting.ts';
+import { LegendsScene } from './legends.ts';
+import { trophies } from '../battle/legends.ts';
+import { RACK, rack } from '../gfx/trophies.ts';
 import { Scroll, area, drawIcon, monRow, pageBg, summary } from './widgets.ts';
 
 export type Tab = 'team' | 'pond' | 'list';
@@ -225,6 +228,10 @@ export class MyFishScene implements Scene {
     }
     this.crumbs = this.crumbs.filter((c) => c.age < 26);
     const back = [...this.fish].sort((p, q) => q.z - p.z), boxOf = (f: Swimmer): Rect => ({ x: f.x - Math.max(12, f.px / 2), y: f.y - Math.max(10, f.px * 0.24), w: Math.max(24, f.px), h: Math.max(20, f.px * 0.48) });
+    const won = trophies(a).map((l) => l.id); if (won.length) { // what you won from the legends hangs on the bank
+      const x = view.left + 37 + RACK / 2, y = surf - 2; rack(x, y, won, t, timeAt(a.clock));
+      if (hot('rack', { x: x - RACK / 2, y: y - 28, w: RACK, h: 30 }).hit) go(new LegendsScene());
+    }
     angler(p, t, { way: 'rod', rod: rodOf(a), cast: 99, pull: 0, reel: false, on: false, fight: false, happy: false }); // first, so that nobody hides behind the dock
     clipped({ x: 0, y: surf + 2, w: W, h: H - surf }, () => {
       for (const f of back) { const ph = t * (f.v / 13) + f.ph, c = swimming(f.o.c.sp, f.px, ph); if (c) swimmer(c, f.x, f.y, { face: f.face, haze: f.z * 0.2, al: 1, col: p.edge[3], t: ph, turn: 0, wriggle: f.px < SWIMS ? 0.5 + f.px / 26 : 0 }); }

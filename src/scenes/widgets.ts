@@ -14,7 +14,7 @@ import { TYPE_INFO } from '../data/types.ts';
 import { NATURES, bonus, bst, maxHp, spec, stats, xpFor, type Mon } from '../battle/mon.ts';
 import { backdrop, bands } from '../gfx/backdrop.ts';
 import type { Species } from '../data/species.ts';
-import { fish, icon } from '../gfx/sprites.ts';
+import { fish, icon, swimming } from '../gfx/sprites.ts';
 import { text, wrap } from '../gfx/font.ts';
 import { DIM, INK, TINY, badge, box, canvas, clipped, face, g, hot, hpBar, label, outline, panel, scrolled, statusBadge, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { mix } from '../art/color.ts';
@@ -116,7 +116,7 @@ export function summary(m: Mon, r: Rect, sc: Scroll, t: number, more?: (x: numbe
     const x = r.x, w = r.w - 5, y0 = r.y - Math.round(sc.y);
     let y = y0;
     panel({ x, y, w, h: 84 }, TYPE_INFO[s.types[0]].col);
-    const c = fish(m.sp, 'front', t * 0.8);
+    const c = s.giant ? swimming(m.sp, 96, t * 0.8) : fish(m.sp, 'front', t * 0.8);
     g.fillStyle = mix(TYPE_INFO[s.types[0]].col, '#ffffff', 0.72); g.fillRect(x + 4, y + 4, 106, 76);
     if (c) g.drawImage(c, x + 57 - (c.width >> 1), y + 42 - (c.height >> 1) + Math.round(Math.sin(t * 2) * 1.5));
     const tx = x + 115;

@@ -1,6 +1,7 @@
 // The battle screen. The engine decides what happens; this plays it out, one
 // event at a time, and collects the player's choices.
 import { ABILITIES } from '../data/abilities.ts';
+import { LEGEND_BY } from '../data/legends.ts';
 import { ITEMS } from '../data/items.ts';
 import { STYLES, tipFor } from '../data/styles.ts';
 import { climateAt } from '../battle/fishing.ts';
@@ -79,7 +80,7 @@ export class BattleScene implements Scene {
       r = run.next(e.t === 'ask' ? log[n++] : [null, null]);
     }
     if (n) yield* this.appear();
-    else { this.msg = ''; yield* wait(0.55); yield* this.say(`${this.save.foe} wants to battle!`); }
+    else { this.msg = ''; yield* wait(0.55); yield* this.say(this.save.mode === 'legend' ? 'The water goes quiet...' : `${this.save.foe} wants to battle!`); }
     while (!r.done) {
       const e: Ev = r.value;
       let a: Answer = [null, null];
@@ -92,7 +93,7 @@ export class BattleScene implements Scene {
   /** Bookkeeping that must also happen while catching up. */
   private note(e: Ev): void {
     if (e.t === 'send' && e.side === 0) this.used.add(this.b.mon(0).sp);
-    if (e.t === 'faint' && e.side === 1) this.beat.push(this.b.mon(1).sp);
+    if (e.t === 'faint' && e.side === 1) this.beat.push(LEGEND_BY[this.b.mon(1).sp]?.of ?? this.b.mon(1).sp); // a legend counts as one of its kind
   }
   private *appear(): Anim {
     this.stage.weather = this.b.weather;
@@ -135,7 +136,7 @@ export class BattleScene implements Scene {
       case 'send': {
         const m = b.mon(e.side), nm = spec(m).name;
         this.sync(e.side);
-        yield* together(this.say(e.side ? `${this.save.foe} sent out ${nm}!` : `Go, ${nm}!`, 0.2), this.until(m.sp, e.side));
+        yield* together(this.say(e.side ? (spec(m).giant ? `${nm} is here!` : `${this.save.foe} sent out ${nm}!`) : `Go, ${nm}!`, 0.2), this.until(m.sp, e.side));
         yield* st.enter(e.side, m.sp, m.st);
         yield* tween(0.18, (k) => { this.shown[e.side].on = k; });
         break;
@@ -150,7 +151,7 @@ export class BattleScene implements Scene {
       case 'miss': yield* st.miss(e.side); break;
       case 'hit': yield* together(st.hurt(e.side, e.eff, e.crit, e.type), this.drain(e.side, e.hp)); yield* wait(0.08); break;
       case 'hurt': {
-        const col = { brn: '#f88030', psn: '#b860d0', tox: '#8030a0', seed: '#58a848', hail: '#a8e0f8', silt: '#c8a468', trap: '#b86850' }[e.why] ?? '#ffffff';
+        const col = { brn: '#f88030', psn: '#b860d0', tox: '#8030a0', quake: '#c8a468', seed: '#58a848', hail: '#a8e0f8', silt: '#c8a468', trap: '#b86850' }[e.why] ?? '#ffffff';
         sfx(e.why === 'brn' ? 'fire' : e.why === 'psn' || e.why === 'tox' ? 'poison' : 'weak');
         yield* together(st.tint(e.side, col), this.drain(e.side, e.hp));
         break;
@@ -172,6 +173,11 @@ export class BattleScene implements Scene {
         else if (e.name === 'par') { sfx('zap'); yield* st.tint(e.side, '#f8e040'); }
         else if (e.name === 'frozen') { sfx('ice'); yield* st.tint(e.side, '#90e0f8'); }
         else if (e.name === 'sleep') yield* wait(0.25);
+        else if (e.name === 'quake') yield* st.quake(e.side);
+        else if (e.name === 'temper') yield* st.temper(e.side);
+        else if (e.name === 'crack') yield* st.crack(e.side);
+        else if (e.name === 'gone') yield* st.gone(e.side);
+        else if (e.name === 'back') yield* st.rise(e.side, spec(b.mon(e.side)).id, null);
         else yield* st.scatter(e.side, e.name);
         break;
       case 'ability':
@@ -211,7 +217,7 @@ export class BattleScene implements Scene {
     if (won) totals.won++; else totals.lost++;
     saveRecords();
     saveBattle(null);
-    yield* this.say(quit ? 'You left the battle.' : won ? `You beat ${this.save.foe}!` : `${this.save.foe} wins this one.`, 0.9);
+    yield* this.say(quit ? 'You left the battle.' : won ? `You beat ${this.save.foe}!` : this.save.mode === 'legend' ? `${this.save.foe} swims off.` : `${this.save.foe} wins this one.`, 0.9);
     this.done = true;
     this.onEnd({ won, quit, team: this.b.sides[0].team, foes: this.b.sides[1].team, turns: this.b.turn });
   }
@@ -259,14 +265,15 @@ export class BattleScene implements Scene {
   private drawBox(s: Side): void {
     const m = this.b.mon(s), x = this.shown[s], st = this.stage, land = view.land;
     if (x.on <= 0) return;
-    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = Math.max(112, width(sp.name) + 34), h = s ? 30 : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
-    const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - 34)) : st.h - h - (land ? 5 : 14);
+    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = sp.giant ? Math.min(136, st.w - st.left - 12) : Math.max(112, width(sp.name) + 34), h = s ? (sp.giant ? 26 : 30) : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
+    const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - (sp.giant ? 84 : 34))) : st.h - h - (land ? 5 : 14);
     box({ x: bx + 1, y: by + 2, w, h }, 'rgba(20,28,60,0.35)', 'rgba(20,28,60,0.35)');
     box({ x: bx, y: by, w, h }, '#f8f8e8', INK, { lo: '#d0d4b8' });
     label(sp.name, bx + 5, by + 4, INK);
     tiny(`Lv${m.lv}`, bx + w - 5, by + 5, INK, { align: 'right' });
     if (m.st) statusBadge(m.st, bx + 5, by + 15); else tiny('HP', bx + 12, by + 16, '#d89020');
     hpBar(bx + 23, by + 15, w - 29, hp / top);
+    if (sp.giant) for (const k of [1, 2]) { g.fillStyle = INK; g.fillRect(bx + 23 + Math.round(((w - 29) * k) / 3), by + 14, 1, 7); } // where it loses its temper
     if (!s) tiny(`${hp}/${top}`, bx + w - 6, by + 23, INK, { align: 'right' });
     if (xp) { g.fillStyle = '#b8c0b0'; g.fillRect(bx + 23, by + 31, w - 29, 2); g.fillStyle = '#4890d8'; g.fillRect(bx + 23, by + 31, Math.round((w - 29) * Math.max(0, Math.min(1, x.xp))), 2); }
     // one bubble for each fish on the team

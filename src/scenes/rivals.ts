@@ -24,6 +24,7 @@ import { TipScene, tipCard } from './logbook.ts';
 import { WaterScene, came, waterside } from './water.ts';
 import { area, drawIcon, faceOff, pageBg, styleCard, styleTag } from './widgets.ts';
 import { RIVALS, THEMES } from '../data/people.ts';
+import { LEGENDS } from '../data/legends.ts';
 
 const caught = (id: string): boolean => !!records[id]?.caught;
 /** Where the battle is fought: the place you stand at. */
@@ -143,12 +144,12 @@ class RivalDoneScene implements Scene {
   constructor(s: Spot, won: ReturnType<typeof winRival> | null) { this.s = s; this.won = won; this.music = won ? 'win' : 'calm'; }
   frame(dt: number): void {
     this.t += dt;
-    const { s, won, a } = this, r = area(280), all = won && a.beat[s.id] === 1 && SPOTS.every((q) => a.beat[q.id]);
+    const { s, won, a } = this, r = area(280), all = won && a.beat[s.id] === 1 && SPOTS.every((q) => a.beat[q.id]), giant = won && a.beat[s.id] === 1 && !free(a) && LEGENDS.some((l) => l.after === s.id);
     pageBg(this.t, won ? '#e8b850' : '#5878a0', won ? '#a84830' : '#243058');
     const back = header(won ? 'You won!' : 'Not this time', won ? '#c07028' : '#48587c');
     let y = r.y;
     if (!view.land && r.h > 380 && !(won?.waits || (won?.gift.length ?? 0) > 2)) y += meet({ x: r.x, y, w: r.w, h: 62 }, s.id, timeAt(a.clock), RIVALS[s.id].look, won ? RIVALS[s.id].lost : RIVALS[s.id].won, this.t, won ? '#d8a030' : '#6880a0') + 4;
-    const l = wrap(!won ? `${s.rival} wins. Your fish still learned from it. Battle the others here to train, or catch stronger ones, and try again.` : all ? 'You beat every rival from the farm pond to the deep. Now find every fish there is!' : `You beat ${s.rival}!`, r.w - 16);
+    const l = wrap(!won ? `${s.rival} wins. Your fish still learned from it. Battle the others here to train, or catch stronger ones, and try again.` : all ? 'You beat every rival from the farm pond to the deep. Now find every fish there is!' : `You beat ${s.rival}!${giant ? ' Something huge was seen here. Look under Legends in the menu.' : ''}`, r.w - 16);
     panel({ x: r.x, y, w: r.w, h: 13 + l.length * 10 }); l.forEach((q, i) => label(q, r.x + 8, y + 8 + i * 10, INK)); if (won) { const n = `+${won.coins}`; tackleIcon('coin', r.x + r.w - 24 - width(n), y + 5); label(n, r.x + r.w - 8, y + 8, '#a87010', { align: 'right' }); } y += 18 + l.length * 10;
     for (const k of won?.gift ?? []) { const d = wrap(TACKLE_BY[k].about, r.w - 40, TINY); panel({ x: r.x, y, w: r.w, h: 22 + d.length * 7 }, '#d8a030'); tackleIcon(k, r.x + 9, y + 9); label(`${TACKLE_BY[k].kind === 'GEAR' ? 'New' : 'Now in the shop'}: ${TACKLE_BY[k].name}`, r.x + 30, y + 7, INK); d.forEach((q, i) => tiny(q, r.x + 30, y + 18 + i * 7, DIM)); y += 26 + d.length * 7; }
     const next = won?.next ?? [], nw = (r.w - 4 * (next.length - 1)) / Math.max(1, next.length), one = next.length === 1;
@@ -168,7 +169,7 @@ class RivalDoneScene implements Scene {
   }
 }
 /** Your team after the battle. Returns where the next thing goes. */
-function row(a: Angler, r: Rect, y: number, t: number): number {
+export function row(a: Angler, r: Rect, y: number, t: number): number {
   const st = Math.min(44, r.w / Math.max(1, a.team.length));
   a.team.forEach((m, i) => { const x = r.x + (r.w - st * a.team.length) / 2 + i * st; g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(Math.round(x + 1), y, Math.round(st - 2), 38); drawIcon(m.sp, x + (st - 32) / 2, y + 3, t + i); tiny(`LV${m.lv}`, x + st / 2, y + 30, '#ffffff', { align: 'center' }); });
   return y + 44;

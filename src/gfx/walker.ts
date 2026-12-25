@@ -166,5 +166,26 @@ export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0, 
   c = p.canvas(G); if (cache.size > 90) cache.clear(); cache.set(id, c);
   return c;
 }
+/** An arm that holds something up, on the left; the other one is its mirror. */
+const RAISED = `
+.kk...
+kssk..
+kSsk..
+kbbk..
+kbbk..
+kBbk..
+kBbk..
+kBbbk.
+.kBbbk
+..kBbk
+...kkk`;
+/** You, facing us, with both arms in the air. Your hands are `HANDS` above your feet. */
+export function cheer(G: Grade, key: string, warm = false): HTMLCanvasElement {
+  const id = `cheer${key}${warm}`; let c = cache.get(id); if (c) return c;
+  const p = new Pix(30, 40), x = 7, y = 14, put = (m: string, dx: number, dy: number, mirror = false, col = COL): void => stamp(p, m, col, x + dx, y + dy, mirror);
+  put(LEGS.down[0], 0, 20); put(BODY.down, 0, 14); put(RAISED, -3, 5); put(RAISED, 13, 5, true); put(FACE.down, 0, 10); put(warm ? BOBBLE : HAT, 0, 3, false, warm ? COLD : COL);
+  c = p.canvas(G); cache.set(id, c); return c;
+}
+export const HANDS = 19;
 /** Where the feet are in the picture. */
 export const FEET: [number, number] = [15, 39];

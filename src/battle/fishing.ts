@@ -14,6 +14,8 @@ import { randomMon } from './teams.ts';
 
 /** A fish you caught: a battler with a size and the water it came from; since the pond also which place there, and when by the clock. `keep` is what you said about keeping it (pond.ts). */
 export interface Caught extends Mon { m: number; kg: number; at: string; place?: string; on?: number; keep?: boolean; /** waiting to be sold or made into bait */ sell?: boolean; /** looked at while sorting, and left to stay */ seen?: boolean }
+/** Somebody took a picture: which fish, how big, where and when. */
+export interface Photo { sp: string; m: number; kg: number; spot: string; /** the look of the place */ look: string; /** on the clock; nobody knows for the ones from before there was a camera */ at?: number; dive?: boolean }
 export interface Grew { i: number; from: number; skip?: string[] }
 /** Everything about one player's fishing. Saved as it is. */
 /** How somebody plays: with every bit of help, finding it all out alone, or with everything open and nothing that runs out. */
@@ -64,6 +66,10 @@ export interface Angler {
   log?: Record<string, Page>;
   /** rivals beaten in open water before the way led to them: they count there and nowhere else */
   ahead?: Record<string, number>;
+  /** pictures of your best catches (battle/photos.ts) */
+  photos?: Photo[];
+  /** legends beaten, and how often (battle/legends.ts); those beaten in open water count there and nowhere else */
+  legends?: Record<string, number>; legendsAhead?: Record<string, number>;
   /** where you stood and what was on the line before you went to open water */
   left?: Pick<Angler, 'spot' | 'bait' | 'walk' | 'hook' | 'size'>;
 }

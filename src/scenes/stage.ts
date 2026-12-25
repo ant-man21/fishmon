@@ -150,6 +150,7 @@ export class Stage {
   // ---- things that happen ----
   /** A bubble floats in, pops, and the fish is there. */
   *enter(s: Side, id: string, st: Status | null, quiet = false): Anim {
+    if (DEX[id].giant && !quiet) { yield* this.rise(s, id, st); return; }
     const a = Object.assign(this.a[s], actor(), { id, st }), p = this.spot(s);
     let k = 0;
     const bub: Layer = () => { const x = p.x + (s ? 60 : -60) * (1 - ease(k)), y = p.y - 60 * (1 - k) ** 2, r = 10 + k * 14; circle(x, y, r, '#ffffff'); circle(x, y, r - 1, '#c8ecff'); g.fillStyle = 'rgba(200,236,255,0.3)'; disc(x, y, r - 2); g.fillStyle = '#ffffff'; g.fillRect(Math.round(x - r * 0.5), Math.round(y - r * 0.5), 3, 2); };
@@ -164,6 +165,48 @@ export class Stage {
     a.flash = null;
     if (!quiet) cry(id, DEX[id].m);
     yield* tween(0.2, (x) => { a.dy = -Math.sin(x * 3.14) * 5; });
+  }
+  /** A legend does not come in a bubble: a shadow grows out of the dark, and then the light falls on it. */
+  *rise(s: Side, id: string, st: Status | null): Anim {
+    const a: Actor = Object.assign(this.a[s], actor(), { id, st, on: true, flash: '#101c40', alpha: 0, size: 0.7 }), p = this.spot(s), d = s ? 1 : -1;
+    sfx('dark');
+    yield* tween(1.3, (k) => { const e = ease(k); this.dim = Math.min(1, k * 2.4) * 0.55; a.alpha = Math.min(1, k * 1.6); a.dx = d * 96 * (1 - e); a.dy = -10 * Math.sin(k * 3.14); a.size = 0.7 + 0.3 * e; });
+    a.dx = a.dy = 0; a.size = 1; yield* wait(0.3);
+    cry(id, DEX[id].m); sfx('quake'); this.shake = 12; a.gape = true;
+    for (let i = 0; i < 3; i++) this.bit({ x: p.x, y: p.y, col: '#ffffff', k: 'ring', r: 40 + i * 26, life: 0.4 + i * 0.12 });
+    this.puff(p.x, p.pad, ['#ffffff', '#c8ecff', '#90d0f8'], 22, 90, { k: 'bubble', ay: -50 });
+    a.flash = '#ffffff'; yield* wait(0.1); a.flash = null;
+    yield* tween(0.6, (k) => { this.dim = 0.55 * (1 - k); }); this.dim = 0; a.gape = false;
+  }
+  /** It roars: rings, a red shine, and everything shakes. */
+  *temper(s: Side): Anim {
+    const a = this.a[s], p = this.spot(s);
+    cry(a.id, DEX[a.id].m); this.shake = 10; a.pace = 3; a.gape = true;
+    for (let i = 0; i < 3; i++) this.bit({ x: p.x, y: p.y, col: i % 2 ? '#ffffff' : '#f86048', k: 'ring', r: 36 + i * 28, life: 0.35 + i * 0.14 });
+    yield* tween(0.7, (k) => { a.flash = Math.floor(k * 7) % 2 ? null : '#f86048'; a.dx = Math.sin(k * 40) * 3 * (1 - k); });
+    a.flash = null; a.dx = 0; a.pace = 1; a.gape = false;
+  }
+  /** Plates of bone break off and sink. */
+  *crack(s: Side): Anim {
+    const a = this.a[s], p = this.spot(s), w = DEX[a.id].giant ? 104 : 70;
+    sfx('rock'); this.shake = 8;
+    for (let i = 0; i < 13; i++) this.bit({ x: p.x + (i / 12 - 0.5) * w * 0.8, y: p.y - 12 + ((i * 5) % 9), vx: (i - 6) * 8 + R() * 12, vy: -60 - R() * 50, ay: 210, col: ['#f4ead0', '#d8c4a4', '#a87c58'][i % 3], life: 0.9, k: i % 2 ? 'shard' : 'dot', r: 3 });
+    yield* this.tint(s, '#f4ead0', 0.5);
+  }
+  /** Gone into the dark, until `rise` brings it back. */
+  *gone(s: Side): Anim {
+    const a = this.a[s];
+    cry(a.id, DEX[a.id].m, true); a.pace = 0.2; yield* wait(0.3); sfx('faint');
+    yield* tween(0.9, (k) => { this.dim = 0.5 * k; a.alpha = 1 - k; a.dy = 14 * k; if (k > 0.4) a.flash = '#101c40'; });
+    a.on = false; yield* wait(0.35);
+  }
+  /** The sea floor shakes under one of the two. */
+  *quake(s: Side): Anim {
+    const a = this.a[s], p = this.spot(s);
+    sfx('quake'); this.shake = 18;
+    for (let i = 0; i < 18; i++) this.bit({ x: p.x + (i - 8.5) * 7, y: p.pad - 1, vx: (i - 8.5) * 5, vy: -50 - R() * 70, ay: 150, col: ['#d8c090', '#a88858', '#f0e0b8'][i % 3], life: 0.8, r: 1 + (i % 3) });
+    yield* tween(0.8, (k) => { a.dy = -Math.abs(Math.sin(k * 15)) * 9 * (1 - k); a.rot = Math.sin(k * 22) * 0.12 * (1 - k); if (k < 0.7) this.shake = Math.max(this.shake, 9); });
+    a.dy = 0; a.rot = 0;
   }
   *leave(s: Side): Anim {
     const a = this.a[s], p = this.spot(s);

@@ -1,4 +1,4 @@
-// How do you want to play? The three ways, for a new game and in the options.
+// How do you want to play? The three ways, for a new game and in the settings.
 import { setMode, type Mode } from '../battle/fishing.ts';
 import { sfx } from '../audio.ts';
 import { wrap } from '../gfx/font.ts';
@@ -57,7 +57,7 @@ export class TripScene implements Scene {
       if (b.focus) outline(q);
       if (b.hit) { if (this.n !== slotNow()) useSlot(this.n); const a = loadAngler(); setMode(a, k.id); saveAngler(a); sfx('shine'); this.then(); }
     });
-    tiny('YOU CAN CHANGE THIS AT ANY TIME IN THE OPTIONS', r.x + r.w / 2, r.y + r.h - 6, '#ffffff', { align: 'center' });
+    tiny('YOU CAN CHANGE THIS AT ANY TIME IN THE SETTINGS', r.x + r.w / 2, r.y + r.h - 6, '#ffffff', { align: 'center' });
     if (back) this.leave();
   }
 }

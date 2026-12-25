@@ -7,7 +7,7 @@ import { ABILITIES, type Ability } from '../data/abilities.ts';
 import { ITEMS, type Item } from '../data/items.ts';
 import { MOVES, STAT_NAME, type Boosts, type Move, type Stat, type Status, type Weather } from '../data/moves.ts';
 import { effectiveness, type Type } from '../data/types.ts';
-import { bst, maxHp, spec, stats, xpFor, type Mon } from './mon.ts';
+import { bst, gauge, maxHp, spec, stats, xpFor, type Mon } from './mon.ts';
 import { Rng } from './rng.ts';
 
 export type Side = 0 | 1;
@@ -69,6 +69,8 @@ export interface SideState {
   wallS: number;
   /** It chose the fish in play knowing what it faces. The computer then fights on with it until the other side brings in another. */
   settled: boolean;
+  /** For a legend: the last move that hit it, its plates are broken, it has come back once. */
+  felt: string; cracked: boolean; risen: boolean; /** how often it lost its temper */ mad: number;
 }
 export interface Rules { seed: number; names?: [string, string]; xp?: boolean | 'road'; /** the weather that belongs to this place: a move can change it for a while, but it always comes back */ climate?: Weather | null }
 
@@ -98,7 +100,7 @@ export class Battle {
   private chosen: Answer = [null, null];
 
   constructor(a: Mon[], b: Mon[], rules: Rules) {
-    const mk = (team: Mon[], name: string): SideState => ({ name, team, active: 0, v: vol(), urchin: 0, toxin: false, wallP: 0, wallS: 0, settled: false });
+    const mk = (team: Mon[], name: string): SideState => ({ name, team, active: 0, v: vol(), urchin: 0, toxin: false, wallP: 0, wallS: 0, settled: false, felt: '', cracked: false, risen: false, mad: 0 });
     this.sides = [mk(a, rules.names?.[0] ?? 'You'), mk(b, rules.names?.[1] ?? 'Rival')];
     this.rules = rules; this.weather = rules.climate ?? null;
     this.rng = new Rng(rules.seed);
@@ -114,7 +116,7 @@ export class Battle {
 
   // ---- lookups used by the engine, the AI and the screen ----
   mon(s: Side): Mon { const x = this.sides[s]; return x.team[x.active]; }
-  name(s: Side): string { return (s ? 'Foe ' : '') + spec(this.mon(s)).name; }
+  name(s: Side): string { const f = spec(this.mon(s)); return (s && !f.giant ? 'Foe ' : '') + f.name; }
   abil(s: Side): Ability { return ABILITIES[this.mon(s).abil]; }
   item(s: Side): Item | null { const i = this.mon(s).item; return i ? ITEMS[i] : null; }
   alive(s: Side): number[] { return this.sides[s].team.flatMap((m, i) => (m.hp > 0 ? [i] : [])); }
@@ -170,6 +172,9 @@ export class Battle {
     if (!crit && this.sides[to][P ? 'wallP' : 'wallS'] > 0) n *= 0.5;
     if (db.filter && eff > 1) n *= db.filter;
     if (db.resist && db.resist === move.type) n *= 0.5;
+    if (db.wise && this.sides[to].felt === move.id) n *= db.wise;
+    if (db.plates && P && !this.sides[to].cracked) n *= db.plates;
+    if (ab.pounce && def.v.fresh) n *= ab.pounce;
     const top = stats(d)[0];
     if (db.calm && d.hp === top) n *= db.calm;
     if (db.schooling && d.hp > top / 2) n *= db.schooling;
@@ -247,7 +252,7 @@ export class Battle {
   private *entered(s: Side): Generator<Ev, void, Answer> {
     const x = this.sides[s], m = this.mon(s), f = (1 - s) as Side;
     if (x.urchin && !spec(m).types.includes('GLIDE')) {
-      yield* this.lose(s, stats(m)[0] / [0, 8, 6, 4][x.urchin], 'urchin');
+      yield* this.lose(s, gauge(m) / [0, 8, 6, 4][x.urchin], 'urchin');
       yield { t: 'msg', text: `${this.name(s)} landed on urchins!` };
       if (yield* this.fainted(s)) return;
     }
@@ -328,6 +333,7 @@ export class Battle {
     yield { t: 'hurt', side: s, hp: m.hp, why };
     return d;
   }
+  private *revive(s: Side, n: number): Generator<Ev, void, Answer> { const m = this.mon(s); m.hp = Math.max(1, Math.floor(n)); yield { t: 'heal', side: s, hp: m.hp }; }
   private *gain(s: Side, n: number): Generator<Ev, boolean, Answer> {
     const m = this.mon(s), top = maxHp(m);
     if (m.hp <= 0 || m.hp >= top) return false;
@@ -335,10 +341,49 @@ export class Battle {
     yield { t: 'heal', side: s, hp: m.hp };
     return true;
   }
+  /** The sign of the oarfish: the floor shakes every third turn, and the turn before that you are told. */
+  private *quake(s: Side): Generator<Ev, void, Answer> {
+    const f = (1 - s) as Side, k = this.turn % 3, m = this.mon(f);
+    if (k === 2) yield { t: 'msg', text: 'The water trembles. Something is coming!' };
+    if (k || m.hp <= 0) return;
+    yield { t: 'fx', side: f, name: 'quake' };
+    if (spec(m).types.includes('GLIDE')) { yield { t: 'msg', text: `The sea floor shakes, far below ${this.name(f)}!` }; return; }
+    if (this.sides[f].v.guard) { yield { t: 'msg', text: `The sea floor shakes, but ${this.name(f)} is sheltered!` }; return; }
+    yield* this.lose(f, gauge(m) * this.abil(s).quake!, 'quake');
+    yield { t: 'msg', text: `The sea floor shakes! ${this.name(f)} is thrown about!` };
+    yield* this.fainted(f);
+  }
+  /** A legend that has lost a third of its health, and then two, loses its temper: nobody gets through a fight like this on what was built up at the start. And half-way down, the plates of an old sturgeon break. */
+  private *crack(s: Side): Generator<Ev, void, Answer> {
+    const x = this.sides[s], m = this.mon(s);
+    if (spec(m).giant && m.hp > 0 && x.mad < 2 && m.hp <= (maxHp(m) * (2 - x.mad)) / 3) {
+      while (x.mad < 2 && m.hp <= (maxHp(m) * (2 - x.mad)) / 3) x.mad++;
+      const any = this.sides.some((z) => Object.values(z.v.boosts).some((n) => n));
+      for (const z of this.sides) z.v.boosts = vol().boosts;
+      yield { t: 'fx', side: s, name: 'temper' };
+      yield { t: 'msg', text: `${this.name(s)} is furious!${any ? ' All stat changes are washed away!' : ''}` };
+    }
+    if (!this.abil(s).plates || x.cracked || m.hp <= 0 || m.hp > maxHp(m) / 2) return;
+    x.cracked = true;
+    yield { t: 'fx', side: s, name: 'crack' };
+    yield { t: 'msg', text: `${this.name(s)}'s plates crack! Every hit counts now!` };
+  }
   /** Handles a knockout. True if the fish in play is down. */
   private *fainted(s: Side): Generator<Ev, boolean, Answer> {
-    const m = this.mon(s);
+    const m = this.mon(s), back = this.abil(s).risen;
     if (m.hp > 0) return false;
+    if (back && !this.sides[s].risen) {
+      this.sides[s].risen = true; m.st = null; m.stT = 0;
+      yield { t: 'fx', side: s, name: 'gone' };
+      yield { t: 'msg', text: `${this.name(s)} is no more...` };
+      for (const x of this.sides) x.v.boosts = vol().boosts;
+      const v = this.sides[s].v; v.seed = false; v.trap = 0; v.conf = 0; v.goad = 0;
+      yield { t: 'status', side: s, st: null };
+      yield { t: 'fx', side: s, name: 'back' };
+      yield* this.revive(s, maxHp(m) * back);
+      yield { t: 'msg', text: `${this.name(s)} is back from the dead! All stat changes are gone!` };
+      return false;
+    }
     if (m.stT !== -1) {
       m.st = null; m.stT = -1; // counted
       yield { t: 'faint', side: s };
@@ -353,7 +398,7 @@ export class Battle {
     for (const [i, m] of x.team.entries()) {
       if (m.hp <= 0 || m.lv >= 100) continue;
       const need = xpFor(m.lv + 1) - xpFor(m.lv), share = i === x.active ? 1 : 0.85;
-      m.xp += Math.max(1, Math.floor(need * 1.15 * share * Math.min(2.5, foe.lv < m.lv && m.lv >= 25 && this.rules.xp === 'road' ? ROAD ** (m.lv - foe.lv) : (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400)));
+      m.xp += Math.max(1, Math.floor(need * 1.15 * share * Math.min(2.5, foe.lv < m.lv && m.lv >= 25 && this.rules.xp === 'road' ? ROAD ** (m.lv - foe.lv) : (foe.lv / m.lv) ** (foe.lv >= m.lv ? 3 : m.lv < 25 ? 2 : 6)) * (bst(spec(foe)) / 400) * (spec(foe).giant ?? 1)));
       while (m.lv < 100 && m.xp >= xpFor(m.lv + 1)) {
         const was = maxHp(m);
         m.lv++;
@@ -504,7 +549,7 @@ export class Battle {
     const db = this.abil(f);
     if (move.type && db.absorb === move.type) {
       yield { t: 'ability', side: f, name: db.name };
-      if (!(yield* this.gain(f, maxHp(foe) / 4))) yield { t: 'msg', text: `It had no effect on ${this.name(f)}.` };
+      if (!(yield* this.gain(f, gauge(foe) / 4))) yield { t: 'msg', text: `It had no effect on ${this.name(f)}.` };
       else yield { t: 'msg', text: `${this.name(f)} soaked it up!` };
       return;
     }
@@ -526,23 +571,26 @@ export class Battle {
       if (move.cat === 'P') fv.physTaken += d;
       yield { t: 'hit', side: f, hp: foe.hp, eff, crit, type: move.type };
       if (crit) yield { t: 'msg', text: 'A critical hit!' };
+      if (db.wise && k === 0) { if (this.sides[f].felt === move.id) yield { t: 'msg', text: `${this.name(f)} has seen that one before!` }; }
       if (sashed) { yield { t: 'msg', text: `${this.name(f)} hung on by its Lucky Scale!` }; sashed = false; }
       if (move.cat === 'P' && !move.ranged && move.type !== null) yield* this.touched(s, f);
     }
+    if (db.wise && move.id !== STRIKE.id) this.sides[f].felt = move.id;
     if (hits > 1) yield { t: 'msg', text: `Hit ${hits} times!` };
     if (eff > 1) yield { t: 'msg', text: "It's super effective!" };
     if (eff < 1) yield { t: 'msg', text: "It's not very effective..." };
     if (foe.st === 'frz' && move.type === 'VENT' && foe.hp > 0) { foe.st = null; yield { t: 'status', side: f, st: null }; yield { t: 'msg', text: `${this.name(f)} thawed out!` }; }
 
     if (move.drain && m.hp > 0 && (yield* this.gain(s, total * move.drain))) yield { t: 'msg', text: `${this.name(s)} drew strength from it!` };
+    if (foe.hp > 0) yield* this.crack(f);
     const down = yield* this.fainted(f);
     if (!down) yield* this.snack(f);
 
     if (m.hp > 0 && move.recoil && !(this.abil(s).noRecoil && move.type)) {
-      yield* this.lose(s, (move === FLOP ? maxHp(m) : total) * move.recoil, 'recoil'); // Flop costs a quarter of full HP, so no battle goes on for ever
+      yield* this.lose(s, (move === FLOP ? gauge(m) : total) * move.recoil, 'recoil'); // Flop costs a quarter of full HP, so no battle goes on for ever
       yield { t: 'msg', text: `${this.name(s)} was hurt by the impact!` };
     }
-    if (m.hp > 0 && this.item(s)?.rage && move !== STRIKE) yield* this.lose(s, maxHp(m) / 10, 'rage');
+    if (m.hp > 0 && this.item(s)?.rage && move !== STRIKE) yield* this.lose(s, gauge(m) / 10, 'rage');
     if (yield* this.fainted(s)) return;
     yield* this.snack(s);
     if (down && this.abil(s).frenzy && this.over === null) { yield { t: 'ability', side: s, name: this.abil(s).name }; yield* this.boost(s, { atk: 1 }, true); }
@@ -568,15 +616,15 @@ export class Battle {
 
   private *touched(s: Side, f: Side): Generator<Ev, void, Answer> {
     const m = this.mon(s), a = this.abil(f), it = this.item(f);
-    if (a.thorns && m.hp > 0) { yield { t: 'ability', side: f, name: a.name }; yield* this.lose(s, maxHp(m) * a.thorns, 'thorns'); }
-    if (it?.thorns && m.hp > 0) { yield* this.lose(s, maxHp(m) * it.thorns, 'thorns'); yield { t: 'msg', text: `${this.name(s)} was pricked by the ${it.name}!` }; }
+    if (a.thorns && m.hp > 0) { yield { t: 'ability', side: f, name: a.name }; yield* this.lose(s, gauge(m) * a.thorns, 'thorns'); }
+    if (it?.thorns && m.hp > 0) { yield* this.lose(s, gauge(m) * it.thorns, 'thorns'); yield { t: 'msg', text: `${this.name(s)} was pricked by the ${it.name}!` }; }
     if (a.touch && m.hp > 0 && this.canInflict(s, a.touch.st) && this.rng.pct(a.touch.ch)) { yield { t: 'ability', side: f, name: a.name }; yield* this.inflict(s, a.touch.st, false); }
   }
   private *snack(s: Side): Generator<Ev, void, Answer> {
     const m = this.mon(s), it = this.item(s);
     if (it?.snack && m.hp > 0 && m.hp <= maxHp(m) / 2) {
       m.item = null;
-      yield* this.gain(s, maxHp(m) * it.snack);
+      yield* this.gain(s, gauge(m) * it.snack);
       yield { t: 'msg', text: `${this.name(s)} ate its ${it.name}!` };
     }
   }
@@ -603,7 +651,7 @@ export class Battle {
     if (move.conf) yield* this.confuse(f, true);
     if (move.heal) {
       const k = move.id === 'sun-soak' && this.weather ? (this.weather === 'sun' ? 2 / 3 : 1 / 3) : move.heal;
-      if (yield* this.gain(s, maxHp(m) * k)) yield { t: 'msg', text: `${this.name(s)} recovered!` };
+      if (yield* this.gain(s, gauge(m) * k)) yield { t: 'msg', text: `${this.name(s)} recovered!` };
       else yield { t: 'msg', text: `${this.name(s)} is already at full health!` };
     }
     if (move.rest) {
@@ -643,6 +691,7 @@ export class Battle {
   private *endOfTurn(): Generator<Ev, void, Answer> {
     const order = ([0, 1] as Side[]).sort((a, b) => this.speed(b) - this.speed(a));
     const home = this.rules.climate ?? null;
+    for (const s of [0, 1] as Side[]) if (this.abil(s).quake && this.mon(s).hp > 0) { yield* this.quake(s); if (this.over !== null) return; }
     if (this.weather && this.weather !== home && --this.weatherT <= 0) {
       yield { t: 'msg', text: { rain: 'The rain stopped.', sun: 'The light faded.', silt: 'The silt settled.', hail: 'The ice stopped falling.' }[this.weather] };
       this.weather = home;
@@ -652,14 +701,15 @@ export class Battle {
     for (const s of order) {
       const m = this.mon(s), x = this.sides[s], ty = spec(m).types, ab = this.abil(s), f = (1 - s) as Side;
       if (m.hp <= 0) continue;
-      if (this.weather === 'silt' && !ty.some((t) => t === 'SILT' || t === 'REEF' || t === 'ARMOR')) { yield* this.lose(s, maxHp(m) / 16, 'silt'); yield { t: 'msg', text: `${this.name(s)} is choking on silt!` }; }
-      if (this.weather === 'hail' && !ty.includes('FROST') && !ab.immune?.includes('frz')) { yield* this.lose(s, maxHp(m) / 16, 'hail'); yield { t: 'msg', text: `${this.name(s)} is pelted by ice!` }; }
+      if (this.weather === 'silt' && !ty.some((t) => t === 'SILT' || t === 'REEF' || t === 'ARMOR')) { yield* this.lose(s, gauge(m) / 16, 'silt'); yield { t: 'msg', text: `${this.name(s)} is choking on silt!` }; }
+      if (this.weather === 'hail' && !ty.includes('FROST') && !ab.immune?.includes('frz')) { yield* this.lose(s, gauge(m) / 16, 'hail'); yield { t: 'msg', text: `${this.name(s)} is pelted by ice!` }; }
       if (yield* this.fainted(s)) { if (this.over !== null) return; continue; }
-      if (ab.graze) yield* this.gain(s, maxHp(m) * ab.graze * (ab.name === 'Sunbasker' && this.weather === 'sun' ? 2 : 1));
-      if (this.item(s)?.graze && (yield* this.gain(s, maxHp(m) / 16))) yield { t: 'msg', text: `${this.name(s)} nibbled its Krill Ration.` };
+      if (ab.mend && m.st !== 'brn' && (yield* this.gain(s, gauge(m) * ab.mend))) yield { t: 'msg', text: `${this.name(s)} heals: it has all the time in the world.` };
+      if (ab.graze) yield* this.gain(s, gauge(m) * ab.graze * (ab.name === 'Sunbasker' && this.weather === 'sun' ? 2 : 1));
+      if (this.item(s)?.graze && (yield* this.gain(s, gauge(m) / 16))) yield { t: 'msg', text: `${this.name(s)} nibbled its Krill Ration.` };
       if (m.st && ab.shed && this.rng.next() < ab.shed) { m.st = null; m.stT = 0; yield { t: 'ability', side: s, name: ab.name }; yield { t: 'status', side: s, st: null }; }
       if (x.v.seed && this.mon(f).hp > 0) {
-        const d = yield* this.lose(s, maxHp(m) / 8, 'seed');
+        const d = yield* this.lose(s, gauge(m) / 8, 'seed');
         yield* this.gain(f, d);
         yield { t: 'msg', text: `The weeds sap ${this.name(s)}!` };
         if (yield* this.fainted(s)) { if (this.over !== null) return; continue; }
@@ -667,13 +717,13 @@ export class Battle {
       if (m.st === 'brn' || m.st === 'psn' || m.st === 'tox') {
         if (m.st === 'tox') m.stT++;
         const why = m.st;
-        yield* this.lose(s, m.st === 'brn' ? maxHp(m) / 16 : m.st === 'psn' ? maxHp(m) / 8 : (maxHp(m) * m.stT) / 16, why);
+        yield* this.lose(s, m.st === 'brn' ? gauge(m) / 16 : m.st === 'psn' ? gauge(m) / 8 : (gauge(m) * m.stT) / 16, why);
         yield { t: 'msg', text: `${this.name(s)} is hurt by ${why === 'brn' ? 'its burn' : 'poison'}!` };
         if (yield* this.fainted(s)) { if (this.over !== null) return; continue; }
       }
       if (x.v.trap) {
         if (--x.v.trap === 0) yield { t: 'msg', text: `${this.name(s)} broke free!` };
-        else { yield* this.lose(s, maxHp(m) / 12, 'trap'); yield { t: 'msg', text: `${this.name(s)} is held fast!` }; if (yield* this.fainted(s)) { if (this.over !== null) return; continue; } }
+        else { yield* this.lose(s, gauge(m) / 12, 'trap'); yield { t: 'msg', text: `${this.name(s)} is held fast!` }; if (yield* this.fainted(s)) { if (this.over !== null) return; continue; } }
       }
       if (x.v.goad && --x.v.goad === 0) yield { t: 'msg', text: `${this.name(s)} calmed down.` };
       yield* this.snack(s);

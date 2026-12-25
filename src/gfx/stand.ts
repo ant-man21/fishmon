@@ -71,7 +71,7 @@ const made = new Map<string, { back: Painted; ground: HTMLCanvasElement; rail: H
 /** The water of `spot`, painted from `place`, with ground in front. Everything in `r` is drawn. */
 export function shoreline(r: Rect, spot: string, place: string, time: Time, t: number): void {
   const set = SETS[spot] ?? SETS.pond, w = Math.round(r.w), h = Math.round(r.h), surf = h - DEPTH + 1, key = `${place}${time}${w}x${h}`; let m = made.get(key);
-  if (!m) { if (made.size > 5) made.clear(); made.set(key, (m = { back: paint(place, time, w, surf + 60, 0, 0, surf, true), ground: ground(set.ground, w, set.clime).canvas(LIGHT[time]), rail: set.ground === 'deck' ? rail(w).canvas(LIGHT[time]) : null })); }
+  if (!m) { if (made.size > 8) made.delete(made.keys().next().value!); made.set(key, (m = { back: paint(place, time, w, surf + 60, 0, 0, surf, true), ground: ground(set.ground, w, set.clime).canvas(LIGHT[time]), rail: set.ground === 'deck' ? rail(w).canvas(LIGHT[time]) : null })); }
   const { back: p } = m;
   clipped(r, () => {
     g.save(); g.translate(Math.round(r.x), Math.round(r.y)); g.drawImage(p.sky, 0, 0);

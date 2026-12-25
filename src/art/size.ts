@@ -13,6 +13,8 @@ export const SWIMS = 44;
 export const DETAIL = 64;
 /** The fish on your line, or right behind your lure, is close to us, so it is drawn larger than those that swim by. It never stops growing, so a longer fish is still always drawn longer. */
 export const closePx = (m: number): number => 16 + (130 * m) / (m + 1);
+/** In a photo the angler holds it out to the camera, as everybody does: small ones look bigger than they are, and a longer one is still longer. */
+export const photoPx = (m: number): number => 30 + 48 * m ** 0.75;
 /** Fish near the dip net: a little closer than those that swim by, and small enough for its hoop. */
 export const netPx = (m: number): number => Math.min(38, 17 + 42 * m);
 /** On a dive everything has its true scale, you too: a diver is about 37 pixels long and a whale shark does not fit on a phone. */

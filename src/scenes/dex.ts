@@ -22,7 +22,8 @@ import { Scroll, area, catchCard, drawIcon, moveCard, pageBg, statBars } from '.
 
 const num = (n: number) => String(n).padStart(3, '0');
 const FILTERS = ['ALL', 'FRESH', 'SALT', 'CAUGHT'] as const;
-const keep = { y: 0, filter: 0 };
+const title = (): void => go(new TitleScene());
+const keep = { y: 0, filter: 0, back: title };
 
 export class DexScene implements Scene {
   menu = true;
@@ -30,7 +31,8 @@ export class DexScene implements Scene {
   private t = 0;
   private sc = new Scroll();
   private a = loadAngler();
-  constructor() { this.sc.y = keep.y; }
+  /** `back` is remembered while you look at one fish after another. */
+  constructor(back: () => void = title) { this.sc.y = keep.y; keep.back = back; }
   frame(dt: number): void {
     this.t += dt;
     pageBg(this.t, '#c86878', '#5c2850');
@@ -60,7 +62,7 @@ export class DexScene implements Scene {
     });
     this.sc.run(r, Math.ceil(list.length / per) * (ch + 3));
     keep.y = this.sc.y;
-    if (back) go(new TitleScene());
+    if (back) keep.back();
   }
 }
 /** A little hook: you have caught one. */
@@ -79,7 +81,7 @@ export class EntryScene implements Scene {
   private a = loadAngler();
   /** what you know of it: see log.ts */
   private get lv(): number { return known(this.a, this.f.id, records[this.f.id]); }
-  constructor(f: Species, list: Species[], tab = 0, leave: () => void = () => go(new DexScene())) { this.f = f; this.list = list; this.tab = tab; this.leave = leave; }
+  constructor(f: Species, list: Species[], tab = 0, leave: () => void = () => go(new DexScene(keep.back))) { this.f = f; this.list = list; this.tab = tab; this.leave = leave; }
   private show(f: Species): void { this.f = f; this.sc.y = 0; this.t = 0; trim(new Set([f.id])); if (this.lv) cry(f.id, f.m); }
   frame(dt: number): void {
     this.t += dt;

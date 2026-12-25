@@ -18,10 +18,12 @@ export class OptionsScene implements Scene {
   private sure = false;
   private a = loadAngler();
   private sc = new Scroll();
+  private leave: () => void;
+  constructor(leave: () => void = () => go(new TitleScene())) { this.leave = leave; }
   frame(dt: number): void {
     this.t += dt;
     pageBg(this.t);
-    const back = header('Options'), land = view.land, r = area(land ? 480 : 260), cols = land ? 2 : 1;
+    const back = header('Settings'), land = view.land, r = area(land ? 480 : 260), cols = land ? 2 : 1;
     const q = { ...r, h: r.h - 10 }, iw = r.w - 5, bw = Math.floor((iw - (cols - 1) * 4) / cols), y0 = q.y - Math.round(this.sc.y), way = wayOf(this.a.mode), about = wrap(way.about, iw - 14), top = 45 + about.length * 9;
     let n = 0;
     const pick = (name: string, opts: string[], cur: number, set: (i: number) => void, x: number, y: number, w0: number, col = '#d8703c') => {
@@ -48,7 +50,7 @@ export class OptionsScene implements Scene {
     });
     this.sc.run(q, top + (land ? Math.ceil(n / cols) * 44 : n * 44 + 22));
     tiny(`BUILD ${__BUILD__}`, view.w / 2, view.h - view.bottom - 9, 'rgba(255,255,255,0.6)', { align: 'center' });
-    if (back) go(new TitleScene());
+    if (back) this.leave();
   }
 }
 

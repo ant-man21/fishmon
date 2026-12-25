@@ -28,7 +28,7 @@ import { loadAngler, records, saveAngler } from '../save.ts';
 import { FishHereScene, SpotsScene } from './angler.ts';
 import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
-import { CatchScene } from './catch.ts';
+import { landed } from './catch.ts';
 import { diveIn } from './dive.ts';
 import { GatherScene } from './gather.ts';
 import { FoesScene } from './rivals.ts';
@@ -333,7 +333,7 @@ export class WaterScene implements Scene {
       if (r === 'in') { this.a.clock += CAST_MINUTES; this.a.weed = 0; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = this.two ? 'Here they come!' : 'Here it comes!'; sfx('splash'); }
       else if (r === 'cut') this.lose(`Bitten through! ${this.lone && !records[this.s!.id]?.caught ? 'Whatever that was, its' : this.s!.name} teeth cut line. A wire leader stops that. ${this.broke()}`.trim(), 'weak');
       else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.broke()}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
-    } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!, undefined, this.note, this.two)); }
+    } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); landed(this.a, this.c!, this.note, this.two); }
   }
 
   frame(dt: number): void {

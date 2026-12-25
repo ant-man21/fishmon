@@ -58,6 +58,7 @@ const FX: Record<string, () => void> = {
   fire: () => { noise(0.55, 500, 1300, { vol: 0.45, q: 0.5 }); tone(130, 60, 0.5, { type: 'sawtooth', vol: 0.09 }); },
   ice: () => { for (let i = 0; i < 5; i++) tone(1900 + i * 260, 2300 + i * 260, 0.12, { type: 'triangle', vol: 0.1, at: ac!.currentTime + i * 0.05 }); },
   rock: () => { for (let i = 0; i < 4; i++) noise(0.14, 420, 90, { vol: 0.55, at: ac!.currentTime + i * 0.09 }); },
+  shutter: () => { noise(0.03, 4200, 2400, { vol: 0.5 }); noise(0.05, 2600, 1400, { vol: 0.4, at: ac!.currentTime + 0.08 }); },
   quake: () => { noise(0.8, 130, 60, { vol: 0.9, type: 'lowpass' }); tone(60, 34, 0.8, { type: 'triangle', vol: 0.35 }); },
   dark: () => { tone(220, 60, 0.7, { type: 'sawtooth', vol: 0.12 }); tone(233, 55, 0.7, { type: 'sawtooth', vol: 0.1 }); },
   shine: () => { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, f, 0.16, { type: 'triangle', vol: 0.12, at: ac!.currentTime + i * 0.05 })); },

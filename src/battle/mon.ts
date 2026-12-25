@@ -2,6 +2,7 @@
 import { FISH } from '../data/dex.ts';
 import { MOVES, type Status } from '../data/moves.ts';
 import { sizeBonus } from '../data/power.ts';
+import { LEGENDS } from '../data/legends.ts';
 import type { Species } from '../data/species.ts';
 import type { Rng } from './rng.ts';
 
@@ -24,7 +25,8 @@ export interface Mon {
   kg?: number;
 }
 
-export const DEX: Record<string, Species> = Object.fromEntries(FISH.map((f) => [f.id, f]));
+/** Every fish there is, and the six legends, which are in no water, on no list and on no random team. */
+export const DEX: Record<string, Species> = Object.fromEntries([...FISH, ...LEGENDS.map((l) => l.fish)].map((f) => [f.id, f]));
 export const spec = (m: Mon): Species => DEX[m.sp];
 export const bst = (s: Species): number => s.base.reduce((a, b) => a + b, 0);
 
@@ -59,11 +61,13 @@ export function stats(m: Mon): Stats {
   const s = spec(m), [, up, down] = NATURES[m.nat];
   return s.base.map((b, i) => {
     const v = Math.floor(((2 * b + m.iv[i] + 21) * m.lv) / 100);
-    if (i === 0) return v + m.lv + 10;
+    if (i === 0) return Math.floor((v + m.lv + 10) * (s.giant ?? 1));
     return Math.floor((v + 5) * (up === down ? 1 : i === up ? 1.1 : i === down ? 0.9 : 1));
   }) as Stats;
 }
 export const maxHp = (m: Mon): number => stats(m)[0];
+/** What poison, thorns, healing and the like are measured by. For a legend it is not all of its health, or poison would do the work alone. */
+export const gauge = (m: Mon): number => maxHp(m) / (spec(m).giant ?? 1);
 export const xpFor = (lv: number): number => lv ** 3;
 
 /** [level, move id] pairs, in order. Moves without a level: two to start with, the rest spread evenly up to LAST_MOVE. */

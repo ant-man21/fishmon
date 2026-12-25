@@ -58,7 +58,9 @@ function hand(j: Job): void {
 }
 const keyOf = (id: string, view: View, frame: number, gape: number, px = 0) => `${id}|${view}${px || ''}|${frame}|${gape}`;
 
-function get(id: string, view: View, frame: number, gape = 0, px?: number): HTMLCanvasElement | null {
+/** A legend is larger than any other fish when it stands across from you. */
+const GIANT = 128;
+function get(id: string, view: View, frame: number, gape = 0, px = view === 'front' && DEX[id]?.giant ? GIANT : undefined): HTMLCanvasElement | null {
   const key = keyOf(id, view, frame, gape, px), s = bank.get(key);
   if (s) { if (!s.c) s.at = performance.now(); return s.c; }
   bank.set(key, { c: null, at: performance.now() });

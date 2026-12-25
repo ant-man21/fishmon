@@ -21,7 +21,7 @@ import { DIM, INK, actionKey, arrows, box, button, clipped, dropTouch, finger, g
 import { known } from '../battle/log.ts';
 import { records, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
-import { CatchScene } from './catch.ts';
+import { landed } from './catch.ts';
 import { WaterScene } from './water.ts';
 
 type Phase = 'in' | 'swim' | 'tow' | 'tagged' | 'up';
@@ -72,7 +72,7 @@ export class DiveScene implements Scene {
     this.steer();
     if (this.phase === 'in') { this.dive.y += dt * 55; if (this.pt < dt * 1.5 && !this.sub) for (let i = 0; i < 26; i++) this.fx.bubble(this.dive.x + (Math.random() - 0.5) * 30, 8 + Math.random() * 40); if (this.pt > DROP) { this.phase = 'swim'; this.pt = 0; } }
     else if (this.phase === 'swim') this.swim(dt); else if (this.phase === 'tow') this.ride(dt);
-    else if (this.phase === 'tagged') { if (this.pt > SHOW && this.pt - dt <= SHOW) { this.a.clock += CAST_MINUTES; saveAngler(this.a); dropTouch(); sfx('level'); go(new CatchScene(this.a, this.all[this.dive.got])); } }
+    else if (this.phase === 'tagged') { if (this.pt > SHOW && this.pt - dt <= SHOW) { this.a.clock += CAST_MINUTES; saveAngler(this.a); dropTouch(); sfx('level'); landed(this.a, this.all[this.dive.got]); } }
     else if (this.pt > RISE && this.pt - dt <= RISE) { this.a.clock += CAST_MINUTES; saveAngler(this.a); go(new WaterScene(this.bye)); }
     g.save(); if (this.shake > 0) g.translate(Math.round(Math.sin(this.t * 70) * this.shake * 3), Math.round(Math.cos(this.t * 60) * this.shake * 2));
     if (ride) this.drawTow(dt); else this.drawSea(dt);

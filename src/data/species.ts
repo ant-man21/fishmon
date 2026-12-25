@@ -35,6 +35,8 @@ export interface Species {
   hook: Hook;
   /** moves it can only have on random teams */
   extra?: string;
+  /** one of the six named giants (legends.ts): its health counts this many times */
+  giant?: number;
   /** a legendary: rarer on random teams */
   legend?: boolean;
   art: ArtSpec;

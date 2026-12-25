@@ -22,6 +22,7 @@ import { TINY, wrap } from '../gfx/font.ts';
 import { INK, actionKey, arrows, box, button, finger, g, goBack, hot, label, mute, outline, panel, pressAt, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, saveAngler } from '../save.ts';
 import { SpotsScene } from './angler.ts';
+import { MenuScene } from './menu.ts';
 import { MyFishScene } from './pond.ts';
 import { GatherScene } from './gather.ts';
 import { FoeScene } from './rivals.ts';
@@ -346,10 +347,10 @@ export class WorldScene implements Scene {
     const clock = `${TIME_INFO[time].name.toUpperCase()} ${clockText(a.clock)}`, kw = width(clock, TINY) + 10;
     box({ x: x1 - kw, y: v.top + 5, w: kw, h: 14 }, TIME_INFO[time].col, INK); tiny(clock, x1 - kw + 5, v.top + 10, '#ffffff');
     if (this.gate >= 0) { this.says(v.h - Math.max(v.bottom, 5) - 24); return; }
-    if (button('back', { x: x0, y: v.top + 4, w: 36, h: 17 }, 'MENU', { tiny: true, col: '#50647c' }) || goBack()) this.leave(() => new SpotsScene());
-    if (button('mine', { x: x0 + 39, y: v.top + 4, w: 66, h: 17 }, `MY FISH (${a.team.length + a.tank.length})`, { tiny: true, col: '#48a068' })) this.leave(() => new MyFishScene(() => go(new WorldScene())));
+    if (button('back', { x: x0, y: v.top + 4, w: 52, h: 26 }, 'Menu', { col: '#50647c' }) || goBack()) this.leave(() => new MenuScene());
+    if (button('mine', { x: x0 + 55, y: v.top + 4, w: 58, h: 26 }, 'My fish', { col: '#48a068' })) this.leave(() => new MyFishScene(() => go(new WorldScene())));
     const p = PLACES[this.area].find((q) => q.id === this.place)!;
-    if (this.placeT < 3) { const k = Math.min(1, this.placeT / 0.3, (3 - this.placeT) / 0.3), w = Math.max(width(p.name), width(s.name.toUpperCase(), TINY)) + 22, x = x0 - (1 - k) * (w + 12 + v.left); panel({ x, y: v.top + 26, w, h: 29 }, '#48a068'); tiny(s.name.toUpperCase(), x + 11, v.top + 32, '#2c7c58'); label(p.name, x + 11, v.top + 41, INK); }
+    if (this.placeT < 3) { const k = Math.min(1, this.placeT / 0.3, (3 - this.placeT) / 0.3), w = Math.max(width(p.name), width(s.name.toUpperCase(), TINY)) + 22, x = x0 - (1 - k) * (w + 12 + v.left); panel({ x, y: v.top + 35, w, h: 29 }, '#48a068'); tiny(s.name.toUpperCase(), x + 11, v.top + 41, '#2c7c58'); label(p.name, x + 11, v.top + 50, INK); }
     const top = this.nav(x0, x1);
     if (this.fresh && this.gone < 5) this.tell('Tap where you want to go. Walk up to the water to fish, or to people to battle.');
     this.says(top);
@@ -362,7 +363,7 @@ export class WorldScene implements Scene {
     const next = (to: Area | undefined, k: number, id: string, r: Rect) => {
       const name = to ? SPOT_BY[to.id].name.toUpperCase() : 'ALL WATERS', shut = k > 0 && !!to && !b.open, l = wrap(name, r.w - 18, TINY), y0 = r.y + Math.round((r.h - l.length * 7) / 2) + 1;
       if (button(to ? id : 'spots', r, '', { col: !to ? '#50647c' : shut ? '#98a4b0' : k > 0 && SPOT_BY[to.id].hard && !SPOT_BY[this.area].hard ? '#c03c48' : '#d8703c' })) {
-        if (!to) this.leave(() => new SpotsScene());
+        if (!to) this.leave(() => new SpotsScene('map'));
         else if (!shut) this.travel(to.id);
         else { const { gate } = b.area, rival = rivalAt(b), [dx, dy] = STEP[rival.dir]; this.bars(gate!.box[0], gate!.box[1]); if (free(b, rival.x + dx, rival.y + dy)) this.send({ x: rival.x + dx, y: rival.y + dy, dir: ({ down: 'up', up: 'down', left: 'right', right: 'left' } as const)[rival.dir] }); }
       }
@@ -393,13 +394,13 @@ export class WorldScene implements Scene {
     g.fillStyle = 'rgba(16,24,56,0.5)'; g.fillRect(0, 0, v.w, v.h); panel(r, '#e8902c'); label('Work in progress!', v.w / 2, r.y + 10, INK, { align: 'center' });
     s.forEach((q, i) => label(q, r.x + 10, r.y + 27 + i * 11, INK));
     if (button('stay', { x: r.x + 8, y: r.y + H - 30, w: bw, h: 22 }, 'Stay here', { col: '#687890' }) || goBack()) this.talk = false;
-    if (button('all', { x: r.x + 13 + bw, y: r.y + H - 30, w: bw, h: 22 }, 'All waters', { col: '#d8703c' })) this.leave(() => new SpotsScene());
+    if (button('all', { x: r.x + 13 + bw, y: r.y + H - 30, w: bw, h: 22 }, 'All waters', { col: '#d8703c' })) this.leave(() => new SpotsScene('map'));
   }
   private bubble(cx: number, cy: number): void {
     const v = view, { a, me, b } = this, n = this.walking || this.off ? null : meets(b, me), foe = n === null ? null : this.folk.find((f) => f.n === n)!, spot = this.spot, door = !this.walking && !this.off && this.shop, gone = !!foe?.done && !!foe.d;
     if ((!spot && !foe && !door) || this.up < 0.12) return;
     const text = door ? 'Tackle shop' : !foe ? 'Fish here' : foe.n >= CREW ? 'Hello there!' : gone ? 'Well fought!' : foe.done ? 'Battle again?' : foe.d ? 'Battle me!' : 'Battle the rival!', icon = door ? 'coin' : foe ? '' : a.bait;
-    const k = Math.min(1, (this.up - 0.12) / 0.16), w = width(text) + (icon ? 30 : 16), h = Math.round(24 * k), x = Math.max(v.left + 4, Math.min(v.w - v.right - w - 4, this.px - cx - w / 2)), tip = this.py - cy - 27 - Math.round(Math.abs(Math.sin(this.t * 2.4)) * 2), y = Math.max(v.top + 26, tip - h), r = { x, y, w, h }, q = hot('fish', { x: x - 4, y: y - 6, w: w + 8, h: h + 14 });
+    const k = Math.min(1, (this.up - 0.12) / 0.16), w = width(text) + (icon ? 30 : 16), h = Math.round(24 * k), x = Math.max(v.left + 4, Math.min(v.w - v.right - w - 4, this.px - cx - w / 2)), tip = this.py - cy - 27 - Math.round(Math.abs(Math.sin(this.t * 2.4)) * 2), y = Math.max(v.top + 34, tip - h), r = { x, y, w, h }, q = hot('fish', { x: x - 4, y: y - 6, w: w + 8, h: h + 14 });
     box(r, q.held ? '#dce8ec' : '#f8f8e8', INK, { lo: 'rgba(40,60,100,0.16)' });
     const tx = this.px - cx; px('#f8f8e8', tx - 3, y + h - 1, 6, 2); px(INK, tx - 4, y + h - 1, 1, 2); px(INK, tx + 3, y + h - 1, 1, 2); px('#f8f8e8', tx - 1, y + h + 1, 2, 2); px(INK, tx - 3, y + h + 1, 2, 1); px(INK, tx + 1, y + h + 1, 2, 1); px(INK, tx - 2, y + h + 2, 1, 1); px(INK, tx + 1, y + h + 2, 1, 1); px(INK, tx - 1, y + h + 3, 2, 1);
     if (k === 1) { if (icon) tackleIcon(icon, x + 5, y + 5, door ? undefined : sizeOf(a)); label(text, x + (icon ? 21 : 8), y + 8, foe && !gone && foe.n < CREW ? '#b83828' : INK); }

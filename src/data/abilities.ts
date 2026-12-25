@@ -58,6 +58,19 @@ export interface Ability {
   swiftRain?: boolean;
   /** half damage from this type */
   resist?: Type;
+  // ---- what only legends can do (legends.ts) ----
+  /** the same move twice in a row does only this share, whoever uses it */
+  wise?: number;
+  /** physical hits do only this share, until it is down to half its health */
+  plates?: number;
+  /** power multiplier against a fish that has just come in */
+  pounce?: number;
+  /** share of its health lost by the other side when the ground shakes: every third turn */
+  quake?: number;
+  /** comes back once with this share of its health */
+  risen?: number;
+  /** heals this share every turn, unless it is burned */
+  mend?: number;
 }
 
 export const ABILITIES: Record<string, Ability> = {
@@ -97,4 +110,11 @@ export const ABILITIES: Record<string, Ability> = {
   omen: { name: 'Omen', text: "The foe's moves use double PP.", omen: true },
   'ice-blood': { name: 'Ice Blood', text: 'Cannot freeze or burn. Takes half from FROST.', immune: ['frz', 'brn'], resist: 'FROST' },
   steadfast: { name: 'Steadfast', text: 'Never flinches or gets confused.', noFlinchOrConf: true },
+  // The six legends: one trick each, and each beats another lazy way to fight.
+  'seen-it-all': { name: 'Seen It All', text: 'The same move twice in a row does half. Never sleeps or freezes.', wise: 0.5, immune: ['slp', 'frz'] },
+  'iron-plates': { name: 'Iron Plates', text: 'Physical hits do half until its plates crack at half health. Never sleeps or freezes.', plates: 0.5, immune: ['slp', 'frz'] },
+  'four-lives': { name: 'Back From the Dead', text: 'Comes back once, and all stat changes are gone. Never sleeps or freezes.', risen: 0.5, immune: ['slp', 'frz'] },
+  'from-below': { name: 'From Below', text: 'Hits a fish that has just come in much harder. Never sleeps or freezes.', pounce: 1.5, immune: ['slp', 'frz'] },
+  'old-winter': { name: 'Centuries Old', text: 'Heals every turn, unless it is burned. Touching it can poison. Never sleeps or freezes.', mend: 0.12, touch: { st: 'psn', ch: 30 }, immune: ['slp', 'frz'] },
+  'sea-omen': { name: 'Sea Omen', text: 'Every third turn the sea floor shakes. GLIDE fish feel nothing. Never sleeps or freezes.', quake: 0.3, immune: ['slp', 'frz'] },
 };
