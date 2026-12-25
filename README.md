@@ -38,6 +38,8 @@ The address works once the repository is public and Pages is turned on: **Settin
 - **About 145 moves**, each a fantasy version of something fish really do and with an animation of its own. The Fishdex says what each is based on.
 - **Quick battle**: a random team of 1, 3 or 6 against somebody with a style of their own, Easy, Normal or Hard. Levels even it out, so small fish have a chance.
 - **Streak**: draft three fish and keep them battle after battle. They level up and learn moves, and you trade up to better fish along the way. The first loss ends it.
+- **Legends**: six named giants, from The Duchess (a bass above any record) to Old Fourlegs (a coelacanth). Fought from the menu, never caught; each has a trick of its own and leaves a trophy at your pond.
+- **Photos**: a trophy catch, or your first of a rare kind, is held up for a picture and goes in the album.
 - **Fishdex**: art from three sides, size next to a diver, facts, stats, weaknesses, moves, and how, where and when to catch it.
 - Statuses, abilities, held items, weather, two-turn moves, hazards, switching, critical hits and stat changes.
 

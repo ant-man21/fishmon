@@ -52,8 +52,7 @@ const RAW: Raw[] = [
     real: 'Bass learn. In lakes that are fished a lot they stop biting on lures they have met before.',
     prize: 'Her old frog', prizeAbout: 'The frog that hung in her lip, chewed flat.', coins: 80,
     look: (a) => ({ top: wider(a.top, 1.12), bot: wider(a.bot, 1.34), wid: wider(a.wid, 1.3), back: '#2f4c22', side: '#7c9438', belly: '#f0e4b8', shine: 0.5, eye: { ...a.eye, r: 0.034, iris: '#f8c020' },
-      pats: [{ k: 'blotch', col: '#486a2c', scale: 13, cover: 0.45, v0: 0.05, v1: 0.7, from: 0.22, seed: 4 }, { k: 'stripe', col: '#1c2e18', v: 0.02, w: 0.32, from: 0.2, wob: 0.2 }, { k: 'zone', col: '#d8c890', from: 0.47, to: 0.485, v0: -0.05, v1: 0.55, lean: 0.35 }, { k: 'zone', col: '#d8c890', from: 0.52, to: 0.535, v0: -0.1, v1: 0.45, lean: 0.35 }],
-      extras: [{ k: 'leaf', u: 0.045, v: -0.7, ang: -96, len: 0.1, w: 0.035, col: '#e83c34', z: 0.05 }, { k: 'leaf', u: 0.075, v: -0.75, ang: -72, len: 0.12, w: 0.03, col: '#f8d050', z: 0.055 }, { k: 'whisker', u: 0.1, v: -0.7, dx: 0.06, dy: -0.16, dz: 0.02, curl: 0.05, col: '#e8f0f8' }] }),
+      pats: [{ k: 'blotch', col: '#486a2c', scale: 13, cover: 0.45, v0: 0.05, v1: 0.7, from: 0.22, seed: 4 }, { k: 'stripe', col: '#1c2e18', v: 0.02, w: 0.32, from: 0.27, wob: 0.2 }, { k: 'zone', col: '#d8c890', from: 0.47, to: 0.485, v0: -0.05, v1: 0.55, lean: 0.35 }, { k: 'zone', col: '#d8c890', from: 0.52, to: 0.535, v0: -0.1, v1: 0.45, lean: 0.35 }] }),
   },
   {
     id: 'old-iron', of: 'white-sturgeon', name: 'Old Iron', title: 'The plated giant', after: 'rainy', lv: 44, col: '#a8683c',

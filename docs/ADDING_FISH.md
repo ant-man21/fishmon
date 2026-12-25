@@ -65,16 +65,17 @@ A new family can have its own file. List it in `src/data/dex.ts`.
 `u` runs along the body from the snout (0) to the tail root (1). `v` runs from belly (-1) to back (+1). Heights and widths are fractions of body length. `src/art/spec.ts` lists every option with a comment.
 
 - `px`: sprite length. About 40 for tiny fish, 60 to 75 for most, 88 for giants.
-- `...body('bass', height, width)` gives the whole outline from a ready-made shape: `bass`, `trout`, `disc`, `drum`, `cat`, `pike`, `tuna`, `shark`, `eel`, `cod`, `flat` or `head`. `ray({...})` builds a whole ray, and `sharkFins(color, {...})` gives a shark all its fins.
+- `...body('bass', height, width)` gives the whole outline from a ready-made shape: `bass`, `trout`, `disc`, `drum`, `cat`, `pike`, `tuna`, `shark`, `eel`, `cod`, `flat` or `head`. `ray({...})` builds a whole ray with curved wings (`disc` is how far they bulge, `mott` clouds their colour, `rows(...)` puts spots along the back), and `sharkFins(color, {...})` gives a shark all its fins.
 - `top`, `bot`, `wid`: the same outline by hand, above and below the centre line, and the half-width. `S(...)` takes seven values at 0, .08, .2, .4, .6, .8 and 1. **Get this right first.** It does most of the work.
 - `skin`: `scaly` (default), `smooth` (sharks, catfish, eels) or `plated`. `scale` is the size of the scales. `line: false` hides the line along the flank.
 - `back`, `side`, `belly`, `split`: three colours and the heights where they change.
 - `pats`: `bars(...)`, `stripe(...)`, `spots(...)`, `blotch(...)`, `dot(...)`, `zone(...)` from `parts.ts`. Later ones cover earlier ones.
 - `fins`: `top`, `bot`, `tail`, `pec`, `pelv` from `src/art/parts.ts`. `spikes` and `notch` make a spiny edge, `rays` draws rays.
-- `extras`: whiskers, lure, bill, hammer head, leaves, spines, lump, horns.
+- `mouth`: `u` and `v` are the corner. `tip` is how high the lips meet at the snout: with a high tip and a low corner a big jaw is shut and turned down, as in a bass. `open` is for fish that show their teeth or gape at rest; the mouth opens by itself for a bite. `teeth`, and `fangs` for two long ones from below.
+- `extras`: whiskers (they trail back in the water by themselves), lure, bill, hammer head (`round` for a bonnethead), leaves, spines, lump, horns, and `sucker` for a lamprey.
 - `spine`: bends the body. Eels and seahorses need it.
 
-Tips: use clean, strong colours, because the renderer adds its own shading. Exaggerate the one feature people know the fish by. Check the 32 pixel icon as well as the big sprite.
+Tips: use clean, strong colours, because the renderer adds its own shading. Exaggerate the one feature people know the fish by. At rest it should look calm: a mouth that gapes for no reason looks silly. Check the 32 pixel icon as well as the big sprite.
 
 ## Who battles with it
 

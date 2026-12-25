@@ -189,7 +189,7 @@ export function renderFish(spec: ArtSpec, opts: RenderOpts): Sprite {
   const mu = spec.mouth.u, open = ((spec.mouth.open ?? 0) + (opts.gape ?? 0)) * Math.PI / 180;
   const cornerY = (v: number, u: number) => (v >= 0 ? v * top(u) : v * bot(u));
   const mCorner = cornerY(spec.mouth.v, mu);
-  const mTip = cornerY(spec.mouth.v, 0) * 0.6 + mCorner * 0.4;
+  const mTip = spec.mouth.tip !== undefined ? cornerY(spec.mouth.tip, 0) : cornerY(spec.mouth.v, 0) * 0.6 + mCorner * 0.4;
   const mLine = (u: number) => mTip + (mCorner - mTip) * Math.min(1, u / mu);
   const hinge = place(mu, mCorner, 0);
   const hs = spine(mu);

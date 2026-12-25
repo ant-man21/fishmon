@@ -26,9 +26,9 @@ async function open(br, size, opts = {}) {
   await p.goto(`http://localhost:${server.address().port}/fishmon/`);
   await p.waitForFunction(() => window.fishmon?.scene());
   const seen = (id) => p.evaluate((x) => window.fishmon.at(x), id);
-  const at = async (id) => { if (id === 'keep') { const q = await seen('album'); if (q && !(await p.evaluate(() => window.fishmon.busy()))) { await p.touchscreen.tap(q[0], q[1]); await p.waitForTimeout(60); } } return seen(id); }; // a giant has its picture taken first
-  const wait = async (id, ms = 8000) => { const end = Date.now() + ms; for (;;) { const b = await at(id); if (b && !(await p.evaluate(() => window.fishmon.busy()))) return b; if (Date.now() > end) throw new Error(`no button "${id}" on ${await p.evaluate(() => { const s = window.fishmon.scene(); return `${s.constructor.name} ${s.phase ?? ''}`; })}`); await p.waitForTimeout(25); } };
-  const touch = async (id) => { const b = await wait(id); await p.touchscreen.tap(b[0], b[1]); await p.waitForTimeout(60); };
+  const at = async (id) => { if (id === 'keep') { const q = await seen('album'); if (q && !(await p.evaluate(() => window.fishmon.busy()))) { trail.push('album'); await p.evaluate(() => { window.fishmon.was = window.fishmon.scene(); }); await p.touchscreen.tap(q[0], q[1]); await p.waitForFunction(() => window.fishmon.scene() !== window.fishmon.was && !window.fishmon.busy()); } } return seen(id); }; // a giant has its picture taken first
+  const wait = async (id, ms = 8000) => { const end = Date.now() + ms; for (;;) { const b = await at(id); if (b && !(await p.evaluate(() => window.fishmon.busy()))) return b; if (Date.now() > end) throw new Error(`no button "${id}" on ${await p.evaluate(() => { const s = window.fishmon.scene(); return `${s.constructor.name} ${s.phase ?? ''}`; })}, after ${trail.slice(-6).join(', ')}`); await p.waitForTimeout(25); } };
+  const trail = [], touch = async (id) => { const b = await wait(id); trail.push(id); await p.touchscreen.tap(b[0], b[1]); await p.waitForTimeout(60); };
   const tap = async (id) => { const empty = id === 'menu-Go fishing' && !(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('fishmon.angler')))); await touch(id); if (empty && !opts.ask) await touch('way-guided'); }; // a new game asks how you want to play
   const shot = async (n) => { if (SHOTS) { fs.mkdirSync('sheets', { recursive: true }); await p.waitForFunction(() => !window.fishmon.busy()); await p.screenshot({ path: `sheets/smoke-${n}.png` }); } };
   return { cx, p, errors, at, wait, tap, shot };
@@ -232,11 +232,11 @@ async function dive(br, name, size, spot, place) {
   for (const end = Date.now() + 70000; Date.now() < end && !tagged;) {
     if (await at('keep')) { tagged = true; break; }
     const s = await sc();
-    if (s.phase === 'idle') { if (await at('cast')) { await tap('cast'); dives++; } await p.waitForTimeout(120); continue; }
+    if (s.phase === 'idle') { if ((await at('cast')) && !(await p.evaluate(() => window.fishmon.busy()))) { await tap('cast'); dives++; } await p.waitForTimeout(120); continue; }
     if (s.phase === 'swim') { // half a pull is quiet
       let down = false; const up = async () => { if (down) await p.mouse.up(); down = false; };
       for (let q = s; q.phase === 'swim' && Date.now() < end; q = await sc()) {
-        if (q.sure) { await up(); await still('aim'); await p.evaluate((big) => { const d = window.fishmon.scene().dive, f = d?.aim; if (big && f && f.m < 1.5) { f.m = 2; if (f.manner === 'hide' || f.manner === 'hole') f.manner = 'curious'; } }, dives % 2 === 1); await tap('tag'); await p.waitForTimeout(300); continue; } // on every other dive the fish is a big one, for the ride
+        if (q.sure) { await up(); await still('aim'); await p.evaluate((big) => { const d = window.fishmon.scene().dive, f = d?.aim; if (big && f) { f.m = Math.max(2, f.m); if (f.manner === 'hide' || f.manner === 'hole') f.manner = 'curious'; } }, dives % 2 === 1); await tap('tag'); await p.waitForTimeout(300); continue; } // on every other dive the fish is a big one, for the ride
         const l = Math.hypot(...q.to) || 1; if (q.warn || q.aim || q.gap < 44) await up();
         else { if (!down) { await p.mouse.move(...mid); await p.mouse.down(); down = true; await p.waitForTimeout(60); } const r = Math.min(0.48, l / 60) * 46 * q.k; await p.mouse.move(mid[0] + (q.to[0] / l) * r, mid[1] + (q.to[1] / l) * r); }
         await p.waitForTimeout(16);
