@@ -1,7 +1,7 @@
 // Working a lure. Bait just waits; a lure has to look alive. A fish follows it
-// in, and how well you work it decides whether it bites or turns away. The four
+// in, and how well you work it decides whether it bites or turns away. The five
 // ways are the real ones: a steady retrieve, pops with pauses, hops along the
-// bottom, and a drift. No drawing here.
+// bottom, reeling up and letting it flutter down, and a drift. No drawing here.
 import type { Action } from '../data/tackle.ts';
 import type { Rng } from './rng.ts';
 
@@ -48,7 +48,7 @@ export class Work {
   private rest = 0;
   private rate = 0.5;
   private rng: Rng;
-  constructor(act: Action, fish: number, rng: Rng) { this.act = act; this.fish = fish; this.rng = rng; }
+  constructor(act: Action, fish: number, rng: Rng) { this.act = act; this.fish = fish; this.rng = rng; if (act.style === 'flutter') { this.k = 1; this.ease = true; } } // it starts at the top and sinks
 
   /** Share of the time or the moves that were right. Good work draws bigger fish. */
   get quality(): number { return this.good / Math.max(0.01, this.good + this.bad); }
@@ -57,6 +57,7 @@ export class Work {
     if (act.style === 'steady') return this.ease ? { text: 'EASE OFF', do: 'rest' } : { text: 'HOLD TO REEL', do: 'hold' };
     if (act.style === 'pop') return this.pops > 0 && this.pops < act.n! && this.since < BURST ? { text: 'POP AGAIN!', do: 'tap' } : !this.pops || k >= act.lo + 0.03 ? { text: 'POP!', do: 'tap' } : { text: 'PAUSE...', do: 'rest' };
     if (act.style === 'hop') return this.fresh && k < act.lo + 0.03 ? { text: 'HOLD TO LIFT', do: 'hold' } : { text: 'LET IT FALL', do: 'rest' };
+    if (act.style === 'flutter') return this.ease ? { text: 'LET IT FLUTTER', do: 'rest' } : { text: 'REEL IT UP', do: 'hold' };
     return k >= act.lo + 0.03 ? { text: 'MEND THE LINE!', do: 'tap' } : { text: 'LET IT DRIFT', do: 'rest' };
   }
   /** What went wrong most, as advice for the next cast. */
@@ -74,7 +75,7 @@ export class Work {
   /** How far it has sunk towards the weeds, 0 to 1. Kept moving the way it should, a lure swims over most of them. */
   get low(): number {
     const { act, k } = this, { lo, hi, style } = act;
-    return style === 'steady' ? +(this.going && k < lo) : style === 'pop' ? +(this.pops > 0 && this.since > hi * PAUSE) : style === 'hop' ? (k > 0.05 ? 0 : this.rest > 0.6 ? 1 : 0.35) : +(k > hi);
+    return style === 'steady' ? +(this.going && k < lo) : style === 'pop' ? +(this.pops > 0 && this.since > hi * PAUSE) : style === 'hop' ? (k > 0.05 ? 0 : this.rest > 0.6 ? 1 : 0.35) : style === 'flutter' ? +(k < lo - 0.1) : +(k > hi);
   }
   /** Weeds got on it. `off` when the fish behind it saw that and turned away. */
   weeds(off: boolean): void { if (off) { this.fish = 0; this.interest = 0; } this.say('WEEDS!'); }
@@ -121,6 +122,14 @@ export class Work {
         if (!this.k) { this.fresh = true; this.falling = false; if ((this.rest += dt) > 1.5) this.wrong('TOO SLOW', dt * 0.16, dt * 0.5); }
       }
       ripe = this.falling && !hold;
+    } else if (act.style === 'flutter') {
+      this.k = Math.max(0, Math.min(1, this.k + dt * (hold ? 0.52 : -0.38))); this.out -= dt * (hold ? 0.13 : 0.012);
+      if (tap) { if (this.time - this.press < 0.5) this.wrong('JERKY', 0.1); this.press = this.time; }
+      this.rest = hold ? 0 : this.rest + dt; // how long it has been falling
+      if (this.k > hi - 0.05) this.ease = true; else if (this.k < lo + 0.08) this.ease = false;
+      if (this.k > hi) { if (hold) this.wrong('TOO FAR UP', dt * 0.2, dt); } else if (this.k < lo) this.wrong('TOO DEEP', dt * 0.2, dt);
+      else { if (this.rest > 0.15 && this.rest - dt <= 0.15 && this.k > (lo + hi) / 2) this.say('NICE!', true); this.right(this.rest > 0.15 ? dt * 0.36 : 0, dt); }
+      ripe = this.rest > 0.3 && this.k >= lo && this.k <= hi;
     } else {
       this.out -= dt * 0.095;
       if (tap) {
@@ -153,6 +162,6 @@ export class Work {
   }
 }
 const ADVICE: Record<string, string> = {
-  'TOO FAST': 'Slow down a little.', 'TOO SLOW': 'Do not let it die in the water.', JERKY: 'Smooth and even, no quick stabs at the reel.', 'TOO HIGH': 'Smaller lifts keep it near the bottom.', 'TOO LOW': 'Lift it a bit higher.',
+  'TOO FAST': 'Slow down a little.', 'TOO SLOW': 'Do not let it die in the water.', JERKY: 'Smooth and even, no quick stabs at the reel.', 'TOO HIGH': 'Smaller lifts keep it near the bottom.', 'TOO LOW': 'Lift it a bit higher.', 'TOO FAR UP': 'Stop reeling sooner and let it flutter down.', 'TOO DEEP': 'Reel it up again before it sinks that far.',
   'ONE MORE POP': 'It wants two pops, then the pause.', 'TOO SOON': 'Let it drift longer before you mend.', DRAGGING: 'Mend before the line drags the fly.',
 };

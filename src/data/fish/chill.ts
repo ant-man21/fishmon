@@ -9,7 +9,7 @@ export const chill: Entry[] = [
     dex: 'Fresh from the sea it is bright silver. Weeks later the males are deep red with a hooked jaw, and after spawning they all die.',
     base: [72, 82, 62, 66, 62, 88], abil: ['tide-surge', 'burst-swimmer'],
     learn: 'tide-slap quick-nip jet-spit fin-nip upstream-surge show-off-snap vacuum-maw riptide slingjaw feeding-frenzy rogue-wave',
-    hook: { at: 'rainy north', cover: 'open', bait: 'spinner fly cut jig', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
+    hook: { at: 'rainy north', cover: 'open', bait: 'spinner spoon fly cut jig', time: 'dawn dusk', where: 'North Pacific rivers, stocked in the Great Lakes', tip: 'Cast a flashy spinner into slow water beside the current. It rests there, and hits when annoyed.' },
     art: {
       px: 82, back: '#4c6048', side: '#c84038', belly: '#d89088', split: [0.55, -0.55], shine: 0.5, scale: 0.7, ...body('trout', 0.135, 0.08, 0.125),
       pats: [spots('#28342c', 22, 0.22, { v0: 0.4, from: 0.15, seed: 4 }), zone('#4c6048', 0, 0.2, { v0: -0.2, lean: -0.3 })],
@@ -23,7 +23,7 @@ export const chill: Entry[] = [
     dex: 'No freshwater fish lives further north. In autumn it turns fire red under a dark back, and some live 40 years beneath the ice.',
     base: [74, 72, 64, 82, 72, 74], abil: ['ice-blood', 'slipstream'],
     learn: 'cold-snap glimmer numbing-cold flash-fin ice-fin dazzle-display antifreeze brinicle starfield floe-crash prism-beam',
-    hook: { at: 'ice frozen trout', cover: 'open rocks', bait: 'spinner fly jig jerk', time: 'day dawn dusk', where: 'Arctic coasts and cold lakes, all around the pole', tip: 'Drift a pink fly or spinner where a river meets the sea. When one bites, its whole school is there.' },
+    hook: { at: 'ice frozen trout', cover: 'open rocks', bait: 'spoon spinner fly jig jerk', time: 'day dawn dusk', where: 'Arctic coasts and cold lakes, all around the pole', tip: 'Drift a pink fly or spinner where a river meets the sea. When one bites, its whole school is there.' },
     art: {
       px: 82, back: '#3c5448', side: '#e0643c', belly: '#f04c28', split: [0.5, -0.35], shine: 0.5, scale: 0.6, ...body('trout', 0.13, 0.08, 0.125),
       pats: [spots('#f8c8b0', 20, 0.24, { v0: -0.2, v1: 0.7, from: 0.22, seed: 7 })],
@@ -51,7 +51,7 @@ export const chill: Entry[] = [
     dex: 'It cruises the cold floor of big northern lakes and picks up snails with a small soft mouth. Some live 50 years.',
     base: [86, 58, 66, 66, 72, 66], edge: [-20, 'A tiny mouth without teeth.'], abil: ['schooling', 'ice-blood', 'shoalmate'],
     learn: 'cold-snap fin-tap quick-dart numbing-cold swarm lead-change antifreeze ice-fin silver-scatter bait-ball brinicle school-rush',
-    hook: { at: 'north frozen', cover: 'open', bait: 'jig worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
+    hook: { at: 'north frozen', cover: 'open', bait: 'jig spoon worm minnow fly', time: 'day dawn', where: 'Deep cold lakes, Canada and northern USA', tip: 'Tap a small spoon on the lake floor under the ice. The bite is as light as a snowflake.' },
     art: {
       px: 78, back: '#4c5c54', side: '#c0ccc8', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.95, scale: 1.2,
       top: S(0.03, 0.06, 0.105, 0.145, 0.12, 0.065, 0.045), bot: S(0.022, 0.05, 0.095, 0.125, 0.105, 0.06, 0.04), wid: S(0.03, 0.055, 0.075, 0.08, 0.06, 0.032, 0.016),
@@ -65,7 +65,7 @@ export const chill: Entry[] = [
     dex: 'The only big hunter in the whitefish family. Alaskans call it the tarpon of the north, and some swim over 1,000 km up a river.',
     base: [84, 90, 66, 64, 66, 84], abil: ['ice-blood', 'burst-swimmer'],
     learn: 'cold-snap quick-nip numbing-cold fin-nip ice-fin show-off-snap vacuum-maw antifreeze slingjaw floe-crash feeding-frenzy',
-    hook: { at: 'ice frozen', cover: 'open', bait: 'jig spinner minnow cut fly', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
+    hook: { at: 'ice frozen', cover: 'open', bait: 'spoon jig spinner minnow cut fly', time: 'dawn day dusk', where: 'Rivers and coasts, Alaska, Canada and Siberia', tip: 'Cut holes until you find the school, then lift a big shiny spoon slowly. They pass in waves.' },
     art: {
       px: 88, back: '#3c5460', side: '#c0d0d4', belly: '#f8f8f8', split: [0.5, -0.5], shine: 1, scale: 1.3,
       top: S(0.018, 0.05, 0.085, 0.115, 0.1, 0.06, 0.042), bot: S(0.04, 0.07, 0.095, 0.11, 0.095, 0.055, 0.038), wid: S(0.03, 0.055, 0.075, 0.08, 0.06, 0.033, 0.016),
@@ -123,7 +123,7 @@ export const chill: Entry[] = [
     dex: 'If you have eaten a fish stick or imitation crab, you have probably eaten this. It is one of the biggest catches on Earth.',
     base: [66, 58, 56, 62, 60, 68], abil: ['schooling', 'ice-blood', 'shoalmate'],
     learn: 'fin-tap cold-snap quick-dart swarm numbing-cold lead-change silver-scatter ice-fin flash-turn bait-ball brinicle school-rush',
-    hook: { at: 'ice kelp', cover: 'open', bait: 'jig cut shrimp', time: 'day dusk night', where: 'North Pacific, from Alaska to Korea', tip: 'Drop a string of small lures to mid-water. The schools rise at night and sink at dawn.' },
+    hook: { at: 'ice kelp', cover: 'open', bait: 'jig spoon cut shrimp', time: 'day dusk night', where: 'North Pacific, from Alaska to Korea', tip: 'Drop a string of small lures to mid-water. The schools rise at night and sink at dawn.' },
     art: {
       px: 76, back: '#5c6440', side: '#b8bc9c', belly: '#f4f4ec', split: [0.45, -0.4], shine: 0.6, scale: 0.6, line: false, ...body('cod', 0.105, 0.075, 0.105),
       pats: [blotch('#6c7048', 14, 0.45, { v0: 0, seed: 5 })],

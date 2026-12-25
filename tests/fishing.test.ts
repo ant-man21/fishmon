@@ -268,7 +268,7 @@ test('the net: slow hands catch, quick ones frighten, and a fish that looks want
 });
 test('Red Canyon holds trout, and nothing from another ocean', () => {
   const p = PLACES.trout.find((x) => x.id === 'run')!, all = here('trout').filter((f) => stays(f, p)).map((f) => f.id).sort();
-  assert.deepEqual(all, ['brook-trout', 'brown-trout', 'cutthroat-trout', 'mottled-sculpin', 'rainbow-trout']); assert.ok(!here('trout').includes(DEX.taimen));
+  assert.deepEqual(all, ['brook-trout', 'brown-trout', 'cutthroat-trout', 'mottled-sculpin', 'mountain-whitefish', 'rainbow-trout']); assert.ok(!here('trout').includes(DEX.taimen));
 });
 test('nobody can get stuck: without a coin or a crumb of bait there are worms to dig, all day at every fresh water', () => {
   for (const s of SPOTS) {

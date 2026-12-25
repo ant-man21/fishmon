@@ -65,7 +65,7 @@ export const ponds: Entry[] = [
     dex: 'Packs of them drive shad to the surface until the water boils. Each spring they crowd up rivers by the thousand to spawn.',
     base: [60, 62, 50, 48, 50, 72], abil: ['pack-hunter', 'schooling', 'shoalmate'],
     learn: 'fin-tap quick-nip quick-dart fin-nip swarm flash-turn all-together vacuum-maw silver-scatter feeding-frenzy school-rush',
-    hook: { at: 'lake river', cover: 'open', bait: 'spinner jig minnow swim crank', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
+    hook: { at: 'lake river', cover: 'open', bait: 'spinner jig minnow swim crank spoon', time: 'dawn dusk day', where: 'Lakes and big rivers, central North America', tip: 'Watch for gulls and splashing shad, then cast a small spinner into the edge of the chaos.' },
     art: {
       px: 68, back: '#5c7080', side: '#d4dce0', belly: '#f8f8f4', split: [0.5, -0.5], shine: 0.9, ...body('bass', 0.155, 0.075, 0.13),
       pats: [stripe('#4c5c6c', 0.5, 0.06, { from: 0.24 }), stripe('#4c5c6c', 0.27, 0.06, { from: 0.24 }), stripe('#4c5c6c', 0.04, 0.06, { from: 0.24 }), stripe('#5c6c7c', -0.2, 0.05, { from: 0.26, wob: 0.05 })],

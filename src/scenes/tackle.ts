@@ -72,7 +72,8 @@ export class TackleScene implements Scene {
     const lone = alone(a), other = !lone && shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 64 + note.length * 8;
     note.forEach((s, i) => tiny(s, r.x + 4, r.y + 64 + i * 8, '#ffffff', { shadow: '#183858' }));
     const q: Rect = { x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 - foot - 17 }, cols = land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 31;
-    const rank = (id: string): number => (castOnly(a.spot, id) ? 3 : count(a, id) > 0 ? 0 : owns(a, id) ? 1 : 2), list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
+    const works = (k: Tackle): number => (lone ? +(noted(a, a.spot, k.id, records).length > 0) : k.id === best ? 2 : +(this.takers(k, a.size ?? 1)[0] > 0)); // what works here comes first, as far as you know
+    const list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).map((k) => ({ k, r: castOnly(a.spot, k.id) ? 5 : count(a, k.id) > 0 ? 2 - works(k) : owns(a, k.id) ? 3 : 4 })).sort((x, y) => x.r - y.r).map((x) => x.k);
     clipped(q, () => {
       list.forEach((k, i) => {
         const own = owns(a, k.id), notes = lone ? noted(a, a.spot, k.id, records).length : 0, n = count(a, k.id), no = castOnly(a.spot, k.id), has = n > 0 && !no, c: Rect = { x: q.x + (i % cols) * (w + 4), y: q.y - Math.round(this.sc.y) + Math.floor(i / cols) * (h + 3), w, h }, b = has ? hot(`bait-${k.id}`, c, q) : null, [all, now, far] = own ? this.takers(k, a.size ?? 1) : [0, 0, 0], from = SPOTS.find((s) => s.gift.includes(k.id));
@@ -92,7 +93,7 @@ export class TackleScene implements Scene {
     // the shop, and chum for the water: below the box, or in its lid where the screen is wide
     const fx = land ? top.x + top.w + 4 : out.x, fw = land ? r.x + r.w - fx : out.w, half = Math.floor((fw - 4) / 2), fy = land ? top.y : r.y + r.h - foot, fh = land ? top.h : foot, tubs = count(a, 'chum'), thrown = chummed(a), left = thrown ? Math.ceil((a.chum!.until - a.clock) / 60) : 0;
     if (button('shop', { x: fx, y: fy, w: half, h: fh }, 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new TackleScene(this.kind)), this.kind === 'LURE' ? 'lures' : this.kind === 'PLASTIC' ? 'plastics' : 'bait'));
-    if (button('chum', { x: fx + half + 4, y: fy, w: fw - half - 4, h: fh }, thrown ? 'CHUM IS OUT' : 'THROW CHUM', { tiny: true, col: thrown ? '#7890a4' : '#b0586c', off: thrown || !tubs, sub: thrown ? `${left} HOUR${left > 1 ? 'S' : ''} LEFT` : tubs ? `${tubs} IN THE BOAT` : 'MADE FROM BIG FISH' })) { chum(a); saveAngler(a); sfx('splash'); go(new WaterScene('In goes the bucket. For three hours far more fish come close, big hunters first.')); }
+    if (button('chum', { x: fx + half + 4, y: fy, w: fw - half - 4, h: fh }, thrown ? 'CHUM IS OUT' : 'THROW CHUM', { tiny: true, col: thrown ? '#7890a4' : '#b0586c', off: thrown || !tubs, sub: thrown ? `${left} HOUR${left > 1 ? 'S' : ''} LEFT` : tubs > 1e6 ? 'NEVER RUNS OUT' : tubs ? `${tubs} IN THE BOAT` : 'MADE FROM BIG FISH' })) { chum(a); saveAngler(a); sfx('splash'); go(new WaterScene('In goes the bucket. For three hours far more fish come close, big hunters first.')); }
   }
 
   /** Step two: only the choices this one leaves open. */

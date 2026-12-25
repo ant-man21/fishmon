@@ -94,7 +94,7 @@ export const rivers: Entry[] = [
     dex: 'It lives in the sea and runs up rivers to spawn. Its eggs must drift in moving water for about two days or they sink and die.',
     base: [90, 104, 74, 64, 72, 88], abil: ['pack-hunter', 'tide-surge', 'shoalmate'],
     learn: 'tide-slap fin-tap quick-dart swarm riptide quick-nip all-together flash-turn wave-ram bait-ball school-rush upstream-surge',
-    hook: { at: 'river pier rainy', cover: 'open rocks wood', bait: 'minnow cut swim topwater jig crank fluke jerk', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
+    hook: { at: 'river pier rainy', cover: 'open rocks wood', bait: 'minnow cut swim topwater jig crank fluke jerk spoon', time: 'dawn dusk night', where: 'Atlantic coast of North America, and many lakes', tip: 'Find the birds. Where they dive on baitfish, stripers are often pushing from below.' },
     art: {
       px: 86, back: '#4c5c50', side: '#ccd2ca', belly: '#f8f8f2', split: [0.5, -0.5], shine: 0.8, ...body('bass', 0.145, 0.09, 0.14),
       pats: [stripe('#38403c', 0.5, 0.09, { from: 0.24 }), stripe('#38403c', 0.27, 0.09, { from: 0.24 }), stripe('#38403c', 0.04, 0.09, { from: 0.24 }), stripe('#38403c', -0.19, 0.09, { from: 0.24 }), stripe('#38403c', -0.42, 0.08, { from: 0.26 })],

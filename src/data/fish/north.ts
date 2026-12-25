@@ -9,7 +9,7 @@ export const north: Entry[] = [
     dex: 'It fed Europe and built towns across the ocean. Then the great Canadian schools were fished out, and they have barely come back.',
     base: [98, 86, 72, 68, 74, 64], abil: ['schooling', 'ice-blood', 'shoalmate'],
     learn: 'cold-snap fin-tap quick-nip numbing-cold swarm lead-change antifreeze all-together vacuum-maw ice-fin bait-ball floe-crash school-rush',
-    hook: { at: 'kelp ice', cover: 'rocks open', bait: 'cut squid swim jig', time: 'dawn dusk day', where: 'North Atlantic', tip: 'Drop a heavy metal jig to the bottom, wind up two turns, and lift. It eats almost anything.' },
+    hook: { at: 'kelp ice', cover: 'rocks open', bait: 'cut squid spoon swim jig', time: 'dawn dusk day', where: 'North Atlantic', tip: 'Drop a heavy metal jig to the bottom, wind up two turns, and lift. It eats almost anything.' },
     art: {
       px: 86, back: '#6c6440', side: '#a89c68', belly: '#f4f0e0', split: [0.4, -0.45], shine: 0.35, scale: 0.5, line: false, ...body('cod', 0.13, 0.1, 0.135),
       pats: [spots('#6c5830', 24, 0.24, { v0: -0.4, seed: 4 }), stripe('#ece4c0', 0.15, 0.09, { from: 0.24, wob: 0.06 })],

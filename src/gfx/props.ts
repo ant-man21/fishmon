@@ -95,6 +95,28 @@ export const bill = (row: Row) => keep(`bill${id(row)}`, () => { const p = new P
 export const blade = (row: Row) => keep(`blade${id(row)}`, () => { const p = new Pix(48, 30), c = cols(row); for (let i = 0; i <= 88; i++) { const k = i / 88, x = 3 + k * 41, y = 24 - Math.sin(k * 3.14) * 19, q = Math.max(0.5, 5 * Math.sin(Math.min(1, k * 1.08 + 0.02) * 3.14) ** 0.7 + (i % 11 < 4 ? 1 : 0)); for (let j = -Math.floor(q); j <= q; j++) p.dot(x, y + j, c[j < -q * 0.4 ? 0 : j > q * 0.5 ? 2 : j === 0 ? 3 : 1]); } return outline(p); });
 /** Bony scale, a rhomb with a bright edge. */
 export const plate = (row: Row, r = 8) => keep(`plate${id(row)}${r}`, () => { const p = new Pix(r * 2 + 3, Math.round(r * 2.4) + 3), c = cols(row), m = Math.round(r * 1.2); for (let y = -m; y <= m; y++) { const q = Math.round(r * (1 - Math.abs(y) / (m + 0.5))); for (let x = -q; x <= q; x++) { const e = Math.abs(x) / r + Math.abs(y) / m; p.dot(r + 1 + x, m + 1 + y, e > 0.78 ? c[x + y < 0 ? 0 : 3] : c[x + y < -1 ? 1 : 2]); } } return outline(p); });
+/** A giant barnacle, a cone of plates with its mouth on top; `back` is only the far side of that mouth. */
+export const barnacle = (back = false) => keep(`barnacle${back}`, () => {
+  const p = new Pix(100, 62), c = ['#fcf8ec', '#e8dcc4', '#c8b494', '#98805f', '#604c40'].map(C), mid = 50, W = (y: number) => 23 + (y - 12) * 0.46 + ((y - 12) / 48) ** 3 * 5;
+  for (let y = 2; y < 60; y++) for (let x = 2; x < 98; x++) {
+    const rim = ((x - mid) / 24) ** 2 + ((y - 13) / 8) ** 2, hole = ((x - mid) / 20) ** 2 + ((y - 13) / 5.4) ** 2;
+    if (back) { if (rim <= 1 && y < 15) p.dot(x, y, hole <= 1 ? c[4] : c[x < mid ? 1 : 2]); continue; }
+    if (rim <= 1 && y >= 13) { if (hole > 1) p.dot(x, y, c[x < mid + 6 ? 0 : 1]); continue; }
+    const w = W(y), k = (x - mid) / w; if (y < 14 || Math.abs(k) > 1) continue;
+    const a = Math.asin(k), z = (a / 3.1416 + 0.5) * 6 + 0.12 * Math.sin(y * 0.4), f = z - Math.floor(z), band = (y + Math.floor(z) * 5) % 13 < 1; // six plates with a groove between them
+    p.dot(x, y, f < 0.09 ? c[4] : band ? c[3] : c[Math.max(0, Math.min(3, Math.round(1.1 + k * 1.5 + (f > 0.8 ? 0.8 : f < 0.3 ? -0.7 : 0) + (y > 53 ? 0.7 : 0))))]);
+  }
+  return outline(p);
+});
+/** The sucker under a lumpsucker, seen from below: a frill of soft pads around a cup. */
+export const sucker = () => keep('sucker', () => {
+  const p = new Pix(47, 47), c = ['#fcecd8', '#f8c8b0', '#e89c90', '#b06070', '#68384c'].map(C), m = 23;
+  for (let y = 0; y < 47; y++) for (let x = 0; x < 47; x++) {
+    const X = x - m, Y = y - m, r = Math.hypot(X, Y), a = Math.atan2(Y, X), pad = 19 + 2.6 * Math.abs(Math.cos(a * 6)) ** 0.6, lit = (X + Y) / 34; if (r > pad) continue;
+    p.dot(x, y, r > 13.5 ? (Math.abs(Math.cos(a * 6)) < 0.16 && r > 15 ? c[3] : c[lit < -0.25 ? 0 : lit > 0.45 ? 2 : 1]) : r > 11.6 ? c[3] : r > 5 ? c[lit < 0.05 ? 3 : 2] : c[4]);
+  }
+  return outline(p);
+});
 export const urchin = () => keep('urchin', () => { const p = new Pix(23, 23); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283, l = i % 2 ? 10 : 8; for (let r = 4; r < l; r += 0.5) p.dot(11 + Math.cos(a) * r, 11 + Math.sin(a) * r, C(r > l - 2 ? '#a088c8' : '#483868')); } for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (x * x + y * y < 29) p.dot(11 + x, 11 + y, C(x + y < -4 ? '#a088c8' : x + y < 2 ? '#685098' : '#483868')); return outline(p); });
 const CORAL = [['#ffd0d8', '#f888a0', '#d85880', '#8c3860'], ['#fce8a0', '#f8b850', '#dc7c38', '#8c4830'], ['#d8c8fc', '#a890e8', '#7860c0', '#483880']];
 /** A piece of reef: 0 branches, 1 a brain, 2 tubes. */

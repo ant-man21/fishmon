@@ -110,6 +110,7 @@ group('VENT', [
   ['Ember Spit', 'S', 45, 100, 25, 'A pinch of vent grit, still glowing.', { sec: { ch: 10, st: 'brn' } }],
   ['Throat Flare', 'S', 65, 100, 20, 'Firemouth cichlids puff out a blazing red throat to scare rivals.', { sec: { ch: 30, foe: { atk: -1 } } }],
   ['Scald Tackle', 'P', 75, 100, 15, 'A body slam at boiling point.', { sec: { ch: 10, st: 'brn' } }],
+  ['Candle Burn', 'S', 60, 100, 15, 'A dried eulachon is so oily that it burns like a candle.', { sec: { ch: 30, st: 'brn' } }],
   ['Black Smoker', 'S', 90, 100, 15, 'Deep-sea chimneys pour out water hot enough to melt lead.', { sec: { ch: 10, st: 'brn' } }],
   ['Vent Eruption', 'S', 115, 80, 5, 'The sea floor opens.', { sec: { ch: 20, st: 'brn' } }],
   ['Hot-Blood Rush', 'P', 120, 100, 8, 'Tuna run hotter than the sea, and faster for it.', { recoil: 0.33 }],
@@ -133,6 +134,7 @@ group('FROST', [
   ['Floe Crash', 'P', 110, 85, 8, 'Sea ice, dropped.'],
   ['Polar Gale', 'S', 110, 75, 5, 'Antarctic wind under the shelf.', { sec: { ch: 10, st: 'frz' } }],
   ['Hail Front', '-', 0, 0, 5, 'Ice rattles down from above.', { weather: 'hail' }],
+  ['Breathing Hole', '-', 0, 0, 8, 'Alaska blackfish gnaw at the ice to keep a hole open, and come up to breathe.', { heal: 0.5 }],
   ['Antifreeze', '-', 0, 0, 15, 'Polar fish make proteins that stop ice growing in their blood.', { self: { def: 1, spd: 1 } }],
 ]);
 group('VENOM', [
@@ -172,6 +174,7 @@ group('ARMOR', [
   ['Chrome Rush', 'P', 85, 100, 15, 'Salmon fresh from the sea are bright as chrome.', { sec: { ch: 20, self: { def: 1 } } }],
   ['Plate Slam', 'P', 105, 80, 10, 'Gar scales are so hard people once made arrowheads from them.', { sec: { ch: 30, foe: { def: -1 } } }],
   ['Mirror Scale', 'S', 80, 100, 15, 'Silver sides throw the light straight back.', { sec: { ch: 10, foe: { spd: -1 } } }],
+  ['Barnacle Bluff', '-', 0, 0, 15, 'Grunt sculpins back into an empty barnacle and pass their snout off as the lid.', { self: { def: 1, eva: 1 } }],
   ['Harden Scales', '-', 0, 0, 15, 'Plates lock together.', { self: { def: 2 } }],
 ]);
 group('SILT', [
@@ -209,6 +212,7 @@ group('HUNTER', [
 group('BRAWL', [
   ['Tail Smack', 'P', 50, 100, 30, 'The oldest argument there is.'],
   ['Lip Lock', 'P', 60, 100, 15, 'Cichlids settle fights by locking lips and wrestling.', { sec: { ch: 100, foe: { spe: -1 } } }],
+  ['Sucker Grip', 'P', 60, 100, 15, 'Lumpsuckers clamp on with a sucker made of fins, and do not let go.', { trap: true }],
   ['Hook Shake', 'P', 60, 100, 15, 'A hooked bass leaps and shakes its head until the hook flies out.', { shake: true, self: { spe: 1 } }],
   ['Spiny Dorsal', 'P', 75, 100, 15, 'The front fin of a bass is a row of spikes. It knows.', { crit: true }],
   ['Hammer Pin', 'P', 85, 95, 10, 'Great hammerheads pin stingrays to the sand with their heads.', { flinch: 20 }],
@@ -244,6 +248,7 @@ group('SCHOOL', [
   ['Flash Turn', 'P', 65, 100, 20, 'A thousand fish turn as one.', { pivot: true }],
   ['Silver Scatter', 'S', 80, 100, 15, 'A burst of silver in every direction.', { sec: { ch: 15, foe: { acc: -1 } } }],
   ['School Rush', 'P', 85, 100, 15, 'All of them, all at once.', { ranged: true }],
+  ['Beach Run', 'P', 110, 100, 8, 'Capelin ride the waves onto the beach to spawn. Most males never make it back.', { recoil: 0.33, ranged: true }],
   ['All Together', 'P', 40, 100, 10, 'Jacks work as a team and drive small fish into a corner.', { mates: 15, ranged: true }],
   ['Lead Change', '-', 0, 0, 10, 'Hungry fish swim at the front of a shoal and drop back once they have eaten.', { pass: true }],
   ['Bait Ball', '-', 0, 0, 15, 'Packed tight, there is no edge to bite.', { self: { def: 1, spd: 1 } }],

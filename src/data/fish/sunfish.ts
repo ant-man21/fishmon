@@ -40,7 +40,7 @@ export const sunfish: Entry[] = [
     base: [92, 116, 80, 62, 80, 85], apex: true, abil: ['ambusher', 'weedbound'],
     learn: 'tail-smack@1 weed-whip@1 quick-nip@6 frond-flurry@10 tangle@13 lip-lock@16 spiny-dorsal@20 show-off-snap@22 hook-shake@24 weedbed-ambush@29 vacuum-maw@34 kelp-cutter@38 slingjaw@44 stalk@50 feeding-frenzy@56',
     extra: 'mud-puff wave-ram',
-    hook: { at: 'lake pond swamp north', small: 'north', cover: 'weeds wood', bait: 'plastic minnow topwater swim spinner crank fluke jig jerk', time: 'dawn dusk', where: 'Eastern North America, stocked worldwide', tip: 'Work a topwater frog over the weeds at dawn, then slow down with a plastic worm.' },
+    hook: { at: 'lake pond swamp north', small: 'north', cover: 'weeds wood', bait: 'plastic minnow topwater swim spinner crank fluke jig jerk spoon', time: 'dawn dusk', where: 'Eastern North America, stocked worldwide', tip: 'Work a topwater frog over the weeds at dawn, then slow down with a plastic worm.' },
     art: {
       px: 88, back: '#46682c', side: '#93a64c', belly: '#ece8c8', split: [0.4, -0.35], shine: 0.4,
       top: S(0.03, 0.08, 0.125, 0.165, 0.14, 0.085, 0.05), bot: S(0.055, 0.105, 0.14, 0.165, 0.135, 0.075, 0.045), wid: S(0.045, 0.09, 0.115, 0.11, 0.08, 0.04, 0.02),

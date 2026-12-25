@@ -2,7 +2,7 @@
 // `plain`. Each is meant to say what its `real` line in moves.ts says. The parts
 // are in act.ts, the things that fly about in gfx/props.ts.
 import { hash } from '../gfx/pix.ts';
-import { ammonite, blade, breaker, chimney, cleaner, coral, eye, flare, floe, gate, gem, hammer, hook, jaw, mark, minnow, plate, ROW, sail, shard, spine, spines, stone, bill, urchin, wing } from '../gfx/props.ts';
+import { ammonite, barnacle, blade, breaker, chimney, cleaner, coral, eye, flare, floe, gate, gem, hammer, hook, jaw, mark, minnow, plate, ROW, sail, shard, spine, spines, stone, sucker, bill, urchin, wing } from '../gfx/props.ts';
 import { flame, mist, ribbon, type Pt, type Row } from '../gfx/brush.ts';
 import { silhouette } from '../gfx/sprites.ts';
 import { DEX } from '../battle/mon.ts';
@@ -158,6 +158,14 @@ export const SHOW: Record<string, Show> = {
     yield* q.run(0.17, (k) => { q.go(k * k * 0.82); q.rush(2, '#fcf0a0'); a.wide = 1 + k * 0.2; }, undefined, () => { const x = u.x + a.dx, y = u.y + a.dy; for (const s of [-13, 13, 0]) flame(x - 8 * d, y + s, s ? 62 : 86, s ? 9 : 15, q.ang + PI + s * 0.012, st.t * 26 + s, ROW.fire); });
     st.shake = 11; q.pow(27); q.shove(26, 0.34); q.beside(0.34, (k) => { a.wide = 1.2 - 0.2 * k; }, () => flames(q, q.v.x + 8 * d, q.v.y + 22, 5, 50, 34)); yield* wait(0.06);
   },
+  *'candle-burn'(q) { // a dried fish stands up like a candle, burns, and the flame is blown over
+    const { u, v, d, st } = q, wax: Row = ['#fcf4dc', '#ecd8a4', '#c09c60', '#6c5438'], X = u.x + 26 * d, Y = u.y + q.back(26 * d) - 15, lit = (x: number, y: number, h: number) => { flame(x, y, h, h * 0.24, -PI / 2, st.t * 14, ROW.fire); g.globalAlpha = 0.16; disc(x, y - h * 0.4, h * 1.3 + sin(st.t * 22) * 1.5, '#f8d070'); g.globalAlpha = 1; };
+    const stick = (e: number) => { put(minnow(wax, 0, 12, 2.4), X, Y + (1 - e) * 16, { alpha: e, wide: 0.7 }); line(X, Y - 17 + (1 - e) * 16, X, Y - 22 + (1 - e) * 16, '#40302c', 1); };
+    let hot = false, on = false; yield* q.mood(1.25, '#181838', 0.4, (z) => { if (z > 0.12 && !on) { on = true; sfx('fire'); } const k = part(z, 0.34, 0.66); q.a.gape = k > 0; if (k > 0.5 && !hot) { hot = true; sfx('fire'); st.shake = 4; } if (k > 0.5) { q.b.dx = sin(k * 90) * 2; if (R() < 0.4) st.bit({ x: v.x + R() * 50 - 25, y: v.pad - R() * 24, vy: -60 - R() * 60, col: R() < 0.5 ? '#f8b038' : '#fcf0a0', life: 0.4, r: 2 }); } }, (n) => {
+      stick(ease(clamp(n * 8)) * (1 - part(n, 0.92, 0.08))); const k = part(n, 0.34, 0.66); if (!k) { if (n > 0.12) lit(X, Y - 20, 6 + part(n, 0.12, 0.2) * 16); return; } if (n > 0.96) return;
+      const z = part(k, 0.08, 0.42), e = part(k, 0.5, 0.14) * (1 - part(k, 0.84, 0.16)); lit(X, Y - 20, 7 + 12 * part(k, 0.4, 0.4)); if (z > 0 && z < 1) for (let i = 3; i >= 0; i--) { const q2 = max(0, z - i * 0.07), x = X + (v.x - X) * q2, y = Y - 22 + (v.y + 6 - Y + 22) * q2 - sin(q2 * PI) * 22; flame(x, y + 4, 20 - i * 4, 6 - i, PI + Math.atan2(v.y - Y, v.x - X) + sin(st.t * 20 + i) * 0.2, st.t * 16 + i, ROW.fire); }
+      if (e > 0) flames(q, v.x, v.pad + 1, 7, 74, 46, e); }); q.pow(13);
+  },
   *'black-smoker'(q) { // a chimney grows out of the floor under them
     const { v, st } = q, up = (e: number) => put(chimney(), v.x, v.pad + 30 - 58 * e); sfx('rock');
     yield* q.run(0.28, (_) => { st.shake = 5; if (R() < 0.6) st.bit({ x: v.x + R() * 40 - 20, y: v.pad, vx: R() * 60 - 30, vy: -80, ay: 260, col: '#5c6480', life: 0.4, r: 3 }); }, undefined, (k) => { g.save(); g.beginPath(); g.rect(v.x - 40, 0, 80, v.pad + 4); g.clip(); up(ease(k)); g.restore(); });
@@ -204,6 +212,14 @@ export const SHOW: Record<string, Show> = {
     yield* q.run(0.42, (k) => { q.b.wide = 1.25 - 0.25 * k; q.b.size = 0.8 + 0.2 * k; }, (k) => { for (let i = 0; i < 8; i++) { const a = -PI * (0.08 + i * 0.12), r = 24 + k * 62; put(i % 3 ? shard(ROW.ice, 14 + (i % 4) * 4) : stone(i, ROW.ice), v.x + cos(a) * r, v.y - 6 + sin(a) * r * 0.9 + 90 * k * k, { turn: k * 7 + i, size: 1 - k * 0.4 }); } }); q.billow(v.x, v.pad - 6, ROW.snow, { n: 8, wide: 40 });
   },
   *'numbing-cold'(q) { const { v } = q; sfx('ice'); yield* q.run(1, (k) => { q.b.flash = k > 0.6 && floor(k * 20) % 3 === 0 ? '#a0d0ec' : null; }, (k) => { const [x, y] = q.mid(min(1, k * 1.7)); cloud(row(8, (e, i) => [x + (e - 0.5) * 84 + sin(k * 8 + i) * 5, y + 16 + sin(i * 2 + k * 6) * 7, (7 + (i % 3) * 3) * min(1, k * 5) * min(1, (1 - k) * 4)]), ROW.snow); for (let i = 0; i < 7; i++) { const z = (k * 1.2 + i / 7) % 1; flake(v.x + (hash(i, 1) - 0.5) * 80 + sin(z * 8) * 4, v.y - 44 + z * 74, 2 + (i % 2)); } }); },
+  *'breathing-hole'(q) { // gnaws the ice open from below, and breathes in the light
+    const { a, u, d, st } = q, top = max(st.top + 8, u.y - 62), y0 = Math.min(0, top + 24 - u.y); let gap = 0; sfx('ice');
+    const sheet = (e: number) => { for (const i of [1, 0]) for (const s of [-1, 1]) put(floe(), u.x + 6 * d + s * (32 + i * 72 + gap + (1 - e) * 90), top - 4 - (1 - e) * 8 - i * 3, { flip: s > 0 !== i > 0, alpha: e }); };
+    yield* q.run(0.2, (k) => { a.dy = y0 * ease(k); a.rot = -0.5 * d * k; }, (k) => sheet(ease(k))); const stay = q.over(() => sheet(1));
+    for (let i = 0; i < 3; i++) { sfx('bite'); st.shake = 3; yield* q.run(0.1, (k) => { a.dy = y0 - sin(k * PI) * 7; gap = i * 5 + k * 5; }); st.puff(u.x + 6 * d, top + 6, ['#ffffff', '#c4e8f8', '#a0d0ec'], 7, 80, { k: 'shard', ay: 260 }); }
+    sfx('bubble'); yield* q.run(0.62, (k) => { a.dy = y0 * (1 - ease(part(k, 0.45, 0.55))); a.rot = -0.5 * d * (1 - part(k, 0.5, 0.4)); a.flash = k > 0.5 && k < 0.6 ? '#e8fcfc' : null; if (R() < 0.4) st.bit({ x: u.x + a.dx + (R() - 0.3) * 50 * d, y: u.y + a.dy + 10 - R() * 24, vx: R() * 16 - 8, vy: -40 - R() * 40, col: '#ffffff', k: 'bubble', r: 2 + R() * 2, life: 0.5 }); }, (k) => { const e = sin(k * PI) ** 0.5; for (let i = 0; i < 2; i++) { g.globalAlpha = 0.17 * e; g.fillStyle = '#fffbd8'; for (let y = Math.round(top + 6); y < u.pad; y += 2) { const w = 22 + i * 12 + (y - top) * 0.28; g.fillRect(Math.round(u.x + 6 * d - w / 2 + (y - top) * 0.1 * d), y, Math.round(w), 2); } } g.globalAlpha = 1; });
+    stay(); yield* q.run(0.14, null, (k) => sheet(1 - k));
+  },
   *antifreeze(q) { const { u, st } = q, E = row(8, (_, i) => { const [x, y] = q.rim((i / 8) * 2 * PI + 0.3); return [x + cos((i / 8) * 2 * PI + 0.3) * 5, y + sin((i / 8) * 2 * PI + 0.3) * 7]; }); yield* aura(q, 0.95, (k) => { for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI + 0.3, melt = part(k, 0.35 + i * 0.03, 0.3), [x, y] = E[i]; put(shard(ROW.ice, 18), u.x + x, u.y + y + melt * 22, { turn: a + PI / 2, size: min(1, k * 5) * (1 - melt), alpha: 1 - melt * 0.4 }); if (melt > 0.1 && melt < 0.9) cloud([[u.x + x, u.y + y + melt * 40, 3 * (1 - melt) + 1]], ROW.water); } if (k > 0.55) circle(u.x, u.y, 20 + part(k, 0.55, 0.4) * 34, '#fcf0a0'); }, undefined, 'ice'); st.puff(u.x, u.y, ['#a0e4f0', '#ffffff'], 10, 70); },
   *'hail-front'(q) { const { st } = q, L = row(14, (_, i) => ({ x: hash(i, 1) * st.w, y: q.v.pad + hash(i, 2) * (q.u.pad - q.v.pad), at: hash(i, 3) * 0.6, r: 1 + (i % 3) })); sfx('ice'); yield* q.mood(1, '#40587c', 0.4, (_) => { if (R() < 0.15) sfx('tick'); }, (k) => { overcast(q, st.top - 30 + min(1, k * 4) * min(1, (1 - k) * 6) * 30, ROW.snow, k); for (const c of L) { const z = part(k, c.at, 0.3), b = part(k, c.at + 0.3, 0.12); if (z <= 0 || (b >= 1)) continue; cloud([[c.x + 26 * (1 - z) - b * 12, c.y * z - sin(b * PI) * 14, 2 + c.r]], ROW.ice); } }); },
 
@@ -287,6 +303,14 @@ export const SHOW: Record<string, Show> = {
   *'mirror-scale'(q) { // light from above, off its flank, into their eyes
     const { u, v, st, d } = q, X = u.x + 8 * d, Y = u.y - 4; sfx('shine'); yield* q.run(0.85, (k) => { if (k > 0.4) st.puff(v.x, v.y, ['#ffffff', '#fcf0a0'], 1, 120, { k: 'star', r: 4 }); }, (k) => { const e = min(1, k * 4), o = part(k, 0.28, 0.16), w = k > 0.85 ? (1 - k) / 0.15 : 1; const x0 = X - 54 * d; line(x0, -6, x0 + (X - x0) * e, -6 + (Y + 6) * e, '#fcf0a0', 9 * w); line(x0, -6, x0 + (X - x0) * e, -6 + (Y + 6) * e, '#ffffff', 5 * w); if (o > 0) { const ex = X + (v.x - X) * o, ey = Y + (v.y - Y) * o; line(X, Y, ex, ey, '#c4ccd8', 15 * w); line(X, Y, ex, ey, '#fcf0a0', 11 * w); line(X, Y, ex, ey, '#ffffff', 6 * w); } if (e >= 1) star(X, Y, 13 + sin(k * 50) * 3); if (o >= 1) star(v.x, v.y, 15 + sin(k * 44) * 4); }); q.pow(20, v.x, v.y, ROW.iron);
   },
+  *'barnacle-bluff'(q) { // backs into an empty barnacle, and only the snout looks out, like the lid
+    const { a, u, d, st } = q, Y = u.pad - 26; let on = 0; const cone = (back: boolean) => { if (on > 0) { g.save(); g.beginPath(); g.rect(u.x - 60, 0, 120, u.pad + 5); g.clip(); put(barnacle(back), u.x, Y + (1 - on) * 60); g.restore(); } }, offs = [q.under(() => cone(true)), q.over(() => cone(false))]; sfx('rock');
+    yield* q.run(0.26, (k) => { on = ease(k); st.shake = 2; a.dy = -22 * ease(k); a.rot = -0.5 * d * k; });
+    const down = (e: number) => { a.dy = -22 + (u.pad - 36 - u.y + 22) * e; a.rot = (-0.5 - 0.95 * e) * d; a.size = 1 - 0.42 * e; a.dx = 0; };
+    yield* q.run(0.22, (k) => down(ease(k))); sfx('guard'); st.puff(u.x, Y - 18, ['#fcf8ec', '#c8b494'], 7, 60); a.pace = 0.3;
+    yield* q.run(0.55, (k) => { a.dy = u.pad - 36 - u.y + sin(k * PI * 2) * 3; a.dx = k > 0.4 && k < 0.6 ? sin(k * 70) * 1 : 0; }, (k) => { if (k > 0.3 && k < 0.75) for (const i of [-1, 0, 1]) line(u.x + i * 13, Y - 33 - abs(i) * -3, u.x + i * 19, Y - 41 - abs(i) * -5, '#ffffff', 2); });
+    yield* q.run(0.2, (k) => { down(1 - ease(k)); on = 1 - part(k, 0.4, 0.6); }); for (const f of offs) f();
+  },
   *'harden-scales'(q) { // a coat of scales, cut to its own body, closes from tail to head
     const { a, u, d } = q, c = q.pic(), coat = c && dressed(c); yield* q.run(0.85, (k) => { if (R() < 0.2) sfx('tick'); a.flash = k > 0.72 && k < 0.8 ? '#ffffff' : null; }, (k) => { if (!coat) return; const w = coat.width, e = ease(clamp(k * 1.7)), n = Math.round(w * e), X = Math.round(u.x + a.dx - w / 2), Y = Math.round(u.y + a.dy - coat.height / 2), sx = d > 0 ? 0 : w - n; g.globalAlpha = 1 - part(k, 0.86, 0.14); if (n > 0) g.drawImage(coat, sx, 0, n, coat.height, X + sx, Y, n, coat.height); g.globalAlpha = 1;
       if (e < 1) for (let j = 0; j < 4; j++) { const x = d > 0 ? n - w / 2 : w / 2 - n, t = q.back(x), z = (k * 9 + j * 0.27) % 1; put(plate(ROW.iron, 7), u.x + x + d * (4 + z * 16), u.y + t + (q.back(x, 1) - t) * (0.1 + j * 0.27) - z * 8, { alpha: 1 - z * 0.8 }); } if (k > 0.5 && k < 0.8) gleam(q, part(k, 0.5, 0.3)); }); sfx('guard'); a.flash = null;
@@ -360,6 +384,12 @@ export const SHOW: Record<string, Show> = {
 
   // ---- BRAWL ----
   *'tail-smack'(q) { yield* q.to(0.44, 0.15); yield* q.run(0.08, (k) => { q.a.rot = -0.25 * q.d * k; }); q.a.wide = -1; yield* q.sweep(-1.3, 0.5, 0.16); sfx('hit'); q.pow(18); q.shove(15); q.a.wide = 1; q.a.rot = 0; },
+  *'sucker-grip'(q) { // the sucker claps on, pulls, and will not come off
+    const { a, b, u, v, d } = q; yield* q.ready(0.12); q.trail(); yield* q.to(0.6, 0.14, 0, (k) => k * k); const x0 = a.dx, y0 = a.dy, X = () => v.x + b.dx - 9 * d, Y = () => v.y + b.dy; sfx('up');
+    yield* q.run(0.13, null, (k) => put(sucker(), X() - (1 - k) * 26 * d, Y(), { size: 1.35 - 0.35 * k })); sfx('bubble'); q.st.shake = 4; let z = 1; const off = q.over(() => put(sucker(), X(), Y(), { size: z, wide: 2 - z }));
+    yield* q.run(0.72, (k) => { const p = sin(k * PI * 6); b.dx = -d * 9 * max(0, p) * (1 - k * 0.3); a.dx = x0 - d * 7 * max(0, p); a.dy = y0; b.rot = p * 0.06 * d; z = 1 + p * 0.08; if (R() < 0.25) q.st.bit({ x: X() + R() * 50 - 25, y: Y() + R() * 40 - 20, vx: (R() - 0.5) * 40, vy: -30, col: '#ffffff', k: 'bubble', r: 2, life: 0.4 }); }, (k) => { for (let i = 0; i < 2; i++) { const e = (k * 3 + i / 2) % 1; circle(X(), Y(), 44 - e * 20, i ? '#f8c8b0' : '#ffffff'); } });
+    off(); sfx('weak'); q.pow(14, X(), Y()); q.shove(10); void u;
+  },
   *'hook-shake'(q) { // it jumps, shakes its head, and the hook goes flying
     const { a, u, v, d } = q; const L = q.over(() => { const [x, y] = q.mouth; line(x - 2 * d, y - 6, u.x + 14 * d, -10, '#f4f4ec'); put(hook(), x - 2 * d, y + 2, { flip: d < 0 }); }); sfx('splash'); yield* q.run(0.5, (k) => { a.dy = -sin(k * PI) * 44; a.rot = sin(k * 34) * 0.42; a.dx = sin(k * 34) * 5; }); L(); a.rot = 0; a.dx = 0; q.splash(u.x, u.pad - 4, 0.8); sfx('slash'); const x0 = u.x + 30 * d, y0 = u.y - 20; yield* q.run(0.26, null, (k) => put(hook(), x0 + (v.x - x0) * k, y0 + (v.y - y0) * k - sin(k * PI) * 26, { turn: k * 16 * d, size: 1.3 })); q.pow(16); q.shove(10);
   },
@@ -430,6 +460,14 @@ export const SHOW: Record<string, Show> = {
   *'fin-tap'(q) { for (let i = 0; i < 2; i++) { yield* q.to(0.66, 0.12); sfx('weak'); q.pow(9, q.v.x - 16 * q.d, q.v.y - 4 + i * 10); q.shove(5, 0.12); yield* q.to(0.5, 0.07); } },
   *'flash-turn'(q) { // a thousand fish turn as one
     const { v, d, st, s } = q, L = row(24, (_, i) => ({ x: -Math.sqrt(i) * 13 * abs(cos(i * 2.4)) - i * 1.1, y: sin(i * 2.4) * Math.sqrt(i) * 6.4 })); sfx('splash'); let x = s ? st.w + 10 : -10, y = q.u.y - 10, r: Row = ROW.silver, vx = d, vy = 0; const off = q.over(() => L.forEach((c, i) => swim(q, r, x + c.x * d, y + c.y, vx, vy, i))); const x0 = x, y0 = y; yield* q.run(0.42, (k) => { const e = ease(k); x = x0 + (v.x + 26 * d - x0) * e; y = y0 + (v.y + 26 - y0) * e; vy = (v.y - y0) / 160; }); sfx('shine'); r = ['#ffffff', '#ffffff', '#fce070', '#f0b030']; st.shake = 3; yield* q.run(0.09, null, () => veil(q, '#ffffff', 0.32)); r = ROW.silver; vx = -d * 0.4; vy = -1; yield* q.run(0.3, (k) => { y = v.y + 26 - k * k * (v.y + 90); x = v.x + 26 * d - 22 * d * k; if (k > 0.2 && k < 0.6) q.b.dx = sin(k * 70) * 4; }); off(); q.pow(17);
+  },
+  *'beach-run'(q) { // they ride one wave up onto the sand, and flop about when it runs out
+    const { st, u, v, d, s } = q, H = 84, W = 140, way = st.w + W + 30, T = 1.05, GREEN: Row = ['#fcfcfc', '#c0d8c4', '#7ca488', '#40604c'];
+    const at = (k: number) => { const x = s ? st.w + 16 - k * way : -16 + k * way, on = clamp((s ? st.w - x : x) / st.w); return { x, base: u.pad + (v.pad - u.pad) * on + 6, up: min(1, k * 4.5) ** 0.7 * (k > 0.84 ? (1 - k) / 0.16 : 1) }; };
+    q.beside(T, (k) => { q.go(sin(k * PI) * 0.3); const z = part(k, 0.5, 0.3); q.b.dx = d * 13 * sin(z * PI); q.b.rot = d * 0.25 * sin(z * PI); });
+    q.st.after(q.crest(T, H, ROW.water, { wide: W, low: 6 })); let hit = false;
+    yield* q.run(T, (k) => { if (k > 0.6 && !hit) { hit = true; st.shake = 9; sfx('hit'); st.puff(v.x, v.y, ['#ffffff', '#a0e4f0'], 12, 130, { ay: 200 }); } }, (k) => { const { x, base, up } = at(k); for (let i = 0; i < 13; i++) { const f = 10 + i * 9.5, h = H * (0.86 - (f / W) * 0.72) * up + sin(k * 22 + i * 1.9) * 4, z = 1 + hash(i, 4) * 0.5; if (up > 0.2) swim(q, i % 4 === 3 ? ROW.silver : GREEN, x - d * f, base - h, d, 0.28 + 0.2 * sin(k * 20 + i), i, z); } });
+    yield* q.run(0.5, (k) => { if (k < 0.7 && R() < 0.12) sfx('tick'); }, (k) => { for (const [i, [x, y]] of [[-46, 3], [-27, 10], [-9, 2], [8, 11], [27, 4], [45, 8]].entries()) { const hop = abs(sin(k * 9 + i * 1.7)) * 13 * (1 - k * 0.6), way2 = floor(k * 9 + i) % 2 ? 1 : 15; put(minnow(i % 3 ? GREEN : ROW.silver, floor(k * 14 + i) % 2, i % 2 ? way2 : (24 - way2) % 16, 1.3), v.x + x, v.pad + y - 6 - hop, { alpha: 1 - part(k, 0.7, 0.3) }); } });
   },
   *'school-rush'(q) { // all of them, all at once
     const { v, u, d, st } = q, L = row(34, (_, i) => ({ at: hash(i, 1) * 0.5, y: (hash(i, 2) - 0.5) * 74, z: 0.85 + hash(i, 3) * 0.5, r: [ROW.silver, ROW.water, ROW.silver, ROW.gold][i % 4] })); sfx('wave'); q.beside(0.8, (k) => { q.go(sin(k * PI) * 0.34); }); yield* q.run(1, (k) => { if (k > 0.3 && k < 0.85) { q.b.dx = d * 6 + sin(k * 80) * 3; if (R() < 0.35) { st.puff(v.x + R() * 40 - 20, v.y + R() * 30 - 15, ['#ffffff', '#d8e4ec'], 3, 90); sfx('weak'); } } }, (k) => { const x0 = u.x - 110 * d, y0 = u.y + 40, x1 = v.x + 110 * d, y1 = v.y - 34; for (const [i, c] of L.entries()) { const z = part(k, c.at, 0.5); if (z > 0 && z < 1) swim(q, c.r, x0 + (x1 - x0) * z, y0 + (y1 - y0) * z + c.y * (0.6 + abs(z - 0.55)) + sin(z * 9 + i) * 3, x1 - x0, y1 - y0, i, c.z); } }); q.pow(20);

@@ -37,7 +37,7 @@ import { WorldScene } from './world.ts';
 
 const WORDS = { cast: 'Cast', wait: 'Wait for the float to go under...', bite: 'Fish on!', tap: 'STRIKE!', hold: 'HOLD TO REEL IN', stop: 'IT RUNS! LET GO!', early: 'Too soon! That was only a nibble.', late: 'Too slow! It spat out the hook.', snap: 'The line snapped! Let go when it runs.', slack: 'The line went slack and it shook the hook.', bar: 'LINE' };
 /** What the hands can do with each kind of lure. In Discovery the big button says only this; when to do it is what the player finds out. */
-const HANDS = { steady: 'HOLD TO REEL', pop: 'TAP TO POP', hop: 'HOLD TO LIFT', drift: 'TAP TO MEND' };
+const HANDS = { steady: 'HOLD TO REEL', pop: 'TAP TO POP', hop: 'HOLD TO LIFT', flutter: 'REEL UP, LET FALL', drift: 'TAP TO MEND' };
 /** how much longer a bite lasts when nobody calls it out */
 const CALM = 0.7;
 type Phase = 'idle' | 'plunge' | 'wait' | 'work' | 'drill' | 'jig' | 'reel' | 'foul' | 'bite' | 'fight' | 'dip' | 'land';
@@ -418,6 +418,7 @@ export class WaterScene implements Scene {
     if (style === 'steady') y += (0.5 - w.k) * (bed - surf) * (d > 0.55 ? -0.35 : 0.3) * (d < 0.1 ? 0.3 : 1) + Math.sin(t * (6 + w.k * 14)) * 1.2;
     if (style === 'pop') { const s = w.pops ? w.k * 2.2 : 0; x += Math.max(0, 0.14 - s) * 40; y += d ? (w.pops % 2 ? -1 : 1) * Math.max(0, 0.3 - s) * 22 + Math.min(10, s * (d < 0.32 ? 6 : 2)) : 0; }
     if (style === 'hop') y = bed - w.k * (bed - surf) * 0.62;
+    if (style === 'flutter') { y = surf + 5 + (1 - w.k) * (bed - surf - 5); if (live && !pressing()) x += Math.sin(t * 7) * 3; }
     if (style === 'drift') y = surf - 1;
     y = surf + (y - surf) * sink;
     const ease = live ? 0.35 : 1; // glide towards the new place, so a pop is a dart and not a jump
@@ -453,7 +454,7 @@ export class WaterScene implements Scene {
   private retrieve(p: Painted, w: Work, tip: [number, number], at: [number, number]): void {
     const { t, a, fx, was } = this, { style, deep } = w.act, { surf } = p;
     if (this.flying(p, tip, at[0], (x, y) => tackleIcon(a.bait, x - 6, y - 6, sizeOf(a)))) return;
-    const y = deep < 0.1 ? at[1] + waveAt(p, at[0], t) : at[1], reel = pressing() && style !== 'pop', wag = style === 'steady' && this.phase === 'work' ? Math.sin(t * (6 + w.k * 14)) * 0.16 : style === 'pop' && w.pops && w.k < 0.1 ? 0.5 : style === 'hop' ? -w.k * 0.7 : 0;
+    const y = deep < 0.1 ? at[1] + waveAt(p, at[0], t) : at[1], reel = pressing() && style !== 'pop', wag = style === 'steady' && this.phase === 'work' ? Math.sin(t * (6 + w.k * 14)) * 0.16 : style === 'pop' && w.pops && w.k < 0.1 ? 0.5 : style === 'hop' ? -w.k * 0.7 : style === 'flutter' && this.phase === 'work' ? (reel ? -0.4 : Math.sin(t * 7 + 0.9) * 0.75) : 0;
     line(tip, [at[0] - 5, y], style === 'drift' ? 4 + w.k * 22 : reel ? 1 : 7, surf, style === 'drift' && w.k > w.act.hi ? '#ffb060' : '#ffffff');
     if (deep >= 0.1 && this.ct > FLIGHT) { const k = Math.max(0, Math.min(1, (surf - tip[1]) / Math.max(1, y - tip[1]))), x = tip[0] + (at[0] - 5 - tip[0]) * k; g.fillStyle = '#ffffff'; ring(x, surf, 2 + ((t * 5) % 3), reel ? 0.8 : 0.4); }
     g.save(); g.translate(Math.round(at[0]), Math.round(y)); g.scale(-1, 1); if (wag) g.rotate(-wag); tackleIcon(a.bait, -6, -6, sizeOf(a)); g.restore(); // nose to the rod
@@ -461,6 +462,8 @@ export class WaterScene implements Scene {
     if (this.phase !== 'work' || this.ct < FLIGHT) return;
     if (style === 'pop' && w.pops && (w.pops !== was.pops || w.k < was.k - 0.05)) { if (deep < 0.1) fx.splash(at[0] - 5, 1.1); else for (let i = 0; i < 4; i++) fx.bubble(at[0] + i * 2, y); }
     if (style === 'hop' && w.k < 0.05 && was.k >= 0.05) fx.puff(at[0], p.bed - 1, '#e8dcb8', 8);
+    if (style === 'flutter' && !reel && Math.cos(t * 7) > 0.72) { const x = Math.round(at[0]) + 1, q = Math.round(y) - 3; g.fillStyle = '#ffffff'; g.fillRect(x - 2, q, 5, 1); g.fillRect(x, q - 2, 1, 5); } // it flashes as it turns over
+    if (style === 'flutter' && reel && (was.trail -= 0.4) < 0) { was.trail = 5; fx.bubble(at[0] + 6, y, 1); }
     if (style === 'steady' && reel && (was.trail -= w.k) < 0) { was.trail = 5; if (deep < 0.1) fx.splash(at[0] + 3, 0.4); else fx.bubble(at[0] + 6, y, 1); }
     if (deep < 0.1 && style !== 'pop' && Math.floor(t * 1.6) !== Math.floor((t - 0.02) * 1.6)) fx.ring(at[0], 6);
   }
@@ -602,7 +605,7 @@ export class WaterScene implements Scene {
         if (!this.lone) bar(y + 14, jig.near ? 'BITE' : 'FISH', jig.near ? jig.sure : jig.interest, jig.near ? '#e84838' : '#f0b830');
       } else if (work) {
         const { lo, hi, style } = work.act, know = mastered(a, a.bait), live = know && work.k >= lo && work.k <= hi; // the right range shows once a fish has told you
-        bar(y + 4, { steady: 'SPEED', pop: 'PAUSE', hop: 'LIFT', drift: 'DRAG' }[style], 0, '#58c070');
+        bar(y + 4, { steady: 'SPEED', pop: 'PAUSE', hop: 'LIFT', flutter: 'LIFT', drift: 'DRAG' }[style], 0, '#58c070');
         if (know) { g.fillStyle = live ? '#70e080' : '#48a068'; g.fillRect(X + px(lo), y + 5, px(hi) - px(lo), 5); }
         const nx = X + Math.min(L - 3, px(work.k)); g.fillStyle = INK; g.fillRect(nx - 1, y + 2, 5, 11); g.fillStyle = live ? '#ffffff' : '#f0b830'; g.fillRect(nx, y + 3, 3, 9);
         if (!this.lone) bar(y + 14, 'FISH', work.interest, work.interest > 0.75 ? '#e84838' : '#f0b830');

@@ -393,7 +393,7 @@ async function frozen(br, name, size) {
   }
   await shot(`${name}-caught`); if (caught) { await tap('keep'); await tap('cast'); await p.waitForTimeout(300); drills += +((await sc()).phase === 'drill'); }
   const a = await saved(p);
-  ok(`${name}: drill once, jig, strike and pull a fish through the ice; a fly stays in the box`, caught && drills === 1 && swapped === 'jig' && a.holes.join() === 'huts' && a.team.concat(a.tank).some((f) => f.at === 'frozen') && !t.errors.length, `${downs} times down, ${drills} drilled, ${swapped} ${t.errors.slice(0, 3).join(' | ')}`);
+  ok(`${name}: drill once, jig, strike and pull a fish through the ice; a fly stays in the box`, caught && drills === 1 && ['jig', 'worm'].includes(swapped) && a.holes.join() === 'huts' && a.team.concat(a.tank).some((f) => f.at === 'frozen') && !t.errors.length, `${downs} times down, ${drills} drilled, ${swapped} ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 

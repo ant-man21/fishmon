@@ -139,8 +139,8 @@ const WILD = [0, 1, 1, 1.6, 2.2];
 export interface Rigged { /** found without help */ wild?: boolean; place?: string; size?: Size; wire?: boolean; chum?: boolean; /** strands of weed on the hook */ weed?: number; /** the number of the rod; left out, everything is within reach */ rod?: number }
 /** Smelling chum brings the hunters first. */
 const HUNTS = ['cut', 'squid', 'minnow', 'skirt', 'glow', 'jig', 'dive'];
-/** Bait, jigs and soft lures hang straight down a hole in the ice. Whatever has to be cast and pulled through the water, or floats on top, is no use there. */
-export const castOnly = (spot: string, bait: string): boolean => { const { action, soft } = TACKLE_BY[bait]; return !!SPOT_BY[spot].iced && !!action && action.style !== 'hop' && soft !== 'hides'; };
+/** Bait, jigs, spoons and soft lures hang straight down a hole in the ice. Whatever has to be cast and pulled through the water, or floats on top, is no use there. */
+export const castOnly = (spot: string, bait: string): boolean => { const { action, soft } = TACKLE_BY[bait]; return !!SPOT_BY[spot].iced && !!action && action.style !== 'hop' && action.style !== 'flutter' && soft !== 'hides'; };
 /** The chance of a bite on this cast, and each fish's share of it. Fish out of reach of the rod still swim there, so a better rod means more bites too. */
 export function odds(spot: string, bait: string, time: Time, o: Rigged = {}): { bite: number; fish: [Species, number][] } {
   if (castOnly(spot, bait)) return { bite: 0, fish: [] };
@@ -220,7 +220,7 @@ export function throughIce(a: Angler): string {
   if (!castOnly(a.spot, a.bait)) return '';
   const was = TACKLE_BY[a.bait].name, o = { ...rigged(a), size: 1 as Size, weed: 0 }, l = usable(a).filter((t) => TACKLE_BY[t].kind !== 'GEAR').map((t) => [t, odds(a.spot, t, timeAt(a.clock), o).bite] as const).filter((x) => x[1] > 0.1).sort((x, y) => y[1] - x[1]);
   a.bait = l[0]?.[0] ?? 'net'; a.weed = 0;
-  return `You cannot cast a ${was} here, it is all ice. ${l.length ? `The ${TACKLE_BY[a.bait].name} is on the line now.` : 'You have the net. Gather some bait, or buy a jig in the shop.'}`;
+  return `You cannot cast a ${was} here, it is all ice. ${l.length ? `The ${TACKLE_BY[a.bait].name} is on the line now.` : 'You have the net. Gather some bait, or buy a jig or a spoon in the shop.'}`;
 }
 /** The tackle you own that works best here and now. */
 export function bestBait(a: Angler, time = timeAt(a.clock)): string {

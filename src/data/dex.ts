@@ -30,7 +30,8 @@ import { shore } from './fish/shore.ts';
 import { sunfish } from './fish/sunfish.ts';
 import { trench } from './fish/trench.ts';
 import { tropics } from './fish/tropics.ts';
+import { winter } from './fish/winter.ts';
 import { stretch, total } from './power.ts';
 import type { Species } from './species.ts';
 
-export const FISH: Species[] = [sunfish, lakes, predators, catfish, rivers, carp, salmon, cold, cichlids, amazon, jungle, far, coast, north, reef, coral, ocean, blue, sharks, abyss, deep, ponds, chill, tropics, distant, shore, kelpbed, gardens, open, trench].flat().map((f, i) => ({ ...f, no: i + 1, base: stretch(f.base, total(f)) }));
+export const FISH: Species[] = [sunfish, lakes, predators, catfish, rivers, carp, salmon, cold, cichlids, amazon, jungle, far, coast, north, reef, coral, ocean, blue, sharks, abyss, deep, ponds, chill, tropics, distant, shore, kelpbed, gardens, open, trench, winter].flat().map((f, i) => ({ ...f, no: i + 1, base: stretch(f.base, total(f)) }));

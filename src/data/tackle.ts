@@ -47,7 +47,7 @@ export const SPOTS: Spot[] = [
   { id: 'creek', name: 'Rocky Creek', about: 'Riffles, pools and hungry minnows', water: 'RIVER', lv: 8, rival: 'Creek Wader June', style: 'trapper', team: 'sea-lamprey american-eel smallmouth-bass', rod: 2, up: 5, day: 3, gift: ['minnow', 'swim'], after: ['pond'] },
   { id: 'lake', name: 'Big Lake', about: 'Warm, green and full of bass', water: 'LAKE', lv: 12, rival: 'Bass Pro Randy', style: 'showoff', team: 'black-crappie white-bass bowfin longnose-gar largemouth-bass', rod: 2, up: 2, day: 1, gift: ['crank', 'topwater'], after: ['creek'] },
   { id: 'pier', name: 'Town Pier', about: 'Pilings, sand and passing schools', water: 'COAST', lv: 16, rival: 'Pier Rat Dee', style: 'trickster', team: 'bluefish oyster-toadfish summer-flounder red-drum striped-bass', rod: 3, up: 7, day: 3, gift: ['shrimp', 'squid'], after: ['lake'] },
-  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 22, rival: 'Fly Tier Walt', style: 'collector', team: 'arctic-grayling brook-trout cutthroat-trout rainbow-trout brown-trout', rod: 3, up: 9, day: 2, gift: ['fly'], after: ['pier'], road: 'north' },
+  { id: 'trout', name: 'Mountain Stream', about: 'Cold, clear and full of trout', water: 'RIVER', lv: 22, rival: 'Fly Tier Walt', style: 'collector', team: 'arctic-grayling brook-trout cutthroat-trout rainbow-trout brown-trout', rod: 3, up: 9, day: 2, gift: ['fly', 'spoon'], after: ['pier'], road: 'north' },
   { id: 'rainy', name: 'Rain Coast', about: 'Moss, mist and salmon', water: 'RIVER', lv: 26, rival: 'Drift Boat Cole', style: 'rain', team: 'cutthroat-trout sockeye-salmon coho-salmon chinook-salmon white-sturgeon', rod: 3, up: 6, day: 2, gift: ['jig'], after: ['trout'], road: 'north', climate: 'rain' },
   { id: 'north', name: 'North Lake', about: 'Cold water, granite and pike', water: 'LAKE', lv: 30, rival: 'Muskie Hunter Sven', style: 'ambusher', team: 'smallmouth-bass walleye lake-trout northern-pike muskellunge', rod: 3, up: 6, day: 2, gift: [], after: ['rainy'], road: 'north' },
   { id: 'frozen', name: 'Frozen Lake', about: 'Winter all year. Bring a drill', water: 'LAKE', lv: 34, rival: 'Ice Fisher Nils', style: 'wall', team: 'lake-whitefish burbot northern-pike sheefish lake-trout', rod: 4, up: 6, day: 2, gift: [], after: ['north'], road: 'north', climate: 'hail', iced: true },
@@ -65,8 +65,8 @@ export const SPOTS: Spot[] = [
 
 /** How a lure is worked. The bar on screen runs from 0 to 1, and the lure looks alive between `lo` and `hi`. */
 export interface Action {
-  /** steady: speed of the retrieve. pop: `n` pops, then the length of the pause. hop: how high it is lifted off the bottom. drift: how much the current pulls on the line */
-  style: 'steady' | 'pop' | 'hop' | 'drift';
+  /** steady: speed of the retrieve. pop: `n` pops, then the length of the pause. hop: how high it is lifted off the bottom. flutter: how high it is in the water; reeled up, then left to fall. drift: how much the current pulls on the line */
+  style: 'steady' | 'pop' | 'hop' | 'flutter' | 'drift';
   lo: number;
   hi: number;
   n?: number;
@@ -88,6 +88,7 @@ export const TACKLE: Tackle[] = [
   { id: 'cut', name: 'Cut Bait', kind: 'BAIT', col: '#b85060', about: 'Chunks of oily fish for noses in the dark.' },
   { id: 'crab', name: 'Crab', kind: 'BAIT', col: '#d8783c', about: 'For jaws that crush shells.' },
   { id: 'spinner', name: 'Spinner', kind: 'LURE', col: '#d8dce4', about: 'A flashing blade that thumps in the water.', action: { style: 'steady', lo: 0.4, hi: 0.74, deep: 0.35, how: 'Reel it straight back at an even speed.' } },
+  { id: 'spoon', name: 'Spoon', kind: 'LURE', col: '#e4e8f0', about: 'Curved metal that flutters down like a hurt fish. Works through ice too.', action: { style: 'flutter', lo: 0.28, hi: 0.8, deep: 0.5, how: 'Reel it up, then let it flutter. They hit on the fall.' } },
   { id: 'crank', name: 'Crankbait', kind: 'LURE', col: '#e85038', about: 'Dives and wobbles like a scared baitfish.', action: { style: 'steady', lo: 0.5, hi: 0.82, deep: 0.6, how: 'Reel briskly and keep it digging.' } },
   { id: 'swim', name: 'Swimbait', kind: 'LURE', col: '#6898c8', soft: 'hides', about: 'A soft fish. Its paddle tail kicks by itself.', action: { style: 'steady', lo: 0.28, hi: 0.58, deep: 0.5, how: 'Slow and straight. Just keep it swimming.' } },
   { id: 'jerk', name: 'Jerkbait', kind: 'LURE', col: '#e8a030', about: 'A slim hard minnow that darts, then hangs there.', action: { style: 'pop', n: 2, lo: 0.36, hi: 0.76, deep: 0.35, how: 'Pop, pop, pause. They hit it on the pause.' } },
@@ -136,7 +137,7 @@ export const GATHER: Record<string, Partial<Record<Time, string>>> = {
 export const GOODS: { id: string; n: number; price: number }[] = [
   { id: 'worm', n: 10, price: 8 }, { id: 'cricket', n: 10, price: 8 }, { id: 'corn', n: 10, price: 6 }, { id: 'minnow', n: 10, price: 16 }, { id: 'shrimp', n: 10, price: 16 }, { id: 'squid', n: 10, price: 20 }, { id: 'cut', n: 10, price: 20 }, { id: 'crab', n: 10, price: 24 }, { id: 'chum', n: 1, price: 35 },
   { id: 'plastic', n: 8, price: 20 }, { id: 'fluke', n: 6, price: 22 }, { id: 'swim', n: 6, price: 28 },
-  { id: 'spinner', n: 1, price: 25 }, { id: 'jig', n: 1, price: 35 }, { id: 'fly', n: 1, price: 35 }, { id: 'jerk', n: 1, price: 50 }, { id: 'crank', n: 1, price: 60 }, { id: 'topwater', n: 1, price: 65 }, { id: 'glow', n: 1, price: 100 }, { id: 'skirt', n: 1, price: 140 },
+  { id: 'spinner', n: 1, price: 25 }, { id: 'jig', n: 1, price: 35 }, { id: 'fly', n: 1, price: 35 }, { id: 'spoon', n: 1, price: 45 }, { id: 'jerk', n: 1, price: 50 }, { id: 'crank', n: 1, price: 60 }, { id: 'topwater', n: 1, price: 65 }, { id: 'glow', n: 1, price: 100 }, { id: 'skirt', n: 1, price: 140 },
   { id: 'weedless', n: 5, price: 20 }, { id: 'circle', n: 5, price: 20 }, { id: 'wire', n: 4, price: 24 },
 ];
 /** There is one rod, and it only gets better: nothing to choose, nothing to carry. Every step casts a little farther, for one more bite in a hundred casts, and brings fish within reach that the last one could not (`needs` in battle/fishing.ts). `len` and `col` are how it looks. Prices are checked with scripts/economy.ts. */

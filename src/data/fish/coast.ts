@@ -69,7 +69,7 @@ export const coast: Entry[] = [
     dex: 'The black spot near its tail may fool predators into aiming for the wrong end. Males drum loudly to call females at dusk.',
     base: [90, 98, 80, 58, 70, 74], abil: ['steadfast', 'hard-head'],
     learn: 'tide-slap tail-smack undertow lip-lock slack-tide riptide hook-shake sonic-grunt wave-ram gill-flare ramming-speed rogue-wave',
-    hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp swim cut topwater spinner jig fluke', time: 'dawn dusk', where: 'Atlantic and Gulf coasts, Massachusetts to Mexico', tip: 'Look for tails waving above shallow grass as it noses for crabs. Land the bait softly.' },
+    hook: { at: 'flats pier', cover: 'open weeds', bait: 'crab shrimp swim cut topwater spinner spoon jig fluke', time: 'dawn dusk', where: 'Atlantic and Gulf coasts, Massachusetts to Mexico', tip: 'Look for tails waving above shallow grass as it noses for crabs. Land the bait softly.' },
     art: {
       px: 86, back: '#985030', side: '#d89060', belly: '#f8ece0', split: [0.45, -0.5], shine: 0.7, scale: 1.2, ...body('bass', 0.135, 0.095, 0.125),
       pats: [dot('#1c1814', 0.94, 0.35, 0.028, { rv: 0.36 })],
@@ -97,7 +97,7 @@ export const coast: Entry[] = [
     dex: 'Schools rip through smaller fish in a boiling frenzy called a blitz. Its teeth can take a fingertip.',
     base: [72, 100, 60, 48, 56, 104], abil: ['blood-frenzy', 'pack-hunter', 'shoalmate'],
     learn: 'quick-nip fin-tap fin-nip quick-dart swarm slingjaw all-together blood-scent flash-turn school-rush death-roll feeding-frenzy',
-    hook: { teeth: true, at: 'pier', cover: 'open rocks', bait: 'cut crank topwater jig spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
+    hook: { teeth: true, at: 'pier', cover: 'open rocks', bait: 'cut crank spoon topwater jig spinner', time: 'dawn dusk day', where: 'Warm coasts of most oceans', tip: 'Wire leader and a metal spoon. If the water boils and the gulls scream, cast right there.' },
     art: {
       px: 80, back: '#3c6474', side: '#a8c0c4', belly: '#f4f8f4', split: [0.5, -0.5], shine: 0.8, scale: 0.6, ...body('trout', 0.135, 0.075, 0.13),
       fins: [top(0.36, 0.5, [0.04, 0.07, 0.04], '#4c7480', { spikes: 7, notch: 0.4, rays: 7 }), top(0.52, 0.86, [0.12, 0.09, 0.06, 0.04], '#58808c', { rays: 12 }), bot(0.55, 0.86, [0.11, 0.08, 0.06, 0.04], '#8cacb0', { rays: 11 }), tail(0.38, [0.24, 0.1, 0.24], '#4c7078', { rays: 8 }), pec(0.28, -0.15, 0.12, '#58808c', { rays: 3 }), pelv(0.33, 0.09, '#a8bcbc')],

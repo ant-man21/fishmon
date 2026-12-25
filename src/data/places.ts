@@ -45,13 +45,13 @@ export const PLACES: Record<string, Place[]> = {
   ],
   trout: [
     { id: 'falls', name: 'Falls Pool', about: 'Salmon rest here on their way up', cover: 'open', look: 'trout' },
-    { id: 'run', name: 'Red Canyon', about: 'Trout country: red cliffs, fast water, big boulders', cover: 'rocks', look: 'trout-run', who: 'rainbow-trout brown-trout cutthroat-trout brook-trout mottled-sculpin' },
+    { id: 'run', name: 'Red Canyon', about: 'Trout country: red cliffs, fast water, big boulders', cover: 'rocks', look: 'trout-run', who: 'rainbow-trout brown-trout cutthroat-trout brook-trout mottled-sculpin mountain-whitefish' },
     { id: 'meadow', name: 'Beaver Meadow', about: 'Slow water with beds of green weed', cover: 'weeds', look: 'trout-meadow' },
   ],
   rainy: [
     { id: 'bend', name: 'Fern Bend', about: 'A long green run where salmon roll in the rain', cover: 'open', look: 'rainy' },
-    { id: 'logs', name: 'Mossy Logs', about: 'Giants of the forest fell in. Coho hide there', cover: 'wood', look: 'rainy-logs', who: 'coho-salmon cutthroat-trout threespine-stickleback mottled-sculpin rainbow-trout white-sturgeon' },
-    { id: 'mouth', name: 'River Mouth', about: 'Grey sea, black rocks, fish fresh from the ocean', cover: 'rocks', look: 'rainy-mouth', who: 'chinook-salmon coho-salmon american-shad striped-bass white-sturgeon threespine-stickleback cutthroat-trout' },
+    { id: 'logs', name: 'Mossy Logs', about: 'Giants of the forest fell in. Coho hide there', cover: 'wood', look: 'rainy-logs', who: 'coho-salmon cutthroat-trout threespine-stickleback mottled-sculpin rainbow-trout white-sturgeon bull-trout dolly-varden chum-salmon' },
+    { id: 'mouth', name: 'River Mouth', about: 'Grey sea, black rocks, fish fresh from the ocean', cover: 'rocks', look: 'rainy-mouth', who: 'chinook-salmon coho-salmon american-shad striped-bass white-sturgeon threespine-stickleback cutthroat-trout pink-salmon chum-salmon eulachon northern-pikeminnow' },
   ],
   north: [
     { id: 'landing', name: 'Canoe Landing', about: 'Clear, cold and deep right off the bank', cover: 'open', look: 'north' },
@@ -59,9 +59,9 @@ export const PLACES: Record<string, Place[]> = {
     { id: 'granite', name: 'Granite Point', about: 'Bare rock falls into the dark. Walleye, lake trout', cover: 'rocks', look: 'north-point' },
   ],
   frozen: [
-    { id: 'huts', name: 'Hut Village', about: 'Smoke, cocoa and perch under the ice', cover: 'open', look: 'frozen', who: 'yellow-perch walleye rainbow-smelt lake-whitefish brook-trout arctic-char' },
-    { id: 'reeds', name: 'Frozen Reeds', about: 'Green weed under the ice, and pike in it', cover: 'weeds', look: 'frozen-reeds', who: 'northern-pike yellow-perch brook-trout rainbow-smelt fourhorn-sculpin arctic-grayling' },
-    { id: 'hole', name: 'The Deep Hole', about: 'Forty metres straight down. Lake trout and burbot', cover: 'deep', look: 'frozen-deep', who: 'lake-trout burbot lake-whitefish sheefish arctic-char walleye rainbow-smelt fourhorn-sculpin' },
+    { id: 'huts', name: 'Hut Village', about: 'Smoke, cocoa and perch under the ice', cover: 'open', look: 'frozen', who: 'yellow-perch walleye rainbow-smelt lake-whitefish brook-trout arctic-char cisco sauger alaska-blackfish' },
+    { id: 'reeds', name: 'Frozen Reeds', about: 'Green weed under the ice, and pike in it', cover: 'weeds', look: 'frozen-reeds', who: 'northern-pike yellow-perch brook-trout rainbow-smelt fourhorn-sculpin arctic-grayling alaska-blackfish' },
+    { id: 'hole', name: 'The Deep Hole', about: 'Forty metres straight down. Lake trout and burbot', cover: 'deep', look: 'frozen-deep', who: 'lake-trout burbot lake-whitefish sheefish arctic-char walleye rainbow-smelt fourhorn-sculpin cisco sauger' },
   ],
   river: [
     { id: 'rail', name: 'Railway Bend', about: 'The deep main channel', cover: 'open', look: 'river' },
@@ -101,9 +101,9 @@ export const PLACES: Record<string, Place[]> = {
     { id: 'cliff', name: 'Cliff Cove', about: 'Caves, cracks and strong jaws', cover: 'rocks', look: 'kelp' },
   ],
   ice: [
-    { id: 'edge', name: 'Ice Edge', about: 'The Arctic Ocean', cover: 'open', look: 'ice', who: 'polar-cod greenland-shark atlantic-cod fourhorn-sculpin arctic-char alaska-pollock rainbow-smelt sheefish' },
-    { id: 'glacier', name: 'Glacier Bay', about: 'A wall of blue ice, and char below it', cover: 'deep', look: 'ice-glacier', who: 'arctic-char sheefish fourhorn-sculpin polar-cod rainbow-smelt alaska-pollock greenland-shark' },
-    { id: 'shore', name: 'Penguin Shore', about: 'The far south. Few fish, but strange ones', cover: 'rocks', look: 'ice-shore', who: 'blackfin-icefish emerald-rockcod patagonian-toothfish' },
+    { id: 'edge', name: 'Ice Edge', about: 'The Arctic Ocean', cover: 'open', look: 'ice', who: 'polar-cod greenland-shark atlantic-cod fourhorn-sculpin arctic-char alaska-pollock rainbow-smelt sheefish saffron-cod capelin greenland-halibut' },
+    { id: 'glacier', name: 'Glacier Bay', about: 'A wall of blue ice, and char below it', cover: 'deep', look: 'ice-glacier', who: 'arctic-char sheefish fourhorn-sculpin polar-cod rainbow-smelt alaska-pollock greenland-shark saffron-cod greenland-halibut' },
+    { id: 'shore', name: 'Penguin Shore', about: 'The far south. Few fish, but strange ones', cover: 'rocks', look: 'ice-shore', who: 'blackfin-icefish emerald-rockcod patagonian-toothfish antarctic-toothfish antarctic-silverfish naked-dragonfish' },
   ],
   blue: [
     { id: 'sea', name: 'Open Sea', about: 'Nothing but water and speed', cover: 'open', look: 'blue' },
