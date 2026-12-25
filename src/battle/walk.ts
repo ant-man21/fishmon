@@ -14,6 +14,19 @@ export function boardOf(a: Angler, id: string): Board { const next = onward(id);
 /** Somebody right in front of you: an angler by number, or -1 for the rival. */
 export const meets = (b: Board, p: Walk): number | null => who(b, p.x + STEP[p.dir][0], p.y + STEP[p.dir][1]);
 
+/** Somebody next to you on any side, whoever you look at first, and which way they are. */
+export function beside(b: Board, p: Walk): { n: number; dir: Dir } | null {
+  for (const dir of [p.dir, ...DIRS]) { const n = meets(b, { ...p, dir }); if (n !== null) return { n, dir }; }
+  return null;
+}
+/** Which way you look when you get to where you were going: at whoever you walked up to, at the water when that is what was tapped, and else at somebody next to you. */
+export function facing(b: Board, p: Walk, goal: P): Dir {
+  const dx = goal.x - p.x, dy = goal.y - p.y, to: Dir = !dx && !dy ? p.dir : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+  if (Math.abs(dx) + Math.abs(dy) === 1 && who(b, goal.x, goal.y) !== null) return to;
+  const water = shore(b, p), near = beside(b, p);
+  return water && wet(b, goal.x, goal.y) ? water : near ? near.dir : water && !free(b, goal.x, goal.y) ? water : to;
+}
+
 /** The way from one tile to another, step by step, with as few turns as it takes. When there is no way, it leads to the nearest tile that can be reached. */
 export function route(b: Board, from: P, x: number, y: number): Dir[] {
   const cost = new Int32Array(b.cols * b.rows.length).fill(-1), at = (c: number, r: number) => r * b.cols + c, queue: [number, number][] = [[from.x, from.y]];

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { beatRival, isOpen, newAngler, type Angler } from '../src/battle/fishing.ts';
-import { arrive, back, boardOf, enter, leads, meets, onward, route, shore } from '../src/battle/walk.ts';
+import { arrive, back, beside, boardOf, enter, facing, leads, meets, onward, route, shore } from '../src/battle/walk.ts';
 import { PLACES } from '../src/data/places.ts';
 import { GATHER, SPOTS, SPOT_BY } from '../src/data/tackle.ts';
 import { AREA, AREAS, STEP, board, free, inside, placeAt, rivalAt, shopDoor, tile, under, wet, who, type Board, type Dir } from '../src/data/world.ts';
@@ -63,6 +63,21 @@ test('you can walk to every place, everybody and every exit, and fish where the 
     for (const e of area.exits) assert.equal(reach(b, start, { x: e.box[0], y: e.box[1] }), b.open || !onward(area.id).some((q) => q.id === e.to), `${name(b)} to ${e.to}`);
   }
   assert.equal(new Set(AREAS.flatMap((a) => a.people.map((p) => `${a.id}${p.x},${p.y}`))).size, AREAS.length * 3);
+});
+test('walking up to somebody always ends with you looking at them, also by the water', () => {
+  for (const b of both) {
+    const all = [...b.area.people, rivalAt(b)], reached = new Set<number>();
+    all.forEach((q, i) => {
+      for (let y = i % 2; y < b.rows.length; y += 2) for (let x = 0; x < b.cols; x += 3) if (free(b, x, y) && reach(b, b.area.start, { x, y })) {
+        const way = route(b, { x, y }, q.x, q.y), at = { ...walk({ x, y }, way), dir: way.at(-1) ?? ('down' as Dir) };
+        assert.equal(Math.abs(at.x - q.x) + Math.abs(at.y - q.y), 1, `from ${x},${y} to ${i} in ${name(b)}`);
+        assert.equal(meets(b, { ...at, dir: facing(b, at, q) }), who(b, q.x, q.y), `from ${x},${y} to ${i} in ${name(b)}`); reached.add(i);
+      }
+      // whichever way you look, they are next to you; and a tap on the water turns you to it, so you can still fish there
+      for (const d of Object.keys(STEP) as Dir[]) { const at = { x: q.x + STEP[d][0], y: q.y + STEP[d][1], dir: 'up' as Dir }; if (!free(b, at.x, at.y)) continue; for (const dir of Object.keys(STEP) as Dir[]) assert.notEqual(beside(b, { ...at, dir }), null); const s = shore(b, at); if (s) assert.ok(wet(b, at.x + STEP[facing(b, at, { x: at.x + STEP[s][0], y: at.y + STEP[s][1] })][0], at.y + STEP[facing(b, at, { x: at.x + STEP[s][0], y: at.y + STEP[s][1] })][1])); }
+    });
+    assert.equal(reached.size, all.length, name(b));
+  }
 });
 test('a rival looks the same on the map as on their own page, and all of them differ', () => {
   for (const a of AREAS) assert.equal(RIVALS[a.id].look, a.rival.look, a.id);
