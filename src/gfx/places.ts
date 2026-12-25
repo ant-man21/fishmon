@@ -2,19 +2,21 @@
 // forest. Same rules as looks.ts, which holds the first look of every spot.
 import { mix } from '../art/color.ts';
 import { blend, C, hash, noise, stamp, T } from './pix.ts';
-import { cobble, deadTree, fallen, GROVE, jam, ledges, outcrop, rock, roots, trio, wood, type Stone } from './stone.ts';
+import { cobble, deadTree, fallen, GROVE, jam, ledges, mass, form, rock, roots, wood, type Stone } from './stone.ts';
 import { back, backhills, backweeds, bare, BEAVER, BIRD, BLUE, bluff, bole, boulder, BUTTERFLY, canopy, CB, CBEAVER, CBUTTER, CDIVER_P, CDL, CDRAGON, CDUCK, CEAGLE, CFLYER, CGATOR, CGULL, CH, CL, CM, CMOOSE, coral, COTTER, CPELICAN, CPENGUIN, CROO, CSAIL, CSAMPAN, CSEAL, CSHIP, CT, DIVER_P, DRAGON, drift, DUCK, DUCKLING, EAGLE, falls, farRocks, FLASH, float, fly, FLYER, frame, FRY, GATOR, GULL, HAMMER, hanging, HERON, hills, house, JELLY, LEAF, lighthouse, LIT, litter, log, MACAW, meadow, MOOSE, OTTER, paintFloor, palm, peaks, PELICAN, PENGUIN, pine, plant, post, props, reeds, rocks, ROO, SAIL, SAMPAN, SEAL, SHIP, shoal, SILVER, span, SPERM, sticks, thicket, tree, TURTLE, WEED, type CoralKind, type Far, type Look, type Under } from './nature.ts';
 
 // Rocks and trees that stand in the water and reach out of it: painted once from below and once from above.
 type Both = Under | Far;
 const sea = (q: Both, a: number): Stone => ('look' in q ? { sea: q.look.water[2], fade: a } : {});
-const riffle = (q: Both): void => trio(q, 0.84, 46, ['#989488', '#a8a090', '#8c8c8c'], { moss: '#84a04c', ...sea(q, 0.3) });
-const canyon = (q: Both): void => trio(q, 0.66, 44, ['#b88470', '#c09880', '#a87464'], { ...sea(q, 0.34) }, -1);
-const rapids = (q: Both): void => trio(q, 0.76, 52, ['#6c6668', '#787274', '#5c5a60'], { moss: '#5c8c44', ...sea(q, 0.32) });
-const gorge = (q: Both): void => { trio(q, 0.88, 50, ['#80828c', '#948c8c', '#9c9490'], { moss: '#6c9458', ...sea(q, 0.36) }); };
+const riffle = (q: Both): void => { form(q, 'cairn', 0.83, 46, ['#989488', '#a8a090', '#8c8c8c'], { moss: '#84a04c', ...sea(q, 0.3) }); };
+const canyon = (q: Both): void => { form(q, 'hoodoo', 0.7, 42, ['#b87864', '#c89880', '#a87464'], { strata: ['#dcb898', 13], ...sea(q, 0.3) }); };
+const rapids = (q: Both): void => { form(q, 'heap', 0.76, 50, ['#6c6668', '#7c7678', '#5c5a60'], { moss: '#5c8c44', ...sea(q, 0.32) }); };
+const gorge = (q: Both): void => { form(q, 'arch', 0.74, 54, ['#80828c', '#948c8c', '#9c9490'], { moss: '#6c9458', ...sea(q, 0.36) }); };
 /** a flooded wood: trees that stand on the floor and reach into the air */
 const drowned = (q: Both, col: string): void => { const t = T(col), H = q.deep + q.rise * 0.62; bare(q.p, q.w * 0.76, q.foot(Math.round(q.w * 0.76)) + 3, H * 0.74, t, 'birch', true); bare(q.p, q.w * 0.5, q.foot(Math.round(q.w * 0.5)) + 3, H * 0.86, t, 'oak'); bare(q.p, q.w * 0.93, q.foot(Math.round(q.w * 0.93)) + 3, H * 1.05, t, 'oak', true); };
 
+/** The reef where it drops off: ledges of old coral, one below the other. */
+const REEFWALL: Parameters<typeof mass>[1] = [[0.1, 0.98, 0.9, 0.09, 1, 3], [-0.1, 0.86, 0.66, 0.1, 0], [0.2, 0.75, 0.66, 0.1, 2], [-0.14, 0.64, 0.84, 0.1, 1, 2.8], [0.2, 0.53, 0.7, 0.1, 0], [-0.02, 0.42, 0.62, 0.1, 2], [-0.1, 0.31, 0.8, 0.1, 1, 2.8], [0.2, 0.2, 0.72, 0.1, 0], [0.1, 0.08, 0.6, 0.12, 2]];
 export const PLACE_LOOKS: Record<string, Look> = {
   // your own pond, behind the cabin: nobody fishes here, your catches live in it (scenes/pond.ts)
   home: {
@@ -63,7 +65,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [fly(DRAGON, CDRAGON, 0.86, 21, 1), fly(DRAGON, { ...CDRAGON, b: '#e05c3c' }, 0.76, -15, 1), float(DUCK, CDUCK, 0, 4), float(DUCKLING, CDL, 0.05, 4, 4), shoal(FRY, { s: '#7c9468', S: '#c8dc98' }, 0.36, 7, 12)],
   },
   'pond-dam': {
-    water: ['#a4d4b8', '#548c90', '#20505c'], floor: '#84846c', ground: 'stones', stand: 'bank', earth: ['#84ac58', '#8c887c'], swell: 0.9, rays: 0.9, motes: '#dcf0d0', foam: [0.54], flow: 0.4, fireflies: true,
+    water: ['#a4d4b8', '#548c90', '#20505c'], floor: '#84846c', ground: 'stones', lay: 1, stand: 'bank', earth: ['#84ac58', '#8c887c'], swell: 0.9, rays: 0.9, motes: '#dcf0d0', foam: [0.54], flow: 0.4, fireflies: true,
     far: (f) => {
       hills(f, '#7cb474', 21, 9, 0.02, 9, 0.42); span(f, 3, 15, (x, i) => tree(f.p, x, f.y - 6, (19 + hash(i, 3) * 9) * f.k, T(['#5c9c48', '#78ac44'][i & 1], f.air, 0.12), T('#74583c'), i * 5 + 2, 1.2));
       const y = f.y - Math.round(12 * f.k), s = T('#a09c90', f.air, 0.04), m = Math.round(f.w * 0.66); // the dam, and a mill beside it
@@ -81,7 +83,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [fly(BIRD, CB, 0.3, 10, 2), drift(LEAF, CL, 0.2, -9, 2), shoal(FRY, SILVER, 0.34, 8, 9)],
   },
   'creek-riffle': {
-    water: ['#d0f4e4', '#70c4bc', '#348890'], floor: '#b0a084', ground: 'stones', stand: 'bank', earth: ['#a8a04c', '#98785c'], shallow: 0.74, swell: 1.8, rays: 1.2, motes: '#f4fff4', foam: [0.6, 0.88], flow: 1, air: 'leaves', fireflies: true,
+    water: ['#d0f4e4', '#70c4bc', '#348890'], floor: '#b0a084', ground: 'stones', lay: 3, stand: 'bank', earth: ['#a8a04c', '#98785c'], shallow: 0.74, swell: 1.8, rays: 1.2, motes: '#f4fff4', foam: [0.6, 0.88], flow: 1, air: 'leaves', fireflies: true,
     far: (f) => { // autumn
       hills(f, '#c89058', 30, 11, 0.018, 4, 0.42); span(f, 8, 9, (x, i) => pine(f.p, x, f.y - 7, (17 + hash(i, 4) * 9) * f.k, T('#48805c', f.air, 0.25)));
       span(f, 2, 17, (x, i) => tree(f.p, x, f.y - 2, (24 + hash(i, 3) * 12) * f.k, T(['#e08c38', '#c85838', '#e4b440', '#a8b044'][(i + 8) % 4], f.air, 0.06), T('#70503c'), i * 3 + 4, 1.1));
@@ -131,7 +133,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [float(SAIL, CSAIL, 0, 3), fly(DRAGON, CDRAGON, 0.88, -17, 1), fly(BIRD, CB, 0.3, 11, 7), float(DUCK, CDUCK, 0, -4, 2), shoal(FRY, { s: '#88a058', S: '#dcec94' }, 0.3, 9, 14)],
   },
   'lake-point': {
-    water: ['#a4e0d0', '#3c98a4', '#18505c'], floor: '#a4a084', ground: 'stones', stand: 'bank', earth: ['#84ac50', '#a49880'], swell: 1.5, rays: 1.1, motes: '#e0f8dc', foam: [0.93], fireflies: true,
+    water: ['#a4e0d0', '#3c98a4', '#18505c'], floor: '#a4a084', ground: 'stones', lay: 2, stand: 'bank', earth: ['#84ac50', '#a49880'], swell: 1.5, rays: 1.1, motes: '#e0f8dc', foam: [0.93], fireflies: true,
     far: (f) => {
       hills(f, '#80b09c', 21, 10, 0.012, 3, 0.48); hills(f, '#74a868', 13, 8, 0.022, 6, 0.28); const top = (x: number) => Math.max(0, (13 + Math.floor(noise(x * 0.045, 5) * 4) * 4) * Math.min(1, Math.max(0, (x - f.w * 0.44) / (f.w * 0.14)))), c = T('#d8c498', f.air, 0.06);
       bluff(f, '#d8c498', top, 2, '#84b04c', 0.06); for (let x = Math.round(f.w * 0.46); x < f.w; x++) for (const [y, t] of [[5, 2], [6, 5], [11, 2], [12, 4]]) if (y < top(x) - 2 && noise(x * 0.09, y >> 2) > 0.24) f.p.dot(x, f.y - (y + noise(x * 0.03, 2) * 2) * f.k, c[t]); // limestone, bed upon bed
@@ -141,7 +143,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     near: (f) => { rock(f.p, 'wedge', f.w * 0.93, f.y + 2, 21, 11 * f.k, '#c4b48c'); rock(f.p, 'block', f.w * 0.99, f.y + 2, 17, 17 * f.k, '#ccbc98', { moss: '#8cb04c' }); },
     under: (u) => {
       backhills(u, 36, 0.05, 2, 0.45); farRocks(u, '#7c9484'); paintFloor(u);
-      outcrop(u, 0.46, ['#b8ac8c', '#a89c80', '#c4b898'], { moss: '#84a84c', sea: u.look.water[2], fade: 0.4 }); boulder(u, u.w * 0.27, 9 * u.k, '#b8ac90', '#84a84c'); litter(u, [3, 1, 3], 7, 2); meadow(u, 'feather', 5, 26, ['#64a450', '#7cb04c'], 9, 0.1, 0.55); meadow(u, 'grass', 5, 13, ['#84b450'], 3); frame(u, 'grass', 28, '#2c6050');
+      form(u, 'shelves', 0.8, 62, ['#b8ac8c', '#a89c80', '#c4b898'], { moss: '#84a84c', sea: u.look.water[2], fade: 0.4 }); boulder(u, u.w * 0.27, 9 * u.k, '#b8ac90', '#84a84c'); litter(u, [3, 1, 3], 7, 2); meadow(u, 'feather', 5, 26, ['#64a450', '#7cb04c'], 9, 0.1, 0.55); meadow(u, 'grass', 5, 13, ['#84b450'], 3); frame(u, 'grass', 28, '#2c6050');
     },
     life: [fly(BIRD, CB, 0.25, 10, 3), fly(DRAGON, CDRAGON, 0.86, 16, 1), shoal(FRY, SILVER, 0.28, 13, 15)],
   },
@@ -155,7 +157,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     near: (f) => { rock(f.p, 'wedge', f.w * 0.93, f.y + 2, 21, 13 * f.k, '#a09ca4'); rock(f.p, 'block', f.w * 0.99, f.y + 2, 17, 21 * f.k, '#a8a4a8', { moss: '#7c9c54' }); { const x = f.w * 0.95, y = f.y - 14 * f.k, t = T('#34705c'); f.p.limb(x, y, x - 5 * f.k, y - 31 * f.k, 3, 1.4, T('#8c6048'), -3); for (const [dy, a, b] of [[30, -13, 4], [24, -17, 7], [17, -14, 9], [11, -9, 8]]) f.p.blob(x + ((a + b) / 2 - dy * 0.12) * f.k, y - dy * f.k, ((b - a) / 2) * f.k, 3.2 * f.k, t, { rough: 0.3, tex: 0.4, seed: dy }); } }, // a white pine, combed by the wind
     under: (u) => {
       backhills(u, 40, 0.05, 2, 0.45); farRocks(u, '#6c8898'); paintFloor(u);
-      outcrop(u, 0.44, ['#9c98a0', '#8c8c9c', '#a8a4a4'], { moss: '#7c9c54', sea: u.look.water[2], fade: 0.42 }); boulder(u, u.w * 0.27, 9 * u.k, '#a4a0a0'); litter(u, [3, 1, 3], 7, 2); meadow(u, 'feather', 4, 22, ['#5c9c5c'], 9, 0.1, 0.6); meadow(u, 'grass', 5, 12, ['#7cac54'], 3); frame(u, 'grass', 26, '#2c6058');
+      form(u, 'domes', 0.78, 66, ['#9c98a0', '#8c8c9c', '#a8a4a4'], { vein: '#d8d4d8', moss: '#7c9c54', sea: u.look.water[2], fade: 0.42 }); boulder(u, u.w * 0.27, 9 * u.k, '#a4a0a0'); litter(u, [3, 1, 3], 7, 2); meadow(u, 'feather', 4, 22, ['#5c9c5c'], 9, 0.1, 0.6); meadow(u, 'grass', 5, 12, ['#7cac54'], 3); frame(u, 'grass', 26, '#2c6058');
     },
     life: [fly(EAGLE, CEAGLE, 0.2, 9, 1), fly(GULL, CGULL, 0.42, -12, 2), shoal(FRY, SILVER, 0.28, 13, 15)],
   },
@@ -174,7 +176,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [float(BEAVER, CBEAVER, 0, 5), fly(BIRD, CB, 0.3, -8, 3), shoal(FRY, { s: '#5c6c6c', S: '#c8d4c8' }, 0.34, 6, 16)],
   },
   'trout-run': {
-    water: ['#c8f0dc', '#5cb4b0', '#207078'], floor: '#b89880', ground: 'stones', stand: 'bank', earth: ['#b8a45c', '#b87854'], shallow: 0.82, swell: 2.4, rays: 1.1, motes: '#fff8e8', foam: [0.44, 0.64, 0.84], flow: 1.3,
+    water: ['#c8f0dc', '#5cb4b0', '#207078'], floor: '#b89880', ground: 'stones', lay: 4, stand: 'bank', earth: ['#b8a45c', '#b87854'], shallow: 0.82, swell: 2.4, rays: 1.1, motes: '#fff8e8', foam: [0.44, 0.64, 0.84], flow: 1.3,
     far: (f) => { // a canyon
       bluff(f, '#c89c84', (x) => 46 + noise(x * 0.03, 7) * 22 - Math.max(0, 26 - Math.abs(x - f.w * 0.52) * 0.7), 5, '', 0.38); const l = (x: number) => Math.max(0, 74 - Math.max(0, x - f.w * 0.16) * 1.1 + noise(x * 0.09, 2) * 11), r = (x: number) => Math.max(0, 66 - Math.max(0, f.w * 0.86 - x) * 1.05 + noise(x * 0.08, 4) * 12);
       bluff(f, '#d08058', (x) => Math.max(l(x), r(x)), 8, '#a8a04c', 0.08); span(f, 6, 13, (x, i) => { if (hash(i, 2) > 0.45) pine(f.p, x, f.y - 1, (13 + hash(i, 5) * 9) * f.k, T('#4c8058', f.air, 0.05)); }); thicket(f, '#94a84c', 6, 8, 3, 0.05); rocks(f, f.w * 0.45, 4, 5, '#c08c70'); rocks(f, f.w * 0.75, 3, 6, '#b88068');
@@ -255,7 +257,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     },
     near: (f) => { for (const [k, x, hw, h, c] of [['block', 0.99, 19, 21, '#a8a8a8'], ['wedge', 0.86, 18, 14, '#90949c'], ['slab', 0.75, 15, 8, '#a0a4a8'], ['round', 0.94, 11, 9, '#989ca4']] as const) rock(f.p, k, x * f.w, f.y + 2, hw, h * f.k + 2, c); },
     under: (u) => {
-      backhills(u, 22, 0.04, 5, 0.5); paintFloor(u); outcrop(u, 0.4, ['#94989c', '#84889c', '#a4a4a0'], { moss: '#5c9458', sea: u.look.water[2], fade: 0.4 });
+      backhills(u, 22, 0.04, 5, 0.5); paintFloor(u); form(u, 'riprap', 0.72, 78, ['#94989c', '#84889c', '#a4a4a0'], { moss: '#5c9458', sea: u.look.water[2], fade: 0.4 });
       for (let i = 0; i < 13; i++) { const q = hash(i, 3), x = u.w * (0.62 + q * 0.38), y = u.floor(u.w * 0.7) - hash(i, 4) * u.bed * q * 0.9; i % 3 ? stamp(u.p, '.k.k.k./kkpkpkk/.kpPpk./kkpkpkk/.k.k.k.', { k: '#3c2450', p: '#6c4080', P: '#a870b8' }, x, y) : stamp(u.p, '..o../.ooo./oOoOo/.o.o.', { o: '#e07848', O: '#f8b080' }, x, y); }
       meadow(u, 'kelp', 4, 64, ['#98983c', '#8c8438'], 7, 0.6, 0.98); boulder(u, u.w * 0.28, 9 * u.k, '#94989c', '#5c8c60'); litter(u, [1, 2, 0], 10, 6); meadow(u, 'grass', 6, 14, ['#5ca058', '#a86c5c'], 2); frame(u, 'grass', 28, '#2c5c68');
     },
@@ -304,7 +306,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [fly(BUTTERFLY, CBUTTER, 0.72, 9, 2), fly(MACAW, CM, 0.5, -15, 1), shoal(['.no./nnbn.r/.rrr./', '.no.r/nnbnr./.rr.r/'], { n: '#3868d8', o: '#70c0f8', b: '#58c8f8', r: '#f04838' }, 0.5, 7, 18), drift(LEAF, CL, 0.1, 5, 3)],
   },
   'jungle-rapids': {
-    water: ['#d0e8b8', '#7ca880', '#345448'], floor: '#80786c', ground: 'stones', stand: 'bank', earth: ['#64a43c', '#645c58'], shallow: 0.86, swell: 2.8, rays: 0.9, motes: '#f4ffe0', foam: [0.38, 0.52, 0.66, 0.82, 0.95], flow: 1.2, mist: 0.6,
+    water: ['#d0e8b8', '#7ca880', '#345448'], floor: '#80786c', ground: 'stones', lay: 4, stand: 'bank', earth: ['#64a43c', '#645c58'], shallow: 0.86, swell: 2.8, rays: 0.9, motes: '#f4ffe0', foam: [0.38, 0.52, 0.66, 0.82, 0.95], flow: 1.2, mist: 0.6,
     far: (f) => {
       const top = (x: number) => 47 + noise(x * 0.03, 3) * 11 + (x > f.w * 0.36 && x < f.w * 0.86 ? 0 : 9); hills(f, '#74ac98', 62, 9, 0.02, 7, 0.55); bluff(f, '#7c7068', top, 6, '#5ca444', 0.14);
       for (const [n, x, w] of [['falls', 0.46, 7], ['falls2', 0.61, 11], ['falls3', 0.78, 6]] as const) falls(f, Math.round(f.w * x), top(f.w * x) * f.k, w, n); span(f, 8, 19, (x, i) => palm(f.p, x, f.y - top(x) * f.k + 2, (14 + hash(i, 2) * 9) * f.k, (hash(i, 3) - 0.5) * 9, T('#5cac44', f.air, 0.08), T('#8c7454', f.air, 0.1)));
@@ -336,9 +338,9 @@ export const PLACE_LOOKS: Record<string, Look> = {
     water: ['#74e4f8', '#1c80d0', '#082870'], floor: '#0c3480', ground: 'none', stand: 'boat', swell: 2, rays: 1.4, motes: '#e0f8ff',
     far: (f) => { const s = T('#f8e4b4', f.air, 0.08); f.p.blob(f.w * 0.4, f.y, 34, 3, s, { floor: f.y, rough: 0.1 }); for (let i = 0; i < 3; i++) palm(f.p, f.w * 0.36 + i * 9, f.y - 2, (15 + i * 5) * f.k, i * 4 - 4, T('#50b04c', f.air, 0.12), T('#a47c54', f.air, 0.12)); stamp(f.p, SHIP[0], { r: '#e8c040', w: '#f8f8f4', k: '#38445c', o: '#e86c3c' }, f.w * 0.76, f.y - 7); f.p.rect(f.w * 0.76 + 6, f.y - 14, 5, 3, C('#e04838')); },
     under: (u) => {
-      const K: CoralKind[] = ['fan', 'horn', 'brain', 'tubes', 'knobs', 'table'], H = ['#f07c98', '#f4a848', '#b878dc', '#f0dc68', '#58c8a8', '#f0685c', '#78a8f0'], edge = (y: number) => u.w * (0.72 + noise(y * 0.03, 4) * 0.12 + (y / u.h) * 0.07);
-      back(u, 0.68, (p) => { for (let y = 0; y < u.h; y++) for (let x = Math.round(edge(y) - 36 * u.k - noise(y * 0.05, 8) * 14); x < u.w; x++) p.dot(x, y, C('#2c5ca0')); });
-      const t = T('#7c7494'); for (let y = 0; y < u.h; y++) for (let x = Math.round(edge(y)); x < u.w; x++) { const e = x - edge(y), k = noise(x * 0.17, y >> 3) + noise(y * 0.13, x >> 3), c = t[e < 2 ? 4 : k > 1.25 ? 4 : k < 0.7 ? 1 : k < 0.95 ? 2 : 3]; u.p.dot(x, y, blend(c, C(u.look.water[2]), Math.min(0.7, (y / u.h) * 0.75))); }
+      const K: CoralKind[] = ['fan', 'horn', 'brain', 'tubes', 'knobs', 'table'], H = ['#f07c98', '#f4a848', '#b878dc', '#f0dc68', '#58c8a8', '#f0685c', '#78a8f0'], wide = Math.min(u.w * 0.3, u.h * 0.34), edge = (y: number) => Math.min(u.w, ...REEFWALL.map(([a, b, rx, ry]) => { const v = Math.abs((y - u.h * (1 - b)) / (ry * u.h)); return v < 1 ? u.w + (a - rx * (1 - v ** 2.5) ** 0.4) * wide : u.w; }));
+      back(u, 0.72, (p) => { mass(p, REEFWALL, u.w - wide * 0.2, u.h * 1.04, wide * 1.15, u.h * 1.1, ['#2c5ca0'], { foot: () => u.h + 9 }); });
+      mass(u.p, REEFWALL, u.w, u.h, wide, u.h, ['#7c7494', '#887c98', '#706c90'], { sea: u.look.water[2], fade: 0.72, foot: () => u.h + 9 });
       for (let i = 0; i < 17; i++) { const y = ((i + 0.6) / 17) * u.h, x = edge(y) + 2 + hash(i, 3) * 26 * u.k, s = (10 + hash(i, 4) * 11) * u.k + 3; coral(u, x, K[(i * 5) % 6], s, mix(H[(i * 3) % 7], u.look.water[1], Math.min(0.6, (y / u.h) * 0.62)), u.p, y); }
       for (let i = 0; i < 5; i++) plant(u, 'arms', edge(u.h * (0.2 + i * 0.15)) + 9 + hash(i, 6) * 15, 8 * u.k + 2, ['#b8e088', '#f0b8d8'][i % 2], 0, u.plants, u.h * (0.2 + i * 0.15));
     },
@@ -361,7 +363,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [float(SAMPAN, CSAMPAN, 0, 3), fly(GULL, { w: '#fcfcfc', g: '#e0e8ec', y: '#383848' }, 0.36, 9, 4), shoal(FLASH, { w: '#f8f0e8', o: '#f07038' }, 0.4, 6, 7), fly(DRAGON, { ...CDRAGON, b: '#e04848' }, 0.88, -13, 1)],
   },
   'far-gorge': {
-    water: ['#c0e8e8', '#5c9cac', '#24566c'], floor: '#94908c', ground: 'stones', stand: 'bank', earth: ['#a4a064', '#8c8078'], shallow: 0.86, swell: 2.6, rays: 1, motes: '#f4ffff', foam: [0.44, 0.6, 0.78, 0.94], flow: 1.2,
+    water: ['#c0e8e8', '#5c9cac', '#24566c'], floor: '#94908c', ground: 'stones', lay: 1, stand: 'bank', earth: ['#a4a064', '#8c8078'], shallow: 0.86, swell: 2.6, rays: 1, motes: '#f4ffff', foam: [0.44, 0.6, 0.78, 0.94], flow: 1.2,
     far: (f) => {
       peaks(f, '#7c90bc', 88, 74, 4, 0.36, 0.75); peaks(f, '#64789c', 58, 49, 9, 0.18, 0.5); const w = (x: number) => Math.max(0, 57 - Math.max(0, x - f.w * 0.12) * 0.95) + Math.max(0, 50 - Math.max(0, f.w * 0.9 - x) * 0.9) + 5 + noise(x * 0.09, 4) * 8; bluff(f, '#8c847c', w, 5, '#949c58', 0.07);
       span(f, 3, 12, (x, i) => { if (hash(i, 7) > 0.4) pine(f.p, x, f.y - 1, (11 + hash(i, 5) * 9) * f.k, T('#40705c', f.air, 0.06)); });
@@ -405,7 +407,7 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [fly(PELICAN, CPELICAN, 0.32, 10, 3), fly(GULL, CGULL, 0.2, -13, 2), drift(SEAL, CSEAL, 0.3, 14), shoal(FRY, SILVER, 0.3, 14, 15)],
   },
   'kelp-forest': {
-    water: ['#b4d888', '#3c8c74', '#0c4038'], floor: '#908860', ground: 'stones', stand: 'boat', swell: 1.4, rays: 1.2, clouds: 1.4, grey: 0.2, motes: '#f0f8c8',
+    water: ['#b4d888', '#3c8c74', '#0c4038'], floor: '#908860', ground: 'stones', lay: 4, stand: 'boat', swell: 1.4, rays: 1.2, clouds: 1.4, grey: 0.2, motes: '#f0f8c8',
     far: (f) => { hills(f, '#7c9ca4', 24, 12, 0.017, 5, 0.52); bluff(f, '#8c9090', (x) => 8 + noise(x * 0.05, 6) * 13, 3, '#6c9868', 0.24); span(f, 4, 15, (x, i) => { if (hash(i, 6) > 0.3) pine(f.p, x, f.y - 11 * f.k, (9 + hash(i) * 7) * f.k, T('#3c6c5c', f.air, 0.24)); }); rocks(f, f.w * 0.7, 3, 6, '#70747c'); f.mark.surge = [f.w * 0.73, f.y]; },
     near: (f) => { const t = T('#a89c34'); for (let i = 0; i < 46; i++) { const x = f.w * (0.4 + hash(i, 2) * 0.62); f.p.limb(x, f.y, x + 6 + hash(i, 3) * 9, f.y - 1 - hash(i, 4) * 3, 2, 1, i % 2 ? t : T('#c8b848')); if (i % 5 === 0) f.p.rect(x, f.y - 2, 2, 2, C('#e8dc78')); } },
     under: (u) => {
@@ -417,16 +419,15 @@ export const PLACE_LOOKS: Record<string, Look> = {
     life: [float(OTTER, COTTER, 0, 2), fly(GULL, CGULL, 0.3, -13, 2), shoal(FLASH, { w: '#f89030', o: '#fcc060' }, 0.55, 5, 5), shoal(FRY, SILVER, 0.24, 13, 16), drift(SEAL, CSEAL, 0.36, -13)],
   },
   'ice-shore': {
-    water: ['#a8ecf4', '#3c9ccc', '#144884'], floor: '#6c7c8c', ground: 'stones', stand: 'bank', earth: ['#f0f8fc', '#5c6474'], swell: 2.2, rays: 0.9, motes: '#ffffff', foam: [0.9],
+    water: ['#a8ecf4', '#3c9ccc', '#144884'], floor: '#6c7c8c', ground: 'stones', lay: 2, stand: 'bank', earth: ['#f0f8fc', '#5c6474'], swell: 2.2, rays: 0.9, motes: '#ffffff', foam: [0.9],
     far: (f) => {
-      peaks(f, '#5c6c8c', 58, 57, 3, 0.24, 0.62); const b = T('#8cc4e8', f.air, 0.05), s = T('#f0f8fc', f.air, 0.02), top = (x: number) => (21 + noise(x * 0.06, 4) * 8) * f.k * Math.min(1, Math.max(0, (x - f.w * 0.5) / 12)); // the front of a glacier
-      for (let x = 0; x < f.w; x++) { const h = top(x), crack = noise(x * 0.28, 7) < 0.26; for (let j = 0; j < h; j++) f.p.dot(x, f.y - h + j, j < 3 ? s[5] : crack ? b[1] : (noise(x * 0.5, j >> 2) > 0.6 ? s[3] : b[j > h * 0.6 ? 3 : 4])); }
+      peaks(f, '#5c6c8c', 58, 57, 3, 0.24, 0.62); const s = T('#f0f8fc', f.air, 0.02); bluff(f, '#98cce8', (x) => (23 + noise(x * 0.06, 4) * 9) * Math.min(1, Math.max(0, (x - f.w * 0.52) / 10)), 3, '#e8f4fc', 0.04); // the front of a glacier
       const r = T('#64687c', f.air, 0.05); for (let x = 0; x < f.w * 0.56; x++) { const h = 6 + noise(x * 0.07, 5) * 6; for (let j = 0; j < h; j++) f.p.dot(x, f.y - h + j, j < 2 && noise(x * 0.2, 3) > 0.4 ? s[5] : r[noise(x * 0.4, j >> 1) > 0.55 ? 2 : 3]); }
       for (let i = 0; i < 15; i++) stamp(f.p, PENGUIN, CPENGUIN, f.w * (0.24 + (i / 15) * 0.31), f.y - 16 + hash(i, 4) * 8, hash(i, 2) > 0.5);
     },
     near: (f) => { rock(f.p, 'slab', f.w * 0.94, f.y + 2, 31, 11 * f.k + 2, '#64708c', { moss: '#e8f4fc' }); rock(f.p, 'round', f.w * 0.8, f.y + 2, 9, 6, '#748094'); stamp(f.p, PENGUIN, CPENGUIN, f.w * 0.9, f.y - 9 * f.k - 6); stamp(f.p, PENGUIN, CPENGUIN, f.w * 0.95, f.y - 9 * f.k - 7, true); },
     under: (u) => {
-      backhills(u, 40, 0.05, 6, 0.5); farRocks(u, '#50688c'); paintFloor(u); outcrop(u, 0.5, ['#64708c', '#5c6880', '#748094'], { sea: u.look.water[2], fade: 0.4 }); boulder(u, u.w * 0.42, 13 * u.k, '#64708c'); boulder(u, u.w * 0.26, 8 * u.k, '#748094');
+      backhills(u, 40, 0.05, 6, 0.5); farRocks(u, '#50688c'); paintFloor(u); form(u, 'nose', 0.79, 62, ['#64708c', '#5c6880', '#748094'], { sea: u.look.water[2], fade: 0.4 }); boulder(u, u.w * 0.42, 13 * u.k, '#64708c'); boulder(u, u.w * 0.26, 8 * u.k, '#748094');
       for (const [x, k, c, s] of [[0.35, 'tubes', '#f0d078', 17], [0.5, 'knobs', '#f08c70', 14], [0.57, 'fan', '#e878a8', 16], [0.18, 'tubes', '#c8a8e8', 13]] as const) coral(u, x * u.w, k, s * u.k + 2, c); for (let i = 0; i < 7; i++) { const x = hash(i, 5) * u.w * 0.7; stamp(u.p, '..o../ooOoo/.oOo./.o.o.', { o: '#c83c50', O: '#f07c88' }, x, u.floor(x) + 3 + hash(i, 6) * (u.h - u.bed - 12)); }
       plant(u, 'arms', u.w * 0.44, 13 * u.k + 2, '#f8d0b8', 0, u.plants, u.floor(u.w * 0.44) - 11 * u.k); plant(u, 'arms', u.w * 0.67, 10 * u.k + 2, '#c0e8f8', 0, u.plants, u.floor(u.w * 0.67) + 8 * u.k); litter(u, [2, 0, 2], 9, 3); frame(u, 'feather', 26, '#405c80');
     },
@@ -445,10 +446,13 @@ export const PLACE_LOOKS: Record<string, Look> = {
   },
   'blue-mount': {
     water: ['#5cc4f8', '#185cb8', '#081c5c'], floor: '#3c5c90', ground: 'mud', stand: 'boat', swell: 3.2, rays: 1.1, clouds: 1.2, motes: '#d0ecff',
-    far: (f) => { const t = T('#5c6c94', f.air, 0.36), H = 42 * f.k, x = f.w * 0.72; for (let j = 0; j < H; j++) { const w = 5 + j * 1.15 + noise(j * 0.4, 2) * 2; for (let i = -w; i <= w; i++) f.p.dot(x + i, f.y - H + j, t[i > w * 0.12 + noise(j * 0.3, 5) * 6 ? 2 : j < 3 ? 5 : 3]); } f.mark.smoke = [x, f.y - H - 1]; if (f.night) f.lit.rect(x - 3, f.y - H, 6, 2, C('#f87038')); }, // a volcano on the horizon
+    far: (f) => { // a volcano on the horizon: gentle at the foot, steep at the top, gullies down its sides, and woods where the ash has long cooled
+      const t = T('#6c6c90', f.air, 0.3), g = T('#5c9c7c', f.air, 0.3), H = Math.round(44 * f.k), x = Math.round(f.w * 0.7), RIB = [-0.8, -0.5, -0.28, -0.02, 0.2, 0.46, 0.74];
+      for (let j = 0; j < H; j++) { const k = j / H, w = 6 * f.k + 2 + j * 0.42 + k ** 2.6 * H * 0.95; for (let i = -Math.round(w); i <= w; i++) { const u = i / w + Math.sin(j * 0.21) * 0.03, near = RIB.reduce((a, b) => (Math.abs(b - u) < Math.abs(a - u) ? b : a)), rib = u - near; if (j < 3 && Math.abs(i) < 5 * f.k - j) continue; const wood = k > 0.72 + (noise(i * 0.24, 3) - 0.5) * 0.24, c = u > 0.08 ? (rib > 0.04 ? 1 : 2) : rib > 0.05 ? 2 : rib < -0.05 ? 4 : 3; f.p.dot(x + i, f.y - H + j, (wood ? g : t)[wood ? (u > 0.1 ? 2 : (i + j * 2) % 5 ? 3 : 4) : c]); } }
+      for (const [dx, L] of [[-3, 9], [1, 15], [4, 7]]) for (let j = 2; j < L * f.k; j++) (f.night ? f.lit : f.p).dot(x + dx + Math.sin(j * 0.5) + dx * j * 0.03, f.y - H + j, C(j < 5 ? '#f8b050' : f.night ? '#f07038' : '#d08078')); f.mark.smoke = [x, f.y - H]; if (f.night) f.lit.rect(x - 3, f.y - H + 1, 7, 2, C('#f87038'));
+    },
     under: (u) => {
-      backhills(u, 70, 0.02, 6, 0.55); paintFloor(u); const top = (x: number) => { const k = (x / u.w - 0.78) / 0.42; return u.bed * (1.02 - Math.max(0, 1 - Math.abs(k) ** 1.5) * 0.66) + noise(x * 0.09, 6) * 13 * u.k; }, t = T('#5c74a0');
-      for (let x = 0; x < u.w; x++) for (let y = Math.round(top(x)); y < u.floor(x) + 4; y++) { const e = y - top(x), k = noise(x * 0.14 + y * 0.05, y >> 2) + noise(y * 0.13 + x * 0.05, 3), c = e < 2 ? t[5] : t[k > 1.2 ? 4 : k < 0.75 ? 1 : k < 0.95 ? 2 : 3]; u.p.dot(x, y, blend(c, C(u.look.water[2]), Math.min(0.55, (y / u.h) * 0.6))); }
+      backhills(u, 70, 0.02, 6, 0.55); paintFloor(u); const crest = form(u, 'mount', 0.78, 118, ['#5c74a0', '#6880a8', '#506894'], { sea: u.look.water[2], fade: 0.5 }), top = (x: number) => Math.min(crest(x), u.floor(Math.round(x)));
       const K: CoralKind[] = ['fan', 'horn', 'fan', 'tubes', 'knobs'], H = ['#b87cc8', '#e88ca0', '#f0a868', '#8c9ce8']; for (let i = 0; i < 15; i++) { const x = u.w * (0.46 + (i / 15) * 0.54); coral(u, x, K[i % 5], (9 + hash(i, 3) * 13) * u.k + 3, mix(H[i % 4], u.look.water[1], 0.3), u.p, top(x) + 2 + (i % 3) * 13 * u.k); } boulder(u, u.w * 0.3, 11 * u.k, '#5078a0'); coral(u, u.w * 0.2, 'fan', 17 * u.k + 2, '#8c84c8'); litter(u, [2, 0], 7, 2); frame(u, 'feather', 26, '#28407c');
     },
     life: [float(SHIP, CSHIP, 0, 3), fly(GULL, CGULL, 0.3, 14, 1), drift(HAMMER, { k: '#24508c' }, 0.2, 9, 3), shoal(FLASH, { w: '#5c94d8', o: '#d8f0fc' }, 0.3, -15, 26)],

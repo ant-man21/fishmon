@@ -2,7 +2,7 @@
 // stones, logs, corals and swaying plants below it; and the wildlife.
 // The recipes that put them together are in looks.ts and places.ts.
 import { mix } from '../art/color.ts';
-import { cobble, deadTree, mossy, rock, stoneFloor, timber, type RockKind } from './stone.ts';
+import { cobble, pebbles, deadTree, mossy, rock, stoneFloor, timber, type RockKind } from './stone.ts';
 import type { Time } from '../data/tackle.ts';
 import { blend, C, dither, hash, noise, Pix, stamp, T, type Grade, type Tones } from './pix.ts';
 
@@ -22,7 +22,7 @@ export type PlantKind = 'grass' | 'broad' | 'feather' | 'kelp' | 'arms' | 'stem'
 export interface Plant { c: HTMLCanvasElement; w: number; h: number; x: number; y: number; ph: number }
 export interface Life { kind: 'fly' | 'float' | 'shoal' | 'drift' | 'leap'; art: string[]; col: Record<string, string>; /** share of the height it is in, and pixels per second */ y: number; v: number; n?: number; every?: number }
 export interface Look {
-  water: [string, string, string]; floor: string; ground: Ground; stand: Stand;
+  water: [string, string, string]; floor: string; ground: Ground; /** which of the beds of stones in stone.ts */ lay?: number; stand: Stand;
   /** how high the waves go */
   swell: number; rays: number; clouds?: number; grey?: number;
   far: (f: Far) => void; under: (u: Under) => void; life: Life[]; motes: string;
@@ -122,9 +122,24 @@ export function lighthouse(f: Far, x: number, h: number): void {
 export function rocks(f: Far, x: number, n: number, r: number, col: string): void { const c = mix(col, f.air, 0.05), L: [RockKind, number, number, number, boolean][] = [['block', 0, 1.25, 1.5, false], ['round', 1.7, 0.85, 0.8, true], ['wedge', -1.5, 0.9, 0.95, false], ['round', 2.9, 0.5, 0.45, false], ['slab', 4, 1.1, 0.8, true], ['round', 5.4, 0.7, 0.7, false], ['block', 6.4, 1, 1.2, true], ['round', 7.6, 0.6, 0.5, false], ['round', -2.6, 0.5, 0.4, true]]; for (const [k, dx, a, b, flip] of L.slice(0, n)) rock(f.p, k, x + (dx + 0.6) * r, f.y + 1, a * r, b * r, c, { flip }); }
 
 /** A wall of rock, with grass on top if it has a colour for it. */
+const RIBS = [9, 14, 7, 12, 17, 8, 11, 15, 6, 13];
+/** Short cracks in a pillar: where it starts across and up, and how long it is. */
+const NICKS: [number, number, number][][] = [[[0.2, 0.62, 0.4]], [[0.45, 0.8, 0.4], [0.1, 0.34, 0.3]], [], [[0.3, 0.45, 0.5]], [[0.15, 0.72, 0.3], [0.5, 0.26, 0.35]]];
+/** A cliff of worn pillars side by side, each round, lit from the left and cut across by a few cracks. `top` says how high it is. */
 export function bluff(f: Far, col: string, top: (x: number) => number, seed: number, grass = '', fog = 0.12): void {
-  const a = T(col, f.air, fog), g = grass ? T(grass, f.air, fog * 0.7) : a;
-  for (let x = 0; x < f.w; x++) { const h = top(x) * f.k, rise = top(x + 2) - top(x - 2); for (let j = 0; j < h; j++) f.p.dot(x, f.y - h + j, grass && j < 2 + noise(x * 0.7, seed) * 2 ? g[j ? 3 : 4] : a[noise(x * 0.55 + seed, Math.floor(j / 6)) > 0.62 ? 2 : noise(x * 0.33, seed + 9) < 0.3 || rise < -3 ? 1 : (j + Math.floor(noise(x * 0.1, seed) * 5)) % 6 === 0 ? 4 : 3]); }
+  const t = T(col, f.air, fog), g = grass ? T(grass, f.air, fog * 0.7) : t, S = 0.55 + f.k * 0.45;
+  for (let x = -(seed * 5) % 11, n = seed; x < f.w; n++) {
+    const W = Math.max(5, RIBS[n % 10] * S), mid = x + W / 2, up = [0, 2, -1, 1, 3, 0, 2, -1, 1, 0][(n * 3) % 10] * S;
+    for (let i = 0; i < W; i++) {
+      const X = Math.round(x + i), u = i / W, near = top(X) > 0 ? top(X) * 0.5 + Math.min(top(X) * 1.2, top(mid)) * 0.5 : 0, round = Math.max(0, Math.abs(u - 0.45) - 0.3) * 7, h = Math.round(near * f.k + (near > 5 ? up - round : 0)); if (h < 1 || X < 0) continue;
+      for (let j = 0; j < h; j++) {
+        const y = h - j, wob = noise(y * 0.16, n) * 0.22 - 0.11, v = u + wob, low = y < h * 0.24 ? 1 : 0, nick = NICKS[n % 5].find(([a, b, L]) => u >= a && u < a + L && Math.abs(y - b * h - (u - a) * W * 0.4) < 1);
+        let c = v < 0.16 ? 4 : v < 0.56 ? 3 : v < 0.6 && dither(X, j) < 0.5 ? 3 : 2; if (u > 1 - 1.2 / W) c = 1; else if (nick) c = Math.max(1, c - 1); if (low && c > 1 && dither(X, j) < 0.4) c--;
+        const deep = grass ? [2, 3, 2, 4, 3, 2, 1, 3][Math.floor(X / 2) % 8] * S : 0; f.p.dot(X, f.y - y, j < deep ? g[j < 1 ? 5 : j < deep - 1 ? 3 : 2] : j < 1 ? t[5] : t[c]);
+      }
+    }
+    x += W;
+  }
 }
 /** Bare branches: a tree that drowned long ago. */
 export const bare = (p: Pix, x: number, y: number, h: number, t: Tones, kind: 'oak' | 'birch' = 'oak', flip = false, lean = 0): void => deadTree(p, kind, x, y, h, t, flip, lean);
@@ -137,7 +152,17 @@ export function canopy(f: Far, y: number, h: number, col: string, seed: number, 
 /** A heap of sticks: a beaver lodge or dam. */
 export function sticks(p: Pix, x: number, y: number, w: number, h: number, seed: number, fog = '#ffffff', k = 0): void { const t = T('#8c6c48', fog, k); p.blob(x, y, w, h, T('#6c5038', fog, k), { rough: 0.15, tex: 0.4, floor: y }); for (let i = 0; i < w * 1.4; i++) { const a = hash(i, seed) * 2 - 1, X = x + a * w * 0.9, Y = y - Math.sqrt(1 - a * a) * h * hash(i, seed + 1), L = 3 + hash(i, seed + 2) * 5; p.limb(X, Y, X + (hash(i, seed + 3) - 0.5) * L * 2, Math.min(y, Y + (hash(i, seed + 4) - 0.3) * L), 1, 1, t.map((_, z) => t[Math.max(1, z - (i % 3))])); } }
 /** Water that falls over an edge; shore.ts moves it. */
-export function falls(f: Far, x: number, h: number, w: number, name = 'falls'): void { const H = Math.round(h); for (let j = 0; j < H; j++) for (let i = -w; i <= w; i++) f.p.dot(x + i + Math.sin(j) * 0.4, f.y - H + j, C((i * 3 + j) % 4 ? '#e4f8fc' : '#a0d4ec')); f.mark[name] = [x, f.y]; f.mark[`${name}Size`] = [w, H]; }
+/** Falling water: a bright lip, strands that part and join on the way down, a rock in the middle of a wide one, and spray at the foot. */
+export function falls(f: Far, x: number, h: number, w: number, name = 'falls'): void {
+  const H = Math.round(h), c = ['#ffffff', '#e8f8fc', '#c4e8f4', '#94cce4', '#6ca8cc'].map(C), wide = (j: number) => w * (0.86 + (j / H) * 0.3) + (j < 2 ? -1 : 0);
+  for (let j = 0; j < H; j++) { const W = wide(j); for (let i = -Math.round(W); i <= W; i++) {
+    const e = i / W, s = Math.round((e + 1) * w * 0.5 + 0.5), run = (j + s * 17) % (22 + (s % 3) * 7); // strands, each with a few long glints
+    f.p.dot(x + i, f.y - H + j, c[j < 2 ? 0 : e < -0.86 ? 0 : e > 0.82 ? 4 : run < 9 ? Math.max(0, (s % 3) - 1) : [1, 3, 2, 1, 2][s % 5]]);
+  } }
+  if (w > 8 && H > 24) { const y = f.y - H * 0.42, r = T('#74706c', f.air, 0.1); f.p.blob(x + w * 0.2, y, w * 0.34, 4 * f.k + 1, r, { rough: 0.1, tex: 0.1 }); for (let i = -2; i < 3; i++) f.p.dot(x + w * 0.2 + i, y - 4 * f.k - 1, c[0]); } // it splits on a rock
+  const m = T('#e4f4f8'); for (const [a, r] of [[-1.1, 0.34], [-0.5, 0.46], [0.15, 0.4], [0.7, 0.5], [1.2, 0.3]]) f.p.blob(x + a * w, f.y - r * w * 0.35, Math.max(2, r * w), Math.max(1.4, r * w * 0.62), m, { rough: 0.16, tex: 0.06, lit: 0.22, floor: f.y });
+  f.mark[name] = [x, f.y]; f.mark[`${name}Size`] = [w, H];
+}
 
 // ---- below the water ----
 export interface Under { p: Pix; w: number; /** depth of the water on screen, and of the floor */ h: number; bed: number; deep: number; foot: (x: number) => number; /** room above the water */ rise: number; k: number; look: Look; grade: Grade; floor: (x: number) => number; plants: Plant[]; front: Plant[]; lit: Pix; /** a floor that comes all the way towards you, for battles */ wide?: boolean }
@@ -214,7 +239,7 @@ export function paintFloor(u: Under): void {
   const { p, look } = u, t = T(look.floor), H = u.h - u.bed;
   if (look.ground === 'none') return;
   if (u.wide) { calmFloor(u); return; }
-  if (look.ground === 'stones') { stoneFloor(p, u.w, u.h, u.bed, u.floor, look.floor, look.water[1]); return; }
+  if (look.ground === 'stones') { stoneFloor(p, u.w, u.h, u.bed, u.floor, look.floor, look.water[1], look.lay); return; }
   for (let x = 0; x < u.w; x++) { const y0 = u.floor(x); for (let y = y0; y < u.h; y++) {
     const k = (y - y0) / H, top = y - y0;
     let c = top < 1 ? 5 : top < 2 ? 4 : 3;
@@ -223,9 +248,9 @@ export function paintFloor(u: Under): void {
     p.dot(x, y, k > 0.72 + dither(x, y) * 0.3 ? t[Math.max(1, c - 1)] : t[c]);
   } }
   if (look.ground === 'mud') { // lumps, dents and small stones, bigger towards you
-    const n = Math.round((u.w * H) / 95);
-    for (let i = 0; i < n; i++) { const k = hash(i, 31), x = hash(i, 32) * u.w, y = u.floor(x) + 4 + k * (H - 5), L = 2 + k * 6 + hash(i, 33) * 4, up = i % 3; for (let q = -L; q <= L; q++) { const e = 1 - (q / L) ** 2, yy = y - e * (0.8 + k); if (up) { p.dot(x + q, yy, t[4]); p.dot(x + q, yy + 1 + e * k, t[2]); } else if (e > 0.3) p.dot(x + q, y, t[2]); } }
-    for (let i = 0; i < n * 0.3; i++) { const k = hash(i, 41), x = hash(i, 42) * u.w; cobble(p, x, u.floor(x) + 5 + k * (H - 6), 1.3 + k * 2, 1 + k * 1.2, T(mix(look.floor, i % 2 ? '#a8a49c' : '#584c40', 0.45))); }
+    const n = Math.round((u.w * H) / 95), own = C(look.water[2]) % 89;
+    for (let i = 0; i < n; i++) { const k = hash(i, 31 + own), x = hash(i, 32 + own) * u.w, y = u.floor(x) + 4 + k * (H - 5), L = 2 + k * 6 + hash(i, 33) * 4, up = i % 3; for (let q = -L; q <= L; q++) { const e = 1 - (q / L) ** 2, yy = y - e * (0.8 + k); if (up) { p.dot(x + q, yy, t[4]); p.dot(x + q, yy + 1 + e * k, t[2]); } else if (e > 0.3) p.dot(x + q, y, t[2]); } }
+    pebbles(p, u.w, H, u.floor, [mix(look.floor, '#a8a49c', 0.45), mix(look.floor, '#584c40', 0.4), mix(look.floor, '#a8a49c', 0.2)], look.lay ?? own % 5);
   }
   // the floor sinks into the colour of the water away from you
   const deep = C(look.water[1]); for (let x = 0; x < u.w; x++) for (let i = 0; i < 9; i++) { const y = u.floor(x) + i; p.dot(x, y, blend(p.at(x, y), deep, 0.5 * (1 - i / 9))); }

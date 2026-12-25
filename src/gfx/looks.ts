@@ -3,7 +3,7 @@
 import { mix } from '../art/color.ts';
 import { blend, C, hash, noise, Pix, stamp, T } from './pix.ts';
 import { deadTree } from './stone.ts';
-import { acacia, back, backhills, backweeds, BIRD, BLUE, boulder, CB, CDL, CDUCK, CGULL, CH, chimney, CL, CM, coral, CSAIL, CSEAL, CSHIP, CT, drift, DUCK, DUCKLING, farRocks, FLASH, float, fly, frame, FRY, GULL, HERON, hills, house, JELLY, LEAF, lighthouse, LIT, litter, log, MACAW, meadow, paintFloor, palm, peaks, pine, plant, reeds, rocks, SAIL, SEAL, SHIP, shoal, SILVER, span, thicket, tree, TURTLE, WEED, type CoralKind, type Look } from './nature.ts';
+import { acacia, back, backhills, backweeds, BIRD, BLUE, boulder, CB, CDL, CDUCK, CGULL, CH, chimney, CL, CM, coral, CSAIL, CSEAL, CSHIP, CT, drift, falls, DUCK, DUCKLING, farRocks, FLASH, float, fly, frame, FRY, GULL, HERON, hills, house, JELLY, LEAF, lighthouse, LIT, litter, log, MACAW, meadow, paintFloor, palm, peaks, pine, plant, reeds, rocks, SAIL, SEAL, SHIP, shoal, SILVER, span, thicket, tree, TURTLE, WEED, type CoralKind, type Look } from './nature.ts';
 
 export const LOOKS: Record<string, Look> = {
   pond: {
@@ -83,11 +83,11 @@ export const LOOKS: Record<string, Look> = {
     life: [fly(GULL, CGULL, 0.3, -15, 3), float(SAIL, CSAIL, 0, -4), shoal(FRY, SILVER, 0.28, -16, 16)],
   },
   trout: {
-    water: ['#bcf4f0', '#5cbcd0', '#28789c'], floor: '#a49c90', ground: 'stones', stand: 'bank', swell: 1.6, rays: 1.1, motes: '#f0ffff',
+    water: ['#bcf4f0', '#5cbcd0', '#28789c'], floor: '#a49c90', ground: 'stones', lay: 1, stand: 'bank', swell: 1.6, rays: 1.1, motes: '#f0ffff',
     far: (f) => {
       peaks(f, '#7c94c4', 48, 52, 3, 0.4, 0.55); peaks(f, '#6480a8', 34, 40, 8, 0.2, 0.4); hills(f, '#4c8464', 12, 7, 0.03, 4, 0.12);
       span(f, 9, 7, (x, i) => { pine(f.p, x, f.y - hash(i, 2) * 3, (13 + hash(i, 5) * 15) * f.k, T(i % 3 ? '#2c6450' : '#3c7854', f.air, 0.06)); });
-      const x = f.w * 0.52; for (let j = 0; j < 17 * f.k; j++) for (let i = -2; i <= 2; i++) f.p.dot(x + i + Math.sin(j) * 0.4, f.y - 17 * f.k + j, C((i + j) % 3 ? '#e4f8fc' : '#a0d4ec')); f.mark.falls = [x, f.y]; rocks(f, x - 11, 2, 4, '#7c8898'); rocks(f, x + 5, 2, 4, '#7c8898'); rocks(f, f.w * 0.78, 4, 3.6, '#8c98a4');
+      const x = Math.round(f.w * 0.52); falls(f, x, 17 * f.k, 3); rocks(f, x - 11, 2, 4, '#7c8898'); rocks(f, x + 5, 2, 4, '#7c8898'); rocks(f, f.w * 0.78, 4, 3.6, '#8c98a4');
     },
     under: (u) => {
       backhills(u, 34, 0.06, 7, 0.5); farRocks(u, '#6c8898'); paintFloor(u);
@@ -182,7 +182,7 @@ export const LOOKS: Record<string, Look> = {
     life: [fly(BIRD, CB, 0.2, 10, 6), shoal(FLASH, { w: '#d8d8b8', o: '#f0a040' }, 0.4, 10, 10), drift(LEAF, { r: '#7c9c48', R: '#b0c868' }, 0.12, 6, 2)],
   },
   kelp: {
-    water: ['#88d0c4', '#348c98', '#104458'], floor: '#8c8470', ground: 'stones', stand: 'bank', swell: 3, rays: 0.8, clouds: 1.6, grey: 0.34, motes: '#e0f0e8',
+    water: ['#88d0c4', '#348c98', '#104458'], floor: '#8c8470', ground: 'stones', lay: 2, stand: 'bank', swell: 3, rays: 0.8, clouds: 1.6, grey: 0.34, motes: '#e0f0e8',
     far: (f) => {
       const a = T('#8c8c94', f.air, 0.15), g = T('#74a070', f.air, 0.1), top = (x: number) => (13 + noise(x * 0.045, 6) * 11 + Math.floor(noise(x * 0.13, 2) * 3) * 2) * f.k * (x < f.w * 0.5 ? 0.55 + (x / f.w) * 0.6 : 1);
       hills(f, '#7c94a4', 15, 9, 0.02, 3, 0.5);
@@ -199,7 +199,7 @@ export const LOOKS: Record<string, Look> = {
   },
   ice: {
     aurora: true,
-    water: ['#b8f0fc', '#58b8e0', '#1c609c'], floor: '#98b0c0', ground: 'stones', stand: 'ice', swell: 1, rays: 1, motes: '#ffffff',
+    water: ['#b8f0fc', '#58b8e0', '#1c609c'], floor: '#98b0c0', ground: 'stones', lay: 3, stand: 'ice', swell: 1, rays: 1, motes: '#ffffff',
     far: (f) => {
       peaks(f, '#90acd0', 31, 47, 5, 0.35, 0.95); hills(f, '#d4e8f4', 6, 4, 0.03, 2, 0.1); const s = T('#d8f0fc', f.air, 0.03), b = T('#8cc8ec', f.air, 0.05);
       const berg = (x: number, w: number, h: number) => { for (let j = 0; j < h; j++) { const k = j / h, l = w * (0.25 + k * 0.75) + noise(j * 0.5, x) * 3, r = w * (0.12 + k * 0.88) + noise(j * 0.4, x + 2) * 4; for (let i = -l; i <= r; i++) f.p.dot(x + i, f.y - h + j, i > r * 0.25 ? b[(i + j) % 7 === 0 ? 4 : 3] : s[i < -l * 0.3 ? 5 : 4]); } };
