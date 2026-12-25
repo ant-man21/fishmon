@@ -134,11 +134,21 @@ const DRESS: Record<string, string>[] = [COL,
   dress('#fcf0a0 #f8d050 #e0a038', '#fffcec', '#48a4d4 #3484bc', '#f8b038 #dc7c28 #fffcec', '#4c3028', '#b07850 #885838', '#505870 #38405c'),
   dress('#ffffff #d0d4d8 #a0a8b8', '#ec7060', '#c84850 #8c3048', '#f8b038 #dc7c28 #fffcec', '#a83c30', '#fcd0a8 #e09c70', '#744c3c #58382c'),
   dress('#fcf0a0 #f8d050 #e0a038', '#fffcec', '#6cbc50 #40984c', '#f8b038 #dc7c28 #fffcec', '#28304c', '#8c5c40 #6c4430', '#707890 #505870'),
+  // the rivals beyond the map: Tomas in jungle green, Dr. Reef in a white coat, Sam in red, Gil in navy, Astrid in signal orange, Wade in white, Pete in yellow oilskin
+  dress('#f0d8a0 #d8b478 #a87048', '#c84850', '#d09c60 #a87048', '#40984c #287048 #84c060', '#28304c', '#b07850 #885838', '#a89484 #744c3c'),
+  dress('#d0d4d8 #a0a8b8 #707890', '#48a4d4', '#48c4b4 #2c9c94', '#f4f4f8 #c8d0dc #ffffff', '#58382c', '#8c5c40 #6c4430', '#3484bc #28649c'),
+  dress('#ec7060 #c84850 #8c3048', '#fffcec', '#505870 #38405c', '#744c3c #58382c #a87048', '#28304c', '#d89c70 #b07850', '#406440 #2c4838'),
+  dress('#ffffff #f0f0f4 #c0c8d4', '#f8d050', '#fffcec #d8c4a4', '#28649c #1c4c78 #4484bc', '#e8ecf0', '#e8b088 #c08058', '#38405c #28304c'),
+  dress('#fffcec #f4e8cc #d8c4a4', '#48a4d4', '#a0a8b8 #707890', '#ec8040 #c86030 #f8b070', '#f0d890', '#fcd0a8 #e09c70', '#38405c #28304c'),
+  dress('#ffffff #f0f0f4 #c0c8d4', '#28649c', '#fffcec #d8c4a4', '#48a4d4 #3484bc #a0e4f0', '#a87048', '#e8b088 #c08058', '#28649c #1c4c78'),
+  dress('#fcf0a0 #f8d050 #d09c40', '#38405c', '#505c84 #38405c', '#f8d050 #e0a038 #fcf0a0', '#e8ecf0', '#d89c70 #b07850', '#505870 #38405c'),
+  // who keeps the shop
+  dress('#a4dc68 #6cbc50 #40984c', '#fffcec', '#f8d8a0 #dcac70', '#c85c50 #a04048 #e88070', '#8c7870', '#e8b088 #c08058', '#505870 #38405c'),
 ];
 /** Your own bobble hat, the one you fish the ice in. */
 const COLD = { ...COL, H: '#fca890', h: '#ec7060', d: '#c84850', r: '#fffcec' };
-/** From this outfit on, hats are hard. */
-const BUILDS = 21;
+/** With these outfits, hats are hard. */
+const BUILDS = [21, 22, 23];
 const cache = new Map<string, HTMLCanvasElement>();
 /** Sixteen by twenty-five pixels, feet at the bottom. `step` 0 stands, 1 to 4 is a walk. */
 export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0, warm = false): HTMLCanvasElement {
@@ -152,7 +162,7 @@ export function walker(dir: Dir, step: number, G: Grade, key: string, look = 0, 
   if (side) { arm(7 - 1 - w * 3 * (flip ? -1 : 1), 14 - up); put(BODY.side, 0, 14 - up); }
   else put(BODY[v as 'down' | 'up'], 0, 14 - up);
   if (side) arm(6 + w * 3 * (flip ? -1 : 1), 14 - up, true); else { arm(1, 14 - up + (w > 0 ? -1 : 0)); arm(12, 14 - up + (w < 0 ? -1 : 0)); }
-  put(FACE[v], 0, 7 - up + 3); put(look >= BUILDS ? HARD : warm ? BOBBLE : HAT, 0, 3 - up, flip, warm && !look ? COLD : DRESS[look]);
+  put(FACE[v], 0, 7 - up + 3); put(BUILDS.includes(look) ? HARD : warm ? BOBBLE : HAT, 0, 3 - up, flip, warm && !look ? COLD : DRESS[look]);
   c = p.canvas(G); if (cache.size > 90) cache.clear(); cache.set(id, c);
   return c;
 }

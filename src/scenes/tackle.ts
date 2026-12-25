@@ -8,13 +8,14 @@ import { alone, bestBait, has as owns, castOnly, chummed, count, fits, here, hoo
 import { placeOf } from '../data/places.ts';
 import { sfx } from '../audio.ts';
 import { TINY, wrap } from '../gfx/font.ts';
+import { RIM, boards, compartments, tackleBox } from '../gfx/rooms.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { DIM, INK, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, records, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { ShopScene } from './shop.ts';
 import { WaterScene } from './water.ts';
-import { Scroll, area, pageBg } from './widgets.ts';
+import { Scroll, area } from './widgets.ts';
 
 const TABS = Object.keys(SHELVES) as Shelf[];
 const cap = (s: string): string => s.toUpperCase();
@@ -52,7 +53,7 @@ export class TackleScene implements Scene {
   }
   frame(dt: number): void {
     this.t += dt;
-    pageBg(this.t);
+    boards('dock');
     const { pick } = this;
     if (header(pick ? pick.name : 'Tackle box')) { if (pick) { this.pick = null; this.sc.y = 0; } else { go(new WaterScene()); return; } }
     if (this.pick) this.rigging(this.pick); else this.choosing();
@@ -60,16 +61,17 @@ export class TackleScene implements Scene {
 
   /** Step one: bait, lure or net. */
   private choosing(): void {
-    const { a } = this, land = view.land, r = area(land ? 480 : 320), best = bestBait(a), on = TACKLE_BY[a.bait], hk = hookOf(a), foot = 26, tw = Math.floor((r.w - 9) / 4);
+    const { a } = this, land = view.land, out = area(land ? 480 : 320), r = { ...out, x: out.x + RIM, w: out.w - RIM * 2 }, best = bestBait(a), on = TACKLE_BY[a.bait], hk = hookOf(a), foot = land ? -4 : 26, tw = Math.floor((r.w - 9) / 4);
     const rigged = [on.kind === 'LURE' ? SIZES[sizeOf(a)].name : '', on.kind === 'GEAR' ? '' : !hooksFor(on.id).length ? 'its own hooks' : `${hk} hook`, wired(a) ? 'wire' : ''].filter(Boolean).join(', ');
     // what is on the line now
-    const top: Rect = { x: r.x, y: r.y, w: r.w, h: 28 }, change = on.kind !== 'GEAR';
+    tackleBox(r.x, r.w, r.y - 3, r.y + 35, r.y + r.h - foot - 3);
+    const top: Rect = { x: r.x, y: r.y + 3, w: land ? Math.floor(r.w * 0.52) : r.w, h: 28 }, change = on.kind !== 'GEAR';
     panel(top, '#c87838'); tackleIcon(on.id, top.x + 8, top.y + 8, sizeOf(a)); label(on.name, top.x + 28, top.y + 6, INK); tiny(on.kind === 'GEAR' ? 'READY TO USE' : cap(`${RODS[rodOf(a) - 1].name}, ${rigged}`), top.x + 28, top.y + 17, '#a05820');
     if (change && button('rig', { x: top.x + top.w - 50, y: top.y + 5, w: 44, h: 18 }, hooksFor(on.id).length ? 'HOOK' : 'SIZE', { tiny: true, col: '#d8703c' })) this.open(on);
-    TABS.forEach((k, i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y + 32, w: tw, h: 19 }, SHELVES[k].name, { tiny: true, col: this.kind === k ? '#d8703c' : '#48688c' })) { this.kind = k; this.sc.y = 0; } });
-    const lone = alone(a), other = !lone && shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 55 + note.length * 8;
-    note.forEach((s, i) => tiny(s, r.x + 4, r.y + 55 + i * 8, '#ffffff', { shadow: '#183858' }));
-    const q: Rect = { x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 - foot - 3 }, cols = land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 31;
+    TABS.forEach((k, i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y + 43, w: tw, h: 18 }, SHELVES[k].name, { tiny: true, col: this.kind === k ? '#d8703c' : '#48688c' })) { this.kind = k; this.sc.y = 0; } });
+    const lone = alone(a), other = !lone && shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 64 + note.length * 8;
+    note.forEach((s, i) => tiny(s, r.x + 4, r.y + 64 + i * 8, '#ffffff', { shadow: '#183858' }));
+    const q: Rect = { x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 - foot - 17 }, cols = land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 31;
     const rank = (id: string): number => (castOnly(a.spot, id) ? 3 : count(a, id) > 0 ? 0 : owns(a, id) ? 1 : 2), list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
     clipped(q, () => {
       list.forEach((k, i) => {
@@ -85,10 +87,12 @@ export class TackleScene implements Scene {
       });
     });
     this.sc.run(q, Math.ceil(list.length / cols) * (h + 3));
-    // the shop, and chum for the water
-    const half = Math.floor((r.w - 4) / 2), fy = r.y + r.h - foot, tubs = count(a, 'chum'), out = chummed(a), left = out ? Math.ceil((a.chum!.until - a.clock) / 60) : 0;
-    if (button('shop', { x: r.x, y: fy, w: half, h: foot }, 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new TackleScene(this.kind)), this.kind === 'LURE' ? 'lures' : this.kind === 'PLASTIC' ? 'plastics' : 'bait'));
-    if (button('chum', { x: r.x + half + 4, y: fy, w: r.w - half - 4, h: foot }, out ? 'CHUM IS OUT' : 'THROW CHUM', { tiny: true, col: out ? '#7890a4' : '#b0586c', off: out || !tubs, sub: out ? `${left} HOUR${left > 1 ? 'S' : ''} LEFT` : tubs ? `${tubs} IN THE BOAT` : 'MAKE IT FROM BIG FISH' })) { chum(a); saveAngler(a); sfx('splash'); go(new WaterScene('In goes the bucket. For three hours far more fish come close, big hunters first.')); }
+    // what else is in the box fills the rest of the tray
+    const low = q.y + Math.ceil(list.length / cols) * (h + 3) + 3, rest = q.y + q.h - low; if (rest > 24) compartments({ x: q.x + 1, y: low, w: q.w - 2, h: rest }, [...HOOKS.map((k) => k.id), 'wire', ...TACKLE.filter((k) => k.kind === 'LURE').map((k) => k.id)].filter((id) => id !== 'plain' && (id in TACKLE_BY ? shelfOf(id) !== this.kind : true)).map((id): [string, number] => [id, count(a, id)]).filter((k) => k[1] > 0));
+    // the shop, and chum for the water: below the box, or in its lid where the screen is wide
+    const fx = land ? top.x + top.w + 4 : out.x, fw = land ? r.x + r.w - fx : out.w, half = Math.floor((fw - 4) / 2), fy = land ? top.y : r.y + r.h - foot, fh = land ? top.h : foot, tubs = count(a, 'chum'), thrown = chummed(a), left = thrown ? Math.ceil((a.chum!.until - a.clock) / 60) : 0;
+    if (button('shop', { x: fx, y: fy, w: half, h: fh }, 'SHOP', { tiny: true, col: '#d09028', sub: `${a.coins ?? 0} COINS` })) go(new ShopScene(() => go(new TackleScene(this.kind)), this.kind === 'LURE' ? 'lures' : this.kind === 'PLASTIC' ? 'plastics' : 'bait'));
+    if (button('chum', { x: fx + half + 4, y: fy, w: fw - half - 4, h: fh }, thrown ? 'CHUM IS OUT' : 'THROW CHUM', { tiny: true, col: thrown ? '#7890a4' : '#b0586c', off: thrown || !tubs, sub: thrown ? `${left} HOUR${left > 1 ? 'S' : ''} LEFT` : tubs ? `${tubs} IN THE BOAT` : 'MADE FROM BIG FISH' })) { chum(a); saveAngler(a); sfx('splash'); go(new WaterScene('In goes the bucket. For three hours far more fish come close, big hunters first.')); }
   }
 
   /** Step two: only the choices this one leaves open. */

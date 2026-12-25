@@ -49,7 +49,7 @@ export function stageOf(b: Board): Stage {
     for (let x = 0; x < b.cols; x++) {
       const k = tile(b, x, y), [w, h] = SPAN[k] ?? [1, 1], first = 'TYtu'.includes(k) ? !(x % 2) && !(y % 2) : w === 1 && h === 1 ? true : !(run(x, y, -1, 0) % w) && !(run(x, y, 0, -1) % h);
       if ('W|'.includes(k)) s.rapids.push([x, y, k === '|' ? 'fall' : flow.find((f) => inside(x, y, f.box))?.kind === 'east' ? 'whiteeast' : 'white']);
-      if (!first || !(SPAN[k] || 'b"*+cSFolrOnmpigXGyfE%Zz&V'.includes(k))) continue;
+      if (!first || !(SPAN[k] || 'b"*+cSFolrOnmpigXGyfE%Zz&V149'.includes(k))) continue;
       const even = ((x >> 1) + (y >> 1)) % 2, n = 'TY'.includes(k) ? treeOf(b, k) : -1;
       s.items.push({ kind: k, x, y, v: k === 'F' ? (tile(b, x - 1, y) !== 'F' ? 1 : tile(b, x + 1, y) !== 'F' ? 2 : 0) : k === 'l' ? (x + y) % 2 : k === 'g' ? [0, 2, 1, 3, 2, 0, 3][(x * 2 + y * 3) % 7] * 2 : n >= 0 ? (n + 1) * 10 + (n === TREE.palm ? even : 0) : k === 'J' ? (x * 3 + y) % 5 : 'uya'.includes(k) ? even : 0, foot: 'lo"*+gL'.includes(k) ? y * TILE - 1 : (y + h) * TILE - 2 });
       if (HOUSES[k]) for (const i of k === 'M' ? [24, 74] : [21, 75]) s.lamps.push([x * TILE + i, y * TILE + 60, 0.6]); if (k === 'i') s.lamps.push([x * TILE + 8, y * TILE - 8, 0.55]); if (k === '&') s.lamps.push([x * TILE + 8, y * TILE + 4, 0.75]); if (k === 'J') s.lamps.push([x * TILE + 38, y * TILE + 30, 0.45]);
@@ -64,7 +64,7 @@ function river(m: number[], y: number): number { let n = 0, k = 0; for (let i = 
 /** The first of the people who build where the map ends, as a number of somebody. */
 const CREW = 10;
 /** What a fire, a digger, a sleeper or the reeds do in time: which picture of it is up. */
-function frameOf(k: string, x: number, t: number): number | null { return k === '&' ? Math.floor(t * 8 + x) % 3 : k === 'A' ? [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 0][Math.floor(t * 2.4 + x) % 11] : k === 'N' ? Math.floor(t * 0.8) % 2 : k === '%' ? Math.floor(t * 1.4 + x * 0.3) % 2 : null; }
+function frameOf(k: string, x: number, t: number): number | null { return k === '&' ? Math.floor(t * 8 + x) % 3 : k === 'A' ? [0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 0][Math.floor(t * 2.4 + x) % 11] : k === 'N' ? Math.floor(t * 0.8) % 2 : k === '%' ? Math.floor(t * 1.4 + x * 0.3) % 2 : k === '4' ? +((t * 0.09 + x * 0.37) % 1 < 0.4) : k === '9' ? Math.floor(t * 4 + x) % 2 : null; }
 /** Somebody on the map: one of today's anglers, the rival, or one of those who build. */
 interface Folk { n: number; at: Walk; look: number; done: boolean; d: Duel | null }
 
@@ -241,6 +241,7 @@ export class WorldScene implements Scene {
     }
     for (const p of folk) this.person(p, time);
     if (!drawn) you();
+    this.skaters(cx, cy, time);
     this.hint();
     this.life(cx, cy, night);
     this.sky(cx, cy, night);
@@ -280,6 +281,18 @@ export class WorldScene implements Scene {
     if (p.n === CREW && !near) { const y = Y - 40 - Math.round(Math.abs(Math.sin(t * 2.2)) * 2), n = Math.floor(t * 2.5) % 4; box({ x: X - 8, y, w: 17, h: 11 }, '#f8f8e8', INK); px('#f8f8e8', X - 1, y + 10, 3, 1); px(INK, X, y + 12, 1, 1); px(INK, X - 1, y + 11, 1, 1); px('#f8f8e8', X, y + 11, 1, 1); px(INK, X + 1, y + 11, 1, 1); for (let i = 0; i < 3; i++) if (n > i) px('#d8703c', X - 5 + i * 4, y + 5, 2, 2); }
     if (p.done || near) return;
     const boss = !d, y = Y - 38 - Math.round(Math.abs(Math.sin(t * 2.2 + X)) * 2), c = boss ? '#f8d050' : '#f8f8e8', m = boss ? '#8c3048' : '#d83c30', s = boss ? 1 : 0; box({ x: X - 5 - s, y: y - s * 2, w: 11 + s * 2, h: 11 + s * 2 }, c, INK); px(c, X - 1, y + 10, 3, 1); px(INK, X, y + 12, 1, 1); px(INK, X - 1, y + 11, 1, 1); px(c, X, y + 11, 1, 1); px(INK, X + 1, y + 11, 1, 1); px(m, X - 1, y + 2 - s * 2, 2 + s, 4 + s * 2); px(m, X - 1, y + 7, 2 + s, 2);
+  }
+  /** Two on skates, always round the same swept rink, one of them the other way about and faster. They glide more than they step. */
+  private skaters(cx: number, cy: number, time: Time): void {
+    const { t, b } = this, { ice } = b.area; if (!ice) return;
+    const [mx, my, rx, ry] = ice.rink.map((v) => v * TILE); if (mx < cx - 110 || mx > cx + view.w + 110 || my < cy - 90 || my > cy + view.h + 90) return;
+    const G = time === 'night' ? LIT_AIR : LIGHT[time], two = [[26, 0.52, 0.72, 0], [22, -0.78, 0.5, 2.4]].map(([look, v, k, at]) => { const a = t * v + at, dx = -Math.sin(a) * rx * k * v, dy = Math.cos(a) * ry * k * v; return { look, x: Math.round(mx + Math.cos(a) * rx * k), y: Math.round(my + Math.sin(a) * ry * k), dir: (Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up') as Dir, step: [0, 1, 0, 3][Math.floor(t * Math.abs(v) * 3.4) % 4], n: Math.hypot(dx, dy), dx, dy }; });
+    for (const s of two.sort((p, q) => p.y - q.y)) {
+      if (Math.abs(s.x - this.px) < 14 && Math.abs(s.y - this.py) < 12) s.y += this.py > s.y ? -12 : 12; // round you, not through you
+      g.globalAlpha = 0.6; for (let i = 5; i < 20; i++) px('#ffffff', s.x - (s.dx / s.n) * i, s.y + 1 - (s.dy / s.n) * i, 1, 1); // the cut of the blade
+      g.globalAlpha = 0.24; for (let j = -2; j <= 2; j++) px('#101c38', s.x - [4, 6, 7, 6, 4][j + 2], s.y - 1 + j, [4, 6, 7, 6, 4][j + 2] * 2); g.globalAlpha = 1;
+      g.drawImage(walker(s.dir, s.step, G, time, s.look, true), s.x - FEET[0], s.y - FEET[1] - 1); px('#e8f4fc', s.x - 4, s.y, 8, 1);
+    }
   }
   /** Up goes the hammer, and down, with a spark. */
   private hammer(X: number, Y: number, dir: Dir): void {

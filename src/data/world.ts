@@ -17,6 +17,8 @@
 //              t  cypress in the water, u  mangrove, both two by two    y  roots that stick out of it
 //              I  ice you walk on  e  a hole in it        J  fishing hut, three by three
 //              %  frozen reeds     Z  bank of snow        &  fire         ^  tent, three by two
+//              1  snowman          2  sled, two long       3  fish on a rack, two long   4  hole with a flag that tips up
+//              5  snowmobile, two long                    6  igloo, three by two       8  log to sit on, two long   9  sled dog
 //              a  umbrella, two by two                    z  sandcastle   $  airboat, three by two
 //   in the way Q  fallen giant, four by two               N  alligator, three long
 //              v  drawbridge standing up, three by three
@@ -72,6 +74,8 @@ export interface Area {
   signs?: [x: number, y: number, say: string][];
   /** Where bait turns up. */
   finds: Record<string, [number, number][]>;
+  /** What is on the ice of a frozen lake, in tiles: snow [middle, reach], cracks and tracks as lines, a swept rink, and short glints. */
+  ice?: { snow: [number, number, number, number][]; cracks: [number, number][][]; rink: [number, number, number, number]; tracks: [number, number][][]; glints: [number, number][] };
   /** How the water moves. */
   flow: { kind: 'still' | 'south' | 'east' | 'sea'; box: Box }[];
   /** Shadows of fish that circle: middle, reach, and how many. Those in a river follow it by themselves. */
@@ -98,7 +102,7 @@ export const inside = (x: number, y: number, [l, t, r, b]: Box): boolean => x >=
 export const tile = (b: Board, x: number, y: number): string => b.rows[Math.max(0, Math.min(b.rows.length - 1, y))][Math.max(0, Math.min(b.cols - 1, x))];
 const on = (b: Board, x: number, y: number): boolean => x >= 0 && y >= 0 && x < b.cols && y < b.rows.length;
 /** Water you can cast into. */
-export const wet = (b: Board, x: number, y: number): boolean => on(b, x, y) && '~olrWgnmLpitye'.includes(tile(b, x, y));
+export const wet = (b: Board, x: number, y: number): boolean => on(b, x, y) && '~olrWgnmLpitye4'.includes(tile(b, x, y));
 /** Water, also where something lies over it. */
 export const under = (b: Board, x: number, y: number): boolean => '~olrWgnmLpiDBstyue|_vN$'.includes(tile(b, x, y));
 /** Where the rival stands now. */

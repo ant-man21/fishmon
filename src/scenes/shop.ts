@@ -5,24 +5,29 @@ import { DEX } from '../battle/mon.ts';
 import { losing, lossText, own, type Own } from '../battle/pond.ts';
 import { sfx } from '../audio.ts';
 import { FISH } from '../data/dex.ts';
-import { CHUM, HOOKS, RODS, SHELVES, SPOT_BY, TACKLE_BY, WIRE, shelfOf } from '../data/tackle.ts';
+import { CHUM, HOOKS, RODS, SPOT_BY, TACKLE, TACKLE_BY, WIRE, shelfOf } from '../data/tackle.ts';
 import { TINY, wrap } from '../gfx/font.ts';
+import { boards, shopRoom } from '../gfx/rooms.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { DIM, INK, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { loadAngler, saveAngler } from '../save.ts';
 import type { Scene } from './app.ts';
 import { star } from './pond.ts';
-import { Scroll, area, drawIcon, pageBg } from './widgets.ts';
+import { Scroll, area, drawIcon } from './widgets.ts';
 
 const INFO: Record<string, { name: string; about: string }> = { wire: WIRE, chum: CHUM, ...Object.fromEntries(HOOKS.map((h) => [h.id, { name: `${h.name} hook`, about: h.about }])) };
 type Tab = 'bait' | 'plastics' | 'lures' | 'hooks' | 'rod' | 'sell';
 const TABS: [Tab, string][] = [['bait', 'BAIT'], ['plastics', 'PLASTICS'], ['lures', 'LURES'], ['hooks', 'HOOKS'], ['rod', 'ROD'], ['sell', 'OLD FISH']];
 const shelf = (id: string): Tab => (!TACKLE_BY[id] ? (id === 'chum' ? 'bait' : 'hooks') : shelfOf(id) === 'LURE' ? 'lures' : shelfOf(id) === 'PLASTIC' ? 'plastics' : 'bait');
-const NOTE: Record<Exclude<Tab, 'sell' | 'rod'>, string> = { bait: 'Every bite uses one up. You can also find it at the water.', plastics: SHELVES.PLASTIC.about, lures: SHELVES.LURE.about, hooks: 'For bait and plastics. Lures come with their own.' };
+/** What the keeper says about each shelf. */
+const SAY: Record<Tab, string> = { bait: 'Every bite uses one up. You can find some at the water, too.', plastics: 'Soft ones go on a hook. Every fish you catch tears one up.', lures: 'They last for years, until your line breaks.', hooks: 'For bait and plastics. Lures come with their own.', rod: 'One rod is all you need. I make it cast farther and hold more fish.', sell: 'Too many fish at home? I buy the spares.' };
 const nameOf = (id: string): string => INFO[id]?.name ?? TACKLE_BY[id].name;
 
 /** Why a fish matters, in a corner of its picture: the only one, the biggest, the highest level. */
 function corner(o: Own, x: number, y: number): void { for (const [on, s, c] of [[o.only, 'ONLY', '#d05048'], [o.big, 'BIG', '#2c8c68'], [o.strong, 'LV', '#8868b0']] as [boolean, string, string][]) if (on) { const w = width(s, TINY) + 3; g.fillStyle = c; g.fillRect(x, y, w, 7); tiny(s, x + 2, y + 1, '#ffffff'); x += w + 1; } }
+
+/** What lies in the cupboard: all lures, soft ones first. */
+const WARES = TACKLE.filter((k) => k.kind === 'LURE').map((k) => k.id);
 
 export class ShopScene implements Scene {
   menu = true;
@@ -37,15 +42,21 @@ export class ShopScene implements Scene {
   private done: () => void;
   /** The fish of your pond in the order they are shown: spares first, keepers last. */
   private old: Own[] = [];
+  /** lures that are not sold yet */
+  private shut = new Set(later(this.a).map((k) => k.id));
   /** `take`: fish of your pond that are picked from the start, by their place in it. */
   constructor(done: () => void, tab: Tab = 'bait', take: number[] = []) { this.done = done; this.tab = tab; for (const i of take) if (this.a.tank[i]) this.picked.add(this.a.tank[i]); this.sort(); }
   private sort(): void { const k = (o: Own): number => (o.kept || !o.coins ? 2 : o.spare ? 0 : 1); this.old = own(this.a).filter((o) => !o.team).sort((p, q) => k(p) - k(q) || q.coins - p.coins); }
   frame(dt: number): void {
     this.t += dt;
-    const { a, tab } = this, r = area(view.land ? 480 : 320), pad = (r.w - 3 * (TABS.length - 1) - TABS.reduce((n, [, s]) => n + width(s, TINY), 0)) / TABS.length, next = RODS[rodOf(a)];
-    pageBg(this.t, '#d8a860', '#6c3c48');
+    const { a, tab } = this, land = view.land, full = area(land ? 480 : 320), side = land ? Math.round(Math.min(172, full.w * 0.37)) : full.w, said = wrap((tab !== 'sell' && this.msg) || SAY[tab], side - 18), textH = 11 + said.length * 10, picH = land ? full.h - textH : 72;
+    const r: Rect = land ? { ...full, x: full.x + side + 6, w: full.w - side - 6 } : { ...full, y: full.y + picH + textH + 4, h: full.h - picH - textH - 4 }, pad = (r.w - 3 * (TABS.length - 1) - TABS.reduce((n, [, s]) => n + width(s, TINY), 0)) / TABS.length, next = RODS[rodOf(a)];
+    boards('shop');
     const back = header('Tackle shop', '#a86c28'), n = String(a.coins ?? 0), cw = width(n) + 24;
     box({ x: view.w - view.right - cw - 4, y: view.top + 3, w: cw, h: 16 }, '#f8f8e8', INK); tackleIcon('coin', view.w - view.right - cw - 1, view.top + 4); label(n, view.w - view.right - cw + 15, view.top + 7, INK);
+    box({ x: full.x, y: full.y, w: side, h: picH + textH }, '#c87838', INK, { round: 3 }); g.fillStyle = INK; g.fillRect(full.x + 2, full.y + 2, side - 4, picH); // the shop itself, and what the keeper has to say
+    shopRoom({ x: full.x + 3, y: full.y + 3, w: side - 6, h: picH - 3 }, this.t, WARES.map((k) => [k, !this.shut.has(k)]));
+    box({ x: full.x + 2, y: full.y + picH, w: side - 4, h: textH - 2 }, '#fffdf4', INK, { round: 2 }); said.forEach((q, i) => label(q, full.x + 9, full.y + picH + 5 + i * 10, INK));
     let tx = r.x; // as wide as its word; green when there is money for a better rod
     TABS.forEach(([k, name]) => { const x = Math.round(tx), w = Math.round((tx += width(name, TINY) + pad)) - x; tx += 3; if (button(`tab-${k}`, { x, y: r.y, w, h: 20 }, name, { tiny: true, col: tab === k ? '#d8703c' : k === 'rod' && next && (a.coins ?? 0) >= next.price ? '#48a068' : '#98788c' })) { this.tab = k; this.sc.y = 0; this.msg = ''; } });
     const q: Rect = { x: r.x, y: r.y + 24, w: r.w, h: r.h - 24 };
@@ -53,8 +64,7 @@ export class ShopScene implements Scene {
     if (back) this.done();
   }
   private buying(r: Rect): void {
-    const { a } = this, cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 42, list = goods(a).filter((k) => shelf(k.id) === this.tab), locked = later(a).filter((k) => shelf(k.id) === this.tab);
-    const note = wrap(NOTE[this.tab as keyof typeof NOTE].toUpperCase(), r.w - 8, TINY), top = note.length * 8 + 3; note.forEach((s, i) => tiny(s, r.x + 4, r.y + 2 + i * 8, '#ffffff', { shadow: '#6c3c20' })); r = { ...r, y: r.y + top, h: r.h - top };
+    const { a } = this, cols = 1, w = r.w - 5, h = 42, list = goods(a).filter((k) => shelf(k.id) === this.tab), locked = later(a).filter((k) => shelf(k.id) === this.tab);
     clipped(r, () => {
       const y0 = r.y - Math.round(this.sc.y);
       list.forEach((k, i) => {
@@ -77,8 +87,7 @@ export class ShopScene implements Scene {
   }
   /** Your rod, the next one up, and what comes after that. */
   private rods(r: Rect): void {
-    const { a } = this, mine = rodOf(a), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 46;
-    const note = wrap((this.msg || 'You have one rod, and it only gets better. Each step casts farther and holds more kinds of fish.').toUpperCase(), r.w - 8, TINY), top = note.length * 8 + 3; note.forEach((s, i) => tiny(s, r.x + 4, r.y + 2 + i * 8, this.msg ? '#fff0a0' : '#ffffff', { shadow: '#6c3c20' })); r = { ...r, y: r.y + top, h: r.h - top };
+    const { a } = this, mine = rodOf(a), cols = 1, w = r.w - 5, h = 46;
     const rest = RODS.length - mine - 1, y1 = Math.ceil(Math.min(2, RODS.length - mine + 1) / cols) * (h + 3);
     clipped(r, () => {
       const y0 = r.y - Math.round(this.sc.y);

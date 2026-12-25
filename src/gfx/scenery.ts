@@ -10,8 +10,10 @@ import { AIR, backhills, boulder, CLOUD, coral, meadow, paintFloor, plant, SEA, 
 import { bandsTo, blend, C, dither, graded, hash, noise, Pix, T, type Grade } from './pix.ts';
 import { cobble } from './stone.ts';
 
+/** A spot whose own name is not one of its places: the one to show. */
+const HOME: Record<string, string> = { swamp: 'swamp-bayou' };
 /** The recipe of a spot, or of a place at one: `lake` or `lake-timber`. */
-export const lookOf = (id: string): Look => PLACE_LOOKS[id] ?? CLIME_LOOKS[id] ?? LOOKS[id] ?? LOOKS[id.split('-')[0]] ?? LOOKS.pond;
+export const lookOf = (id: string): Look => { const k = HOME[id] ?? id; return PLACE_LOOKS[k] ?? CLIME_LOOKS[k] ?? LOOKS[k] ?? LOOKS[k.split('-')[0]] ?? LOOKS.pond; };
 /** A piece of water with what lives in it: under the fishing view, and around a battle. */
 export interface Water {
   id: string; time: Time; w: number; h: number; top: number;

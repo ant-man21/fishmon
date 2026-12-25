@@ -76,3 +76,25 @@ export const SALT: Person[] = [
   { name: 'Sub Pilot Eno', look: 8, style: 'ambusher', theme: 'glow', at: ['deep'], hi: 'Turn off your lamp. They will find you.', lost: 'Back to the surface, slowly.' },
 ];
 export const PEOPLE: Person[] = [...FRESH, ...SALT];
+
+/** The rivals: their outfit (gfx/walker.ts, the same as on the map), and what they say when you have beaten them and when you have not. */
+export const RIVALS: Record<string, { look: number; lost: string; won: string }> = {
+  pond: { look: 10, lost: 'Aw, beans! Even my pike? Dad has to hear about this.', won: 'Yes! I get to pick the music on the tractor!' },
+  creek: { look: 11, lost: 'You read that current better than I did.', won: 'Cold feet, warm heart, good fish!' },
+  lake: { look: 12, lost: 'Cut the cameras. No, really, cut them.', won: 'And that is why my face is on the boat!' },
+  pier: { look: 13, lost: 'Huh. The gulls and I will remember you.', won: 'Nobody beats me on my own planks.' },
+  trout: { look: 14, lost: 'Well fought! I will name a fly after you.', won: 'Patience, my friend. Trout taught me that.' },
+  rainy: { look: 15, lost: 'Soaked and beaten. Good day, though!', won: 'Row home, dry off, try again.' },
+  north: { look: 16, lost: 'Ten thousand casts, and then you show up.', won: 'A muskie waits longer than you do.' },
+  frozen: { look: 17, lost: 'I need cocoa. A big one.', won: 'Cold hands? Mine are always cold.' },
+  river: { look: 18, lost: 'Well, I never. Down goes the old man.', won: 'Slow and muddy wins it.' },
+  swamp: { look: 19, lost: 'Listen! Even the gators are clapping.', won: 'The swamp keeps what it catches.' },
+  flats: { look: 20, lost: 'Out since dawn, beaten by noon. Well done!', won: 'You never saw them coming, did you?' },
+  jungle: { look: 24, lost: 'The river has chosen. I will carry your bag.', won: 'Everything here bites. So do I.' },
+  reef: { look: 25, lost: 'Fascinating! I must write a paper about you.', won: 'Just as my numbers said.' },
+  far: { look: 26, lost: 'Mine breathe air, and I still ran out of it.', won: 'My fish can walk home. Can yours?' },
+  kelp: { look: 27, lost: 'Forty years at sea, and now this!', won: 'The sea gives, and the sea takes.' },
+  ice: { look: 28, lost: 'You broke the ice. Nobody does that!', won: 'Stay warm. You will need it.' },
+  blue: { look: 29, lost: 'You took all my line!', won: 'Too fast for you? They always are.' },
+  deep: { look: 30, lost: 'Now I have seen it all.', won: 'Down there it is always night. Get used to it.' },
+};

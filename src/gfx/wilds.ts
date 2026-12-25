@@ -2,7 +2,7 @@
 // rain forest, the snow, the swamp and the beach, and what people put there. The
 // same rules as in land.ts: colours from `P`, light from the upper left, flat
 // steps of shade, one dark outline.
-import { C, Pix } from './pix.ts';
+import { C, Pix, stamp } from './pix.ts';
 import { INKY, P, at, outline } from './tone.ts';
 
 /** Snow lies on whatever faces up. It is a few pixels deep and hangs over a little, never the same twice in a row. */
@@ -127,6 +127,69 @@ function hut(v: number): Pix {
   for (let y = 9; y < 26; y++) { const off = Math.max(0, Math.round((15 - (y - 9)) * 0.55)); for (let x = 1 + off; x < 49 - off; x++) { const n = 22 + [0, 1, 1, 2, 1, 0, 0, 1][x % 8]; p.dot(x, y, y > n ? at(P.wood, 2) : at(P.snow, y < 11 ? 0 : y > n - 2 ? 2 : x > 38 ? 2 : 1)); } }
   return outline(p);
 }
+/** A round thing in three tones, lit from the upper left. */
+function ball(p: Pix, cx: number, cy: number, rx: number, ry: number, row: string[], k = 0): void { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x - cx) / rx, v = (y - cy) / ry, l = u * 0.6 + v * 0.8; if (u * u + v * v <= 1) p.dot(x, y, at(row, k + (l < -0.35 ? 0 : l < 0.42 ? 1 : 2))); } }
+/** Three balls of snow with a pot on top, a carrot and a scarf. */
+function snowman(): Pix {
+  const p = new Pix(24, 36); ball(p, 11.5, 27, 8.4, 6.8, P.snow); ball(p, 11.5, 17.4, 6.4, 5.6, P.snow); ball(p, 11.5, 10, 4.8, 4.6, P.snow);
+  p.rect(7, 13, 10, 3, at(P.red, 1)); p.rect(7, 15, 10, 1, at(P.red, 2)); p.rect(14, 15, 3, 6, at(P.red, 1)); p.rect(16, 15, 1, 6, at(P.red, 2)); // the scarf
+  p.rect(6, 5, 12, 2, at(P.iron, 3)); p.rect(8, 1, 8, 4, at(P.iron, 2)); p.rect(8, 1, 3, 4, at(P.iron, 1)); p.rect(8, 4, 8, 1, at(P.red, 1));
+  for (const x of [9, 13]) p.rect(x, 9, 1, 2, INKY); p.rect(11, 11, 5, 1, at(P.work, 2)); p.rect(11, 10, 2, 1, at(P.work, 1)); for (const y of [18, 21, 26]) p.rect(11, y, 1, 1, INKY);
+  for (const [x, y] of [[3, 16], [2, 15], [1, 14], [0, 13], [1, 12], [4, 17], [19, 17], [20, 16], [21, 16], [22, 15], [22, 17]]) p.dot(x, y, at(P.wood, 3)); // arms of twigs
+  return outline(p);
+}
+/** A dog sled with a box and a blanket, its bow to the right. */
+function sled(): Pix {
+  const p = new Pix(36, 26); p.rect(3, 21, 28, 2, at(P.wood, 1)); p.rect(3, 22, 28, 1, at(P.wood, 3)); for (const [x, y] of [[31, 20], [32, 19], [33, 17], [33, 18], [32, 20]]) p.dot(x, y, at(P.wood, 1));
+  for (const x of [6, 15, 24]) p.rect(x, 17, 2, 4, at(P.wood, 3)); p.rect(4, 15, 26, 3, at(P.wood, 0)); p.rect(4, 17, 26, 1, at(P.wood, 2)); // runners and bed
+  p.rect(3, 4, 2, 13, at(P.wood, 1)); p.rect(1, 3, 6, 2, at(P.wood, 0)); // the handle
+  p.rect(8, 6, 11, 10, at(P.water, 3)); p.rect(8, 6, 11, 3, at(P.wall, 0)); p.rect(16, 9, 3, 7, at(P.water, 4)); p.rect(12, 8, 3, 2, at(P.iron, 1)); // a box of fish
+  p.rect(20, 9, 8, 7, at(P.red, 1)); p.rect(20, 9, 8, 1, at(P.red, 0)); p.rect(26, 10, 2, 6, at(P.red, 2)); p.rect(20, 12, 8, 1, at(P.gold, 1)); // a rolled blanket
+  return outline(p);
+}
+/** Perch and whitefish that dry in the cold. */
+function rack(): Pix {
+  const p = new Pix(36, 34); for (const x of [3, 29]) { for (let i = 0; i < 28; i++) { p.rect(x + Math.round(i * 0.08) * (x < 9 ? -1 : 1) + 1, 4 + i, 2, 1, at(P.wood, 1)); p.dot(x + Math.round(i * 0.08) * (x < 9 ? -1 : 1) + 2, 4 + i, at(P.wood, 3)); } } p.rect(1, 6, 33, 2, at(P.wood, 0)); p.rect(1, 7, 33, 1, at(P.wood, 2));
+  for (const [x, l, row] of [[7, 13, P.stone], [13, 10, P.gold], [19, 15, P.stone], [25, 11, P.gold]] as [number, number, string[]][]) { p.rect(x, 8, 1, 2, INKY); p.rect(x - 1, 10, 3, 2, at(row, 1)); for (let i = 0; i < l - 4; i++) { const w = i < 2 || i > l - 7 ? 3 : 4; p.rect(x - 1, 12 + i, w, 1, at(row, 1)); p.dot(x - 1, 12 + i, at(row, 0)); p.dot(x + w - 2, 12 + i, at(row, 2)); if (row === P.gold && i % 3 === 1) p.rect(x, 12 + i, 2, 1, at(P.leaf, 2)); } p.rect(x - 2, 8 + l, 5, 2, at(row, 2)); p.dot(x - 1, 11, INKY); }
+  return outline(p);
+}
+/** A flag beside a hole: it stands up when something has taken the bait. */
+function tipup(v: number): Pix {
+  const p = new Pix(24, 28); p.rect(3, 19, 10, 2, at(P.wood, 1)); p.rect(3, 20, 10, 1, at(P.wood, 3)); p.rect(7, 13, 2, 8, at(P.wood, 1)); p.rect(8, 13, 1, 8, at(P.wood, 3));
+  if (v) { p.rect(8, 3, 1, 11, at(P.iron, 1)); p.rect(9, 3, 8, 6, at(P.red, 1)); p.rect(9, 3, 8, 1, at(P.red, 0)); p.rect(9, 8, 8, 1, at(P.red, 2)); p.rect(16, 5, 1, 2, 0); } else { for (let i = 0; i < 10; i++) p.dot(9 + i, 13 + (i >> 2), at(P.iron, 1)); p.rect(16, 15, 5, 4, at(P.red, 1)); p.rect(16, 18, 5, 1, at(P.red, 2)); }
+  return outline(p);
+}
+/** A snowmobile: two skis, a red hood, a black seat, a track of rubber. */
+function scooter(): Pix {
+  const p = new Pix(38, 28); p.rect(16, 21, 20, 4, at(P.iron, 3)); p.rect(17, 22, 18, 1, at(P.iron, 1)); for (let x = 17; x < 35; x += 3) p.rect(x, 24, 1, 1, at(P.iron, 0));
+  p.rect(1, 24, 14, 1, at(P.iron, 0)); p.rect(1, 25, 14, 1, at(P.iron, 2)); p.dot(0, 23, at(P.iron, 0)); p.dot(0, 22, at(P.iron, 0)); p.rect(8, 20, 2, 4, at(P.iron, 1));
+  for (let y = 11; y < 21; y++) { const l = Math.max(3, 14 - Math.round((y - 10) * 1.5)); p.rect(l, y, 21 - l, 1, at(P.red, y < 13 ? 0 : y > 17 ? 2 : 1)); } p.rect(4, 17, 3, 2, at(P.gold, 0)); // hood and lamp
+  p.rect(18, 13, 17, 5, at(P.iron, 3)); p.rect(18, 13, 17, 1, at(P.iron, 2)); p.rect(31, 10, 4, 4, at(P.iron, 3)); p.rect(18, 18, 17, 3, at(P.red, 1)); p.rect(18, 20, 17, 1, at(P.red, 2));
+  for (let i = 0; i < 6; i++) p.rect(11 + (i >> 1), 10 - i, 2, 1, at(P.water, 1)); p.rect(14, 8, 2, 4, at(P.iron, 1)); p.rect(15, 7, 4, 2, at(P.iron, 3)); // a small window and the bars
+  return outline(p);
+}
+/** Blocks of snow in rings, and a low way in. */
+function igloo(): Pix {
+  const p = new Pix(52, 38), cx = 25, base = 34; for (let y = 5; y <= base; y++) for (let x = 1; x < 50; x++) { const u = (x - cx) / 23, v = (y - base) / 29; if (u * u + v * v > 1) continue; const l = u * 0.62 + v * 0.62, row = Math.floor((base - y) / 6), arc = Math.round(((x - cx) / Math.sqrt(1 - v * v + 0.02)) * 0.9 + (row % 2) * 6 + 60); p.dot(x, y, at(P.snow, (base - y) % 6 === 5 && row < 4 ? 2 : arc % 12 === 0 && y > 8 ? 2 : l < -0.5 ? 0 : l < 0.12 ? 1 : 2)); if (l > 0.42 && ((base - y) % 6 === 5 || arc % 12 === 0)) p.dot(x, y, at(P.snow, 3)); }
+  for (let y = 17; y <= 36; y++) for (let x = 13; x < 34; x++) { const u = (x - 23) / 10.4, v = (y - 36) / 19; const d = u * u + v * v; if (d <= 1) p.dot(x, y, d > 0.5 ? at(P.snow, d > 0.94 ? 3 : u < 0 ? 0 : 1) : y > 32 ? at(P.iron, 2) : at(P.iron, 3)); if (d <= 0.56 && d > 0.48) p.dot(x, y, INKY); }
+  return outline(p);
+}
+/** Half a trunk, to sit on. */
+function seatlog(): Pix { const p = new Pix(36, 18); p.rect(3, 5, 27, 4, at(P.wood, 0)); p.rect(3, 9, 27, 6, at(P.wood, 2)); p.rect(3, 9, 27, 1, at(P.wood, 1)); for (const x of [8, 17, 23]) p.rect(x, 11, 4, 1, at(P.wood, 3)); for (const x of [6, 14, 24]) p.rect(x, 6, 5, 1, at(P.wood, 1)); ball(p, 30, 10, 2.6, 5, P.wood); p.rect(30, 9, 1, 3, at(P.wood, 3)); p.rect(9, 4, 8, 2, at(P.snow, 0)); p.rect(10, 6, 5, 1, at(P.snow, 2)); return outline(p); }
+/** A sled dog, grey and white, that wags its curled tail. */
+const DOG = `
+...bb..bb......../
+...bbbbbb......../
+..bwbbwbb.....bb./
+..wkwwkwb....bbbb/
+..wwkkwwbbbbb..bb/
+...wwwwbbbbbbbbb./
+....wwwwbbbbbbb../
+....wwwwwbbbbbb../
+....ww.wwwwbbww../
+....ww.ww..bb.ww./
+....ww.ww..ww.ww.`.replace(/\n/g, '').replace(/^\//, '');
+function husky(v: number): Pix { const p = new Pix(24, 20); stamp(p, DOG, { b: P.iron[1], w: P.wall[0], k: P.ink }, 2, 6); if (v) { p.rect(14, 8, 6, 3, 0); for (const [x, y, w] of [[17, 8, 2], [18, 9, 2], [17, 10, 2]]) p.rect(x, y, w, 1, at(P.iron, 1)); } return outline(p); }
 /** A fire of three logs, in three frames. */
 function fire(v: number): Pix {
   const p = new Pix(18, 26); for (const [x, y] of [[1, 20], [6, 22], [11, 20]]) { p.rect(x, y, 6, 3, at(P.wood, 2)); p.rect(x, y, 6, 1, at(P.wood, 1)); } for (const x of [0, 5, 10, 14]) p.rect(x + 1, 23, 3, 2, at(P.stone, 2));
@@ -213,5 +276,6 @@ export const TREES: ((v: number) => Pix)[] = [() => pine(false), () => pine(true
 export const TREE = { leafy: -1, pine: 0, snowy: 1, giant: 2, aspen: 3, birch: 4, cypress: 5, palm: 6 };
 export const WILD: Record<string, (v: number) => Pix> = {
   t: () => cypress(true), u: mangrove, y: knees, f: fern, E: stump, Q: fallen, '%': dry, Z: drift, J: hut, '&': fire, '^': tent, a: umbrella, z: castle, N: gator, $: airboat, v: bascule, A: digger, V: cone, P: planks, q: heap, K: hull, '!': board,
+  1: snowman, 2: sled, 3: rack, 4: tipup, 5: scooter, 6: igloo, 8: seatlog, 9: husky,
 };
-export const WIDE: Record<string, [number, number]> = { Y: [2, 2], t: [2, 2], u: [2, 2], Q: [4, 2], J: [3, 3], '^': [3, 2], a: [2, 2], N: [3, 1], $: [3, 2], v: [3, 3], A: [4, 3], P: [2, 1], q: [2, 1], K: [7, 3], '!': [3, 2] };
+export const WIDE: Record<string, [number, number]> = { Y: [2, 2], t: [2, 2], u: [2, 2], Q: [4, 2], J: [3, 3], '^': [3, 2], a: [2, 2], N: [3, 1], $: [3, 2], v: [3, 3], A: [4, 3], P: [2, 1], q: [2, 1], K: [7, 3], '!': [3, 2], 2: [2, 1], 3: [2, 1], 5: [2, 1], 6: [3, 2], 8: [2, 1] };

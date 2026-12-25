@@ -230,7 +230,7 @@ for (const k of Object.keys(HOUSES)) MAKE[k] = (v) => house(k, v === 1);
 export const SPAN: Record<string, [number, number]> = { T: [2, 2], L: [3, 1], U: [3, 2], ...WIDE, ...Object.fromEntries(Object.keys(HOUSES).map((k) => [k, [6, 5]])) };
 const cut = new Map<string, HTMLCanvasElement>();
 /** What can be in more than one picture: how many there are. */
-const FRAMES: Record<string, number> = { g: 8, '*': 2, '+': 2, J: 5, '&': 3, a: 2, N: 2, y: 2, u: 2, A: 4, '%': 2, T: 1, Y: 1 };
+const FRAMES: Record<string, number> = { g: 8, '*': 2, '+': 2, J: 5, '&': 3, '4': 2, '9': 2, a: 2, N: 2, y: 2, u: 2, A: 4, '%': 2, T: 1, Y: 1 };
 /** The trees of an area, by the letter: where they grow decides what T and Y are. */
 export const treeOf = (b: Board, k: string): number => TREE[b.area.trees?.[k === 'Y' ? 1 : 0] ?? 'leafy'];
 /** One picture, painted once. Trees that are not the leafy kind have numbers from 10 up. */
@@ -259,6 +259,20 @@ export function thing(kind: string, v: number, time: Time, clime?: Clime): HTMLC
 }
 
 // ---- the ground ----
+/** What was drawn on the ice by hand: 0 is plain, 1 to 4 a tone of ice, from 8 on one of snow, light to dark. */
+function onIce({ snow, cracks, rink, tracks, glints }: NonNullable<Board['area']['ice']>, W: number, H: number): Uint8Array {
+  const m = new Uint8Array(W * H), put = (x: number, y: number, v: number) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) m[y * W + x] = v; };
+  const line = (q: [number, number][], f: (x: number, y: number, nx: number, ny: number, i: number) => void) => { let i = 0; q.slice(1).forEach(([x1, y1], j) => { const [x0, y0] = q[j], dx = (x1 - x0) * 16, dy = (y1 - y0) * 16, l = Math.hypot(dx, dy); for (let k = 0; k < l; k += 0.5) f(x0 * 16 + (dx * k) / l, y0 * 16 + (dy * k) / l, -dy / l, dx / l, i++); }); };
+  const round = (q: [number, number][]): [number, number][] => { for (let n = 0; n < 3; n++) q = q.flatMap(([x, y], i) => { const b = q[i + 1]; return !b ? [[x, y]] : [...(i ? [] : [[x, y]]), [x * 0.75 + b[0] * 0.25, y * 0.75 + b[1] * 0.25], [x * 0.25 + b[0] * 0.75, y * 0.25 + b[1] * 0.75]] as [number, number][]; }); return q; };
+  for (const [gx, gy] of glints) for (let i = 0; i < 7; i++) { put(gx * 16 - i, gy * 16 + i, 1); if (i < 5) put(gx * 16 - i + 1, gy * 16 + i, 1); }
+  for (const q of cracks) line(q, (x, y) => { put(x, y + 1, 1); put(x, y, 3); });
+  for (const q of tracks) line(round(q), (x, y, nx, ny, i) => { for (const s of [-3, 3]) put(x + nx * s, y + ny * s * 0.8, i % 14 < 11 ? 3 : 0); });
+  const [cx, cy, rx, ry] = rink.map((v) => v * 16); // swept in rounds: a bank of snow about it, open towards the south, and the marks of skates
+  for (let y = Math.floor(cy - ry - 8); y < cy + ry + 8; y++) for (let x = Math.floor(cx - rx - 8); x < cx + rx + 8; x++) { const u = (x - cx) / rx, v = (y - cy) / ry, d = Math.hypot(u, v), a = Math.atan2(v, u), w = Math.sin(a * 9) * 0.012 + Math.sin(a * 5 + 1) * 0.014; if (d < 1) put(x, y, d > 0.95 ? 3 : 0); else if (d < 1.13 + w && Math.abs(a - 1.57) > 0.34) put(x, y, d > 1.09 + w ? (v > 0 ? 10 : 8) : d < 1.035 ? (v < 0 ? 10 : 8) : 9); }
+  for (const [ox, oy, a, b2, from, to] of [[-20, -6, 30, 17, 0.4, 5.2], [18, 4, 34, 20, 2.2, 7.4], [4, -12, 22, 12, 3.4, 6.4], [-6, 14, 40, 14, 0.2, 2.6]]) for (let k = from; k < to; k += 0.02) put(cx + ox + Math.cos(k) * a, cy + oy + Math.sin(k) * b2, 1);
+  for (const [sx, sy, sw, sh] of snow) for (let y = Math.floor((sy - sh) * 16) - 3; y <= (sy + sh) * 16 + 3; y++) for (let x = Math.floor((sx - sw) * 16) - 3; x <= (sx + sw) * 16 + 3; x++) { const u = (x / 16 - sx) / sw, v = (y / 16 - sy) / sh, e = u * u + v * v + Math.sin(x * 0.21 + sy) * 0.07 + Math.sin(x * 0.09 + sx) * 0.09; if (e < 1) { const now = m[Math.max(0, y) * W + x]; if (now < 9 || e < 0.8) put(x, y, e > 0.8 && v > 0 ? 10 : e > 0.86 ? 10 : 9); } }
+  return m;
+}
 /** ground with holes where the water shows, what lies deep in the water, and the foam along the shore in two frames */
 export interface Land { ground: HTMLCanvasElement; deep: HTMLCanvasElement; foam: HTMLCanvasElement[] }
 interface Raw { ground: Pix; deep: Pix; foam: Pix[] }
@@ -318,8 +332,8 @@ function* paint(b: Board): Generator<void, Raw> {
   const ground = new Pix(W, H), deep = new Pix(W, H), foam = [new Pix(W, H), new Pix(W, H)], edge = (x: number, y: number) => Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x));
   const all = (x: number, y: number) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) return false; return true; };
   /** What the bank next to some water is made of: 0 earth, 1 sand, 2 stone, 3 gravel, 4 cliff, 5 ice. */
-  const hot = clime === 'beach', rock = clime === 'mountain' ? P.clay : P.stone, still = (k: string) => 'IeJ%'.includes(k), props = 'TYabOXVPqAK!Z&^UE*+';
-  const kind = (k: string) => (k === ',' || (hot && 'Tab!KPzV'.includes(k)) ? 1 : 'wk='.includes(k) ? 2 : k === ':' ? 3 : 'R['.includes(k) ? 4 : 'IJ%&'.includes(k) ? 5 : 0), bank = (x: number, y: number) => { const n = [0, 0, 0, 0, 0, 0]; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) n[kind(tl(x + i, y + j))] += i && j ? 1 : 2.1; return n.indexOf(Math.max(...n)); };
+  const hot = clime === 'beach', rock = clime === 'mountain' ? P.clay : P.stone, still = (k: string) => 'IeJ%12345689'.includes(k), props = 'TYabOXVPqAK!Z&^UE*+';
+  const kind = (k: string) => (k === ',' || (hot && 'Tab!KPzV'.includes(k)) ? 1 : 'wk='.includes(k) ? 2 : k === ':' ? 3 : 'R['.includes(k) ? 4 : 'IJ%&123456789'.includes(k) ? 5 : 0), bank = (x: number, y: number) => { const n = [0, 0, 0, 0, 0, 0]; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (!wet(x + i, y + j)) n[kind(tl(x + i, y + j))] += i && j ? 1 : 2.1; return n.indexOf(Math.max(...n)); };
   const banks = b.rows.map((_, y) => Array.from({ length: cols }, (_c, x) => (wet(x, y) && !all(x, y) ? bank(x, y) : 0)));
   const water = mask(wet, 8, 5); yield;
   const low = mask(all, 7, 5); yield;
@@ -330,6 +344,7 @@ function* paint(b: Board): Generator<void, Raw> {
   const gravel = mask((x, y) => tl(x, y) === ':' || (tl(x, y) === 'O' && [-1, 1].some((i) => tl(x + i, y) === ':')) || banks[y]?.[x] === 3, 7, 6); yield;
   const cliff = mask((x, y) => tl(x, y) === 'R', 7, 4), bare = mask((x, y) => tl(x, y) === '[' || (tl(x, y) === 'O' && [-1, 1].some((i) => tl(x + i, y) === '[')) || banks[y]?.[x] === 4, 7, 5); yield;
   const ice = clime === 'snow' ? mask((x, y) => still(tl(x, y)) || (props.includes(tl(x, y)) && [-1, 1, -2, 2].some((i) => tl(x + i, y) === 'I')) || banks[y]?.[x] === 5, 8, 6) : null; yield;
+  const lake = b.area.ice && onIce(b.area.ice, W, H);
   const white = mask((x, y) => tl(x, y) === 'W' || (tl(x, y) === 'o' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => tl(x + i, y + j) === 'W')), 8, 5), bed = mask((x, y) => 'g'.includes(tl(x, y)) || (tl(x, y) === 'l' && [-1, 1].some((i) => tl(x + i, y) === 'g')), 8, 6); yield;
   const shade = new Uint8Array(W * H), dark = (cx: number, cy: number, rx: number, ry: number) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / (rx + 0.5)) ** 2 + (y / (ry + 0.5)) ** 2 <= 1) shade[edge(cx + x, cy + y)] = 1; };
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
@@ -406,10 +421,9 @@ function* paint(b: Board): Generator<void, Raw> {
         const X = x & 63, Y = y & 63, rim = (d: number) => !bare[edge(x, y - d)] || !bare[edge(x - d, y)], low = !bare[edge(x, y + 1)] || !bare[edge(x + 1, y)], joint = JOINTS.some(([a, d, w, f]) => X >= a && X < a + w && Y === d + Math.floor((X - a) / f));
         c = at(rock, low ? 3 : rim(1) ? 0 : shade[n] ? 2 : joint ? 2 : JOINTS.some(([a, d, w, f]) => X >= a && X < a + w && Y === d + 1 + Math.floor((X - a) / f)) ? 0 : 1);
       } else if (ice?.[n]) { // swept clean by the wind, with long scratches of light and a few cracks
-        const X = x & 63, Y = y & 63, streak = (a: number, d: number, l: number) => Y - d >= 0 && Y - d < l && (X - a + (Y - d) === 0 || X - a + (Y - d) === 1), crack = (list: [number, number, number, number][]) => list.some(([a, d, e, f]) => { const m = Math.max(Math.abs(e - a), Math.abs(f - d)), i = Math.abs(e - a) >= Math.abs(f - d) ? Math.abs(X - a) : Math.abs(Y - d); return i <= m && X === Math.round(a + ((e - a) * i) / m) && Y === Math.round(d + ((f - d) * i) / m); });
-        const top = !ice[edge(x, y - 1)] || !ice[edge(x, y - 3)] || !ice[edge(x - 2, y)];
-        c = at(P.ice, top || shade[n] ? 2 : streak(24, 5, 11) || streak(30, 8, 6) || streak(58, 38, 13) || streak(16, 46, 8) ? 0 : crack([[36, 20, 45, 24], [45, 24, 50, 21], [45, 24, 47, 31], [6, 30, 12, 35], [12, 35, 11, 40]]) ? 2 : 1);
-        if (k === 'e') { const d = Math.hypot((u - 7.5) / 6.6, (v - 8.5) / 4.8), q = Math.hypot((u - 7.5) / 7.8, (v - 8.5) / 6.4); if (d < 1) c = at(P.water, v < 6 ? 5 : d > 0.7 && v > 9 ? 3 : 4); else if (q < 1) c = at(P.snow, v > 11 ? 1 : 0); else if (q < 1.14) c = at(P.ice, 3); if (d < 0.5 && v === 9 && u > 4 && u < 9) c = at(P.water, 1); }
+        const top = !ice[edge(x, y - 1)] || !ice[edge(x, y - 3)] || !ice[edge(x - 2, y)], m = lake?.[n] ?? 0;
+        c = m ? at(m > 7 ? P.snow : P.ice, m > 7 ? m - 8 : m - 1) : at(P.ice, top || shade[n] ? 2 : 1); if (m > 7 && shade[n]) c = at(P.snow, 2);
+        if (k === 'e' || k === '4') { const d = Math.hypot((u - 7.5) / 6.6, (v - 8.5) / 4.8), q = Math.hypot((u - 7.5) / 7.8, (v - 8.5) / 6.4); if (d < 1) c = at(P.water, v < 6 ? 5 : d > 0.7 && v > 9 ? 3 : 4); else if (q < 1) c = at(P.snow, v > 11 ? 1 : 0); else if (q < 1.14) c = at(P.ice, 3); if (d < 0.5 && v === 9 && u > 4 && u < 9) c = at(P.water, 1); }
       } else if (soil[n]) {
         const rim = !soil[edge(x, y - 1)] || !soil[edge(x, y + 1)] || !soil[edge(x - 1, y)] || !soil[edge(x + 1, y)];
         c = at(P.wood, rim ? 3 : v < 3 ? 3 : v < 11 ? 1 : 2);

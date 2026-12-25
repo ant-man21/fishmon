@@ -7,6 +7,7 @@ import { GATHER, SPOTS, SPOT_BY } from '../src/data/tackle.ts';
 import { AREA, AREAS, STEP, board, free, inside, placeAt, rivalAt, shopDoor, tile, under, wet, who, type Board, type Dir } from '../src/data/world.ts';
 import { SPAN, treeOf } from '../src/gfx/land.ts';
 import { WILD } from '../src/gfx/wilds.ts';
+import { RIVALS } from '../src/data/people.ts';
 
 type P = { x: number; y: number };
 const walk = (from: P, way: Dir[]): P => way.reduce((p, d) => ({ x: p.x + STEP[d][0], y: p.y + STEP[d][1] }), { x: from.x, y: from.y });
@@ -62,6 +63,16 @@ test('you can walk to every place, everybody and every exit, and fish where the 
     for (const e of area.exits) assert.equal(reach(b, start, { x: e.box[0], y: e.box[1] }), b.open || !onward(area.id).some((q) => q.id === e.to), `${name(b)} to ${e.to}`);
   }
   assert.equal(new Set(AREAS.flatMap((a) => a.people.map((p) => `${a.id}${p.x},${p.y}`))).size, AREAS.length * 3);
+});
+test('a rival looks the same on the map as on their own page, and all of them differ', () => {
+  for (const a of AREAS) assert.equal(RIVALS[a.id].look, a.rival.look, a.id);
+  assert.deepEqual(Object.keys(RIVALS).sort(), SPOTS.map((s) => s.id).sort()); assert.equal(new Set(Object.values(RIVALS).map((r) => r.look)).size, SPOTS.length);
+  for (const [id, r] of Object.entries(RIVALS)) assert.ok(r.won && r.lost && r.won.length < 90 && r.lost.length < 90, id);
+});
+test('the skating rink is clear, and snow, cracks and tracks stay on the map', () => {
+  for (const a of AREAS) { if (!a.ice) continue; const b = board(a.id, true), [cx, cy, rx, ry] = a.ice.rink, on = (x: number, y: number) => x >= 0 && y >= 0 && x < b.cols && y < b.rows.length;
+    for (let y = Math.floor(cy - ry); y < cy + ry; y++) for (let x = Math.floor(cx - rx); x < cx + rx; x++) if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 < 1) assert.equal(tile(b, x, y), 'I', `${a.id} ${x},${y}`);
+    for (const [x, y] of [...a.ice.snow, ...a.ice.cracks.flat(), ...a.ice.tracks.flat(), ...a.ice.glints]) assert.ok(on(x!, y!), `${a.id} ${x},${y}`); }
 });
 test('the anglers stand at different places', () => { for (const a of AREAS) assert.equal(new Set(a.people.map((p) => placeAt(board(a.id, true), p.x, p.y))).size, 3, a.id); });
 test('every rival keeps what comes next shut until they are beaten', () => {
