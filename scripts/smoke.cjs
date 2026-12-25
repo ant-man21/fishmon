@@ -227,7 +227,8 @@ async function dive(br, name, size, spot, place) {
   await resave(p, 'return { ...x, clock: 600, bait: "dive", tackle: [...s.tackle, "dive"] }', { spot, place: { [spot]: place }, rod: 5, team: ready([['northern-pike', 60]]), beat: Object.fromEntries(['pond', 'creek', 'lake', 'pier', 'trout', 'rainy', 'north', 'frozen', 'river', 'swamp', 'flats', 'jungle', 'kelp', 'reef', 'blue', 'deep', 'canyon', 'far'].map((q) => [q, 1])) });
   await tap('menu-Go fishing'); await tap('back'); await tap('tile-waters'); await wait('spot-pond'); // far down in the list of waters
   for (let i = 0; i < 20 && !(await at(`spot-${spot}`)); i++) { await p.mouse.move(size[0] / 2, size[1] * 0.75); await p.mouse.down(); await p.mouse.move(size[0] / 2, size[1] * 0.4, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(250); }
-  await p.waitForTimeout(500); await tap(`spot-${spot}`); await wait('cast');
+  for (let y = -1, now; (now = (await at(`spot-${spot}`))?.[1]) !== y; y = now) await p.waitForTimeout(300); // the list rolls on for a while
+  await tap(`spot-${spot}`); await wait('cast');
   let dives = 0, rode = false, tagged = false;
   for (const end = Date.now() + 70000; Date.now() < end && !tagged;) {
     if (await at('keep')) { tagged = true; break; }
@@ -236,7 +237,7 @@ async function dive(br, name, size, spot, place) {
     if (s.phase === 'swim') { // half a pull is quiet
       let down = false; const up = async () => { if (down) await p.mouse.up(); down = false; };
       for (let q = s; q.phase === 'swim' && Date.now() < end; q = await sc()) {
-        if (q.sure) { await up(); await still('aim'); await p.evaluate((big) => { const d = window.fishmon.scene().dive, f = d?.aim; if (big && f) { f.m = Math.max(2, f.m); if (f.manner === 'hide' || f.manner === 'hole') f.manner = 'curious'; } }, dives % 2 === 1); await tap('tag'); await p.waitForTimeout(300); continue; } // on every other dive the fish is a big one, for the ride
+        if (q.sure) { await up(); await still('aim'); await p.evaluate((big) => { const d = window.fishmon.scene().dive; if (big && d) for (const f of d.fish) { f.m = Math.max(2, f.m); if (f.manner === 'hide' || f.manner === 'hole') f.manner = 'curious'; } }, dives % 2 === 1); const k = await at('tag'); if (k) { await p.touchscreen.tap(k[0], k[1]); await p.waitForTimeout(300); } continue; } // on every other dive the fish is a big one, for the ride
         const l = Math.hypot(...q.to) || 1; if (q.warn || q.aim || q.gap < 44) await up();
         else { if (!down) { await p.mouse.move(...mid); await p.mouse.down(); down = true; await p.waitForTimeout(60); } const r = Math.min(0.48, l / 60) * 46 * q.k; await p.mouse.move(mid[0] + (q.to[0] / l) * r, mid[1] + (q.to[1] / l) * r); }
         await p.waitForTimeout(16);
@@ -248,9 +249,9 @@ async function dive(br, name, size, spot, place) {
       await p.mouse.up();
     } else await p.waitForTimeout(40);
   }
-  await p.waitForTimeout(400); await shot(`${name}-caught`); if (tagged) await tap('keep');
+  await p.waitForTimeout(400); await shot(`${name}-caught`); if (tagged) { await tap('keep'); await wait('cast'); }
   const a = await saved(p), mine = a.team.concat(a.tank).some((f) => f.at === spot);
-  ok(`${name}: a fish is found on a dive, tagged and kept`, tagged && mine && rode && !t.errors.length, `${dives} dives, ${rode ? 'with' : 'without'} a ride ${t.errors.slice(0, 3).join(' | ')}`);
+  ok(`${name}: a fish is found on a dive, tagged and kept`, tagged && mine && rode && !t.errors.length, `${dives} dives, ${rode ? 'with' : 'without'} a ride, ${a.team.map((f) => `${f.sp} from ${f.at ?? 'the start'}`).join(', ')} ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 
@@ -305,9 +306,14 @@ async function waters(br, name, size) {
   await learn(t, 'again'); await shot(`${name}-duel-won`); await tap('fish'); await wait('cast');
   const e = await saved(p);
   ok(`${name}: battle an angler, close the app, go on and win coins`, e.coins > d.coins && e.duels.won.length === 1 && !t.errors.length, `${d.coins} to ${e.coins} coins ${t.errors.slice(0, 3).join(' | ')}`);
-  await resave(p, 'return { walk: x }', { x: 18, y: 35, dir: 'right', area: 'pond' }); // the same people stand on the map: this is beside the second one
-  await tap('menu-Go fishing'); await wait('fish'); await p.waitForTimeout(400); await shot(`${name}-meet`); await tap('fish'); await wait('fight'); await tap('back'); await wait('fish');
-  ok(`${name}: walk up to someone on the map to battle them`, !t.errors.length, t.errors.slice(0, 3).join(' | '));
+  // the same people stand on the map, by the water: tapped from afar, on their feet or on their head, they are faced and want to battle
+  const body = (n, up) => p.evaluate(([n, up]) => { const s = window.fishmon.scene(), o = window.fishmon.spot(0, 0), k = window.fishmon.spot(1, 0)[0] - o[0], w = Math.floor(innerWidth / k), h = Math.floor(innerHeight / k), mid = (v, max, half) => Math.round(Math.max(0, Math.min(max - half * 2, v - half))), { at } = s.folk[n]; return window.fishmon.spot(at.x * 16 + 8 - mid(s.px, s.b.cols * 16, w >> 1), at.y * 16 + 11 - up - mid(s.py - 8, s.b.rows.length * 16, h >> 1)); }, [n, up]), met = [];
+  for (const [n, up, x, y] of [[1, 2, 14, 36], [1, 20, 21, 36], [2, 20, 29, 29], [2, 2, 28, 21]]) {
+    await resave(p, 'return { walk: x }', { x, y, dir: 'down', area: 'pond' }); await tap('menu-Go fishing'); await wait('spots'); await p.waitForTimeout(150);
+    await p.touchscreen.tap(...(await body(n, up))); await p.waitForTimeout(120); await p.waitForFunction(() => !window.fishmon.scene().walking); await wait('meet'); met.push(n); if (met.length === 1) { await p.waitForTimeout(400); await shot(`${name}-meet`); }
+  }
+  const both = !!(await at('fish')); await p.touchscreen.tap(...(await body(2, 8))); await wait('fight'); await tap('back'); await tap('meet'); await wait('fight'); await tap('back'); await wait('meet');
+  ok(`${name}: walk up to someone on the map to battle them`, met.length === 4 && both && !t.errors.length, `${met} ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 
@@ -349,8 +355,8 @@ async function overworld(br, name, size) {
   ok(`${name}: a button runs to a place, and that is where you fish`, pads.spot === 'pads' && a.place.pond === 'pads' && home.x === pads.x && home.y === pads.y && !t.errors.length, t.errors.slice(0, 3).join(' | '));
   const shut = [];
   for (const id of ['pond', 'creek']) { // the button for the next area runs you up to the rival instead
-    await tap('next'); await still(); await wait('fish'); shut.push((await me()).area); await shot(`${name}-${id}-rival`);
-    await tap('fish'); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); await rate(p, 1); await learn(t, 'next'); await tap('next'); await p.waitForFunction((x) => window.fishmon.scene().gate > x, id === 'pond' ? 1.55 : 2.6); await shot(`${name}-${id}-opening`); await wait('next', 12000); await shot(`${name}-${id}-open`);
+    await tap('next'); await still(); await wait('meet'); shut.push((await me()).area); await shot(`${name}-${id}-rival`);
+    await tap('meet'); await tap('fight'); await p.waitForTimeout(100); await rate(p, 60); await fight(t); await rate(p, 1); await learn(t, 'next'); await tap('next'); await p.waitForFunction((x) => window.fishmon.scene().gate > x, id === 'pond' ? 1.55 : 2.6); await shot(`${name}-${id}-opening`); await wait('next', 12000); await shot(`${name}-${id}-open`);
     if (id === 'pond') { await tap('next'); await into('creek'); await wait('next'); }
   }
   for (let i = 0; i < 7 && (await me()).area === 'creek'; i++) { await p.touchscreen.tap(size[0] * 0.96, size[1] * 0.5); await p.waitForTimeout(150); await p.waitForFunction(() => !window.fishmon.scene().walking); }
@@ -369,7 +375,7 @@ async function roads(br, name, size, first, list) {
   for (const id of list) { await tap(seen.length ? 'next' : first); await p.waitForFunction((x) => window.fishmon.scene().area === x && !window.fishmon.busy(), id, { timeout: 9000 }); await wait('prev', 9000); seen.push(await here()); await shot(`${name}-${id}`); }
   const last = list.at(-1), spot = { frozen: [40, 14], flats: [46, 12] }[last];
   await resave(p, 'return { walk: { area: x[0], x: x[1], y: x[2], dir: "right" }, spot: x[0] }', [last, ...spot]);
-  await tap('menu-Go fishing'); await tap('fish'); await wait('all'); await shot(`${name}-builders`); await tap('stay'); await wait('fish'); await tap('fish'); await tap('all'); await wait('spot-pond');
+  await tap('menu-Go fishing'); await tap('meet'); await wait('all'); await shot(`${name}-builders`); await tap('stay'); await wait('meet'); await tap('meet'); await tap('all'); await wait('spot-pond');
   ok(`${name}: the road leads through ${list.length} waters, and the builders at its end send you to the list`, seen.join() === list.join() && !t.errors.length, `${seen} ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }

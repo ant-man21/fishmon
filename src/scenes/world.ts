@@ -4,7 +4,7 @@
 // below run you to a place, or straight to the next area.
 import { duels, type Duel } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
-import { arrive, back, boardOf, enter, leads, meets, onward, route, shore } from '../battle/walk.ts';
+import { arrive, back, beside, boardOf, enter, facing, leads, meets, onward, route, shore } from '../battle/walk.ts';
 import { clockText, sizeOf, timeAt, wins, type Angler } from '../battle/fishing.ts';
 import { sfx } from '../audio.ts';
 import { COVER, PLACES } from '../data/places.ts';
@@ -114,8 +114,8 @@ export class WorldScene implements Scene {
   }
   get walking(): boolean { return this.left > 0 || this.way.length > 0; }
   get area(): string { return this.b.area.id; }
-  /** The place you could fish at from here. */
-  get spot(): string { return this.walking || this.off || this.gate >= 0 || meets(this.b, this.me) !== null || this.shop || !shore(this.b, this.me) ? '' : this.place; }
+  /** The place you could fish at from here, also with somebody next to you. */
+  get spot(): string { return this.walking || this.off || this.gate >= 0 || this.shop || !shore(this.b, this.me) ? '' : this.place; }
   private get shop(): boolean { const { me } = this; return me.dir === 'up' && shopDoor(this.b, me.x, me.y - 1); }
   /** Where your feet are, in pixels. */
   private get px(): number { return Math.round((this.me.x + (this.from[0] - this.me.x) * this.left) * TILE) + 8; }
@@ -129,6 +129,12 @@ export class WorldScene implements Scene {
   private head(x: number, y: number, show: boolean): void { this.run = null; x = Math.floor(x / TILE); y = Math.floor(y / TILE);
     const { cols, rows, area } = this.b, out = area.exits.find(({ box: [l, u, r, d] }) => inside(x, y, [l - 1, u - 1, r + 1, d + 1])); if (out) { const [l, u, r, d] = out.box; x = Math.max(l, Math.min(r, x)); y = Math.max(u, Math.min(d, y)); } // a tap next to the way out is meant for it
     x = Math.max(0, Math.min(cols - 1, x)); y = Math.max(0, Math.min(rows.length - 1, y)); this.goal = { x, y, t: show ? 0 : 9 }; this.way = route(this.b, this.me, x, y); if (!this.way.length && !this.left) this.stop(); }
+  /** Who a finger is on: a good deal more than their tile, from the feet to the bubble over the head. */
+  private touched(x: number, y: number): Folk | undefined { return this.folk.find(({ at, done }) => Math.abs(x - at.x * TILE - 8) <= 12 && y <= at.y * TILE + 19 && y >= at.y * TILE - (done ? 15 : 29)); }
+  /** Standing next to this one? */
+  private next(f: Folk): boolean { return !this.walking && beside(this.b, this.me)?.n === f.n; }
+  /** Walk up to somebody. */
+  private visit(f: Folk, show: boolean): void { this.run = null; this.goal = { x: f.at.x, y: f.at.y, t: show ? 0 : 9 }; this.way = route(this.b, this.me, f.at.x, f.at.y); if (!this.way.length && !this.left) this.stop(); }
   /** Run somewhere by yourself. */
   private send(p: Walk): void { this.goal = null; this.way = route(this.b, this.me, p.x, p.y); this.run = { dir: p.dir }; if (!this.way.length && !this.left) this.stop(); }
   /** Something bars this tile: say what, and how to get past it. */
@@ -148,8 +154,8 @@ export class WorldScene implements Scene {
   }
   private move(dt: number, cx: number, cy: number): void {
     const [kx, ky] = arrows(), key: Dir | '' = kx ? (kx > 0 ? 'right' : 'left') : ky ? (ky > 0 ? 'down' : 'up') : '', f = finger(), p = pressAt();
-    if (p) { this.rest = 0; this.head(p.x + cx, p.y + cy, true); }
-    else if (f && !this.run && (this.rest += dt) > 0.25) { this.rest = 0.1; if (Math.hypot(f.x + cx - this.px, f.y + cy - this.py + 8) > 14) this.head(f.x + cx, f.y + cy, false); } // keep holding and you keep walking
+    if (p) { this.rest = 0; const q = this.touched(p.x + cx, p.y + cy); if (!q) this.head(p.x + cx, p.y + cy, true); else if (!this.next(q)) this.visit(q, true); else this.meet(q); }
+    else if (f && !this.run && (this.rest += dt) > 0.25) { this.rest = 0.1; const q = this.touched(f.x + cx, f.y + cy); if (q) { if (!this.next(q)) this.visit(q, false); } else if (Math.hypot(f.x + cx - this.px, f.y + cy - this.py + 8) > 14) this.head(f.x + cx, f.y + cy, false); } // keep holding and you keep walking
     if (key) { this.way = []; this.goal = this.run = null; }
     const was = this.left > 0;
     this.left -= dt / (this.run ? RUN : PACE);
@@ -163,15 +169,14 @@ export class WorldScene implements Scene {
       this.left = 0; break;
     }
   }
-  /** Turn to the water, or to what was tapped. */
+  /** Turn to whoever is there, to the water, or to what was tapped. */
   private stop(): void {
     const { me, goal, b } = this;
     if (this.run) { me.dir = this.run.dir; this.run = null; }
     else if (goal) {
-      const dx = goal.x - me.x, dy = goal.y - me.y; if (dx || dy) me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-      const s = shore(b, me); if (s && !free(b, goal.x, goal.y)) me.dir = s;
+      me.dir = facing(b, me, goal); if (this.folk.some(({ at }) => at.x === goal.x && at.y === goal.y)) { this.save(); return; }
       const out = b.area.exits.find((e) => inside(goal.x, goal.y, e.box) && inside(me.x, me.y, e.box)); if (out) { this.travel(out.to, me); return; }
-      if (dx || dy) this.bars(goal.x, goal.y);
+      if (goal.x !== me.x || goal.y !== me.y) this.bars(goal.x, goal.y);
     }
     this.save();
   }
@@ -396,20 +401,30 @@ export class WorldScene implements Scene {
     if (button('stay', { x: r.x + 8, y: r.y + H - 30, w: bw, h: 22 }, 'Stay here', { col: '#687890' }) || goBack()) this.talk = false;
     if (button('all', { x: r.x + 13 + bw, y: r.y + H - 30, w: bw, h: 22 }, 'All waters', { col: '#d8703c' })) this.leave(() => new SpotsScene('map'));
   }
+  /** Off to battle somebody, or a word with those who build. */
+  private meet(f: Folk): void {
+    if (f.n >= CREW) { sfx('type'); this.talk = true; return; }
+    if (f.done && f.d) { this.tell('Well fought! Others come by tomorrow.'); return; }
+    came.walking = came.direct = true; this.a.spot = this.area; this.a.place = { ...this.a.place, [this.area]: this.place };
+    this.leave(() => new FoeScene(SPOT_BY[this.area], f.n));
+  }
+  /** What can be done from here, over your head: battle whoever is next to you, whichever way you look, and fish, or go into the shop. */
   private bubble(cx: number, cy: number): void {
-    const v = view, { a, me, b } = this, n = this.walking || this.off ? null : meets(b, me), foe = n === null ? null : this.folk.find((f) => f.n === n)!, spot = this.spot, door = !this.walking && !this.off && this.shop, gone = !!foe?.done && !!foe.d;
-    if ((!spot && !foe && !door) || this.up < 0.12) return;
-    const text = door ? 'Tackle shop' : !foe ? 'Fish here' : foe.n >= CREW ? 'Hello there!' : gone ? 'Well fought!' : foe.done ? 'Battle again?' : foe.d ? 'Battle me!' : 'Battle the rival!', icon = door ? 'coin' : foe ? '' : a.bait;
-    const k = Math.min(1, (this.up - 0.12) / 0.16), w = width(text) + (icon ? 30 : 16), h = Math.round(24 * k), x = Math.max(v.left + 4, Math.min(v.w - v.right - w - 4, this.px - cx - w / 2)), tip = this.py - cy - 27 - Math.round(Math.abs(Math.sin(this.t * 2.4)) * 2), y = Math.max(v.top + 34, tip - h), r = { x, y, w, h }, q = hot('fish', { x: x - 4, y: y - 6, w: w + 8, h: h + 14 });
-    box(r, q.held ? '#dce8ec' : '#f8f8e8', INK, { lo: 'rgba(40,60,100,0.16)' });
-    const tx = this.px - cx; px('#f8f8e8', tx - 3, y + h - 1, 6, 2); px(INK, tx - 4, y + h - 1, 1, 2); px(INK, tx + 3, y + h - 1, 1, 2); px('#f8f8e8', tx - 1, y + h + 1, 2, 2); px(INK, tx - 3, y + h + 1, 2, 1); px(INK, tx + 1, y + h + 1, 2, 1); px(INK, tx - 2, y + h + 2, 1, 1); px(INK, tx + 1, y + h + 2, 1, 1); px(INK, tx - 1, y + h + 3, 2, 1);
-    if (k === 1) { if (icon) tackleIcon(icon, x + 5, y + 5, door ? undefined : sizeOf(a)); label(text, x + (icon ? 21 : 8), y + 8, foe && !gone && foe.n < CREW ? '#b83828' : INK); }
-    if (q.focus) outline(r);
-    if ((!q.hit && !actionKey()) || gone) return;
-    if (foe && foe.n >= CREW) { sfx('type'); this.talk = true; return; }
-    came.walking = true; a.spot = this.area; a.place = { ...a.place, [this.area]: this.place };
-    if (door) this.leave(() => new ShopScene(() => go(new WorldScene())));
-    else if (foe) { came.direct = true; this.leave(() => new FoeScene(SPOT_BY[this.area], foe.n)); }
-    else { sfx('bite'); this.leave(() => new WaterScene()); }
+    if (this.walking || this.off || this.up < 0.12) return;
+    const { a, me, b } = this, near = beside(b, me), foe = near && this.folk.find((f) => f.n === near.n), door = this.shop, water = !!this.spot, gone = !!foe?.done && !!foe.d;
+    const act = (): void => { came.walking = true; a.spot = this.area; a.place = { ...a.place, [this.area]: this.place }; if (door) this.leave(() => new ShopScene(() => go(new WorldScene()))); else { sfx('bite'); this.leave(() => new WaterScene()); } };
+    const list: [string, string, string, string, () => void][] = [];
+    if (foe && !(gone && water)) list.push(['meet', foe.n >= CREW ? 'Hello there!' : gone ? 'Well fought!' : foe.done ? 'Battle again?' : foe.d ? 'Battle me!' : 'Battle the rival!', '', gone || foe.n >= CREW ? INK : '#b83828', () => this.meet(foe)]);
+    if (door || water) list.push(['fish', door ? 'Tackle shop' : 'Fish here', door ? 'coin' : a.bait, INK, act]);
+    if (!list.length) return;
+    const v = view, k = Math.min(1, (this.up - 0.12) / 0.16), h = Math.round(24 * k), tip = this.py - cy - 27 - Math.round(Math.abs(Math.sin(this.t * 2.4)) * 2), y0 = Math.max(v.top + 34 + (list.length - 1) * 27, tip - h), key = actionKey(), first = list.length > 1 && meets(b, me) === null ? 1 : 0; // the action key goes by the way you look
+    list.forEach(([id, text, icon, col, then], i) => {
+      const w = width(text) + (icon ? 30 : 16), x = Math.max(v.left + 4, Math.min(v.w - v.right - w - 4, this.px - cx - w / 2)), y = y0 - i * 27, r = { x, y, w, h }, q = hot(id, { x: x - 4, y: y - (i === list.length - 1 ? 6 : 1), w: w + 8, h: h + (i === list.length - 1 ? 6 : 1) + (i ? 1 : 8) });
+      box(r, q.held ? '#dce8ec' : '#f8f8e8', INK, { lo: 'rgba(40,60,100,0.16)' });
+      if (!i) { const tx = this.px - cx; px('#f8f8e8', tx - 3, y + h - 1, 6, 2); px(INK, tx - 4, y + h - 1, 1, 2); px(INK, tx + 3, y + h - 1, 1, 2); px('#f8f8e8', tx - 1, y + h + 1, 2, 2); px(INK, tx - 3, y + h + 1, 2, 1); px(INK, tx + 1, y + h + 1, 2, 1); px(INK, tx - 2, y + h + 2, 1, 1); px(INK, tx + 1, y + h + 2, 1, 1); px(INK, tx - 1, y + h + 3, 2, 1); }
+      if (k === 1) { if (icon) tackleIcon(icon, x + 5, y + 5, door ? undefined : sizeOf(a)); label(text, x + (icon ? 21 : 8), y + 8, col); }
+      if (q.focus) outline(r);
+      if ((q.hit || (key && i === first)) && !this.off) then();
+    });
   }
 }
