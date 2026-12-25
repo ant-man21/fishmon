@@ -1,6 +1,6 @@
 // The tag gun: down there with the fish. Drag to swim, hold still to aim, tag
 // one. A small one is yours at once; a big one takes you for a ride first.
-import { CAST_MINUTES, land, rarity, school, sizeText, spotFor, timeAt, type Angler, type Caught } from '../battle/fishing.ts';
+import { CAST_MINUTES, alone, land, rarity, school, sizeText, spotFor, timeAt, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX } from '../battle/mon.ts';
 import { Rng } from '../battle/rng.ts';
 import { CAVE, Dive, HUSH, TAGS, Tow, mannerOf, tows, type Prey, type Swimmer } from '../battle/tag.ts';
@@ -18,6 +18,7 @@ import { lookOf, paint } from '../gfx/scenery.ts';
 import { Spray } from '../gfx/splash.ts';
 import { swimming } from '../gfx/sprites.ts';
 import { DIM, INK, actionKey, arrows, box, button, clipped, dropTouch, finger, g, header, label, loose, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
+import { known } from '../battle/log.ts';
 import { records, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { CatchScene } from './catch.ts';
@@ -228,11 +229,11 @@ export class DiveScene implements Scene {
     // what is in front of you, and what to do
     const fy = v.h - this.foot + 2, bw = v.land ? 84 : 62, pr: Rect = { x: v.left + 4, y: fy, w: Math.min(R - L - bw - 2, 300), h: 42 }, f = phase === 'swim' ? d.aim : null, fresh = this.pt < 2.6, c = f && this.all[d.fish.indexOf(f)];
     panel(pr, '#3c88b4'); const near = phase === 'swim' && d.fish.some((q) => q.state === 'warn' || q.state === 'charge');
-    if (c && f && (!fresh || this.hint) && !near) { const s = DEX[c.sp], q = wrap(HOW[f.manner], pr.w - 14, TINY); const size = sizeText(c.m), fresh1 = !records[c.sp]?.caught; label(s.name, pr.x + 7, pr.y + 6, INK); q.slice(0, 2).forEach((l, i) => tiny(l, pr.x + 7, pr.y + 29 - (q.length > 1 ? 1 : 0) + i * 7 - (q.length > 1 ? 1 : 0), DIM));
+    if (c && f && (!fresh || this.hint) && !near) { const s = DEX[c.sp], lv = known(this.a, c.sp, records[c.sp]), q = lv > 1 ? wrap(HOW[f.manner], pr.w - 14, TINY) : []; const size = sizeText(c.m), fresh1 = !records[c.sp]?.caught; label(lv ? s.name : '???', pr.x + 7, pr.y + 6, INK); q.slice(0, 2).forEach((l, i) => tiny(l, pr.x + 7, pr.y + 29 - (q.length > 1 ? 1 : 0) + i * 7 - (q.length > 1 ? 1 : 0), DIM));
       tiny(size, pr.x + 7, pr.y + 18, '#2c6c98'); if (fresh1) { const x = pr.x + 11 + width(size, TINY); box({ x, y: pr.y + 16, w: 21, h: 9 }, '#f8d048', INK, { round: 1 }); tiny('NEW', x + 5, pr.y + 18, INK); } }
     else wrap(phase === 'swim' && !fresh && !near ? this.idle() : this.msg, pr.w - 14).slice(0, 3).forEach((l, i) => label(l, pr.x + 7, pr.y + 6 + i * 11, INK));
     const br: Rect = { x: R - bw + 2, y: fy, w: bw, h: 42 }, ok = phase === 'swim' && !!d.aim && !d.dart;
-    if (phase === 'swim') { const sure = d.sure && d.shake < 0.45, press = button('tag', br, 'TAG', { col: sure ? (Math.floor(this.t * 8) % 2 ? '#48b868' : '#38a058') : ok ? '#d8703c' : '#687890', off: !ok, sub: ok ? (sure ? 'NOW!' : d.shake > 0.45 ? 'HOLD STILL' : 'WAIT') : 'GET CLOSER' }); if (press || (actionKey() && ok)) this.shoot(); }
+    if (phase === 'swim') { const sure = d.sure && d.shake < 0.45, press = button('tag', br, 'TAG', { col: sure ? (Math.floor(this.t * 8) % 2 ? '#48b868' : '#38a058') : ok ? '#d8703c' : '#687890', off: !ok, sub: alone(this.a) && ok ? 'IN REACH' : ok ? (sure ? 'NOW!' : d.shake > 0.45 ? 'HOLD STILL' : 'WAIT') : 'GET CLOSER' }); if (press || (actionKey() && ok)) this.shoot(); }
     else { box(br, ride && phase === 'tow' ? (tow!.wake ? '#38a058' : '#c87838') : '#687890', INK, { hi: 'rgba(255,255,255,0.3)', lo: 'rgba(0,0,0,0.22)' }); const q = phase === 'tow' ? (tow!.wake ? ['GOOD!', 'STAY THERE'] : tow!.path(tow!.s) < tow!.y ? ['UP!', 'FOLLOW IT'] : ['DOWN!', 'FOLLOW IT']) : phase === 'tagged' ? ['TAGGED!', ''] : ['...', '']; label(q[0], br.x + bw / 2, br.y + (q[1] ? 13 : 17), '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' }); if (q[1]) tiny(q[1], br.x + bw / 2, br.y + 25, '#ffffff', { align: 'center' }); }
     if (header(this.place.name, '#2c6c98', phase === 'swim')) this.leave('You came back up for some fresh air.', 'splash');
     const tap = phase === 'swim' ? loose() : null; if (tap && d.dot) { const [x, y] = d.dot, q = d.aim!; if (Math.hypot(tap.x + this.cam[0] - x, tap.y + this.cam[1] - y) < 26 + q.px * 0.4) this.shoot(); } // or tap the fish itself

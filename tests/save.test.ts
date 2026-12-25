@@ -43,3 +43,9 @@ test('three saves know nothing of each other, and the first keeps the names of o
   erase(2); assert.ok(!begun(2) && begun(1) && slotNow() === 1 && ![...box.keys()].some((k) => k.startsWith('fishmon.2.')));
   erase(1); assert.ok(!begun(1)); assert.deepEqual([records, totals.best], [{}, 0]); assert.ok(box.has('fishmon.settings.v1'));
 });
+test('an old save knows by heart what it caught before there was a logbook', () => {
+  box.clear(); useSlot(1);
+  box.set('fishmon.angler.v1', JSON.stringify({ ...newAngler(), log: undefined })); box.set('fishmon.records.v1', JSON.stringify({ bluegill: { used: 0, beat: 0, caught: 1 }, guppy: { used: 0, beat: 2 }, gone: { used: 0, beat: 0, caught: 1 } })); useSlot(1);
+  assert.deepEqual(loadAngler().log, { bluegill: { old: true } });
+  saveAngler({ ...loadAngler(), mode: 'discovery' }); useSlot(2); assert.equal(loadAngler().mode, undefined); useSlot(1); assert.equal(loadAngler().mode, 'discovery');
+});

@@ -13,8 +13,10 @@ import { fish, silhouette, trim } from '../gfx/sprites.ts';
 import type { View } from '../art/render.ts';
 import { DIM, INK, badge, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, type Rect } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
-import { records } from '../save.ts';
+import { known } from '../battle/log.ts';
+import { loadAngler, records } from '../save.ts';
 import { go, type Scene } from './app.ts';
+import { logCard, paper, shade } from './logbook.ts';
 import { TitleScene } from './title.ts';
 import { Scroll, area, catchCard, drawIcon, moveCard, pageBg, statBars } from './widgets.ts';
 
@@ -27,6 +29,7 @@ export class DexScene implements Scene {
   music = 'calm';
   private t = 0;
   private sc = new Scroll();
+  private a = loadAngler();
   constructor() { this.sc.y = keep.y; }
   frame(dt: number): void {
     this.t += dt;
@@ -42,17 +45,17 @@ export class DexScene implements Scene {
       list.forEach((f, i) => {
         const q: Rect = { x: r.x + (i % per) * (cw + 3), y: y0 + Math.floor(i / per) * (ch + 3), w: cw, h: ch };
         if (q.y > r.y + r.h || q.y + ch < r.y) return;
-        const h = hot(`dex-${f.id}`, q, r), rec = records[f.id];
+        const h = hot(`dex-${f.id}`, q, r), rec = records[f.id], met = known(this.a, f.id, rec) > 0;
         box(q, h.held ? '#fff4c8' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.14)' });
-        g.fillStyle = TYPE_INFO[f.types[0]].col; g.fillRect(q.x + 1, q.y + 2, cw - 2, 3);
-        if (f.types[1]) { g.fillStyle = TYPE_INFO[f.types[1]].col; g.fillRect(q.x + (cw >> 1), q.y + 2, cw - 1 - (cw >> 1), 3); }
+        g.fillStyle = met ? TYPE_INFO[f.types[0]].col : '#98a4b0'; g.fillRect(q.x + 1, q.y + 2, cw - 2, 3);
+        if (met && f.types[1]) { g.fillStyle = TYPE_INFO[f.types[1]].col; g.fillRect(q.x + (cw >> 1), q.y + 2, cw - 1 - (cw >> 1), 3); }
         tiny(num(f.no), q.x + 3, q.y + 7);
         if (rec?.caught) hookMark(q.x + cw - 8, q.y + 7);
-        drawIcon(f.id, q.x + (cw - 32) / 2, q.y + 10, 0);
-        const nm = wrap(f.name, cw - 3, TINY).slice(0, 2);
+        if (met) drawIcon(f.id, q.x + (cw - 32) / 2, q.y + 10, 0); else shade(f.id, q.x + (cw - 32) / 2, q.y + 10);
+        const nm = wrap(met ? f.name : '???', cw - 3, TINY).slice(0, 2);
         nm.forEach((s, k) => tiny(s, q.x + cw / 2, q.y + (nm.length > 1 ? 34 + k * 6 : 38), INK, { align: 'center' }));
         if (h.focus) outline(q);
-        if (h.hit) { keep.y = this.sc.y; cry(f.id, f.m); go(new EntryScene(f, list)); }
+        if (h.hit) { keep.y = this.sc.y; if (met) cry(f.id, f.m); go(new EntryScene(f, list)); }
       });
     });
     this.sc.run(r, Math.ceil(list.length / per) * (ch + 3));
@@ -73,13 +76,16 @@ export class EntryScene implements Scene {
   private face = 0;
   private sc = new Scroll();
   private leave: () => void;
+  private a = loadAngler();
+  /** what you know of it: see log.ts */
+  private get lv(): number { return known(this.a, this.f.id, records[this.f.id]); }
   constructor(f: Species, list: Species[], tab = 0, leave: () => void = () => go(new DexScene())) { this.f = f; this.list = list; this.tab = tab; this.leave = leave; }
-  private show(f: Species): void { this.f = f; this.sc.y = 0; this.t = 0; trim(new Set([f.id])); cry(f.id, f.m); }
+  private show(f: Species): void { this.f = f; this.sc.y = 0; this.t = 0; trim(new Set([f.id])); if (this.lv) cry(f.id, f.m); }
   frame(dt: number): void {
     this.t += dt;
-    const { f } = this, v = view, land = v.land;
+    const { f, lv } = this, v = view, land = v.land;
     pageBg(this.t, '#c86878', '#5c2850');
-    const back = header(`${num(f.no)} ${f.name}`, '#a83c50');
+    const back = header(`${num(f.no)} ${lv ? f.name : '???'}`, '#a83c50');
     const a = area(land ? 460 : 320), pic: Rect = land ? { x: a.x, y: a.y, w: Math.round(a.w * 0.42), h: a.h } : { x: a.x, y: a.y, w: a.w, h: Math.min(124, Math.round(a.h * 0.32)) };
     // the fish in its own water
     const views: View[] = ['side', 'front', 'back'], c = fish(f.id, views[this.face], this.t * 0.9);
@@ -87,17 +93,21 @@ export class EntryScene implements Scene {
     clipped({ x: pic.x + 2, y: pic.y + 2, w: pic.w - 4, h: pic.h - 4 }, () => {
       g.save(); g.translate(pic.x + 2, pic.y + 2);
       backdrop(home(f), pic.w - 4, pic.h - 4, this.t);
-      if (c) g.drawImage(c, Math.round((pic.w - 4) / 2 - c.width / 2), Math.round((pic.h - 4) / 2 - c.height / 2 + Math.sin(this.t * 2) * 2));
+      if (c) g.drawImage(lv ? c : silhouette(c, '#183450'), Math.round((pic.w - 4) / 2 - c.width / 2), Math.round((pic.h - 4) / 2 - c.height / 2 + Math.sin(this.t * 2) * 2));
       g.restore();
     });
     const at = this.list.indexOf(f), step = (d: number) => this.show(this.list[(at + d + this.list.length) % this.list.length]);
     if (button('prev', { x: pic.x + 4, y: pic.y + pic.h - 22, w: 24, h: 18 }, '<', { col: '#50647c' })) { step(-1); return; }
     if (button('next', { x: pic.x + pic.w - 28, y: pic.y + pic.h - 22, w: 24, h: 18 }, '>', { col: '#50647c' })) { step(1); return; }
     if (button('turn', { x: pic.x + pic.w - 38, y: pic.y + 4, w: 34, h: 15 }, 'TURN', { tiny: true, col: '#50647c' })) this.face = (this.face + 1) % 3;
-    f.types.forEach((t, i) => badge(t, pic.x + 5, pic.y + 5 + i * 11));
-    if (hot('cry', { x: pic.x + 40, y: pic.y + 20, w: pic.w - 80, h: pic.h - 44 }).hit) cry(f.id, f.m);
+    if (lv) f.types.forEach((t, i) => badge(t, pic.x + 5, pic.y + 5 + i * 11));
+    if (hot('cry', { x: pic.x + 40, y: pic.y + 20, w: pic.w - 80, h: pic.h - 44 }).hit && lv) cry(f.id, f.m);
 
     const right: Rect = land ? { x: pic.x + pic.w + 5, y: a.y, w: a.w - pic.w - 5, h: a.h } : { x: a.x, y: pic.y + pic.h + 4, w: a.w, h: a.h - pic.h - 4 };
+    if (!lv) { // nobody has told you about this one, and you never met it
+      const l = wrap(`You have not met this fish yet. It lives in ${{ FRESH: 'fresh water', SALT: 'salt water', BOTH: 'fresh and salt water' }[f.salt]}, that much is sure. Catch it, battle it, or hear about it from somebody at the water.`, right.w - 28);
+      paper({ ...right, h: 16 + l.length * 9 }); l.forEach((s, i) => label(s, right.x + 20, right.y + 6 + i * 9, INK)); if (back) this.leave(); return;
+    }
     const tw = Math.floor((right.w - 9) / 4);
     TABS.forEach((n, i) => { if (button(`tab-${n}`, { x: right.x + i * (tw + 3), y: right.y, w: tw, h: 17 }, n, { tiny: true, col: i === this.tab ? '#d8703c' : '#80506c' })) { this.tab = i; this.sc.y = 0; } });
     const r: Rect = { ...right, y: right.y + 20, h: right.h - 20 };
@@ -107,7 +117,7 @@ export class EntryScene implements Scene {
     if (back) this.leave();
   }
 
-  private how(x: number, y: number, w: number): number { return y + catchCard(this.f, x, y, w); }
+  private how(x: number, y: number, w: number): number { return y + (this.lv < 3 ? logCard(this.a, this.f, x, y, w) : catchCard(this.f, x, y, w)); }
   private info(x: number, y: number, w: number): number {
     const { f } = this, txt = wrap(local(f.dex), w - 14), rec = records[f.id], h = 42 + txt.length * 9;
     panel({ x, y, w, h }, TYPE_INFO[f.types[0]].col);

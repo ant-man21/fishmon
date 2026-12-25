@@ -1,7 +1,8 @@
 // What you caught: its size, whether it is a first or a record, and keep it or not.
 import { NEW_KIND, friend, price } from '../battle/bag.ts';
-import { TANK, local, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
+import { CAST_MINUTES, TANK, local, timeAt, rarity, sizeText, weightText, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, bonus, bst } from '../battle/mon.ts';
+import { jot } from '../battle/log.ts';
 import { against } from '../battle/pond.ts';
 import { cry } from '../audio.ts';
 import { placeOf } from '../data/places.ts';
@@ -34,7 +35,7 @@ export class CatchScene implements Scene {
   /** `note` is something to say afterwards, such as that the bait ran out. */
   constructor(a: Angler, c: Caught, first?: 'new' | 'best' | '', note = '') {
     this.a = a; this.c = c; this.note = note; this.first = first ?? recordCatch(c.sp, c.m, c.kg); this.prize = this.first === 'new' ? rarity(DEX[c.sp]) * NEW_KIND : 0;
-    if (first === undefined && this.prize) { a.coins = (a.coins ?? 0) + this.prize; saveAngler(a); }
+    if (first === undefined) { a.coins = (a.coins ?? 0) + this.prize; jot(a, c.sp, { bait: a.bait, time: timeAt(a.clock - CAST_MINUTES), spot: a.spot, place: placeOf(a.spot, a.place?.[a.spot]).id }); saveAngler(a); }
   }
   frame(dt: number): void {
     this.t += dt;

@@ -3,13 +3,14 @@
 // for lures, a wire leader for anything with a line.
 import { TACKLE, TACKLE_BY, HOOKS, RODS, SHELVES, SIZES, SPOTS, WIRE, shelfOf, type HookId, type Shelf, type Size, type Tackle } from '../data/tackle.ts';
 import { chum } from '../battle/bag.ts';
-import { bestBait, castOnly, chummed, count, fits, here, hookOf, hooksFor, keen, needs, rodOf, sizeOf, stays, takes, timeAt, waysOf, wired, type Angler } from '../battle/fishing.ts';
+import { mastered, noted } from '../battle/log.ts';
+import { alone, bestBait, has as owns, castOnly, chummed, count, fits, here, hookOf, hooksFor, keen, needs, rodOf, sizeOf, stays, takes, timeAt, waysOf, wired, type Angler } from '../battle/fishing.ts';
 import { placeOf } from '../data/places.ts';
 import { sfx } from '../audio.ts';
 import { TINY, wrap } from '../gfx/font.ts';
 import { tackleIcon } from '../gfx/shore.ts';
 import { DIM, INK, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
-import { loadAngler, saveAngler } from '../save.ts';
+import { loadAngler, records, saveAngler } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { ShopScene } from './shop.ts';
 import { WaterScene } from './water.ts';
@@ -41,7 +42,7 @@ export class TackleScene implements Scene {
     if (k.id !== a.bait || (this.pick && hooksFor(k.id).length && rig.hook !== (a.hook ?? 'plain'))) a.weed = 0; // tied on fresh
     a.bait = k.id;
     if (this.pick) { if (hooksFor(k.id).length) a.hook = rig.hook; if (k.action) a.size = rig.size; a.wire = rig.wire; }
-    saveAngler(a); sfx('tick'); go(new WaterScene(`${k.name}. ${k.action?.how ?? k.about}`));
+    saveAngler(a); sfx('tick'); go(new WaterScene(`${k.name}. ${mastered(a, k.id) ? k.action?.how ?? k.about : k.about}`));
   }
   /** Fish at this place that take it and are within reach, how many of them feed now, and the rod the next one asks for. */
   private takers(k: Tackle, size: Size): [number, number, number] {
@@ -66,19 +67,19 @@ export class TackleScene implements Scene {
     panel(top, '#c87838'); tackleIcon(on.id, top.x + 8, top.y + 8, sizeOf(a)); label(on.name, top.x + 28, top.y + 6, INK); tiny(on.kind === 'GEAR' ? 'READY TO USE' : cap(`${RODS[rodOf(a) - 1].name}, ${rigged}`), top.x + 28, top.y + 17, '#a05820');
     if (change && button('rig', { x: top.x + top.w - 50, y: top.y + 5, w: 44, h: 18 }, hooksFor(on.id).length ? 'HOOK' : 'SIZE', { tiny: true, col: '#d8703c' })) this.open(on);
     TABS.forEach((k, i) => { if (button(`tab-${k}`, { x: r.x + i * (tw + 3), y: r.y + 32, w: tw, h: 19 }, SHELVES[k].name, { tiny: true, col: this.kind === k ? '#d8703c' : '#48688c' })) { this.kind = k; this.sc.y = 0; } });
-    const other = shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 55 + note.length * 8;
+    const lone = alone(a), other = !lone && shelfOf(best) !== this.kind, note = wrap(cap(`${SHELVES[this.kind].about}${other ? ` Best here now: ${TACKLE_BY[best].name}.` : ''}`), r.w - 8, TINY), y1 = r.y + 55 + note.length * 8;
     note.forEach((s, i) => tiny(s, r.x + 4, r.y + 55 + i * 8, '#ffffff', { shadow: '#183858' }));
     const q: Rect = { x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 - foot - 3 }, cols = land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 31;
-    const rank = (id: string): number => (castOnly(a.spot, id) ? 3 : count(a, id) > 0 ? 0 : a.tackle.includes(id) ? 1 : 2), list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
+    const rank = (id: string): number => (castOnly(a.spot, id) ? 3 : count(a, id) > 0 ? 0 : owns(a, id) ? 1 : 2), list = TACKLE.filter((k) => shelfOf(k.id) === this.kind).sort((x, y) => rank(x.id) - rank(y.id));
     clipped(q, () => {
       list.forEach((k, i) => {
-        const own = a.tackle.includes(k.id), n = count(a, k.id), no = castOnly(a.spot, k.id), has = n > 0 && !no, c: Rect = { x: q.x + (i % cols) * (w + 4), y: q.y - Math.round(this.sc.y) + Math.floor(i / cols) * (h + 3), w, h }, b = has ? hot(`bait-${k.id}`, c, q) : null, [all, now, far] = own ? this.takers(k, a.size ?? 1) : [0, 0, 0], from = SPOTS.find((s) => s.gift.includes(k.id));
+        const own = owns(a, k.id), notes = lone ? noted(a, a.spot, k.id, records).length : 0, n = count(a, k.id), no = castOnly(a.spot, k.id), has = n > 0 && !no, c: Rect = { x: q.x + (i % cols) * (w + 4), y: q.y - Math.round(this.sc.y) + Math.floor(i / cols) * (h + 3), w, h }, b = has ? hot(`bait-${k.id}`, c, q) : null, [all, now, far] = own ? this.takers(k, a.size ?? 1) : [0, 0, 0], from = SPOTS.find((s) => s.gift.includes(k.id));
         box(c, !has ? '#a8b4bc' : k.id === a.bait ? '#bce4f0' : b!.held ? '#dce8ec' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' });
         if (!has) g.globalAlpha = 0.5; tackleIcon(k.id, c.x + 8, c.y + h / 2 - 7); g.globalAlpha = 1;
         label(k.name, c.x + 29, c.y + 6, INK);
-        if (has && k.id === best) { const bx = c.x + 34 + width(k.name); box({ x: bx, y: c.y + 5, w: 41, h: 9 }, '#d8703c', INK, { round: 1 }); tiny('BEST NOW', bx + 21, c.y + 7, '#ffffff', { align: 'center' }); }
+        if (has && !lone && k.id === best) { const bx = c.x + 34 + width(k.name); box({ x: bx, y: c.y + 5, w: 41, h: 9 }, '#d8703c', INK, { round: 1 }); tiny('BEST NOW', bx + 21, c.y + 7, '#ffffff', { align: 'center' }); }
         if (own) tiny(n > 1e6 ? 'NEVER RUNS OUT' : n ? `${n} LEFT` : 'NONE LEFT', c.x + w - 7, c.y + 7, no ? DIM : !has ? '#a03828' : n < 4 && k.kind !== 'GEAR' && this.kind !== 'LURE' ? '#c05028' : DIM, { align: 'right' });
-        tiny(own && no ? 'CANNOT BE CAST ON THE ICE' : own && !has ? (k.kind === 'BAIT' ? 'GATHER SOME, OR BUY IT IN THE SHOP' : 'THE SHOP SELLS IT') : own ? (all ? `${all === 1 ? '1 KIND HERE TAKES' : `${all} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : far ? `HERE IT TAKES A ${cap(RODS[far - 1].name)}` : 'NOTHING HERE TAKES IT') : k.kind === 'GEAR' ? `BEAT ${cap(from?.rival ?? '')} TO GET IT` : `IN THE SHOP ONCE YOU BEAT ${cap(from?.rival ?? '')}`, c.x + 29, c.y + 19, has && now ? '#2c7c58' : '#a05038');
+        tiny(own && no ? 'CANNOT BE CAST ON THE ICE' : own && !has ? (k.kind === 'BAIT' ? 'GATHER SOME, OR BUY IT IN THE SHOP' : 'THE SHOP SELLS IT') : own && lone ? (notes ? `IN YOUR NOTES FOR ${notes} KIND${notes > 1 ? 'S' : ''} HERE` : 'NOTHING IN YOUR NOTES FOR THIS WATER') : own ? (all ? `${all === 1 ? '1 KIND HERE TAKES' : `${all} KINDS HERE TAKE`} IT, ${now} FEEDING NOW` : far ? `HERE IT TAKES A ${cap(RODS[far - 1].name)}` : 'NOTHING HERE TAKES IT') : k.kind === 'GEAR' ? `BEAT ${cap(from?.rival ?? '')} TO GET IT` : `IN THE SHOP ONCE YOU BEAT ${cap(from?.rival ?? '')}`, c.x + 29, c.y + 19, lone && has ? (notes ? '#2c7c58' : DIM) : has && now ? '#2c7c58' : '#a05038');
         if (b?.focus) outline(c);
         if (b?.hit) this.open(k);
       });
@@ -97,11 +98,12 @@ export class TackleScene implements Scene {
     /** a box with a title in one of the columns; returns where its inside begins */
     const part = (c: number, h: number, title: string, frame: string): Rect => { c = Math.min(c, cols - 1); const b: Rect = { x: q.x + c * (w + 4), y: y0 + col[c], w, h }; col[c] += h + 4; panel(b, frame); if (title) label(title, b.x + 8, b.y + 7, INK); return b; };
     clipped(q, () => {
-      const about = wrap(k.about, w - 40, TINY), how = k.action ? wrap(cap(k.action.how), w - 40, TINY) : [], own = hooks.length ? [] : wrap(k.soft === 'guarded' ? 'READY TO FISH. ITS OWN HOOKS HAVE A WEED GUARD.' : 'READY TO FISH. IT COMES WITH ITS OWN HOOKS.', w - 40, TINY), [all, now] = this.takers(k, size);
+      const about = wrap(k.about, w - 40, TINY), lone = alone(a), notes = lone ? noted(a, a.spot, k.id, records).length : 0, how = k.action ? wrap(cap(mastered(a, k.id) ? k.action.how : 'How it wants to be worked is for you to find out.'), w - 40, TINY) : [], own = hooks.length ? [] : wrap(k.soft === 'guarded' ? 'READY TO FISH. ITS OWN HOOKS HAVE A WEED GUARD.' : 'READY TO FISH. IT COMES WITH ITS OWN HOOKS.', w - 40, TINY), [all, now] = this.takers(k, size);
       const c = part(0, 21 + (about.length + how.length + own.length) * 7, '', '#48a068'); let y = c.y + 7;
       tackleIcon(k.id, c.x + 11, c.y + c.h / 2 - 7, size);
       about.forEach((s) => { tiny(s, c.x + 32, y, INK); y += 7; }); how.forEach((s) => { tiny(s, c.x + 32, y, '#6848a0'); y += 7; }); own.forEach((s) => { tiny(s, c.x + 32, y, '#a05820'); y += 7; });
-      tiny(all ? `${all} KIND${all === 1 ? '' : 'S'} HERE TAKE${all === 1 ? 'S' : ''} IT, ${now} FEEDING NOW` : k.action && size === 2 ? 'NOTHING HERE TAKES IT THAT BIG' : 'NOTHING HERE TAKES IT', c.x + 32, y, now ? '#2c7c58' : '#a05038');
+      if (lone) tiny(notes ? `IN YOUR NOTES FOR ${notes} KIND${notes > 1 ? 'S' : ''} HERE` : 'NOTHING IN YOUR NOTES FOR THIS WATER', c.x + 32, y, notes ? '#2c7c58' : DIM);
+      else tiny(all ? `${all} KIND${all === 1 ? '' : 'S'} HERE TAKE${all === 1 ? 'S' : ''} IT, ${now} FEEDING NOW` : k.action && size === 2 ? 'NOTHING HERE TAKES IT THAT BIG' : 'NOTHING HERE TAKES IT', c.x + 32, y, now ? '#2c7c58' : '#a05038');
       /** one line to tap: a picture, a name, what it does, and how many are left */
       const line = (b: Rect, id: string, icon: string, name: string, text: string, on: boolean, have: number, f: () => void): void => {
         const t = hot(id, b, q), out = have < 1, ls = wrap(cap(text), b.w - 40, TINY);

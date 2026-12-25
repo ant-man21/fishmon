@@ -3,7 +3,7 @@
 import { FISH } from '../data/dex.ts';
 import type { Species } from '../data/species.ts';
 import { GATHER, GOODS, RODS, SPOTS, TACKLE_BY, shelfOf, type Time } from '../data/tackle.ts';
-import { before, count, isOpen, needs, rarity, rodOf, timeAt, waysOf, type Angler, type Caught } from './fishing.ts';
+import { before, count, free, has, isOpen, needs, rarity, rodOf, timeAt, waysOf, type Angler, type Caught } from './fishing.ts';
 import { DEX } from './mon.ts';
 import { Rng } from './rng.ts';
 
@@ -26,9 +26,9 @@ export const today = (a: Angler): number => Math.floor(a.clock / 1440);
 
 // ---- the shop ----
 /** On the shelf: hooks and chum always, the first bait and lures too, and more after every rival. */
-export const goods = (a: Angler): typeof GOODS => GOODS.filter((g) => !TACKLE_BY[g.id] || a.tackle.includes(g.id));
+export const goods = (a: Angler): typeof GOODS => GOODS.filter((g) => !TACKLE_BY[g.id] || has(a, g.id));
 /** What the shop will sell once you have beaten the right rival. */
-export const later = (a: Angler): { id: string; rival: string }[] => SPOTS.flatMap((s) => s.gift.filter((g) => !a.tackle.includes(g) && GOODS.some((x) => x.id === g)).map((id) => ({ id, rival: s.rival })));
+export const later = (a: Angler): { id: string; rival: string }[] => SPOTS.flatMap((s) => s.gift.filter((g) => !has(a, g) && GOODS.some((x) => x.id === g)).map((id) => ({ id, rival: s.rival })));
 export function buy(a: Angler, id: string): boolean {
   const g = GOODS.find((x) => x.id === id);
   if (!g || (a.coins ?? 0) < g.price || count(a, id) >= 99) return false;
@@ -57,7 +57,7 @@ export function asBait(c: Caught): { id: string; n: number }[] {
   return c.kg >= 5 ? [cut, { id: 'chum', n: c.kg >= 60 ? 2 : 1 }] : [cut];
 }
 /** Throw a bucket of chum. It works for three hours on the clock. */
-export function chum(a: Angler): boolean { if (count(a, 'chum') < 1) return false; a.stock!.chum--; a.chum = { spot: a.spot, until: a.clock + 180 }; return true; }
+export function chum(a: Angler): boolean { if (count(a, 'chum') < 1) return false; if (!free(a)) a.stock!.chum--; a.chum = { spot: a.spot, until: a.clock + 180 }; return true; }
 
 // ---- gathering ----
 /** What can be collected here now, and whether you already did that this time of day. */

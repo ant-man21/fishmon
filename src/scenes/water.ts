@@ -1,6 +1,7 @@
 // At the water: cast, wait for a bite or work the lure, strike, and play the fish
 // in. Or no line at all: steer a net below a fish and lift.
-import { CAST_MINUTES, Fight, advice, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, local, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, throughIce, timeAt, waitFor, waysOf, wired, weedy, WEEDS, spotFor, type Angler, type Caught, type Fought } from '../battle/fishing.ts';
+import { awake, mastered } from '../battle/log.ts';
+import { CAST_MINUTES, Fight, advice, alone, cast, chummed, clockText, count, eaten, foughtOn, fouls, here, hookOf, land as landFish, local, lost, odds, power, rarity, rigged, risk, rodOf, school, sizeOf, stays, takes, throughIce, timeAt, waitFor, wired, weedy, WEEDS, spotFor, type Angler, type Caught, type Fought, wins } from '../battle/fishing.ts';
 import { waiting } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
 import { Drag, Gunk, Snag } from '../battle/foul.ts';
@@ -35,6 +36,10 @@ import { TackleScene } from './tackle.ts';
 import { WorldScene } from './world.ts';
 
 const WORDS = { cast: 'Cast', wait: 'Wait for the float to go under...', bite: 'Fish on!', tap: 'STRIKE!', hold: 'HOLD TO REEL IN', stop: 'IT RUNS! LET GO!', early: 'Too soon! That was only a nibble.', late: 'Too slow! It spat out the hook.', snap: 'The line snapped! Let go when it runs.', slack: 'The line went slack and it shook the hook.', bar: 'LINE' };
+/** What the hands can do with each kind of lure. In Discovery the big button says only this; when to do it is what the player finds out. */
+const HANDS = { steady: 'HOLD TO REEL', pop: 'TAP TO POP', hop: 'HOLD TO LIFT', drift: 'TAP TO MEND' };
+/** how much longer a bite lasts when nobody calls it out */
+const CALM = 0.7;
 type Phase = 'idle' | 'plunge' | 'wait' | 'work' | 'drill' | 'jig' | 'reel' | 'foul' | 'bite' | 'fight' | 'dip' | 'land';
 /** Did you walk here on the map? Then going back leads there. */
 /** `direct` is a battle or some bait found on the map itself, `opened` the water whose rival you just beat for the first time. */
@@ -124,13 +129,15 @@ export class WaterScene implements Scene {
   private young: Caught[] = [];
   private was = { ct: 0, pops: 0, k: 0, phase: 'idle' as Phase, trail: 0 };
   constructor(msg = '') { came.direct = false; const swap = throughIce(this.a); if (swap) saveAngler(this.a); this.msg = msg || swap || this.sight(); for (const f of here(this.spot.id)) swimming(f.id, lengthPx(f.m * USUAL)); }
+  /** Nobody helps: the screen says what happens, not what to do. */
+  private get lone(): boolean { return alone(this.a); }
   /** The fish that like it at this place. */
   private get locals(): Species[] { return here(this.spot.id).filter((f) => stays(f, this.place) >= 0.6); }
   private sight(): string { const all = this.locals; return `${this.place.about}. You caught ${all.filter((f) => records[f.id]?.caught).length} of the ${all.length} kinds that like it here.`; }
   /** Walk on to another place at the same water. */
   private visit(p: Place): void {
     this.place = p; this.a.place = { ...this.a.place, [this.spot.id]: p.id }; saveAngler(this.a); this.fx = new Spray(); this.msg = this.sight(); sfx('splash');
-    const c = COVER[p.cover], { a } = this; if (this.way !== 'rod' || !c.how || hookOf(a) !== 'plain') return;
+    const c = COVER[p.cover], { a } = this; if (this.lone || this.way !== 'rod' || !c.how || hookOf(a) !== 'plain') return;
     this.msg = takes(a.bait, 'weedless') ? `${p.about}. ${c.how === 'gunk' ? 'Weeds wrap round a plain hook' : 'A plain hook gets stuck here'}, a weedless one slips through.` : c.how === 'gunk' ? `${p.about}. Keep your ${TACKLE_BY[a.bait].name} moving, or it sinks into the weeds.` : `${p.about}. Open hooks get stuck here.`;
   }
   /** On the ice with a rod: no casting, but a hole. */
@@ -158,7 +165,8 @@ export class WaterScene implements Scene {
     this.nibbles = this.way === 'rod' && this.s ? Array.from({ length: rng.int(0, 2) }, () => 1.1 + rng.next() * (this.wait - 1.7)) : [];
     const all = this.locals, f = rng.pick(all.filter((x) => !records[x.id]?.caught).concat(rng.pick(all)));
     this.tip = `${f.name}: ${local(f.hook.tip)}`;
-    this.msg = a.weed ? 'There it goes, weeds and all. Do not expect much.' : act ? act.how : WORDS.wait;
+    if (this.lone) { const l = all.filter((x) => a.log?.[x.id]?.tip && !records[x.id]?.caught), q = l.length ? rng.pick(l) : null; this.tip = q ? `${a.log![q.id].tip!.who} on ${q.name}: ${local(q.hook.tip)}` : ''; } // only what somebody told you
+    this.msg = a.weed ? 'There it goes, weeds and all. Do not expect much.' : act ? (mastered(a, a.bait) ? act.how : `Out goes the ${TACKLE_BY[a.bait].name}. Now make it look alive.`) : this.lone ? 'The float sits still. Watch it.' : WORDS.wait;
     setTimeout(() => sfx('slash'), CAST.back * 1000); setTimeout(() => sfx('splash'), CAST.land * 1000);
   }
   /** Over the side with the tag gun. What happens below has a screen of its own. */
@@ -176,7 +184,7 @@ export class WaterScene implements Scene {
     do this.s = cast(a.spot, a.bait, time, rng, o); while (!this.s && !a.team.length && odds(a.spot, a.bait, time, o).fish.length);
     this.drag = k.how === 'gunk' && a.team.length ? new Drag(k.p, rng) : null; this.foul = ''; this.knot = null; this.bit = false; this.work = null; this.nibbles = [];
     this.luck = rng.next(); this.c = this.s && landFish(this.s, this.spot, rng, 0, sizeOf(a), this.luck); this.long = this.c?.m ?? 0; this.ready();
-    this.jig = new Jig(rng); this.phase = 'jig'; this.wait = 1.4 + rng.next() * 2.2; this.msg = 'Drag up and down anywhere: the hook follows. Watch the finder.'; sfx('splash');
+    this.jig = new Jig(rng); this.phase = 'jig'; this.wait = 1.4 + rng.next() * 2.2; this.msg = this.lone ? 'Drag up and down anywhere: the hook follows.' : 'Drag up and down anywhere: the hook follows. Watch the finder.'; sfx('splash');
   }
   /** Turning the drill. */
   private drill(dt: number): void {
@@ -188,11 +196,11 @@ export class WaterScene implements Scene {
   private dance(dt: number): void {
     const j = this.jig!, { a, s } = this, at = touch();
     if (at && this.finger) j.pull((at.y - this.finger.y) / this.fall); this.finger = at;
-    if (s && !j.fish && j.time > this.wait) { j.meet(s, rarity(s)); this.msg = 'A mark on the finder! Bring the hook just above it and make it dance.'; sfx('bubble'); }
+    if (s && !j.fish && j.time > this.wait) { j.meet(s, rarity(s)); this.msg = this.lone ? 'A mark on the finder.' : 'A mark on the finder! Bring the hook just above it and make it dance.'; sfx('bubble'); }
     if (this.drag?.step(dt, j.y > 0.72 ? 1 : 0)) this.weeds(1);
     const was = j.near, r = j.step(dt);
-    if (j.near !== was) { if (j.near) { this.msg = 'It is right there. Hold it dead still!'; sfx('type'); } else if (this.s) { this.msg = 'You scared it. Gently, make it dance again.'; sfx('weak'); } }
-    if (r === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, j.quality * (TACKLE_BY[a.bait].action ? 1 : 0.5), sizeOf(a), this.luck); this.ready(); this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = 'The rod tip dips! Lift!'; sfx('bite'); }
+    if (j.near !== was) { if (j.near) { this.msg = this.lone ? 'It is right there, looking at it.' : 'It is right there. Hold it dead still!'; sfx('type'); } else if (this.s) { this.msg = this.lone ? 'It backed off.' : 'You scared it. Gently, make it dance again.'; sfx('weak'); } }
+    if (r === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, j.quality * (TACKLE_BY[a.bait].action ? 1 : 0.5), sizeOf(a), this.luck); this.ready(); this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = this.lone ? 'The rod tip dips!' : 'The rod tip dips! Lift!'; sfx('bite'); }
     else if (r === 'gone') this.lose('It had a good look and swam off. Dance when it is far, dead still when it is near.', 'shrink');
     else if (!this.s && j.time > QUIET) this.lose(odds(a.spot, a.bait, timeAt(a.clock), rigged(a)).bite < 0.4 ? advice(a) : 'Nothing on the finder this time. They come and go, so give it another try.', 'shrink');
   }
@@ -231,8 +239,8 @@ export class WaterScene implements Scene {
   private hook(): void {
     const { work, a } = this, h = hookOf(a);
     if (h === 'weedless' && TACKLE_BY[a.bait].soft !== 'guarded' && this.rng.next() < 0.18) { this.lose('You pull, and it comes off. That happens with a weedless hook.'); return; }
-    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!), this.rng, work ? Math.max(0.45, work.out) : this.jig ? 0.4 + this.jig.y * 0.6 : 1, { teeth: !!this.s!.hook.teeth && !wired(a) && a.team.length > 0, circle: h === 'circle', on: this.spot.iced ? 'mid' : foughtOn(a.bait) }); this.work = this.jig = null;
-    this.msg = `${WORDS.bite} ${FOUGHT[this.fight.on]}`; sfx('splash');
+    this.phase = 'fight'; this.pt = 0; this.leap = 9; this.face = 1; this.fight = new Fight(power(this.s!, this.c!) * (this.lone && rarity(this.s!) > 2 ? 0.75 : 1), this.rng, work ? Math.max(0.45, work.out) : this.jig ? 0.4 + this.jig.y * 0.6 : 1, { teeth: !!this.s!.hook.teeth && !wired(a) && a.team.length > 0, circle: h === 'circle', on: this.spot.iced ? 'mid' : foughtOn(a.bait) }); this.work = this.jig = null;
+    this.msg = this.lone ? WORDS.bite : `${WORDS.bite} ${FOUGHT[this.fight.on]}`; sfx('splash');
   }
   /** Weeds got on the hook. The cast goes on, but a fish that sees them mostly turns away. */
   private weeds(more: number): void {
@@ -276,7 +284,7 @@ export class WaterScene implements Scene {
       this.s = cast(a.spot, a.bait, timeAt(a.clock), this.rng, rigged(a));
       if (this.s) { w.fish = rarity(this.s); this.ready(); }
     }
-    if (e === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, w.quality, sizeOf(a), this.luck); this.ready(); this.phase = 'bite'; this.pt = 0; this.msg = act.hold ? 'It blew up on it! Wait until it has it...' : act.style === 'steady' ? 'It hit! Keep reeling!' : WORDS.bite; sfx(act.hold ? 'splash' : 'bite'); }
+    if (e === 'bite') { this.c = landFish(this.s!, this.spot, this.rng, w.quality, sizeOf(a), this.luck); this.ready(); this.phase = 'bite'; this.pt = 0; this.msg = this.lone ? (act.hold ? 'It blew up on it!' : act.style === 'steady' ? 'Something hit it!' : 'The line jumps!') : act.hold ? 'It blew up on it! Wait until it has it...' : act.style === 'steady' ? 'It hit! Keep reeling!' : WORDS.bite; sfx(act.hold ? 'splash' : 'bite'); }
     else if (e === 'in') { const near = this.s ? `Something followed the ${TACKLE_BY[a.bait].name}, then turned away.` : ''; this.lose(this.s ? `${near} ${w.advice}`.trim() : advice(a), 'shrink'); }
   }
   /** Back to where you can cast again. The finger may still be down, on the spot where the cast button comes back. */
@@ -306,19 +314,19 @@ export class WaterScene implements Scene {
       if (tap && this.nib > 0 && !circle) { this.lose(w.early); return; }
       if (this.pt > this.wait && (!this.c || swimming(this.c.sp, closePx(this.c.m), 0, true) || this.pt > this.wait + 4)) {
         if (!this.s) { this.lose(advice(this.a), 'shrink'); return; }
-        this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = circle ? 'It is hooking itself. No strike, just reel!' : w.bite; sfx('bite');
+        this.phase = 'bite'; this.pt = 0; this.bit = true; this.msg = this.lone ? 'The float went under!' : circle ? 'It is hooking itself. No strike, just reel!' : w.bite; sfx('bite');
       }
     } else if (this.phase === 'bite') {
       const act = this.work?.act, early = act?.hold ?? 0, q = touch(), flick = !!this.jig && !!q && !!this.finger && q.y < this.finger.y - 6; if (!q || !this.finger) this.finger = q;
       if (tap && this.pt < early) { this.phase = 'work'; this.pt = 0; this.work!.miss(); this.msg = 'Too soon! You pulled it away. Keep going, it may come back.'; sfx('weak'); }
       else if (tap || flick || ((circle || act?.style === 'steady') && pressing() && this.pt > 0.3)) this.hook(); // on a straight retrieve the fish hooks itself
-      else if (this.pt > 1.5 + early + (circle ? 2 : 0) - rarity(this.s!) * 0.12) this.lose(w.late);
+      else if (this.pt > 1.5 + (this.lone ? CALM : 0) + early + (circle ? 2 : 0) - rarity(this.s!) * 0.12) this.lose(w.late);
     } else if (this.phase === 'fight') {
       const f = this.fight!, on = pressing(), r = f.step(dt, on);
       if (on && (this.click += dt) > 0.07) { this.click = 0; sfx('type'); }
       if (f.running !== this.wasRunning) { this.wasRunning = f.running; if (f.running) { sfx('splash'); if (!this.spot.iced && leaper(this.s!) && (f.on === 'top' ? Math.random() < 0.85 : f.line < (f.on === 'deep' ? 0.5 : 0.92) && Math.random() < 0.6)) this.leap = 0; } }
       if (r === 'in') { this.a.clock += CAST_MINUTES; this.a.weed = 0; this.note = this.bit ? eaten(this.a) : ''; saveAngler(this.a); dropTouch(); this.fight = null; this.phase = 'land'; this.pt = 0; this.msg = 'Here it comes!'; sfx('splash'); }
-      else if (r === 'cut') this.lose(`Bitten through! ${this.s!.name} teeth cut line. A wire leader stops that. ${this.broke()}`.trim(), 'weak');
+      else if (r === 'cut') this.lose(`Bitten through! ${this.lone && !records[this.s!.id]?.caught ? 'Whatever that was, its' : this.s!.name} teeth cut line. A wire leader stops that. ${this.broke()}`.trim(), 'weak');
       else if (r !== 'on') this.lose(r === 'snap' ? `${w.snap} ${this.broke()}`.trim() : w.slack, r === 'snap' ? 'weak' : 'down');
     } else if (this.phase === 'land' && this.pt > HAUL && this.pt - dt <= HAUL) { sfx('level'); go(new CatchScene(this.a, this.c!, undefined, this.note)); }
   }
@@ -335,14 +343,14 @@ export class WaterScene implements Scene {
     g.fillStyle = '#28405c'; g.fillRect(0, H, v.w, v.h - H); if (side) g.fillRect(W, 0, side, v.h);
 
     // the message box doubles as a place to learn while you wait
-    const mr: Rect = { x: left + 4, y: H + 2, w: W - left - 8, h: msgH - 4 }, tip = this.phase === 'wait' && this.pt > 0.5 && !a.weed;
+    const mr: Rect = { x: left + 4, y: H + 2, w: W - left - 8, h: msgH - 4 }, tip = this.phase === 'wait' && this.pt > 0.5 && !a.weed && !!this.tip, { lone } = this;
     panel(mr, TIME_INFO[time].col);
     if (tip) tiny(this.msg.toUpperCase(), mr.x + 8, mr.y + 6, '#2c6c98');
     const lines = tip ? wrap(this.tip, mr.w - 14, TINY) : wrap(this.msg, mr.w - 16);
     const wk = this.phase === 'work' ? this.work : null, jg = this.phase === 'jig' ? this.jig : null, cast0 = this.iced ? (this.open ? 'Drop the line' : 'Drill a hole') : w.cast;
-    if (jg && jg.time > 1) { const n = jg.interest; tiny(!jg.fish ? 'THE FINDER IS EMPTY SO FAR' : jg.near ? 'IT IS NOSE TO NOSE WITH IT!' : n < 0.1 ? 'A MARK! WHAT WILL IT DO?' : n < 0.55 ? 'IT SWIMS OVER TO LOOK...' : 'IT IS COMING CLOSER!', mr.x + 8, mr.y + mr.h - 10, n < 0.45 ? DIM : '#c05028'); }
-    if (wk && this.ct > FLIGHT) { const n = wk.interest; tiny(!wk.fish || n < 0.05 ? (a.weed ? 'FISH TURN AWAY FROM THE WEEDS' : 'NOTHING BEHIND IT YET') : n < 0.45 ? 'SOMETHING IS FOLLOWING IT...' : n < 0.8 ? 'IT IS GETTING CLOSER!' : 'IT IS RIGHT BEHIND IT!', mr.x + 8, mr.y + mr.h - 10, n < 0.45 ? DIM : '#c05028'); }
-    if (tip) lines.slice(0, 4).forEach((q, i) => tiny(q, mr.x + 8, mr.y + 14 + i * 7, INK)); else lines.slice(0, wk || jg ? 2 : 3).forEach((q, i) => label(q, mr.x + 8, mr.y + 7 + i * 11, INK));
+    if (jg && jg.time > 1 && !lone) { const n = jg.interest; tiny(!jg.fish ? 'THE FINDER IS EMPTY SO FAR' : jg.near ? 'IT IS NOSE TO NOSE WITH IT!' : n < 0.1 ? 'A MARK! WHAT WILL IT DO?' : n < 0.55 ? 'IT SWIMS OVER TO LOOK...' : 'IT IS COMING CLOSER!', mr.x + 8, mr.y + mr.h - 10, n < 0.45 ? DIM : '#c05028'); }
+    if (wk && this.ct > FLIGHT && !lone) { const n = wk.interest; tiny(!wk.fish || n < 0.05 ? (a.weed ? 'FISH TURN AWAY FROM THE WEEDS' : 'NOTHING BEHIND IT YET') : n < 0.45 ? 'SOMETHING IS FOLLOWING IT...' : n < 0.8 ? 'IT IS GETTING CLOSER!' : 'IT IS RIGHT BEHIND IT!', mr.x + 8, mr.y + mr.h - 10, n < 0.45 ? DIM : '#c05028'); }
+    if (tip) lines.slice(0, 4).forEach((q, i) => tiny(q, mr.x + 8, mr.y + 14 + i * 7, INK)); else lines.slice(0, (wk || jg) && !lone ? 2 : 3).forEach((q, i) => label(q, mr.x + 8, mr.y + 7 + i * 11, INK));
 
     // controls
     const idle = this.phase === 'idle', weed = this.way === 'rod' ? a.weed ?? 0 : 0, fewer = `${Math.round((1 - weedy(weed)) * 100)}% FEWER BITES`;
@@ -364,15 +372,17 @@ export class WaterScene implements Scene {
     else {
       const f = this.fight, warn = !!f && (f.running || f.tension > 0.78), cue = this.ct < FLIGHT ? null : wk?.cue, holdOn = this.phase === 'bite' && this.pt < (this.work?.act.hold ?? 0);
       const dip = this.phase === 'dip' && this.shoal.length && this.ct > CAST.land ? this.dip!.cue : null;
-      const [txt, col] = this.phase === 'drill' ? ['HOLD TO DRILL', '#d8703c'] : jg ? (jg.fish ? [jg.cue.text, jg.near ? '#c83838' : jg.cue.do === 'dance' ? '#48a068' : '#4870a0'] : ['DRAG UP AND DOWN', '#48a068']) : this.phase === 'bite' && this.jig ? ['LIFT!', '#d8703c'] : dip ? [dip.text, dip.do === 'lift' ? (Math.floor(this.t * 8) % 2 ? '#e8883c' : '#d8703c') : dip.do === 'rest' ? '#c83838' : '#48a068'] : ['wait', 'land', 'reel', 'dip', 'plunge'].includes(this.phase) || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : this.phase === 'foul' ? ['PULL!', '#d8703c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && (this.work?.act.style === 'steady' || (hk === 'circle' && this.way === 'rod')) ? [this.work ? 'KEEP REELING!' : 'JUST REEL!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [!warn ? w.hold : this.way !== 'rod' ? w.stop : !f?.running ? 'TOO TIGHT! LET GO!' : this.leap < LEAP ? 'IT JUMPS! LET GO!' : f.on === 'deep' ? 'IT DIVES! LET GO!' : w.stop, warn ? '#c83838' : '#48a068'];
+      /** the same words all the time, whatever is going on */
+      const bare = lone ? (wk ? HANDS[wk.act.style] : jg ? 'DRAG UP AND DOWN' : this.phase === 'dip' && this.ct > CAST.land ? 'DRAG, LET GO TO SCOOP' : this.phase === 'bite' ? (this.work ? HANDS[this.work.act.style] : this.jig ? 'LIFT' : 'STRIKE') : this.phase === 'wait' && this.ct > FLIGHT ? 'STRIKE' : f ? 'HOLD TO REEL' : '') : '';
+      const [txt, col] = bare ? [bare, '#48a068'] : this.phase === 'drill' ? ['HOLD TO DRILL', '#d8703c'] : jg ? (jg.fish ? [jg.cue.text, jg.near ? '#c83838' : jg.cue.do === 'dance' ? '#48a068' : '#4870a0'] : ['DRAG UP AND DOWN', '#48a068']) : this.phase === 'bite' && this.jig ? ['LIFT!', '#d8703c'] : dip ? [dip.text, dip.do === 'lift' ? (Math.floor(this.t * 8) % 2 ? '#e8883c' : '#d8703c') : dip.do === 'rest' ? '#c83838' : '#48a068'] : ['wait', 'land', 'reel', 'dip', 'plunge'].includes(this.phase) || (wk && !cue) || holdOn ? [holdOn ? 'WAIT FOR IT...' : '...', '#50647c'] : this.phase === 'foul' ? ['PULL!', '#d8703c'] : cue ? [cue.text, cue.do === 'rest' ? '#4870a0' : '#48a068'] : this.phase === 'bite' && (this.work?.act.style === 'steady' || (hk === 'circle' && this.way === 'rod')) ? [this.work ? 'KEEP REELING!' : 'JUST REEL!', '#e03c30'] : this.phase === 'bite' ? [w.tap, '#e03c30'] : [!warn ? w.hold : this.way !== 'rod' ? w.stop : !f?.running ? 'TOO TIGHT! LET GO!' : this.leap < LEAP ? 'IT JUMPS! LET GO!' : f.on === 'deep' ? 'IT DIVES! LET GO!' : w.stop, warn ? '#c83838' : '#48a068'];
       if (!['wait', 'land', 'reel', 'dip', 'plunge'].includes(this.phase)) hot('act', cb);
-      box(cb, col, this.phase === 'bite' && !holdOn && Math.floor(this.t * 12) % 2 ? '#ffffff' : INK, { hi: 'rgba(255,255,255,0.35)', lo: (f || wk || dip || jg || this.phase === 'drill') && pressing() ? undefined : 'rgba(0,0,0,0.25)' });
+      box(cb, col, this.phase === 'bite' && !lone && !holdOn && Math.floor(this.t * 12) % 2 ? '#ffffff' : INK, { hi: 'rgba(255,255,255,0.35)', lo: (f || wk || dip || jg || this.phase === 'drill') && pressing() ? undefined : 'rgba(0,0,0,0.25)' });
       label(txt, cb.x + cb.w / 2, cb.y + cb.h / 2 - 4 + ((f || wk) && pressing() ? 1 : 0), '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' });
     }
     const all = here(spot.id), find = toGather(a), wait = waiting(a, spot.id), open = !!find && !find.done, row: [string, string, string, () => void][] = [
-      ['here', `FISH ${all.filter((f) => records[f.id]?.caught).length}/${all.length}`, '#8868b0', () => go(new FishHereScene(spot))],
+      ['here', `${lone ? 'LOG' : 'FISH'} ${all.filter((f) => records[f.id]?.caught).length}/${all.length}`, lone ? '#a87030' : '#8868b0', () => go(new FishHereScene(spot))],
       ['mine', `TEAM ${a.team.length}`, '#48a068', () => go(new MyFishScene(() => go(new WaterScene()), '', 'team'))],
-      ['rival', wait ? `BATTLE ${wait}` : 'BATTLE', !a.beat[spot.id] || wait ? '#c8443c' : '#7890a4', () => go(new FoesScene(spot))],
+      ['rival', wait ? `BATTLE ${wait}` : 'BATTLE', !wins(a, spot.id) || wait ? '#c8443c' : '#7890a4', () => go(new FoesScene(spot))],
       ['gather', 'GATHER', open ? '#d09028' : '#7890a4', () => { if (!open) this.msg = this.search(); else if (find.ids.length > 1) this.page = 'gather'; else go(new GatherScene(find.ids[0])); }],
       ['time', 'REST', '#5878c0', () => { this.page = 'time'; }],
     ];
@@ -520,7 +530,7 @@ export class WaterScene implements Scene {
         if (!run && d.watches(f)) { const hot2 = f.alarm > 0.5; box({ x: Math.round(x) - 5, y: Math.round(y) - 27, w: 11, h: 13 }, '#f8f8e8', INK, { round: 1 }); label(hot2 ? '!' : '?', Math.round(x) + 0.5, Math.round(y) - 24, hot2 ? '#e03020' : '#d08020', { align: 'center' }); }
       });
     }
-    if (phase === 'bite' && was.phase !== 'bite') { fx.star(home[0], home[1]); for (let i = 0; i < 6; i++) fx.bubble(home[0] + 4, home[1]); if (work && work.act.deep < 0.12) fx.splash(home[0], heft); }
+    if (phase === 'bite' && was.phase !== 'bite') { if (!this.lone) fx.star(home[0], home[1]); for (let i = 0; i < 6; i++) fx.bubble(home[0] + 4, home[1]); if (work && work.act.deep < 0.12) fx.splash(home[0], heft); }
 
     if (off) { g.save(); g.translate(off, 0); }
     const d = this.dip, tip = angler(p, t, { way, rod: rodOf(a), stub: iced, hoop, sea: p.edge[2], cast: on && way !== 'net' && !iced ? this.ct : 99, pull: way === 'net' ? (phase === 'land' ? 0.8 : d && d.lift >= 0 ? 0.6 : 0) : pull, reel: (phase === 'fight' || phase === 'work') && pressing() && this.ct > FLIGHT && work?.act.style !== 'pop', on: on && !(way === 'dive' && this.ct < 0.12) && phase !== 'land', fight: phase === 'fight', happy: phase === 'land' });
@@ -567,9 +577,9 @@ export class WaterScene implements Scene {
       if (phase === 'drill') auger(p, this.hx, this.bore, t, pressing());
       finder(W - 15, under, low, jig ? jig.y : null, jig?.fish ? jig.deep : f ? f.line : null, jig ? jig.interest : f ? 1 : 0, t);
     }
-    if (work && phase === 'work' && work.wordAge < 0.9 && this.ct > FLIGHT) tiny(work.word, home[0], Math.max(surf - 8, home[1] - 16) - work.wordAge * 10, work.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
-    if (jig && phase === 'jig' && jig.wordAge < 0.9) tiny(jig.word, home[0], home[1] - 16 - jig.wordAge * 10, jig.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
-    if (phase === 'bite') { const k = Math.min(1, this.pt / 0.14), y = Math.round((way === 'rod' && !(work && work.act.deep > 0.1) ? surf - 30 : home[1] - 36) + (1 - k) * 8 - Math.abs(Math.sin(this.pt * 11)) * 3 * k), x = Math.round(home[0]), hh = Math.max(5, Math.round(17 * k)); box({ x: x - 7, y: y + 17 - hh, w: 14, h: hh }, '#f8f8e8'); g.fillStyle = '#f8f8e8'; g.fillRect(x - 2, y + 16, 4, 2); g.fillStyle = INK; g.fillRect(x - 1, y + 18, 2, 1); if (k === 1) label('!', x, y + 5, '#e03020', { align: 'center' }); }
+    if (work && phase === 'work' && work.wordAge < 0.9 && this.ct > FLIGHT && !this.lone) tiny(work.word, home[0], Math.max(surf - 8, home[1] - 16) - work.wordAge * 10, work.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
+    if (jig && phase === 'jig' && jig.wordAge < 0.9 && !this.lone) tiny(jig.word, home[0], home[1] - 16 - jig.wordAge * 10, jig.nice ? '#a8f880' : '#ffc070', { align: 'center', shadow: '#182038' });
+    if (phase === 'bite' && !this.lone) { const k = Math.min(1, this.pt / 0.14), y = Math.round((way === 'rod' && !(work && work.act.deep > 0.1) ? surf - 30 : home[1] - 36) + (1 - k) * 8 - Math.abs(Math.sin(this.pt * 11)) * 3 * k), x = Math.round(home[0]), hh = Math.max(5, Math.round(17 * k)); box({ x: x - 7, y: y + 17 - hh, w: 14, h: hh }, '#f8f8e8'); g.fillStyle = '#f8f8e8'; g.fillRect(x - 2, y + 16, 4, 2); g.fillStyle = INK; g.fillRect(x - 1, y + 18, 2, 1); if (k === 1) label('!', x, y + 5, '#e03020', { align: 'center' }); }
     if (chummed(a)) { for (let i = 0; i < 26; i++) { const k = (t * 0.05 + i * 0.137) % 1, x = hand[0] + 40 + ((i * 47) % 120) + Math.sin(t + i) * 5, y = surf + 4 + k * deep * 0.7; g.globalAlpha = 0.7 * (1 - k); g.fillStyle = i % 3 ? '#a84848' : '#e8a898'; g.fillRect(Math.round(x), Math.round(y), i % 4 ? 2 : 3, 2); } g.globalAlpha = 1; box({ x: left + 4, y: top + 4, w: 54, h: 12 }, '#b0586c', INK, { round: 1 }); tiny(`CHUM ${Math.max(1, Math.ceil((a.chum!.until - a.clock) / 60))} H`, left + 31, top + 7, '#ffffff', { align: 'center' }); }
     if (this.knot instanceof Snag) snagView({ x: Math.round(left + (W - left - Math.min(W - left - 16, 200)) / 2), y: top + 5, w: Math.min(W - left - 16, 200), h: 36 }, this.knot);
     if (this.knot instanceof Gunk) { const h = Math.min(H - top - 12, 134), w = Math.min(W - left - 16, Math.round(h * 1.6)); this.field = gunkView({ x: Math.round(left + (W - left - w) / 2), y: Math.round(top + (H - top - h) / 2), w, h }, this.knot, a.bait, t); }
@@ -581,21 +591,21 @@ export class WaterScene implements Scene {
     if (f || (work && phase === 'work') || (jig && phase === 'jig')) {
       const bw = Math.min(W - left - 16, 190), x = Math.round(left + (W - left - bw) / 2), y = top + 5, X = x + 33, L = bw - 40, px = (k: number) => Math.round(L * Math.max(0, Math.min(1, k)));
       const bar = (yy: number, name: string, k: number, col: string) => { tiny(name, x + 6, yy + 1, INK); g.fillStyle = INK; g.fillRect(X - 1, yy, L + 2, 7); g.fillStyle = '#5a6478'; g.fillRect(X, yy + 1, L, 5); g.fillStyle = col; g.fillRect(X, yy + 1, px(k), 5); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(X, yy + 1, px(k), 1); };
-      box({ x, y, w: bw, h: 26 }, '#f8f8e8', INK);
+      box({ x, y, w: bw, h: this.lone && !f ? 16 : 26 }, '#f8f8e8', INK);
       if (f) {
         bar(y + 4, WORDS.bar, f.tension, f.tension > 0.78 ? '#e84838' : f.tension > 0.5 ? '#f0b830' : '#58c070');
         g.fillStyle = '#e84838'; g.fillRect(X + px(0.78), y + 4, 1, 7);
         bar(y + 14, 'REEL', 1 - f.line, '#4890d8');
       } else if (jig) {
-        const { lo, hi } = jig, live = jig.k >= lo && jig.k <= hi; bar(y + 4, jig.near ? 'STILL' : 'DANCE', 0, '#58c070'); g.fillStyle = live ? '#70e080' : '#48a068'; g.fillRect(X + px(lo), y + 5, px(hi) - px(lo), 5);
+        const { lo, hi } = jig, live = !this.lone && jig.k >= lo && jig.k <= hi; bar(y + 4, this.lone ? 'MOVE' : jig.near ? 'STILL' : 'DANCE', 0, '#58c070'); if (!this.lone) { g.fillStyle = live ? '#70e080' : '#48a068'; g.fillRect(X + px(lo), y + 5, px(hi) - px(lo), 5); }
         const nx = X + Math.min(L - 3, px(jig.k)); g.fillStyle = INK; g.fillRect(nx - 1, y + 2, 5, 11); g.fillStyle = live ? '#ffffff' : '#f0b830'; g.fillRect(nx, y + 3, 3, 9);
-        bar(y + 14, jig.near ? 'BITE' : 'FISH', jig.near ? jig.sure : jig.interest, jig.near ? '#e84838' : '#f0b830');
+        if (!this.lone) bar(y + 14, jig.near ? 'BITE' : 'FISH', jig.near ? jig.sure : jig.interest, jig.near ? '#e84838' : '#f0b830');
       } else if (work) {
-        const { lo, hi, style } = work.act, live = work.k >= lo && work.k <= hi;
+        const { lo, hi, style } = work.act, know = mastered(a, a.bait), live = know && work.k >= lo && work.k <= hi; // the right range shows once a fish has told you
         bar(y + 4, { steady: 'SPEED', pop: 'PAUSE', hop: 'LIFT', drift: 'DRAG' }[style], 0, '#58c070');
-        g.fillStyle = live ? '#70e080' : '#48a068'; g.fillRect(X + px(lo), y + 5, px(hi) - px(lo), 5);
+        if (know) { g.fillStyle = live ? '#70e080' : '#48a068'; g.fillRect(X + px(lo), y + 5, px(hi) - px(lo), 5); }
         const nx = X + Math.min(L - 3, px(work.k)); g.fillStyle = INK; g.fillRect(nx - 1, y + 2, 5, 11); g.fillStyle = live ? '#ffffff' : '#f0b830'; g.fillRect(nx, y + 3, 3, 9);
-        bar(y + 14, 'FISH', work.interest, work.interest > 0.75 ? '#e84838' : '#f0b830');
+        if (!this.lone) bar(y + 14, 'FISH', work.interest, work.interest > 0.75 ? '#e84838' : '#f0b830');
       }
     }
     g.restore();
@@ -620,8 +630,8 @@ export class WaterScene implements Scene {
       label('Rest until...', v.w / 2, r.y + 9, INK, { align: 'center' });
       tiny('MOST FISH FEED AT CERTAIN TIMES', v.w / 2, r.y + 21, DIM, { align: 'center' });
       TIMES.forEach((q, i) => {
-        const n = here(spot.id).filter((f) => waysOf(f).time.includes(q)).length;
-        if (button(`until-${q}`, { x: r.x + 8 + (i % 2) * 87, y: r.y + 31 + (i >> 1) * 33, w: 84, h: 30 }, TIME_INFO[q].name, { col: q === time ? '#98a4b0' : TIME_INFO[q].col, off: q === time, sub: q === time ? 'NOW' : `${n} KINDS FEED` })) { a.clock = waitFor(a.clock, q); saveAngler(a); this.page = ''; this.msg = `You rested until ${q}. ${n} kinds of fish feed here now.`; sfx('heal'); }
+        const n = awake(a, spot.id, q, records).length;
+        if (button(`until-${q}`, { x: r.x + 8 + (i % 2) * 87, y: r.y + 31 + (i >> 1) * 33, w: 84, h: 30 }, TIME_INFO[q].name, { col: q === time ? '#98a4b0' : TIME_INFO[q].col, off: q === time, sub: q === time ? 'NOW' : this.lone ? `${n} IN YOUR NOTES` : `${n} KINDS FEED` })) { a.clock = waitFor(a.clock, q); saveAngler(a); this.page = ''; this.msg = this.lone ? `You rested until ${q}.` : `You rested until ${q}. ${n} kinds of fish feed here now.`; sfx('heal'); }
       });
       if (button('close', { x: r.x + 8, y: r.y + 99, w: W - 17, h: 18 }, 'STAY HERE', { tiny: true, col: '#687890' })) this.page = '';
       return;

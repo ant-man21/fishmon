@@ -19,6 +19,7 @@ import { resumeRival } from './rivals.ts';
 import { SavesScene, dayOf, play } from './saves.ts';
 import { resumeQuick } from './setup.ts';
 import { resumeStreak } from './streak.ts';
+import { askWay, wayOf } from './trip.ts';
 
 let logo: HTMLCanvasElement | null = null;
 /** FISHMON in chunky letters: gradient, highlight, thick outline. */
@@ -77,7 +78,7 @@ export class TitleScene implements Scene {
     let y = Math.round(land ? v.top + (v.h - v.top - v.bottom - all) / 2 : floor + 16 + Math.max(0, (room - all) / 2));
     const sub = (s: string): string | undefined => (h >= 24 ? s : undefined);
     if (this.quick) { if (button('menu-Continue battle', { x: mx, y, w: menuW, h }, 'Continue battle', { col: '#d0503c', sub: sub(`VS ${this.quick.foe.toUpperCase()}`) })) ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, angler: resumeRival })[this.quick.mode](this.quick); y += h + gap; }
-    if (this.fishing({ x: mx, y, w: menuW, h: big })) play();
+    if (this.fishing({ x: mx, y, w: menuW, h: big })) { if (begun(slotNow())) play(); else askWay(slotNow(), play, () => go(new TitleScene())); }
     y += big + gap;
     if (button('menu-Fishdex', { x: mx, y, w: half, h }, 'Fishdex', { col: '#c85870', sub: sub(`${FISH.length} FISH`) })) go(new DexScene());
     if (button('menu-Saves', { x: mx + half + gap, y, w: half, h }, 'Saves', { col: '#48a068', sub: sub(`${SLOTS.filter(begun).length} OF ${SLOTS.length} IN USE`) })) go(new SavesScene());
@@ -95,7 +96,7 @@ export class TitleScene implements Scene {
     const c = spotThumb(here, pw, ph - 2); if (c) g.drawImage(c, r.x + 6, r.y + d + 6);
     text(g, 'Go fishing', mid, y, '#ffffff', { align: 'center', scale: 2, shadow: 'rgba(20,24,48,0.45)' });
     tiny(old ? `${SPOT_BY[here].name.toUpperCase()}, DAY ${dayOf(a)}` : 'CATCH A TEAM', mid, y + 20, '#ffffff', { align: 'center' });
-    tiny(old ? `SAVE ${slotNow()}: ${caught} OF ${FISH.length} CAUGHT` : 'OF YOUR OWN', mid, y + 28, '#fff0c0', { align: 'center' });
+    tiny(old ? `${(a.mode ?? 'guided') === 'guided' ? `SAVE ${slotNow()}` : wayOf(a.mode).name.toUpperCase()}: ${caught} OF ${FISH.length} CAUGHT` : 'OF YOUR OWN', mid, y + 28, '#fff0c0', { align: 'center' });
     return b.hit;
   }
 }

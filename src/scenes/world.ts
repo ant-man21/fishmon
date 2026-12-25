@@ -5,7 +5,7 @@
 import { duels, type Duel } from '../battle/anglers.ts';
 import { toGather } from '../battle/bag.ts';
 import { arrive, back, boardOf, enter, leads, meets, onward, route, shore } from '../battle/walk.ts';
-import { clockText, sizeOf, timeAt, type Angler } from '../battle/fishing.ts';
+import { clockText, sizeOf, timeAt, wins, type Angler } from '../battle/fishing.ts';
 import { sfx } from '../audio.ts';
 import { COVER, PLACES } from '../data/places.ts';
 import { SPOT_BY, TIME_INFO, type Time } from '../data/tackle.ts';
@@ -107,7 +107,7 @@ export class WorldScene implements Scene {
     const a = this.a, me = arrive(a, from), id = me.area!;
     this.fresh = !a.walk; this.me = me; this.b = boardOf(a, id); this.place = placeAt(this.b, me.x, me.y);
     const { people, rival, finds, gate } = this.b.area;
-    this.folk = [...duels(a, id).map((d) => ({ n: d.n, at: people[d.n], look: d.look, done: d.done, d })), { n: -1, at: rivalAt(this.b), look: rival.look, done: !!a.beat[id], d: null }, ...(this.b.area.end?.crew ?? []).map((q, i) => ({ n: CREW + i, at: q, look: q.look, done: true, d: null }))];
+    this.folk = [...duels(a, id).map((d) => ({ n: d.n, at: people[d.n], look: d.look, done: d.done, d })), { n: -1, at: rivalAt(this.b), look: rival.look, done: !!wins(a, id), d: null }, ...(this.b.area.end?.crew ?? []).map((q, i) => ({ n: CREW + i, at: q, look: q.look, done: true, d: null }))];
     const turn = Math.floor(a.clock / 240), f = toGather({ ...a, spot: id }), bait = f ? f.ids[turn % f.ids.length] : '', l = f && !f.done && finds[bait]; if (l) { const [x, y] = l[turn % l.length]; if (x !== me.x || y !== me.y) this.find = { id: bait, x, y }; }
     if (came.opened === id && gate) { this.gate = 0; this.placeT = 9; } came.opened = '';
   }

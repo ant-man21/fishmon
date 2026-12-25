@@ -81,6 +81,7 @@ export function loadAngler(n = slot): Angler {
   a.team = a.team.filter(ok); a.tank = a.tank.filter(ok); [...a.team, ...a.tank].forEach(regrow); rested(a.team); rested(a.tank); a.tackle = owned(a);
   if (!SPOT_BY[a.spot]) a.spot = 'pond';
   pack(a);
+  if (!a.log) { const r = n === slot ? records : load<Record<string, Rec>>('records', {}, n); a.log = Object.fromEntries(Object.keys(r).filter((id) => DEX[id] && r[id].caught).map((id) => [id, { old: true }])); } // from before there was a logbook
   if (!TACKLE_BY[a.bait] || count(a, a.bait) < 1) instead(a);
   return a;
 }

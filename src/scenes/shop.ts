@@ -60,7 +60,7 @@ export class ShopScene implements Scene {
       list.forEach((k, i) => {
         const q: Rect = { x: r.x + (i % cols) * (w + 4), y: y0 + Math.floor(i / cols) * (h + 3), w, h }, have = count(a, k.id), poor = (a.coins ?? 0) < k.price || have >= 99, name = nameOf(k.id);
         box(q, '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.16)' }); tackleIcon(k.id, q.x + 7, q.y + 14); label(name, q.x + 26, q.y + 5, INK);
-        tiny(`YOU HAVE ${have}`, q.x + w - 58, q.y + 6, have ? DIM : '#a03828', { align: 'right' });
+        tiny(have > 1e6 ? 'NEVER RUNS OUT' : `YOU HAVE ${have}`, q.x + w - 58, q.y + 6, have ? DIM : '#a03828', { align: 'right' });
         wrap((INFO[k.id]?.about ?? TACKLE_BY[k.id].about).toUpperCase(), w - 92, TINY).slice(0, 3).forEach((s, j) => tiny(s, q.x + 26, q.y + 16 + j * 7, DIM));
         const b: Rect = { x: q.x + w - 54, y: q.y + 5, w: 49, h: h - 11 };
         if (button(`buy-${k.id}`, b, '', { col: poor ? '#98a4b0' : '#48a068', off: poor, clip: r })) { buy(a, k.id); saveAngler(a); sfx('shine'); }

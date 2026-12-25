@@ -87,7 +87,7 @@ export class GatherScene implements Scene {
       g.fillStyle = INK; g.fillRect(bx, y1, bw, 9); g.fillStyle = '#5a6478'; g.fillRect(bx + 1, y1 + 1, bw - 2, 7); g.fillStyle = hunt.time < 3 ? '#e84838' : '#f0b830'; g.fillRect(bx + 1, y1 + 1, Math.round((bw - 2) * (hunt.time / 9)), 7);
       for (let i = 0; i < hunt.critters.length; i++) { if (i >= hunt.caught) g.globalAlpha = 0.3; tackleIcon(id, bx + i * 15, y1 + 14); g.globalAlpha = 1; }
     } else {
-      tiny(`${count(a, id)} IN YOUR BAG NOW`, bx + bw / 2, y1 + 2, '#ffffff', { align: 'center', shadow: INK });
+      tiny(count(a, id) > 1e6 ? 'IT NEVER RUNS OUT ANYWAY' : `${count(a, id)} IN YOUR BAG NOW`, bx + bw / 2, y1 + 2, '#ffffff', { align: 'center', shadow: INK });
       if (button('done', { x: bx, y: y1 + 12, w: bw, h: 24 }, 'Back to the water', { col: '#d8703c', off: this.done < 0.3 })) this.leave(hunt.caught ? `${hunt.worth} more in the bag. That took half an hour.` : 'Better luck next time.');
     }
     if (back) { if (!this.done) { gathered(a, id, hunt.worth); saveAngler(a); } this.leave(hunt.caught ? `${hunt.worth} more in the bag.` : 'You went back to the water.'); }

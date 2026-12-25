@@ -1,7 +1,7 @@
 // Who wants to battle at the water: the rival who opens the next spot, and
 // three anglers who are there today with fish they caught.
-import { collect, duels, stake, winRival, type Duel, type Stake } from '../battle/anglers.ts';
-import { grown, isOpen, local, rivalTeam, sizeText, weightText, shutBy, type Angler, type Caught } from '../battle/fishing.ts';
+import { collect, duels, stake, unknown, winRival, type Duel, type Stake } from '../battle/anglers.ts';
+import { alone, free, grown, isOpen, local, rivalTeam, wins, sizeText, weightText, shutBy, type Angler, type Caught } from '../battle/fishing.ts';
 import { DEX, type Mon } from '../battle/mon.ts';
 import { rest } from '../battle/streak.ts';
 import { placeOf } from '../data/places.ts';
@@ -17,7 +17,9 @@ import { loadAngler, records, saveAngler, type BattleSave } from '../save.ts';
 import { settle } from './angler.ts';
 import { MyFishScene } from './pond.ts';
 import { go, type Scene } from './app.ts';
+import { heard, told } from '../battle/log.ts';
 import { BattleScene, type Outcome } from './battle.ts';
+import { TipScene, tipCard } from './logbook.ts';
 import { WaterScene, came, waterside } from './water.ts';
 import { area, drawIcon, faceOff, pageBg, styleCard, styleTag } from './widgets.ts';
 import { THEMES } from '../data/people.ts';
@@ -61,7 +63,7 @@ export class FoesScene implements Scene {
     pageBg(this.t, '#d88058', '#5c2850');
     const back = header('Who wants to battle?', '#a83c50');
     tiny(land ? 'EVERY DAY OTHERS TURN UP, WITH FISH THEY CAUGHT HERE' : 'NEW ANGLERS EVERY DAY, WITH FISH FROM HERE', r.x + 2, r.y + 1, '#ffffff');
-    const at = (i: number): Rect => ({ x: r.x + (i % cols) * (w + 4), y: r.y + 11 + Math.floor(i / cols) * (h + 4), w, h }), q = at(0), won = !!a.beat[s.id];
+    const at = (i: number): Rect => ({ x: r.x + (i % cols) * (w + 4), y: r.y + 11 + Math.floor(i / cols) * (h + 4), w, h }), q = at(0), won = !!wins(a, s.id);
     if (this.card('rival', q, '#c84848', this.boss.team, () => {
       label(s.rival, q.x + 8, q.y + 8, INK); box({ x: q.x + 14 + width(s.rival), y: q.y + 7, w: 27, h: 9 }, '#c84848', INK, { round: 1 }); tiny('RIVAL', q.x + 14 + width(s.rival) + 13.5, q.y + 9, '#ffffff', { align: 'center' }); styleTag(s.style, q.x + 8, q.y + 19);
       tiny(won ? 'BEATEN' : next.length > 1 ? 'OPENS TWO ROADS' : next.length ? `OPENS ${next[0].name.toUpperCase()}` : 'TOUGH', q.x + w - 8, q.y + 9, won ? '#2c7c58' : '#b83828', { align: 'right' });
@@ -81,9 +83,10 @@ function after(b: BattleSave, o: Outcome): void {
   rest(o.team);
   a.team = o.team as Caught[];
   let won: ReturnType<typeof winRival> | null = null;
-  if (o.won && b.stake) collect(a, spot, b.stake); else if (o.won) { won = winRival(a, spot); if (won.next.length || won.waits) came.opened = spot; }
+  if (o.won && b.stake) collect(a, spot, b.stake); else if (o.won) { won = winRival(a, spot); if (free(a)) won = { ...won, gift: [], next: [], waits: null }; if (won.next.length || won.waits) came.opened = spot; }
   saveAngler(a);
-  settle(a, () => go(b.stake ? new DuelDoneScene(SPOT_BY[spot], b.stake, o.won) : new RivalDoneScene(SPOT_BY[spot], won)));
+  const s = SPOT_BY[spot], tip = won && alone(a) ? unknown(spot, (id) => heard(a, id, records[id])) : undefined, done = () => go(b.stake ? new DuelDoneScene(s, b.stake, o.won) : new RivalDoneScene(s, won));
+  settle(a, () => (tip ? go(new TipScene(loadAngler(), tip, s.rival, AREA[spot]?.rival.look ?? 11, spot, done)) : done())); // a rival knows about the rare ones
 }
 
 /** One opponent up close: a rival, or number `n` of today's anglers. */
@@ -99,7 +102,7 @@ export class FoeScene implements Scene {
   constructor(s: Spot, n: number) { this.s = s; this.n = n; this.d = n < 0 ? null : duels(this.a, s.id)[n]; this.r = this.d ?? rivalTeam(this.a, s.id); for (const m of this.r.team) icon(m.sp); }
   frame(dt: number): void {
     this.t += dt;
-    const { a, s, d } = this, foe = this.r.team, won = a.beat[s.id] ?? 0, land = view.land, r = area(land ? 420 : 300, 34), W = land ? Math.round(r.w * 0.52) : r.w, name = d?.name ?? s.rival, look = d?.look ?? AREA[s.id]?.rival.look;
+    const { a, s, d } = this, foe = this.r.team, won = wins(a, s.id), land = view.land, r = area(land ? 420 : 300, 34), W = land ? Math.round(r.w * 0.52) : r.w, name = d?.name ?? s.rival, look = d?.look ?? AREA[s.id]?.rival.look;
     pageBg(this.t, '#d88058', '#5c2850');
     const back = header(name, '#a83c50'), next = opens(a, s), on = SPOTS.some((q) => q.after.includes(s.id));
     const say = d ? d.hi : won ? 'Back for more? My fish have grown since last time!' : next.length ? `Beat my team and I will show you the way to ${next.map((q) => q.name).join(' and ')}!` : on ? 'Beat my team and I will tell the shop what I fish with!' : 'You have come a long way. Show me what you caught!';
@@ -124,7 +127,7 @@ export class FoeScene implements Scene {
     const by = r.y + r.h + 4, bw = Math.floor((r.w - 4) * 0.36), avg = a.team.length ? a.team.reduce((n, m) => n + m.lv, 0) / a.team.length : 0, few = a.team.length < foe.length || avg < foe[0].lv - (d ? 3 : 1);
     if (button('team', { x: r.x, y: by, w: bw, h: 30 }, 'MY FISH', { tiny: true, col: '#48a068' })) go(new MyFishScene(() => go(new FoeScene(s, this.n)), '', 'team'));
     if (button('fight', { x: r.x + bw + 4, y: by, w: r.w - bw - 4, h: 30 }, 'Battle!', { col: a.team.length ? '#d8503c' : '#98a4b0', off: !a.team.length || !!d?.done, sub: !a.team.length ? 'CATCH SOMETHING FIRST' : d?.done ? 'BEATEN TODAY' : few ? (d ? 'TOUGH! CATCH MORE FIRST?' : 'TOUGH! TRAIN ON THE OTHERS FIRST?') : undefined }))
-      resumeRival({ mode: d ? 'angler' : 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena, foe: name, style: this.r.style, log: [], spot: s.id, ...(d && { stake: stake(a, s.id, d.n, caught) }) });
+      resumeRival({ mode: d ? 'angler' : 'rival', teams: [a.team, foe], seed: Math.floor(Math.random() * 2 ** 31), level: this.r.level, arena, foe: name, style: this.r.style, log: [], spot: s.id, ...(d && { stake: stake(a, s.id, d.n, alone(a) ? (id) => heard(a, id, records[id]) : caught) }) });
     if (back) go(came.direct ? waterside() : new FoesScene(s));
   }
 }
@@ -178,7 +181,7 @@ class DuelDoneScene implements Scene {
   private s: Spot;
   private k: Stake;
   private won: boolean;
-  constructor(s: Spot, k: Stake, won: boolean) { this.s = s; this.k = k; this.won = won; this.music = won ? 'win' : 'calm'; icon(k.tip); }
+  constructor(s: Spot, k: Stake, won: boolean) { this.s = s; this.k = k; this.won = won; this.music = won ? 'win' : 'calm'; icon(k.tip); if (won) { told(this.a, k.tip, k.name, s.id); saveAngler(this.a); } }
   frame(dt: number): void {
     this.t += dt;
     const { s, k, won, a } = this, r = area(280), f = DEX[k.tip];
@@ -189,8 +192,9 @@ class DuelDoneScene implements Scene {
     panel({ x: r.x, y, w: r.w, h: 42 }); portrait(k.look, r.x + 4, y + 3, this.t); label(k.name, r.x + 42, y + 7, '#a05820'); l.slice(0, 2).forEach((q, i) => label(q, r.x + 42, y + 18 + i * 10, INK)); y += 46;
     if (won) {
       if (k.coins) { panel({ x: r.x, y, w: r.w, h: 25 }, '#d8a030'); tackleIcon('coin', r.x + 9, y + 6); label(`${k.coins} coins`, r.x + 28, y + 9, INK); tiny(`${a.coins} IN ALL`, r.x + r.w - 9, y + 10, DIM, { align: 'right' }); y += 29; }
+      const page = alone(a) && a.log?.[f.id]?.tip; if (page) { tiny(`${f.name.toUpperCase()}: IT IS IN YOUR LOGBOOK NOW`, r.x + 2, y + 1, '#ffffff'); y += 10; y += tipCard(f, page, r.x, y, r.w) + 4; }
       const d = wrap(local(f.hook.tip), r.w - 52, TINY), h = Math.max(38, 21 + d.length * 7); // a true tip, so the next one you hook could be theirs
-      panel({ x: r.x, y, w: r.w, h }, '#48a068'); drawIcon(f.id, r.x + 6, y + 6, this.t); label(`${f.name}${caught(f.id) ? '' : ': not caught yet!'}`, r.x + 42, y + 7, '#2c7c58'); d.forEach((q, i) => tiny(q, r.x + 42, y + 18 + i * 7, INK)); y += h + 4;
+      if (!page) { panel({ x: r.x, y, w: r.w, h }, '#48a068'); drawIcon(f.id, r.x + 6, y + 6, this.t); label(`${f.name}${caught(f.id) ? '' : ': not caught yet!'}`, r.x + 42, y + 7, '#2c7c58'); d.forEach((q, i) => tiny(q, r.x + 42, y + 18 + i * 7, INK)); y += h + 4; }
     }
     y = row(a, r, y, this.t);
     const bh = Math.max(18, Math.min(28, (r.y + r.h - y) / 2 - 3)), left = duels(a, s.id).some((d) => !d.done);
