@@ -5,6 +5,8 @@ import { SPOT_BY, TACKLE_BY, TIMES, type Time } from '../data/tackle.ts';
 import { PLACES, placeOf, type Place } from '../data/places.ts';
 import { alone, has, here, stays, waysOf, type Angler, type Page } from './fishing.ts';
 import { DEX } from './mon.ts';
+import { FISH } from '../data/dex.ts';
+import type { Species } from '../data/species.ts';
 
 /** This many of a kind, and there is nothing left to find out about it. */
 export const BY_HEART = 5;
@@ -15,6 +17,11 @@ export function known(a: Angler, id: string, r?: Seen): 0 | 1 | 2 | 3 {
   if (!alone(a)) return 3;
   const p = a.log?.[id];
   return r?.caught ? (p?.old || r.caught >= BY_HEART ? 3 : 2) : p?.tip || r?.beat || r?.used ? 1 : 0;
+}
+/** For the Fishdex: every fish of a water, or of all fresh or salt water, or all there are, and which of them you caught and still miss. */
+export function tally(at: string, r: Record<string, Seen>): { all: Species[]; got: Species[]; left: Species[] } {
+  const all = at === 'FRESH' || at === 'SALT' ? FISH.filter((f) => f.salt === at || f.salt === 'BOTH') : at ? here(at) : FISH, has = (f: Species): boolean => !!r[f.id]?.caught;
+  return { all, got: all.filter(has), left: all.filter((f) => !has(f)) };
 }
 /** Is there anything on the page about how to catch it? Then nobody needs to tell you about it. */
 export const heard = (a: Angler, id: string, r?: Seen): boolean => !!r?.caught || !!a.log?.[id]?.tip;

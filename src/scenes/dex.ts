@@ -1,29 +1,39 @@
 // The Fishdex: every fish in a grid, and a page for each one.
 import { ABILITIES } from '../data/abilities.ts';
-import { FISH } from '../data/dex.ts';
 import { MOVES } from '../data/moves.ts';
+import { SPOTS, SPOT_BY } from '../data/tackle.ts';
 import { APEX, sizePower } from '../data/power.ts';
 import type { Species } from '../data/species.ts';
 import { TYPES, TYPE_INFO, effectiveness } from '../data/types.ts';
 import { bst, extraMoves, learnset } from '../battle/mon.ts';
-import { home, local, sizeText, weightText } from '../battle/fishing.ts';
-import { TINY, wrap } from '../gfx/font.ts';
+import { home, isOpen, local, sizeText, weightText } from '../battle/fishing.ts';
+import { TINY, text, wrap } from '../gfx/font.ts';
 import { backdrop } from '../gfx/backdrop.ts';
-import { fish, silhouette, trim } from '../gfx/sprites.ts';
+import { spotThumb } from '../gfx/shore.ts';
+import { fish, icon, silhouette, trim } from '../gfx/sprites.ts';
 import type { View } from '../art/render.ts';
-import { DIM, INK, badge, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, type Rect } from '../gfx/ui.ts';
+import { DIM, INK, badge, box, button, clipped, g, header, hot, label, outline, panel, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
-import { known } from '../battle/log.ts';
+import { known, tally } from '../battle/log.ts';
 import { loadAngler, records } from '../save.ts';
 import { go, type Scene } from './app.ts';
-import { logCard, paper, shade } from './logbook.ts';
+import { logCard, paper } from './logbook.ts';
 import { TitleScene } from './title.ts';
-import { Scroll, area, catchCard, drawIcon, moveCard, pageBg, statBars } from './widgets.ts';
+import { Scroll, area, catchCard, drawIcon, moveCard, pageBg, statBars, tick } from './widgets.ts';
 
 const num = (n: number) => String(n).padStart(3, '0');
-const FILTERS = ['ALL', 'FRESH', 'SALT', 'CAUGHT'] as const;
+const SHOW = [['all', 'ALL'], ['got', 'CAUGHT'], ['left', 'MISSING']] as const;
 const title = (): void => go(new TitleScene());
-const keep = { y: 0, filter: 0, back: title };
+/** which fish you look at, and where: '' everywhere, FRESH or SALT, or one water */
+const keep = { y: 0, show: 0, at: '', back: title };
+const whole = (at: string): string => ({ '': 'All waters', FRESH: 'Fresh water', SALT: 'Salt water' })[at] ?? SPOT_BY[at].name;
+/** How far you are: a bar that fills up. */
+function progress(r: Rect, n: number, of: number, more = ''): void {
+  box(r, '#4c2444', INK, { round: 1 }); const w = n >= of ? r.w - 2 : Math.round(((r.w - 2) * n) / Math.max(1, of));
+  if (w > 0) { g.fillStyle = n >= of ? '#d89020' : '#38a858'; g.fillRect(r.x + 1, r.y + 1, w, r.h - 2); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(r.x + 1, r.y + 1, w, 2); }
+  const say = `${n} OF ${of}${more}`, x = Math.round(r.x + r.w / 2), y = r.y + Math.ceil((r.h - 5) / 2); // outlined, as the end of the bar may run right through it
+  for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) text(g, say, x + i, y + j, '#2c1830', { align: 'center', font: TINY }); text(g, say, x, y, '#ffffff', { align: 'center', font: TINY });
+}
 
 export class DexScene implements Scene {
   menu = true;
@@ -31,42 +41,70 @@ export class DexScene implements Scene {
   private t = 0;
   private sc = new Scroll();
   private a = loadAngler();
+  /** choosing a water */
+  private pick: Scroll | null = null;
   /** `back` is remembered while you look at one fish after another. */
   constructor(back: () => void = title) { this.sc.y = keep.y; keep.back = back; }
   frame(dt: number): void {
     this.t += dt;
     pageBg(this.t, '#c86878', '#5c2850');
-    const back = header('Fishdex', '#a83c50'), a = area(420), got = FISH.filter((f) => records[f.id]?.caught).length;
-    const list = FISH.filter((f) => [true, f.salt !== 'SALT', f.salt !== 'FRESH', !!records[f.id]?.caught][keep.filter]);
-    const fw = Math.floor((a.w - 9) / 4);
-    FILTERS.forEach((f, i) => { if (button(`f-${f}`, { x: a.x + i * (fw + 3), y: a.y, w: fw, h: 16 }, f, { tiny: true, col: i === keep.filter ? '#d8703c' : '#80506c' })) { keep.filter = i; this.sc.y = 0; } });
-    tiny(`${list.length} FISH, ${got} OF ${FISH.length} CAUGHT`, a.x + 1, a.y + 20, '#ffffff');
-    const r: Rect = { ...a, y: a.y + 28, h: a.h - 28 }, per = Math.max(4, Math.floor((r.w - 4) / 54)), cw = Math.floor((r.w - 4 - (per - 1) * 3) / per), ch = 50;
+    if (this.pick) { this.waters(this.pick); return; }
+    const back = header('Fishdex', '#a83c50'), a = area(420), land = view.land, n = tally(keep.at, records), list = n[SHOW[keep.show][0]];
+    const tabs = land ? Math.round(a.w * 0.68) : a.w, fw = Math.floor((tabs - 6) / 3), ww = land ? a.w - tabs - 3 : 98;
+    SHOW.forEach(([k, name], i) => { if (button(`f-${name}`, { x: a.x + i * (fw + 3), y: a.y, w: fw, h: 18 }, `${name} ${n[k].length}`, { tiny: true, col: i === keep.show ? '#d8703c' : '#80506c' })) { keep.show = i; this.sc.y = 0; } });
+    const wr: Rect = land ? { x: a.x + tabs + 3, y: a.y, w: ww, h: 18 } : { x: a.x + a.w - ww, y: a.y + 21, w: ww, h: 16 };
+    if (button('where', wr, `${whole(keep.at).toUpperCase()}  `, { tiny: true, col: keep.at ? '#d8703c' : '#80506c' })) { this.pick = new Scroll(); return; }
+    g.fillStyle = '#ffffff'; for (let i = 0; i < 3; i++) g.fillRect(wr.x + wr.w - 11 + i, wr.y + Math.floor(wr.h / 2) - 2 + i, 5 - i * 2, 1); // it opens a list
+    progress(land ? { x: a.x, y: a.y + 21, w: a.w, h: 9 } : { x: a.x, y: a.y + 22, w: a.w - ww - 4, h: 14 }, n.got.length, n.all.length, ' CAUGHT');
+    const top = land ? 33 : 41, r: Rect = { ...a, y: a.y + top, h: a.h - top }, per = Math.max(4, Math.floor((r.w - 4) / 54)), cw = Math.floor((r.w - 4 - (per - 1) * 3) / per), ch = 50;
+    if (!list.length) { const l = wrap(keep.show === 1 ? 'You have not caught a fish here yet.' : keep.at ? 'You have caught every kind that lives here!' : 'You have caught every fish there is!', r.w - 40); panel({ x: r.x + 8, y: r.y + 14, w: r.w - 16, h: 16 + l.length * 10 }); l.forEach((s, i) => label(s, r.x + r.w / 2, r.y + 23 + i * 10, INK, { align: 'center' })); }
     clipped(r, () => {
       const y0 = r.y - Math.round(this.sc.y);
       list.forEach((f, i) => {
         const q: Rect = { x: r.x + (i % per) * (cw + 3), y: y0 + Math.floor(i / per) * (ch + 3), w: cw, h: ch };
         if (q.y > r.y + r.h || q.y + ch < r.y) return;
-        const h = hot(`dex-${f.id}`, q, r), rec = records[f.id], met = known(this.a, f.id, rec) > 0;
-        box(q, h.held ? '#fff4c8' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.14)' });
-        g.fillStyle = met ? TYPE_INFO[f.types[0]].col : '#98a4b0'; g.fillRect(q.x + 1, q.y + 2, cw - 2, 3);
-        if (met && f.types[1]) { g.fillStyle = TYPE_INFO[f.types[1]].col; g.fillRect(q.x + (cw >> 1), q.y + 2, cw - 1 - (cw >> 1), 3); }
-        tiny(num(f.no), q.x + 3, q.y + 7);
-        if (rec?.caught) hookMark(q.x + cw - 8, q.y + 7);
-        if (met) drawIcon(f.id, q.x + (cw - 32) / 2, q.y + 10, 0); else shade(f.id, q.x + (cw - 32) / 2, q.y + 10);
+        const h = hot(`dex-${f.id}`, q, r), rec = records[f.id], met = known(this.a, f.id, rec) > 0, got = !!rec?.caught;
+        if (got) { // a card in full colour, with a tick
+          box(q, h.held ? '#fff4c8' : '#f4f4ea', INK, { lo: 'rgba(40,60,100,0.14)' });
+          g.fillStyle = TYPE_INFO[f.types[0]].col; g.fillRect(q.x + 1, q.y + 2, cw - 2, 3);
+          if (f.types[1]) { g.fillStyle = TYPE_INFO[f.types[1]].col; g.fillRect(q.x + (cw >> 1), q.y + 2, cw - 1 - (cw >> 1), 3); }
+          drawIcon(f.id, q.x + (cw - 32) / 2, q.y + 10, 0); tick(q.x + cw - 13, q.y + 7);
+        } else { // an empty place, with the shape of what belongs there
+          box(q, h.held ? '#8c4c68' : '#6c3454', '#3c1c38'); g.fillStyle = '#54264a'; g.fillRect(q.x + 2, q.y + 1, cw - 4, 2); g.fillRect(q.x + 1, q.y + 2, 1, ch - 4);
+          const c = icon(f.id); if (c) g.drawImage(silhouette(c, '#34183a'), Math.round(q.x + (cw - 32) / 2), q.y + 10);
+        }
+        tiny(num(f.no), q.x + 3, q.y + 7, got ? undefined : '#b87c94');
         const nm = wrap(met ? f.name : '???', cw - 3, TINY).slice(0, 2);
-        nm.forEach((s, k) => tiny(s, q.x + cw / 2, q.y + (nm.length > 1 ? 34 + k * 6 : 38), INK, { align: 'center' }));
+        nm.forEach((s, k) => tiny(s, q.x + cw / 2, q.y + (nm.length > 1 ? 34 + k * 6 : 38), got ? INK : '#f0c8d0', { align: 'center' }));
         if (h.focus) outline(q);
-        if (h.hit) { keep.y = this.sc.y; if (met) cry(f.id, f.m); go(new EntryScene(f, list)); }
+        if (h.hit) { keep.y = this.sc.y; if (met) cry(f.id, f.m); go(new EntryScene(f, list, keep.show === 2 ? 1 : 0)); } // of one you miss, how to catch it comes first
       });
     });
     this.sc.run(r, Math.ceil(list.length / per) * (ch + 3));
     keep.y = this.sc.y;
     if (back) keep.back();
   }
+  /** Every water and how much of it you have: a tap shows its fish. */
+  private waters(sc: Scroll): void {
+    const back = header('Where to look', '#a83c50'), r = area(420), cols = view.land ? 2 : 1, w = Math.floor((r.w - 5 - (cols - 1) * 4) / cols), h = 30, l = ['', 'FRESH', 'SALT', ...SPOTS.map((s) => s.id)];
+    clipped(r, () => {
+      const y0 = r.y - Math.round(sc.y);
+      l.forEach((at, i) => {
+        const q: Rect = { x: r.x + (i % cols) * (w + 4), y: y0 + Math.floor(i / cols) * (h + 3), w, h }; if (q.y > r.y + r.h || q.y + h < r.y) return;
+        const s = SPOT_BY[at], open = !s || isOpen(this.a, at), b = open ? hot(`at-${at || 'all'}`, q, r) : null, n = tally(at, records), x = s ? q.x + 44 : q.x + 8;
+        box(q, !open ? '#6c3454' : b!.held ? '#fff4c8' : '#f4f4ea', at === keep.at ? '#d8703c' : INK, { lo: 'rgba(40,60,100,0.14)' });
+        if (s) { const c = spotThumb(s.id, 36, 24); if (!open) g.globalAlpha = 0.3; if (c) g.drawImage(c, q.x + 3, q.y + 3); g.globalAlpha = 1; }
+        label(open ? whole(at) : '???', x, q.y + 5, open ? INK : '#f0c8d0');
+        if (n.left.length) tiny(`${n.left.length} MISSING`, q.x + w - 7, q.y + 7, open ? '#b83828' : '#b87c94', { align: 'right' }); else tick(q.x + w - 17, q.y + 3);
+        progress({ x, y: q.y + 17, w: q.x + w - 6 - x, h: 9 }, n.got.length, n.all.length);
+        if (b?.focus) outline(q);
+        if (b?.hit) { keep.at = at; this.sc.y = 0; this.pick = null; }
+      });
+    });
+    sc.run(r, Math.ceil(l.length / cols) * (h + 3));
+    if (back) this.pick = null;
+  }
 }
-/** A little hook: you have caught one. */
-function hookMark(x: number, y: number): void { g.fillStyle = '#d8703c'; g.fillRect(x + 3, y, 1, 5); g.fillRect(x + 1, y + 5, 2, 1); g.fillRect(x, y + 3, 1, 2); g.fillRect(x + 2, y, 3, 1); }
 
 const TABS = ['INFO', 'CATCH', 'STATS', 'MOVES'] as const;
 export class EntryScene implements Scene {
@@ -103,6 +141,8 @@ export class EntryScene implements Scene {
     if (button('next', { x: pic.x + pic.w - 28, y: pic.y + pic.h - 22, w: 24, h: 18 }, '>', { col: '#50647c' })) { step(1); return; }
     if (button('turn', { x: pic.x + pic.w - 38, y: pic.y + 4, w: 34, h: 15 }, 'TURN', { tiny: true, col: '#50647c' })) this.face = (this.face + 1) % 3;
     if (lv) f.types.forEach((t, i) => badge(t, pic.x + 5, pic.y + 5 + i * 11));
+    const n = records[f.id]?.caught ?? 0, say = n ? `CAUGHT ${n}` : 'NOT CAUGHT YET', sw = width(say, TINY) + (n ? 22 : 12), sx = Math.round(pic.x + (pic.w - sw) / 2), sy = pic.y + pic.h - 19;
+    box({ x: sx, y: sy, w: sw, h: 13 }, n ? '#f4f4ea' : '#6c3454', INK, { round: 1 }); if (n) tick(sx + 2, sy + 1); tiny(say, sx + (n ? 16 : 6), sy + 4, n ? '#2c7c58' : '#f0c8d0');
     if (hot('cry', { x: pic.x + 40, y: pic.y + 20, w: pic.w - 80, h: pic.h - 44 }).hit && lv) cry(f.id, f.m);
 
     const right: Rect = land ? { x: pic.x + pic.w + 5, y: a.y, w: a.w - pic.w - 5, h: a.h } : { x: a.x, y: pic.y + pic.h + 4, w: a.w, h: a.h - pic.h - 4 };
