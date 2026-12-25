@@ -21,7 +21,7 @@ import { MyFishScene } from './pond.ts';
 import { ShopScene } from './shop.ts';
 import { WaterScene, came } from './water.ts';
 import { WorldScene } from './world.ts';
-import { Scroll, area, climateTag, pageBg } from './widgets.ts';
+import { Scroll, area, climateTag, pageBg, tick } from './widgets.ts';
 
 const BG = ['#58b0b8', '#1c4c78'] as const;
 /** Fish that grew in the last battle learn their moves before anything else. */
@@ -98,12 +98,13 @@ export class FishHereScene implements Scene {
         if (lone) { this.notes(f, q, b.held); if (b.focus) outline(q); if (b.hit) { const y1 = this.sc.y; go(new EntryScene(f, list, 1, () => go(new FishHereScene(s, y1)))); } return; }
         box(q, b.held ? '#dce8ec' : got ? '#f4f4ea' : '#ccd8dc', INK, { lo: 'rgba(40,60,100,0.16)' });
         if (c) g.drawImage(got ? c : silhouette(c, '#34506c'), q.x + 4, q.y + 12);
+        if (got) tick(q.x + 2, q.y + 2);
         if (f.hook.teeth) tiny('TEETH', q.x + 20, q.y + 39, '#c05028', { align: 'center' });
         label(f.name, q.x + 41, q.y + 5, INK);
         const far = needs(f) > rodOf(a); tiny(got ? `${got} CAUGHT` : far ? `NEEDS ROD ${needs(f)}` : RARITY[rarity(f)], q.x + w - 6, q.y + 6, got ? '#2c7c58' : far ? '#b83828' : DIM, { align: 'right' });
         let px = q.x + 41;
         for (const p of PLACES[s.id].filter((z) => stays(f, z) >= 0.6).sort((m, n) => stays(f, n) - stays(f, m))) { const n = p.name.toUpperCase(), pw = width(n, TINY) + 6; if (px + pw > q.x + w - 4) break; box({ x: px, y: q.y + 15, w: pw, h: 9 }, COVER[p.cover].col, p === at ? '#e84838' : INK, { round: 1 }); tiny(n, px + pw / 2, q.y + 17, '#ffffff', { align: 'center' }); px += pw + 2; } // where it likes to be
-        y.bait.forEach((k, j) => { if (!has(a, k)) g.globalAlpha = 0.35; tackleIcon(k, q.x + 40 + j * 15, q.y + 29); g.globalAlpha = 1; });
+        y.bait.slice(0, Math.floor((w - 141) / 15)).forEach((k, j) => { if (!has(a, k)) g.globalAlpha = 0.35; tackleIcon(k, q.x + 40 + j * 15, q.y + 29); g.globalAlpha = 1; });
         TIMES.forEach((t, j) => { const on = y.time.includes(t); box({ x: q.x + w - 5 - (4 - j) * 24, y: q.y + 31, w: 23, h: 9 }, on ? TIME_INFO[t].col : '#b8c0c4', t === now ? '#e84838' : INK, { round: 1 }); tiny(TIME_INFO[t].name, q.x + w - 5 - (4 - j) * 24 + 12, q.y + 33, on ? '#ffffff' : '#98a0a8', { align: 'center' }); });
         if (b.focus) outline(q);
         if (b.hit) { const y1 = this.sc.y; go(new EntryScene(f, list, 1, () => go(new FishHereScene(s, y1)))); }
@@ -116,7 +117,7 @@ export class FishHereScene implements Scene {
   private notes(f: Species, q: Rect, held: boolean): void {
     const { a, s } = this, rec = records[f.id], lv = known(a, f.id, rec), p = facts(a, f.id, rec), got = rec?.caught ?? 0, y = waysOf(f);
     paper(q, { held, from: 14 }); if (lv > 1) { const c = icon(f.id); if (c) g.drawImage(c, q.x + 18, q.y + 12); } else shade(f.id, q.x + 18, q.y + 12);
-    label(lv ? f.name : '???', q.x + 54, q.y + 5, INK); tiny(lv === 3 ? 'BY HEART' : got ? `${got} CAUGHT` : p.tip ? `TOLD BY ${p.tip.who.toUpperCase()}` : lv ? 'SEEN IN A BATTLE' : 'NOT MET YET', q.x + q.w - 6, q.y + 6, got ? '#2c7c58' : p.tip ? '#c05048' : DIM, { align: 'right' });
+    if (got) tick(q.x + 15, q.y + 2); label(lv ? f.name : '???', q.x + 54, q.y + 5, INK); tiny(lv === 3 ? 'BY HEART' : got ? `${got} CAUGHT` : p.tip ? `TOLD BY ${p.tip.who.toUpperCase()}` : lv ? 'SEEN IN A BATTLE' : 'NOT MET YET', q.x + q.w - 6, q.y + 6, got ? '#2c7c58' : p.tip ? '#c05048' : DIM, { align: 'right' });
     const bait = lv === 3 ? y.bait : p.bait.map((b) => b[0]), time = lv === 3 ? y.time : p.time.map((t) => t[0]), at = lv === 3 ? PLACES[s.id].filter((z) => stays(f, z) >= 0.6).sort((m, n) => stays(f, n) - stays(f, m)) : p.at.filter((z) => z.spot === s.id).map((z) => z.place);
     if (!bait.length && !at.length) { tiny(lv ? 'NO NOTES ON HOW TO CATCH IT' : 'NOBODY TOLD YOU ABOUT IT', q.x + 54, q.y + 22, '#98885c'); return; }
     let px = q.x + 54; for (const z of at) { const n = z.name.toUpperCase(), pw = width(n, TINY) + 6; if (px + pw > q.x + q.w - 4) break; box({ x: px, y: q.y + 15, w: pw, h: 9 }, COVER[z.cover].col, INK, { round: 1 }); tiny(n, px + pw / 2, q.y + 17, '#ffffff', { align: 'center' }); px += pw + 2; }

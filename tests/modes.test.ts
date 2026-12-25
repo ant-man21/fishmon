@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import { stake, unknown, winRival, duels } from '../src/battle/anglers.ts';
 import { chum, goods, later, wanted } from '../src/battle/bag.ts';
 import { advice, cast, count, eaten, free, has, here, isOpen, lost, lvAt, newAngler, odds, rarity, reached, rigged, rivalTeam, rodOf, setMode, shutBy, waysOf, wins, type Angler } from '../src/battle/fishing.ts';
-import { BY_HEART, awake, facts, heard, jot, known, mastered, noted, told } from '../src/battle/log.ts';
+import { BY_HEART, awake, facts, heard, jot, known, mastered, noted, tally, told } from '../src/battle/log.ts';
 import { DEX } from '../src/battle/mon.ts';
+import { FISH } from '../src/data/dex.ts';
 import { Rng } from '../src/battle/rng.ts';
 import { PLACES } from '../src/data/places.ts';
 import { RODS, SPOTS, TACKLE, TACKLE_BY } from '../src/data/tackle.ts';
@@ -72,4 +73,15 @@ test('a lure tells you how it is worked once a fish has taken it', () => {
   jot(a, 'largemouth-bass', { bait: 'jerk', time: 'dawn', spot: 'pond', place: 'pads' }); assert.ok(mastered(a, 'jerk') && !mastered(a, 'crank'));
   assert.ok(mastered(fresh(), 'crank') && TACKLE_BY.crank.action);
   assert.ok(mastered(fresh({ mode: 'discovery', log: { 'largemouth-bass': { old: true } } }), waysOf(DEX['largemouth-bass']).bait.find((b) => TACKLE_BY[b].kind === 'LURE')!));
+});
+
+test('the Fishdex counts what you caught and what is missing, everywhere and at each water', () => {
+  const r: Record<string, { used?: number; beat?: number; caught?: number }> = { bluegill: { caught: 2 }, 'great-white': { caught: 1 }, walleye: { beat: 3, used: 1 } }; // met in a battle is not caught
+  assert.ok(Object.keys(r).every((id) => DEX[id]));
+  const ids = (l: { id: string }[]): string[] => l.map((f) => f.id), all = tally('', r);
+  assert.deepEqual(ids(all.got).sort(), ['bluegill', 'great-white']); assert.equal(all.left.length, FISH.length - 2); assert.ok(ids(all.left).includes('walleye'));
+  for (const at of ['', 'FRESH', 'SALT', ...SPOTS.map((s) => s.id)]) { const t = tally(at, r); assert.deepEqual([...ids(t.got), ...ids(t.left)].sort(), ids(t.all).sort(), at); assert.ok(t.all.length, at); }
+  assert.deepEqual(ids(tally('pond', r).got), ['bluegill']); assert.ok(!ids(tally('SALT', r).all).includes('bluegill'));
+  const seen = new Set(SPOTS.flatMap((s) => ids(tally(s.id, {}).left))); assert.equal(seen.size, FISH.length); // whatever is missing can be found at some water
+  const full = Object.fromEntries(FISH.map((f) => [f.id, { caught: 1 }])); assert.equal(tally('', full).left.length, 0);
 });

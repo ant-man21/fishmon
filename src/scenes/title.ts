@@ -11,7 +11,8 @@ import { work } from '../gfx/land.ts';
 import { spotThumb } from '../gfx/shore.ts';
 import { INK, box, button, face, g, hot, tiny, view, type Rect } from '../gfx/ui.ts';
 import { cry } from '../audio.ts';
-import { SLOTS, begun, loadBattle, peek, slotNow } from '../save.ts';
+import { tally } from '../battle/log.ts';
+import { SLOTS, begun, loadBattle, peek, records, slotNow } from '../save.ts';
 import { go, type Scene } from './app.ts';
 import { DexScene } from './dex.ts';
 import { ModesScene } from './modes.ts';
@@ -63,7 +64,8 @@ export class TitleScene implements Scene {
     if (this.quick) { if (button('menu-Continue battle', { x: mx, y, w: menuW, h }, 'Continue battle', { col: '#d0503c', sub: sub(`VS ${this.quick.foe.toUpperCase()}`) })) ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, legend: resumeLegend, angler: resumeRival })[this.quick.mode](this.quick); y += h + gap; }
     if (this.fishing({ x: mx, y, w: menuW, h: big })) { if (begun(slotNow())) play(); else askWay(slotNow(), play, () => go(new TitleScene())); }
     y += big + gap;
-    if (button('menu-Fishdex', { x: mx, y, w: half, h }, 'Fishdex', { col: '#c85870', sub: sub(`${FISH.length} FISH`) })) go(new DexScene());
+    const got = tally('', records).got.length;
+    if (button('menu-Fishdex', { x: mx, y, w: half, h }, 'Fishdex', { col: '#c85870', sub: sub(got ? `${FISH.length - got} MISSING` : `${FISH.length} FISH`) })) go(new DexScene());
     if (button('menu-Saves', { x: mx + half + gap, y, w: half, h }, 'Saves', { col: '#48a068', sub: sub(`${SLOTS.filter(begun).length} OF ${SLOTS.length} IN USE`) })) go(new SavesScene());
     y += h + gap;
     if (button('menu-Battle modes', { x: mx, y, w: menuW, h }, 'Battle modes', { col: '#3c88c8', sub: sub('QUICK BATTLE AND STREAK') })) go(new ModesScene());

@@ -55,6 +55,14 @@ export function drawIcon(id: string, x: number, y: number, t = 0, dark = false):
   g.globalAlpha = 1;
 }
 
+const TICK = '...kkkkk.../.kkgggggkk./.kggggggwk./kgggggGwwwk/kgggggwwwgk/kwwggwwwggk/kwwwwwwgggk/kGwwwwggggk/.kGwwgggGk./.kkGGGGGkk./...kkkkk...'.split('/');
+let seal: HTMLCanvasElement | null = null;
+/** You caught one: a green seal with a tick, 11 pixels wide, the same on every page. */
+export function tick(x: number, y: number): void {
+  if (!seal) { seal = document.createElement('canvas'); seal.width = seal.height = 11; const q = seal.getContext('2d')!; TICK.forEach((l, j) => [...l].forEach((c, i) => { if (c === '.') return; q.fillStyle = { k: INK, g: '#38a858', G: '#2c8848', w: '#ffffff' }[c]!; q.fillRect(i, j, 1, 1); })); }
+  g.drawImage(seal, Math.round(x), Math.round(y));
+}
+
 /** One fish in a team list. Returns 'row' or 'act' when tapped. */
 export function monRow(id: string, r: Rect, m: Mon, o: { t: number; act?: string; actOff?: boolean; on?: boolean; clip?: Rect; plain?: boolean }): '' | 'row' | 'act' {
   const s = spec(m), dead = m.hp <= 0, top = maxHp(m), actW = o.act ? 40 : 0, ar = { x: r.x + r.w - actW - 4, y: r.y + 4, w: actW, h: r.h - 8 };
