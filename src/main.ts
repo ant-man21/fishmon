@@ -1,3 +1,4 @@
+import { mailbox } from './moving.ts';
 import { unlock } from './audio.ts';
 import { beginFrame, canvas, endFrame, fit, view, where } from './gfx/ui.ts';
 import { busy, frame, go, scene } from './scenes/app.ts';
@@ -13,7 +14,7 @@ go(new TitleScene());
 /** For the smoke test: which screen is up, where a button or a place on the canvas is, and a way to hurry things along. */
 const spot = (x: number, y: number): [number, number] => { const c = canvas.getBoundingClientRect(); return [c.left + (x * c.width) / view.w, c.top + (y * c.height) / view.h]; };
 const at = (id: string): [number, number] | null => { const r = where(id); return r ? spot(r.x + r.w / 2, r.y + r.h / 2) : null; };
-const test = { scene, busy, go, at, spot, rate: 1, errors: 0 };
+const test = { scene, busy, go, at, spot, mailbox, rate: 1, errors: 0 };
 (window as unknown as { fishmon: typeof test }).fishmon = test;
 window.addEventListener('error', () => { test.errors++; });
 

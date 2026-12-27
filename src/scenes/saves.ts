@@ -5,11 +5,13 @@ import { FISH } from '../data/dex.ts';
 import { SPOT_BY } from '../data/tackle.ts';
 import { work } from '../gfx/land.ts';
 import { spotThumb } from '../gfx/shore.ts';
-import { DIM, INK, box, button, g, header, hot, label, outline, tiny, width, type Rect } from '../gfx/ui.ts';
+import { DIM, INK, box, button, g, header, hot, label, outline, tiny, view, width, type Rect } from '../gfx/ui.ts';
 import { TINY } from '../gfx/font.ts';
 import { SLOTS, begun, erase, loadAngler, peek, slotNow, useSlot } from '../save.ts';
+import { mailbox } from '../moving.ts';
 import { settle } from './angler.ts';
 import { go, type Scene } from './app.ts';
+import { MovingScene } from './moving.ts';
 import { TitleScene } from './title.ts';
 import { askWay, wayOf } from './trip.ts';
 import { area, drawIcon, pageBg } from './widgets.ts';
@@ -37,6 +39,7 @@ export class SavesScene implements Scene {
     const back = header('Saves'), r = area(420), h = Math.min(r.w >= 400 ? 62 : 84, Math.floor((r.h - 8) / SLOTS.length));
     work(4, ...this.list.flatMap((q) => q.map ?? []));
     this.list.forEach((_, i) => this.card(i, { x: r.x, y: r.y + i * (h + 4), w: r.w, h }));
+    if (mailbox.project && button('moving', { x: view.w - view.right - 60, y: view.top + 3, w: 56, h: 16 }, 'NEW PHONE?', { tiny: true, col: '#48a068' })) go(new MovingScene());
     if (back) go(new TitleScene());
   }
   private card(i: number, r: Rect): void {
