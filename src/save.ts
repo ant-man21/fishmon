@@ -13,9 +13,9 @@ import { SPOTS, SPOT_BY, TACKLE_BY } from './data/tackle.ts';
 
 export const SLOTS = [1, 2, 3];
 /** What each save has of its own. The first one goes by the names from when there was only one, so nothing had to move. */
-const OWN = ['records', 'totals', 'battle', 'streak', 'angler'];
+export const OWN = ['records', 'totals', 'battle', 'streak', 'angler'];
 let slot = 1;
-const keyOf = (key: string, n: number): string => `fishmon.${n > 1 && OWN.includes(key) ? `${n}.` : ''}${key}.v1`;
+export const keyOf = (key: string, n: number): string => `fishmon.${n > 1 && OWN.includes(key) ? `${n}.` : ''}${key}.v1`;
 function load<T>(key: string, fallback: T, n = slot): T {
   try {
     const s = localStorage.getItem(keyOf(key, n));
