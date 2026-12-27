@@ -6,12 +6,12 @@ import { SPOT_BY } from '../data/tackle.ts';
 import { work } from '../gfx/land.ts';
 import { spotThumb } from '../gfx/shore.ts';
 import { DIM, INK, box, button, g, header, hot, label, outline, tiny, view, width, type Rect } from '../gfx/ui.ts';
-import { TINY } from '../gfx/font.ts';
+import { TINY, wrap } from '../gfx/font.ts';
 import { SLOTS, begun, erase, loadAngler, peek, slotNow, useSlot } from '../save.ts';
-import { mailbox } from '../moving.ts';
+import { wrapUp } from '../moving.ts';
 import { settle } from './angler.ts';
 import { go, type Scene } from './app.ts';
-import { MovingScene } from './moving.ts';
+import { CodeScene } from './code.ts';
 import { TitleScene } from './title.ts';
 import { askWay, wayOf } from './trip.ts';
 import { area, drawIcon, pageBg } from './widgets.ts';
@@ -31,7 +31,10 @@ export class SavesScene implements Scene {
   private t = 0;
   /** the save that is about to be emptied, once that is said twice */
   private sure = 0;
+  /** what just happened to a save, said below them */
+  private note: string;
   private list = this.look();
+  constructor(note = '') { this.note = note; }
   private look() { return SLOTS.map((n) => { const s = begun(n) ? peek(n) : null; return { n, s, map: s && boardOf(s.a, arrive(s.a).area!) }; }); }
   frame(dt: number): void {
     this.t += dt;
@@ -39,7 +42,8 @@ export class SavesScene implements Scene {
     const back = header('Saves'), r = area(420), h = Math.min(r.w >= 400 ? 62 : 84, Math.floor((r.h - 8) / SLOTS.length));
     work(4, ...this.list.flatMap((q) => q.map ?? []));
     this.list.forEach((_, i) => this.card(i, { x: r.x, y: r.y + i * (h + 4), w: r.w, h }));
-    if (mailbox.project && button('moving', { x: view.w - view.right - 60, y: view.top + 3, w: 56, h: 16 }, 'NEW PHONE?', { tiny: true, col: '#48a068' })) go(new MovingScene());
+    wrap(this.note, r.w).forEach((m, i) => label(m, r.x + r.w / 2, r.y + SLOTS.length * (h + 4) + 4 + i * 10, '#ffffff', { align: 'center', shadow: 'rgba(20,24,48,0.5)' }));
+    if (button('code', { x: view.w - view.right - 62, y: view.top + 3, w: 58, h: 16 }, 'SECRET CODE', { tiny: true, col: '#48a068' })) go(new CodeScene());
     if (back) go(new TitleScene());
   }
   private card(i: number, r: Rect): void {
@@ -52,7 +56,7 @@ export class SavesScene implements Scene {
       if (button('erase', { x: x + w / 2 + 3, y: by, w: bw, h: 21 }, 'DELETE', { tiny: true, col: '#c04838' })) { erase(n); this.sure = 0; this.list = this.look(); }
       return;
     }
-    const cut = s ? 46 : 0, wide = w >= 400, b = hot(`slot-${n}`, { x, y, w: w - cut, h }), ph = Math.min(42, h - 8);
+    const cut = s ? 64 : 0, wide = w >= 400, b = hot(`slot-${n}`, { x, y, w: w - cut, h }), ph = Math.min(42, h - 8);
     box(r, b.held ? '#dce8ec' : s ? '#f4f4ea' : '#c4d4dc', on ? '#c87820' : INK, { lo: 'rgba(40,60,100,0.16)' });
     if (b.focus) outline(r);
     if (!s || !map) { label('New game', x + w / 2, y + h / 2 - 9, INK, { align: 'center' }); tiny(`SAVE ${n} IS EMPTY`, x + w / 2, y + h / 2 + 4, '#48586c', { align: 'center' }); if (b.hit) askWay(n, () => play(n), () => go(new SavesScene())); return; }
@@ -66,7 +70,16 @@ export class SavesScene implements Scene {
     const step = Math.min(34, ((wide ? w - cut - 172 : w - 12) - 32) / 5); // the team, one behind the other when there is little room
     a.team.forEach((m, k) => drawIcon(m.sp, (wide ? x + 168 : x + 6) + k * step, wide ? y + h / 2 - 12 : y + h - 30, this.t + k));
     if (!a.team.length) tiny('NO FISH YET', wide ? x + 172 : x + 7, wide ? y + h / 2 - 3 : y + h - 20, DIM);
-    if (button(`drop-${n}`, { x: x + w - 43, y: wide ? y + h / 2 - 9 : y + 5, w: 38, h: 18 }, 'DELETE', { tiny: true, col: '#8894a4' })) this.sure = n;
+    const by = wide ? y + Math.round(h / 2) - 20 : y + 14;
+    if (button(`file-${n}`, { x: x + w - 61, y: by, w: 56, h: 18 }, 'SAVE TO FILE', { tiny: true, col: '#3c88b4' })) this.file(n);
+    else if (button(`drop-${n}`, { x: x + w - 61, y: by + 21, w: 56, h: 18 }, 'DELETE', { tiny: true, col: '#8894a4' })) this.sure = n;
     else if (b.hit) play(n);
+  }
+  /** Through the phone's own way of sharing, to keep or to send; where there is none, it is downloaded. */
+  private file(n: number): void {
+    const name = `fishmon-save-${n}.txt`, f = new File([wrapUp(n)], name, { type: 'text/plain' }), down = (): void => {
+      const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); this.note = `Saved in your downloads as ${name}.`;
+    };
+    if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).then(() => { this.note = `Save ${n} is in the file.`; }, (e: Error) => { if (e.name !== 'AbortError') down(); }); else down();
   }
 }

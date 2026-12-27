@@ -1,7 +1,7 @@
-// One save on its way to another phone. The old phone puts it in a mailbox on the
-// internet under a code word; typing the same word on the new phone puts it in the
-// first save there. Nothing on either phone is ever lost. docs/CODES.md says how the
-// mailbox is set up and who may do what with it.
+// One save on its way to another phone. The old phone sends it as a small file to
+// whoever runs the game, who puts it on the game's own site under a code word
+// (scripts/parcel.ts). Typing that word on the new phone puts it in the first save
+// there. Nothing on either phone is ever lost.
 import { newAngler, type Angler } from './battle/fishing.ts';
 import { DEX } from './battle/mon.ts';
 import { OWN, SLOTS, begun, keyOf, slotNow, useSlot, type Rec } from './save.ts';
@@ -43,29 +43,10 @@ export function moveIn(p: Parcel, n = 1): boolean {
   return good;
 }
 
-// ---- the mailbox: one page of text for each code word, in a Firestore of the owner's ----
-/** Which project it is in. As long as this is empty, nobody sees anything of it in the game. */
-export const mailbox = { project: '' };
-const page = (code: string): string => `https://firestore.googleapis.com/v1/projects/${mailbox.project}/databases/(default)/documents/saves/${code}`;
-/** The key a word was first used with. Whoever has it may put a newer save under that word; everybody else has to pick another one. */
-const KEYS = 'fishmon.codes.v1';
-const keys = (): Record<string, string> => { try { const l: unknown = JSON.parse(localStorage.getItem(KEYS) ?? '{}'); return isBox(l) ? l as Record<string, string> : {}; } catch { return {}; } };
-function keep(code: string, key: string): void { try { localStorage.setItem(KEYS, JSON.stringify({ ...keys(), [code]: key })); } catch { /* storage blocked: the next time takes a new word */ } }
-
-/** `none`: nothing is there. `shut`: the mailbox does not work. */
-export type Trouble = 'none' | 'taken' | 'offline' | 'shut';
-/** Looks up what is under a code word. */
-export async function fetchCode(code: string): Promise<{ p: Parcel; key: string } | Trouble> {
-  let r: Response; try { r = await fetch(page(code), { cache: 'no-store' }); } catch { return 'offline'; }
-  if (r.status === 404) return 'none'; if (!r.ok) return 'shut';
-  try { const { fields: f } = await r.json() as { fields: Record<string, { stringValue: string }> }, p = unwrap(f.save.stringValue); return p ? { p, key: f.key.stringValue } : 'none'; } catch { return 'none'; }
+/** Looks up what is under a code word on the game's site. `none`: nothing, or nothing whole. */
+export async function fetchCode(code: string): Promise<Parcel | 'none' | 'offline'> {
+  try {
+    const r = await fetch(`./codes/${code.toLowerCase()}.txt?v=${Date.now()}`, { cache: 'no-store' }); // ?v= goes past the offline copy (sw.js)
+    return r.ok ? unwrap(await r.text()) ?? 'none' : r.status === 404 ? 'none' : 'offline';
+  } catch { return 'offline'; }
 }
-/** Puts a save under a code word, over an older one if that came from here. */
-export async function sendCode(code: string, n: number): Promise<'sent' | Trouble> {
-  const key = keys()[code] ?? [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  let r: Response; try { r = await fetch(page(code), { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: { save: { stringValue: wrapUp(n) }, key: { stringValue: key } } }) }); } catch { return 'offline'; }
-  if (r.ok) { keep(code, key); return 'sent'; }
-  const there = await fetchCode(code); return typeof there === 'object' ? 'taken' : there === 'offline' ? 'offline' : 'shut'; // it says no for a word of somebody else's
-}
-/** What came along moves in, and this phone may use the word from now on. */
-export function settleIn(code: string, l: { p: Parcel; key: string }): boolean { if (!moveIn(l.p)) return false; keep(code, l.key); return true; }

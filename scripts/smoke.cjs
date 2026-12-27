@@ -472,24 +472,24 @@ async function saves(br, name, size) {
   await t.cx.close();
 }
 
-/** From an old phone to a new one: the save is uploaded under a word, and the same word brings it down. The mailbox here is a stand-in that keeps the rules of docs/CODES.md. */
+/** From an old phone to a new one: the save is sent out as a file, and the code word it was put under brings it down. One half shares it, the other downloads it. */
 async function moving(br, name, size) {
-  const pages = new Map(), phone = async () => {
-    const t = await open(br, size), { p, tap } = t; await p.route('https://firestore.googleapis.com/**', async (q) => { const o = q.request(), code = o.url().split('/').at(-1), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, was = pages.get(code), say = (status, b = {}) => q.fulfill({ status, headers: h, contentType: 'application/json', body: JSON.stringify(b) });
-      if (o.method() !== 'PATCH') return was ? say(200, was) : say(404); const d = o.postDataJSON(); if (was && was.fields.key.stringValue !== d.fields.key.stringValue) return say(403); pages.set(code, d); return say(200, d); });
-    t.word = async (w) => { for (const c of w) await tap(`key-${c}`); await tap('look'); }; t.codes = async () => { await t.wait('menu-Saves'); await p.evaluate(() => { window.fishmon.mailbox.project = 'test'; }); await tap('menu-Saves'); await t.wait('moving'); await p.waitForTimeout(400); await t.shot(`${name}-saves`); await tap('moving'); }; return t;
-  };
+  const share = name.includes('portrait'), saves = async (t) => { await t.wait('menu-Saves'); await t.tap('menu-Saves'); await t.wait('code'); await t.p.waitForTimeout(400); };
   const raw = (p, n) => p.evaluate((n) => ['records', 'angler'].map((k) => localStorage.getItem(`fishmon.${n > 1 ? `${n}.` : ''}${k}.v1`)), n);
-  const o = await phone(); await o.tap('menu-Saves'); await o.p.waitForTimeout(200); const shy = !(await o.at('moving')); await o.tap('back'); // without a mailbox there is nothing to see of it
-  await o.tap('menu-Go fishing'); await o.tap('back'); await o.tap('tile-waters'); await o.tap('spot-pond'); await o.wait('cast');
+  const o = await open(br, size); await o.tap('menu-Go fishing'); await o.tap('back'); await o.tap('tile-waters'); await o.tap('spot-pond'); await o.wait('cast');
   await o.p.evaluate(() => localStorage.setItem('fishmon.records.v1', JSON.stringify({ walleye: { used: 1, beat: 0, caught: 2, m: 0.5, kg: 1 } })));
   await resave(o.p, 'return { team: x, clock: 57000, coins: 340, beat: { pond: 1, creek: 1 } }', ready([['walleye', 30], ['northern-pike', 28], ['largemouth-bass', 26]], { m: 0.5, kg: 1, at: 'pond' }));
-  await o.codes(); await o.wait('send-1'); await o.p.waitForTimeout(300); await o.shot(name); const sent = await raw(o.p, 1); await o.tap('send-1'); await o.tap('key-J'); await o.tap('key-A'); await o.tap('del'); await o.shot(`${name}-send`); await o.word('IMMY'); await o.wait('done'); await o.shot(`${name}-sent`); await o.tap('done'); await o.wait('slot-1');
-  ok(`${name}: a save is uploaded under a word`, shy && pages.has('JIMMY') && pages.size === 1 && (await raw(o.p, 1)).join() === sent.join() && !o.errors.length, `${[...pages.keys()]} ${o.errors.slice(0, 3).join(' | ')}`); await o.cx.close();
-  const t = await phone(), { p, tap, at, wait, shot } = t; await tap('menu-Go fishing'); await wait('mine'); await tap('back'); await tap('tile-home'); const own = await raw(p, 1); await t.codes(); // the new phone, with a game just begun
-  await tap('code'); await t.word('JIMY'); await p.waitForFunction(() => !window.fishmon.scene().busy); await p.waitForTimeout(100); await shot(`${name}-wrong`); const wrong = !(await at('move-in')) && (await raw(p, 1)).join() === own.join(); t.errors.length = 0; // it says 404 out loud
-  await tap('del'); await t.word('MY'); await wait('move-in'); await p.waitForTimeout(500); await shot(`${name}-here`); await tap('move-in'); await wait('mine'); const got = await saved(p), side = await raw(p, 2);
-  ok(`${name}: the same word brings it to save 1 on another phone, and the game there moves over`, wrong && got.team.length === 3 && got.coins === 340 && JSON.parse((await raw(p, 1))[0]).walleye.caught === 2 && side[1] === own[1] && !t.errors.length, `${wrong} ${got.team.length} ${got.coins} ${side[1] === own[1]} ${t.errors.slice(0, 3).join(' | ')}`);
+  if (share) await o.p.evaluate(() => { navigator.canShare = () => true; navigator.share = async ({ files: [f] }) => { window.shared = { name: f.name, type: f.type, text: await f.text(), tap: navigator.userActivation.isActive }; }; });
+  await saves(o); await o.shot(name); const own = await raw(o.p, 1), file = share ? null : o.p.waitForEvent('download'); await o.tap('file-1');
+  let got; if (share) { await o.p.waitForFunction(() => window.shared); got = await o.p.evaluate(() => window.shared); } else { const d = await file; got = { name: d.suggestedFilename(), type: 'text/plain', text: fs.readFileSync(await d.path(), 'utf8'), tap: true }; }
+  await o.p.waitForTimeout(200); await o.shot(`${name}-sent`); if (SHOTS) fs.writeFileSync(path.join(__dirname, '..', 'sheets', `${name}.txt`), got.text);
+  ok(`${name}: a save is ${share ? 'shared' : 'downloaded'} as a file`, got.name === 'fishmon-save-1.txt' && got.type === 'text/plain' && got.tap && JSON.parse(got.text).save.angler.coins === 340 && (await raw(o.p, 1)).join() === own.join() && !o.errors.length, `${got.name} ${got.tap} ${o.errors.slice(0, 3).join(' | ')}`); await o.cx.close();
+  const t = await open(br, size), { p, tap, at, wait, shot } = t, word = async (w) => { for (const c of w) await tap(`key-${c}`); await tap('look'); }; // the new phone, with a game just begun
+  await p.route('**/codes/jimmy.txt?v=*', (q) => q.fulfill({ status: 200, contentType: 'text/plain', body: got.text }));
+  await tap('menu-Go fishing'); await wait('mine'); await tap('back'); await tap('tile-home'); const was = await raw(p, 1); await saves(t);
+  await tap('code'); await word('JIMY'); await p.waitForFunction(() => !window.fishmon.scene().busy); await p.waitForTimeout(100); await shot(`${name}-wrong`); const wrong = !!(await at('look')) && (await raw(p, 1)).join() === was.join(); t.errors.length = 0; // it says 404 out loud
+  await tap('del'); await word('MY'); await wait('slot-1'); await p.waitForTimeout(500); await shot(`${name}-here`); await tap('slot-1'); await wait('mine'); const a = await saved(p), side = await raw(p, 2);
+  ok(`${name}: the code word brings it to save 1 on another phone, and the game there moves over`, wrong && a.team.length === 3 && a.coins === 340 && JSON.parse((await raw(p, 1))[0]).walleye.caught === 2 && side[1] === was[1] && !t.errors.length, `${wrong} ${a.team.length} ${a.coins} ${side[1] === was[1]} ${t.errors.slice(0, 3).join(' | ')}`);
   await t.cx.close();
 }
 
