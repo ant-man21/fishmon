@@ -18,6 +18,7 @@ import { DexScene } from './dex.ts';
 import { ModesScene } from './modes.ts';
 import { resumeLegend } from './legends.ts';
 import { OptionsScene, TypesScene } from './options.ts';
+import { resumePinchy } from './pinchy.ts';
 import { resumeRival } from './rivals.ts';
 import { SavesScene, dayOf, play } from './saves.ts';
 import { resumeQuick } from './setup.ts';
@@ -61,7 +62,7 @@ export class TitleScene implements Scene {
     const mx = Math.round(land ? cw + (v.w - v.right - cw - menuW) / 2 : (v.w - menuW) / 2);
     let y = Math.round(land ? v.top + (v.h - v.top - v.bottom - all) / 2 : floor + 16 + Math.max(0, (room - all) / 2));
     const sub = (s: string): string | undefined => (h >= 24 ? s : undefined);
-    if (this.quick) { if (button('menu-Continue battle', { x: mx, y, w: menuW, h }, 'Continue battle', { col: '#d0503c', sub: sub(`VS ${this.quick.foe.toUpperCase()}`) })) ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, legend: resumeLegend, angler: resumeRival })[this.quick.mode](this.quick); y += h + gap; }
+    if (this.quick) { if (button('menu-Continue battle', { x: mx, y, w: menuW, h }, 'Continue battle', { col: '#d0503c', sub: sub(`VS ${this.quick.foe.toUpperCase()}`) })) ({ streak: resumeStreak, quick: resumeQuick, rival: resumeRival, legend: resumeLegend, angler: resumeRival, secret: resumePinchy })[this.quick.mode](this.quick); y += h + gap; }
     if (this.fishing({ x: mx, y, w: menuW, h: big })) { if (begun(slotNow())) play(); else askWay(slotNow(), play, () => go(new TitleScene())); }
     y += big + gap;
     const got = tally('', records).got.length;
