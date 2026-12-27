@@ -224,7 +224,7 @@ export function styleTag(style: string, x: number, y: number, right = false): nu
 }
 /** What they do and how to beat it. Returns the height of the panel. */
 export function styleCard(style: string, theme: string | undefined, x: number, y: number, w: number, climate?: Weather | null): number {
-  const s = STYLES[style], a = wrap(s.about, w - 14), b = wrap(tipFor(s, climate), w - 43, TINY), h = 21 + a.length * 9 + Math.max(1, b.length) * 7;
+  const s = STYLES[style], a = wrap(s.about, w - 14), b = wrap(tipFor(s, climate), w - 47, TINY), h = 21 + a.length * 9 + Math.max(1, b.length) * 7;
   panel({ x, y, w, h }, s.col); const k = styleTag(style, x + 7, y + 5); if (theme) tiny(THEMES[theme].name, x + 12 + k, y + 7, DIM);
   a.forEach((q, i) => label(q, x + 7, y + 17 + i * 9, INK)); tiny('BEAT IT', x + 7, y + 19 + a.length * 9, '#2c7c58'); b.forEach((q, i) => tiny(q, x + 40, y + 19 + a.length * 9 + i * 7, INK));
   return h;

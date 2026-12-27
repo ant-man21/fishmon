@@ -1,5 +1,7 @@
 // The battle screen. The engine decides what happens; this plays it out, one
 // event at a time, and collects the player's choices.
+import { PINCHY } from '../data/pinchy.ts';
+import { person } from '../gfx/stand.ts';
 import { ABILITIES } from '../data/abilities.ts';
 import { LEGEND_BY } from '../data/legends.ts';
 import { ITEMS } from '../data/items.ts';
@@ -52,12 +54,14 @@ export class BattleScene implements Scene {
   private beat: string[] = [];
   private onEnd: (o: Outcome) => void;
   private done = false;
+  /** beating a fish at level 100 would teach a young team far too much */
+  private get learns(): boolean { return this.save.mode !== 'quick' && this.save.mode !== 'secret'; }
 
   constructor(save: BattleSave, onEnd: (o: Outcome) => void) {
     this.save = save;
     this.onEnd = onEnd;
     const teams = JSON.parse(JSON.stringify(save.teams)) as [Mon[], Mon[]];
-    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: save.mode === 'quick' ? false : save.mode === 'streak' || 'road', climate: climateAt(save.arena) });
+    this.b = new Battle(teams[0], teams[1], { seed: save.seed, names: ['You', save.foe], xp: !this.learns ? false : save.mode === 'streak' || 'road', climate: climateAt(save.arena) });
     this.stage = new Stage(save.arena);
     this.ai = new Rng(save.seed ^ 0x5bd1e995 ^ save.log.length * 7919);
     trim(new Set(teams.flat().map((m) => m.sp)));
@@ -80,7 +84,7 @@ export class BattleScene implements Scene {
       r = run.next(e.t === 'ask' ? log[n++] : [null, null]);
     }
     if (n) yield* this.appear();
-    else { this.msg = ''; yield* wait(0.55); yield* this.say(this.save.mode === 'legend' ? 'The water goes quiet...' : `${this.save.foe} wants to battle!`); }
+    else { this.msg = ''; yield* wait(0.55); if (this.save.mode === 'secret') yield* this.guest(true); yield* this.say(this.save.mode === 'legend' ? 'The water goes quiet...' : `${this.save.foe} wants to battle!`); if (this.save.mode === 'secret') yield* this.guest(false); }
     while (!r.done) {
       const e: Ev = r.value;
       let a: Answer = [null, null];
@@ -89,6 +93,12 @@ export class BattleScene implements Scene {
       r = run.next(a);
     }
     yield* this.finish();
+  }
+  /** Pinchy walks up to the far platform, or makes room for their fish. */
+  private out = 1;
+  private *guest(come: boolean): Anim {
+    const st = this.stage, me = (t: number): void => { const p = st.spot(1), walk = this.out > 0 && this.out < 1; person(PINCHY.look, p.x + this.out * (st.w - p.x + 24), p.pad - (walk ? Math.round(Math.abs(Math.sin(t * 16)) * 2) : 0), t); };
+    st.under = [me]; yield* tween(0.7, (k) => { this.out = come ? 1 - k : k; }); if (!come) st.under = [];
   }
   /** Bookkeeping that must also happen while catching up. */
   private note(e: Ev): void {
@@ -217,6 +227,7 @@ export class BattleScene implements Scene {
     if (won) totals.won++; else totals.lost++;
     saveRecords();
     saveBattle(null);
+    if (won && this.save.mode === 'secret') yield* this.guest(true);
     yield* this.say(quit ? 'You left the battle.' : won ? `You beat ${this.save.foe}!` : this.save.mode === 'legend' ? `${this.save.foe} swims off.` : `${this.save.foe} wins this one.`, 0.9);
     this.done = true;
     this.onEnd({ won, quit, team: this.b.sides[0].team, foes: this.b.sides[1].team, turns: this.b.turn });
@@ -265,7 +276,7 @@ export class BattleScene implements Scene {
   private drawBox(s: Side): void {
     const m = this.b.mon(s), x = this.shown[s], st = this.stage, land = view.land;
     if (x.on <= 0) return;
-    const sp = spec(m), xp = this.save.mode !== 'quick' && s === 0, w = sp.giant ? Math.min(136, st.w - st.left - 12) : Math.max(112, width(sp.name) + 34), h = s ? (sp.giant ? 26 : 30) : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
+    const sp = spec(m), xp = this.learns && s === 0, w = sp.giant ? Math.min(136, st.w - st.left - 12) : Math.max(112, width(sp.name) + 34), h = s ? (sp.giant ? 26 : 30) : xp ? 39 : 34, top = maxHp(m), hp = Math.min(x.hp, top);
     const slide = Math.round((1 - x.on) * 130), bx = s ? st.left + 5 - slide : st.w - w - 5 + slide, by = s ? (land ? view.top + 6 : Math.max(view.top + 8, st.spot(1).y - (sp.giant ? 84 : 34))) : st.h - h - (land ? 5 : 14);
     box({ x: bx + 1, y: by + 2, w, h }, 'rgba(20,28,60,0.35)', 'rgba(20,28,60,0.35)');
     box({ x: bx, y: by, w, h }, '#f8f8e8', INK, { lo: '#d0d4b8' });

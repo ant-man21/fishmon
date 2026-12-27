@@ -1,13 +1,17 @@
-// The secret code: type in a word, and the save that waits under it goes in save 1.
+// The secret code: some words lead somewhere (`SECRETS`); under any other a save may
+// wait on the game's site, and that goes in save 1.
 import { sfx } from '../audio.ts';
 import { TALL, text, wrap } from '../gfx/font.ts';
 import { DIM, INK, button, g, header, label, panel, view } from '../gfx/ui.ts';
+import { PINCHY } from '../data/pinchy.ts';
 import { fetchCode, moveIn, roomFor } from '../moving.ts';
 import { go, type Scene } from './app.ts';
+import { PinchyScene } from './pinchy.ts';
 import { SavesScene } from './saves.ts';
 import { area, pageBg } from './widgets.ts';
 
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], LONGEST = 12;
+const SECRETS: Record<string, () => Scene> = { [PINCHY.code]: () => new PinchyScene() };
 export class CodeScene implements Scene {
   music = 'title';
   private t = 0;
@@ -34,7 +38,8 @@ export class CodeScene implements Scene {
     if (back) go(new SavesScene());
   }
   private async look(): Promise<void> {
-    const { code } = this; this.busy = true; const p = await fetchCode(code), to = roomFor(); this.busy = false;
+    const { code } = this; if (SECRETS[code]) { sfx('level'); go(SECRETS[code]()); return; }
+    this.busy = true; const p = await fetchCode(code), to = roomFor(); this.busy = false;
     if (p === 'none') this.no('Nothing is there under this code. Check the letters.'); else if (p === 'offline') this.no('No connection. Go online and try again.');
     else if (!to) this.no('All three saves are in use. Delete one you do not need first.'); else if (!moveIn(p)) this.no('This phone has no room left to store it. Nothing was changed.');
     else { sfx('level'); go(new SavesScene(`Hi ${code[0]}${code.slice(1).toLowerCase()}! Your save is in slot 1.${to > 1 ? ` The old one is in slot ${to}.` : ''}`)); }

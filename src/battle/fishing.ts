@@ -70,6 +70,8 @@ export interface Angler {
   photos?: Photo[];
   /** legends beaten, and how often (battle/legends.ts); those beaten in open water count there and nowhere else */
   legends?: Record<string, number>; legendsAhead?: Record<string, number>;
+  /** how often you beat the lobster behind the secret code (battle/pinchy.ts) */
+  pinchy?: number;
   /** where you stood and what was on the line before you went to open water */
   left?: Pick<Angler, 'spot' | 'bait' | 'walk' | 'hook' | 'size'>;
 }
